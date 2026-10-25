@@ -17,6 +17,7 @@
 
 #include <cm/optional>
 #include <cm/string_view>
+#include <cmext/algorithm>
 
 #include "cmAlgorithms.h"
 #include "cmComputeLinkInformation.h"
@@ -775,7 +776,7 @@ public:
   bool HasPchLanguage(std::string const& config,
                       std::string const& language) const
   {
-    return this->PchLanguages.count({ config, language }) != 0;
+    return cm::contains(this->PchLanguages, std::make_pair(config, language));
   }
   cmGeneratorTarget const* GetPchReuseTarget() const;
   cmGeneratorTarget* GetPchReuseTarget();

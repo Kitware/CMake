@@ -364,12 +364,12 @@ bool cmInstrumentation::HasQuery() const
 
 bool cmInstrumentation::HasOption(cmInstrumentationQuery::Option option) const
 {
-  return (this->Options.find(option) != this->Options.end());
+  return (cm::contains(this->Options, option));
 }
 
 bool cmInstrumentation::HasHook(cmInstrumentationQuery::Hook hook) const
 {
-  return (this->Hooks.find(hook) != this->Hooks.end());
+  return (cm::contains(this->Hooks, hook));
 }
 
 int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
