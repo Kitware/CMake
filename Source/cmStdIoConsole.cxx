@@ -89,8 +89,7 @@ protected:
                               nullptr, 0, nullptr, nullptr)) {
       this->Buf_.resize(nlen);
       if (WideCharToMultiByte(CP_UTF8, 0, this->TmpW_.data(), int(wlen),
-                              this->Buf_.data(), int(nlen), nullptr,
-                              nullptr)) {
+                              this->Buf_.data(), nlen, nullptr, nullptr)) {
         // The converted content is now in the input buffer.
         this->setg_();
 
@@ -180,7 +179,7 @@ protected:
                                        nullptr, 0)) {
       this->TmpW_.resize(wlen);
       if (MultiByteToWideChar(CP_UTF8, 0, this->pbase(), int(nlen),
-                              this->TmpW_.data(), int(wlen)) &&
+                              this->TmpW_.data(), wlen) &&
           WriteConsoleW(this->console_, this->TmpW_.data(), wlen, nullptr,
                         nullptr)) {
         result = traits_type::not_eof(ch);

@@ -69,7 +69,7 @@ bool cmListFileCoverage::Start(std::string& error)
 
   std::array<char, 9> token{};
   std::snprintf(token.data(), token.size(), "%08x",
-                static_cast<unsigned int>(cmSystemTools::RandomNumber()));
+                cmSystemTools::RandomNumber());
   std::string base = dir;
   cmSystemTools::ConvertToUnixSlashes(base);
   if (base.back() != '/') {
