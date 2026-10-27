@@ -36,7 +36,7 @@ public:
   {
   }
 
-  ~ConsoleBuf() throw() override {}
+  ~ConsoleBuf() noexcept override {}
 
 protected:
   HANDLE console_ = nullptr;
@@ -53,7 +53,7 @@ public:
   {
   }
 
-  ~ConsoleBufRead() throw() override {}
+  ~ConsoleBufRead() noexcept override {}
 
 protected:
   // Called to read an input character when the input buffer may be empty.
@@ -127,7 +127,7 @@ public:
     this->setp_();
   }
 
-  ~ConsoleBufWrite() throw() override { sync(); }
+  ~ConsoleBufWrite() noexcept override { sync(); }
 
 protected:
   // Called to sync input and output buffers with the underlying device.

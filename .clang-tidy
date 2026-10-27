@@ -46,7 +46,6 @@ Checks: >
   -modernize-use-emplace,
   -modernize-use-integer-sign-comparison,
   -modernize-use-nodiscard,
-  -modernize-use-noexcept,
   -modernize-use-ranges,
   -modernize-use-scoped-lock,
   -modernize-use-starts-ends-with,
