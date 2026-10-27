@@ -145,7 +145,7 @@ static std::vector<ExpectedPackResult> const expectedResults{
    * has been documented but disabled. The bin-packing problem is NP-hard, and
    * we may not be able to fix this case at all.
    */
-#if 0
+#if 0 // NOLINT(readability-avoid-unconditional-preprocessor-if)
   {
     { 1000, 999, 998, 997, 996, 995, 994, 993, 992, 991, 19 },
     { { "0", { 1000, 0 } }, { "1", { 1001, 0 } }, { "2", { 1002, 0 } },

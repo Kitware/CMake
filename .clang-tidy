@@ -62,7 +62,6 @@ Checks: >
   -performance-use-std-move,
   readability-*,
   -readability-avoid-nested-conditional-operator,
-  -readability-avoid-unconditional-preprocessor-if,
   -readability-convert-member-functions-to-static,
   -readability-enum-initial-value,
   -readability-function-cognitive-complexity,
