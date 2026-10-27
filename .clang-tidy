@@ -16,7 +16,6 @@ Checks: >
   -bugprone-narrowing-conversions,
   -bugprone-return-const-ref-from-parameter,
   -bugprone-signed-bitwise,
-  -bugprone-switch-missing-default-case,
   -bugprone-throwing-static-initialization,
   -bugprone-unchecked-optional-access,
   -bugprone-unchecked-string-to-number-conversion,

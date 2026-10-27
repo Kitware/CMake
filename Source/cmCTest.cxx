@@ -1021,6 +1021,8 @@ std::string cmCTest::GetTestModelString() const
       return "Nightly";
     case cmCTest::CONTINUOUS:
       return "Continuous";
+    default:
+      break;
   }
   return "Experimental";
 }

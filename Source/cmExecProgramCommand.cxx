@@ -264,6 +264,8 @@ bool RunCommand(std::string command, std::string& output, int& retVal,
       retVal = -1;
       msg += "\nProcess terminated due to timeout.";
       break;
+    default:
+      break;
   }
   if (!msg.empty()) {
 #if defined(_WIN32) && !defined(__CYGWIN__)

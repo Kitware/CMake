@@ -1076,6 +1076,8 @@ void cmCTestBuildHandler::ProcessBuffer(char const* data, size_t length,
           found = true;
           this->TotalErrors++;
           break;
+        default:
+          break;
       }
       if (found) {
         // This is an error or warning, so generate report

@@ -121,6 +121,8 @@ cm::optional<std::string> cmCurlPrintTLSVersion(int curl_tls_version)
     case CURL_SSLVERSION_TLSv1_3:
       s = "CURL_SSLVERSION_TLSv1_3"_s;
       break;
+    default:
+      break;
   }
   return s;
 }
