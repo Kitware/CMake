@@ -1023,7 +1023,7 @@ int do_install(int ac, char const* const* av)
     jobs = 1;
     auto envvar = cmSystemTools::GetEnvVar("CMAKE_INSTALL_PARALLEL_LEVEL");
     if (envvar.has_value()) {
-      jobs = extract_job_number("", envvar.value());
+      jobs = extract_job_number("", *envvar);
       if (jobs < 1) {
         std::cerr << "Value of CMAKE_INSTALL_PARALLEL_LEVEL environment"
                      " variable must be a positive integer.\n";
