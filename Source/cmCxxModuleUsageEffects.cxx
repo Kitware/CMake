@@ -228,23 +228,16 @@ using CompileOptionClassifier =
 
 CompileOptionClassifier GetCompileOptionClassifier(cmGeneratorTarget const* gt)
 {
-  static CompileOptionClassifier classifier = nullptr;
-  if (classifier) {
-    return classifier;
-  }
-
   cmValue frontendVariant =
     gt->Makefile->GetDefinition("CMAKE_CXX_COMPILER_FRONTEND_VARIANT");
 
   if (frontendVariant == "GNU") {
-    classifier = ClassifyGNUCompileOption;
-  } else if (frontendVariant == "MSVC") {
-    classifier = ClassifyMSVCCompileOption;
-  } else {
-    classifier = ClassifyUnknownCompileOption;
+    return ClassifyGNUCompileOption;
   }
-
-  return classifier;
+  if (frontendVariant == "MSVC") {
+    return ClassifyMSVCCompileOption;
+  }
+  return ClassifyUnknownCompileOption;
 }
 
 struct SplitCompileOptionsResult
