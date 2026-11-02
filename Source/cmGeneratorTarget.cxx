@@ -5701,59 +5701,51 @@ bool CreateCxxStdlibTarget(cmMakefile* makefile, cmLocalGenerator* lg,
 {
 #ifndef CMAKE_BOOTSTRAP
 
-  static std::optional<cmCxxModuleMetadata> metadata;
+  auto errorMessage =
+    makefile->GetDefinition("CMAKE_CXX_COMPILER_IMPORT_STD_ERROR_MESSAGE");
+  if (!errorMessage.IsEmpty()) {
+    auto* stdlibTgt = makefile->AddImportedTarget(
+      "@cmake_cxx_std", cm::TargetType::INTERFACE_LIBRARY,
+      cm::ImportedTargetScope::Global);
+    stdlibTgt->SetProperty("CXX_IMPORT_ERROR_MESSAGE", *errorMessage);
+    stdlibTgt->SetProperty("CXX_IMPORT_ERROR_MODULES", "std;std.compat");
 
-  // Load metadata only when we need to create a target
-  if (!metadata) {
-    auto errorMessage =
-      makefile->GetDefinition("CMAKE_CXX_COMPILER_IMPORT_STD_ERROR_MESSAGE");
-    if (!errorMessage.IsEmpty()) {
-      auto* stdlibTgt = makefile->AddImportedTarget(
-        "@cmake_cxx_std", cm::TargetType::INTERFACE_LIBRARY,
-        cm::ImportedTargetScope::Global);
-      stdlibTgt->SetProperty("CXX_IMPORT_ERROR_MESSAGE", *errorMessage);
-      stdlibTgt->SetProperty("CXX_IMPORT_ERROR_MODULES", "std;std.compat");
+    auto gt = std::make_unique<cmGeneratorTarget>(stdlibTgt, lg);
+    lg->AddImportedGeneratorTarget(gt.get());
+    lg->AddOwnedImportedGeneratorTarget(std::move(gt));
+    return true;
+  }
 
-      auto gt = std::make_unique<cmGeneratorTarget>(stdlibTgt, lg);
-      lg->AddImportedGeneratorTarget(gt.get());
-      lg->AddOwnedImportedGeneratorTarget(std::move(gt));
-      return true;
-    }
+  auto metadataPath = makefile->GetDefinition("CMAKE_CXX_STDLIB_MODULES_JSON");
+  if (metadataPath.IsEmpty()) {
+    auto* stdlibTgt = makefile->AddImportedTarget(
+      "@cmake_cxx_std", cm::TargetType::INTERFACE_LIBRARY,
+      cm::ImportedTargetScope::Global);
+    stdlibTgt->SetProperty(
+      "CXX_IMPORT_ERROR_MESSAGE",
+      R"(CMAKE_CXX_STDLIB_MODULES_JSON set to empty string)");
+    stdlibTgt->SetProperty("CXX_IMPORT_ERROR_MODULES", "std;std.compat");
 
-    auto metadataPath =
-      makefile->GetDefinition("CMAKE_CXX_STDLIB_MODULES_JSON");
-    if (metadataPath.IsEmpty()) {
-      auto* stdlibTgt = makefile->AddImportedTarget(
-        "@cmake_cxx_std", cm::TargetType::INTERFACE_LIBRARY,
-        cm::ImportedTargetScope::Global);
-      stdlibTgt->SetProperty(
-        "CXX_IMPORT_ERROR_MESSAGE",
-        R"(CMAKE_CXX_STDLIB_MODULES_JSON set to empty string)");
-      stdlibTgt->SetProperty("CXX_IMPORT_ERROR_MODULES", "std;std.compat");
+    auto gt = std::make_unique<cmGeneratorTarget>(stdlibTgt, lg);
+    lg->AddImportedGeneratorTarget(gt.get());
+    lg->AddOwnedImportedGeneratorTarget(std::move(gt));
+    return true;
+  }
 
-      auto gt = std::make_unique<cmGeneratorTarget>(stdlibTgt, lg);
-      lg->AddImportedGeneratorTarget(gt.get());
-      lg->AddOwnedImportedGeneratorTarget(std::move(gt));
-      return true;
-    }
-
-    auto parseResult = cmCxxModuleMetadata::LoadFromFile(*metadataPath);
-    if (!parseResult) {
-      makefile->IssueMessage(
-        MessageType::FATAL_ERROR,
-        cmStrCat("Failed to load C++ standard library modules metadata "
-                 "from \""_s,
-                 *metadataPath, "\": "_s, parseResult.Error));
-      return false;
-    }
-
-    metadata = std::move(*parseResult.Meta);
+  auto parseResult = cmCxxModuleMetadata::LoadFromFile(*metadataPath);
+  if (!parseResult) {
+    makefile->IssueMessage(
+      MessageType::FATAL_ERROR,
+      cmStrCat("Failed to load C++ standard library modules metadata "
+               "from \""_s,
+               *metadataPath, "\": "_s, parseResult.Error));
+    return false;
   }
 
   auto* stdlibTgt = makefile->AddImportedTarget(
     "@cmake_cxx_std", cm::TargetType::INTERFACE_LIBRARY,
     cm::ImportedTargetScope::Global);
-  cmCxxModuleMetadata::PopulateTarget(*stdlibTgt, *metadata, configs);
+  cmCxxModuleMetadata::PopulateTarget(*stdlibTgt, *parseResult.Meta, configs);
   cmStandardLevelResolver standardResolver(makefile);
   standardResolver.AddRequiredTargetFeature(stdlibTgt, "cxx_std_20");
   auto gt = std::make_unique<cmGeneratorTarget>(stdlibTgt, lg);
