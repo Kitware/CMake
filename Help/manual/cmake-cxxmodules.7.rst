@@ -110,6 +110,9 @@ for ``IMPORTED`` targets.
 ``import std`` is available for all language standards which support C++ module
 scanning (ie, C++20 and newer).
 
+Set :variable:`CMAKE_CXX_STDLIB_MODULES_JSON` if CMake cannot discover the
+appropriate standard library module metadata automatically.
+
 Generator Support
 =================
 

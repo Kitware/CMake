@@ -1,5 +1,17 @@
 include(RunCMake)
 
+# Metadata discovery is filesystem-only and does not require an MSVC host or
+# a generator/compiler combination that supports building C++ modules.
+foreach (case IN ITEMS
+    Compiler PrefixPath CompilerWine Explicit SelectedInclude StandardIncludes
+    StandardIncludesOrder Environment IncludeEnvironment NotFound)
+  run_cmake_command(MSVCStdlibMetadata-${case}
+    "${CMAKE_COMMAND}"
+    "-Dmetadata_case=${case}"
+    "-Dmetadata_root=${RunCMake_BINARY_DIR}/MSVCStdlibMetadata-${case}"
+    -P "${RunCMake_SOURCE_DIR}/MSVCStdlibMetadata.cmake")
+endforeach ()
+
 set(stdlib_custom_json)
 if (CMake_TEST_CXX_STDLIB_MODULES_JSON)
   list(APPEND stdlib_custom_json
