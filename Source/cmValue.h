@@ -32,20 +32,20 @@ public:
   static cmValue True;
   static cmValue False;
 
-  constexpr cmValue() noexcept = default;
-  constexpr cmValue(std::nullptr_t) noexcept {}
-  constexpr explicit cmValue(std::string const* value) noexcept
+  cmValue() noexcept = default;
+  cmValue(std::nullptr_t) noexcept {}
+  explicit cmValue(std::string const* value) noexcept
     : Value(value)
   {
   }
-  constexpr explicit cmValue(std::string const& value) noexcept
+  explicit cmValue(std::string const& value) noexcept
     : Value(&value)
   {
   }
-  constexpr cmValue(cmValue const& other) noexcept = default;
+  cmValue(cmValue const& other) noexcept = default;
 
-  constexpr cmValue& operator=(cmValue const& other) noexcept = default;
-  constexpr cmValue& operator=(std::nullptr_t) noexcept
+  cmValue& operator=(cmValue const& other) noexcept = default;
+  cmValue& operator=(std::nullptr_t) noexcept
   {
     this->Value = nullptr;
     return *this;
@@ -312,8 +312,7 @@ constexpr bool cmNonempty(char const* val)
 {
   return !cmValue::IsEmpty(val);
 }
-// NOLINTNEXTLINE(readability-redundant-inline-specifier)
-inline CONSTEXPR_CXX20 bool cmNonempty(cmValue val)
+inline bool cmNonempty(cmValue val)
 {
   return !val.IsEmpty();
 }
