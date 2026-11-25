@@ -42,8 +42,10 @@ public:
     : Value(&value)
   {
   }
+  cmValue(cmValue&& other) noexcept = default;
   cmValue(cmValue const& other) noexcept = default;
 
+  cmValue& operator=(cmValue&& other) noexcept = default;
   cmValue& operator=(cmValue const& other) noexcept = default;
   cmValue& operator=(std::nullptr_t) noexcept
   {
