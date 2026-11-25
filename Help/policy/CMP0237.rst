@@ -1,0 +1,32 @@
+CMP0237
+-------
+
+.. versionadded:: 4.6
+
+:module:`include(CTest) <CTest>` does not create the ``Testing`` directory.
+
+CMake 4.5 and below create ``${PROJECT_BINARY_DIR}/Testing/Temporary`` at
+configure time when a project calls ``include(CTest)``.  Nothing consumes the
+directory at configure time: :manual:`ctest(1)` creates whatever directories
+it needs when it runs.  Since the output directory may be chosen per
+:program:`ctest` invocation with :option:`--output-dir <ctest --output-dir>`
+or :variable:`CTEST_OUTPUT_DIRECTORY`, and that choice is not known while
+configuring, the pre-created directory is left behind unused whenever a
+custom output directory is used.
+
+CMake 4.6 and above prefer not to create the directory at configure time.
+
+The ``OLD`` behavior for this policy is to create
+``${PROJECT_BINARY_DIR}/Testing/Temporary`` when ``include(CTest)`` is
+called.  The ``NEW`` behavior is to leave its creation to
+:manual:`ctest(1)`.
+
+This policy is checked when ``include(CTest)`` is called.  Projects that
+write into the ``Testing`` directory themselves, rather than through
+:program:`ctest`, must create it first under ``NEW`` behavior.
+
+.. |INTRODUCED_IN_CMAKE_VERSION| replace:: 4.6
+.. |WARNS_OR_DOES_NOT_WARN| replace:: does *not* warn
+.. include:: include/STANDARD_ADVICE.rst
+
+.. include:: include/DEPRECATED.rst

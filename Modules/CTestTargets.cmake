@@ -13,7 +13,11 @@ endif()
 # Make directories in the binary tree.  This is only the default output
 # directory: CTEST_OUTPUT_DIRECTORY and --output-dir are chosen per ctest
 # invocation and are not known here, so ctest creates those itself at run time.
-file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/Testing/Temporary)
+cmake_policy(GET CMP0237 _CTest_CMP0237)
+if(NOT _CTest_CMP0237 STREQUAL "NEW")
+  file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/Testing/Temporary)
+endif()
+unset(_CTest_CMP0237)
 get_filename_component(CMAKE_HOST_PATH ${CMAKE_COMMAND} PATH)
 set(CMAKE_TARGET_PATH ${EXECUTABLE_OUTPUT_PATH})
 find_program(CMAKE_CTEST_COMMAND ctest ${CMAKE_HOST_PATH} ${CMAKE_TARGET_PATH})
