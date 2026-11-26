@@ -772,6 +772,18 @@ bool cmGlobalNinjaGenerator::FindMakeProgram(cmMakefile* mf)
   }
   if (cmValue ninjaCommand = mf->GetDefinition("CMAKE_MAKE_PROGRAM")) {
     this->NinjaCommand = *ninjaCommand;
+    // A try_compile reuses the version that its outer project found.
+    if (cmMakefile* outer = this->GetTryCompileOuterMakefile()) {
+      // try_compile uses the outer generator's name, so it is Ninja too.
+      auto const* outerGen = static_cast<cmGlobalNinjaGenerator const*>(
+        outer->GetGlobalGenerator());
+      if (outerGen->NinjaCommand == this->NinjaCommand &&
+          !outerGen->NinjaVersion.empty()) {
+        this->NinjaVersion = outerGen->NinjaVersion;
+        this->CheckNinjaFeatures();
+        return true;
+      }
+    }
     std::vector<std::string> command;
     command.push_back(this->NinjaCommand);
     command.emplace_back("--version");

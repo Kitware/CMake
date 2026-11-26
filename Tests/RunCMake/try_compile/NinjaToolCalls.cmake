@@ -1,3 +1,5 @@
+# Modules/Linker/GNU.cmake would run 'ninja --version' to check this.
+set(CMAKE_C_LINKER_DEPFILE_SUPPORTED FALSE)
 enable_language(C)
 
 try_compile(RESULT SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src.c)

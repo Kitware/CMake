@@ -866,6 +866,11 @@ public:
                                   cmXcFrameworkPlist const& content);
 
 protected:
+  cmMakefile* GetTryCompileOuterMakefile() const
+  {
+    return this->TryCompileOuterMakefile;
+  }
+
   virtual std::string GetTestBuildDependencyPath(
     cmGeneratorTarget const* target, std::string const& config) const;
 
