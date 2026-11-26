@@ -262,6 +262,11 @@ bool cmConditionEvaluator::IsTrue(
     return false;
   }
 
+  // Only a parenthesis can change a condition with one argument.
+  if (args.size() == 1 && !this->IsKeyword(keyParenL, args.front())) {
+    return this->GetBooleanValue(args.front());
+  }
+
   // store the reduced args in this vector
   cmArgumentList newArgs(args.begin(), args.end());
 
@@ -341,7 +346,7 @@ bool cmConditionEvaluator::IsKeyword(
 
 //=========================================================================
 bool cmConditionEvaluator::GetBooleanValue(
-  cmExpandedCommandArgument& arg) const
+  cmExpandedCommandArgument const& arg) const
 {
   // Check basic and named constants.
   if (cmIsOn(arg.GetValue())) {
