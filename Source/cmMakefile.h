@@ -1178,8 +1178,7 @@ public:
     CallRAII& operator=(CallRAII const&) = delete;
 
   protected:
-    CallRAII(cmMakefile* mf, cmListFileContext const& lfc,
-             cmExecutionStatus& status);
+    CallRAII(cmMakefile* mf, cmListFileContext lfc, cmExecutionStatus& status);
 
     cmMakefile* Detach();
 

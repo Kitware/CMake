@@ -482,11 +482,11 @@ cmMakefile::CallRAII::CallRAII(cmMakefile* mf, std::string const& file,
 {
 }
 
-cmMakefile::CallRAII::CallRAII(cmMakefile* mf, cmListFileContext const& lfc,
+cmMakefile::CallRAII::CallRAII(cmMakefile* mf, cmListFileContext lfc,
                                cmExecutionStatus& status)
   : Makefile{ mf }
 {
-  this->Makefile->Backtrace = this->Makefile->Backtrace.Push(lfc);
+  this->Makefile->Backtrace = this->Makefile->Backtrace.Push(std::move(lfc));
   ++this->Makefile->RecursionDepth;
   this->Makefile->ExecutionStatusStack.push_back(&status);
 }
@@ -526,9 +526,10 @@ public:
   }
 
   CallScope(cmMakefile* mf, cmListFileFunction const& lff,
-            cmListFileContext const& lfc, cmExecutionStatus& status)
-    : CallRAII{ mf, lfc, status }
+            cmListFileContext context, cmExecutionStatus& status)
+    : CallRAII{ mf, std::move(context), status }
   {
+    cmListFileContext const& lfc = this->Makefile->Backtrace.Top();
 #if !defined(CMAKE_BOOTSTRAP)
     this->ProfilingDataRAII =
       this->Makefile->GetCMakeInstance()->CreateProfilingEntry(
