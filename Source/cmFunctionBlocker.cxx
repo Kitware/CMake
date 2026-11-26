@@ -3,6 +3,7 @@
 #include "cmFunctionBlocker.h"
 
 #include <cassert>
+#include <functional>
 #include <memory> // IWYU pragma: keep
 #include <sstream>
 #include <string> // IWYU pragma: keep
@@ -11,7 +12,32 @@
 #include "cmDiagnostics.h"
 #include "cmExecutionStatus.h"
 #include "cmMakefile.h"
+#include "cmState.h"
 #include "cmake.h"
+
+namespace cmStateEnums {
+enum class CommandType;
+}
+
+void cmFunctionBlocker::RecordPoliciesAndDiagnostics(
+  cmMakefile& mf, cmPolicies::PolicyMap& policies,
+  cmDiagnostics::DiagnosticMap& diagnostics)
+{
+  mf.RecordPolicies(policies);
+  mf.RecordDiagnostics(diagnostics);
+}
+
+bool cmFunctionBlocker::AddScriptedCommand(std::string const& name,
+                                           cmStateEnums::CommandType type,
+                                           cm::Command command,
+                                           cmMakefile& mf) const
+{
+  return mf.GetState()->AddScriptedCommand(
+    name, type,
+    BT<cm::Command>(std::move(command),
+                    mf.GetBacktrace().Push(this->StartingContext)),
+    mf);
+}
 
 bool cmFunctionBlocker::IsFunctionBlocked(cmListFileFunction const& lff,
                                           cmExecutionStatus& status)

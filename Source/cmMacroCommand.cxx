@@ -2,7 +2,6 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmMacroCommand.h"
 
-#include <functional>
 #include <memory>
 #include <utility>
 
@@ -18,7 +17,6 @@
 #include "cmMakefile.h"
 #include "cmPolicies.h"
 #include "cmRange.h"
-#include "cmState.h"
 #include "cmStateTypes.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
@@ -208,18 +206,10 @@ bool cmMacroFunctionBlocker::Replay(std::vector<cmListFileFunction> functions,
     mf.AppendProperty("MACROS", this->Args[0]);
   }
   // create a new command and add it to cmake
-  cmMacroHelperCommand f;
-  f.Args = this->Args;
-  f.Functions = std::move(functions);
-  f.FilePath = this->GetStartingContext().FilePath;
-  f.Line = this->GetStartingContext().Line;
-  mf.RecordPolicies(f.Policies);
-  mf.RecordDiagnostics(f.Diagnostics);
-  return mf.GetState()->AddScriptedCommand(
-    this->Args[0], cmStateEnums::CommandType::Macro,
-    BT<cmState::Command>(std::move(f),
-                         mf.GetBacktrace().Push(this->GetStartingContext())),
-    mf);
+  auto helper = this->CreateHelper<cmMacroHelperCommand>(
+    this->Args, std::move(functions), mf);
+  return this->AddCommand(std::move(helper), cmStateEnums::CommandType::Macro,
+                          mf);
 }
 }
 
