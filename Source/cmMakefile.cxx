@@ -3217,6 +3217,11 @@ bool cmMakefile::ExpandArguments(
     // Otherwise, it may be a list of arguments.
     if (i.Delim == cmListFileArgument::Quoted) {
       outArgs.emplace_back(value, true);
+    } else if (value.find(';') == std::string::npos) {
+      // Without a separator, the value is one element, or none if empty.
+      if (!value.empty()) {
+        outArgs.emplace_back(std::move(value), false);
+      }
     } else {
       cmList stringArgs{ value };
       for (std::string const& stringArg : stringArgs) {
