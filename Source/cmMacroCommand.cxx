@@ -117,30 +117,30 @@ bool cmMacroHelperCommand::operator()(
 
     // for each argument of the current function
     for (cmListFileArgument const& k : func.Arguments()) {
-      cmListFileArgument arg;
-      arg.Value = k.Value;
-      if (k.Delim != cmListFileArgument::Bracket) {
-        // replace formal arguments
-        for (unsigned int j = 0; j < variables.size(); ++j) {
-          cmSystemTools::ReplaceString(arg.Value, variables[j],
-                                       expandedArgs[j]);
-        }
-        // replace argc
-        cmSystemTools::ReplaceString(arg.Value, "${ARGC}", argcDef);
+      // Every replaced pattern starts with "${".
+      if (k.Delim == cmListFileArgument::Bracket ||
+          k.Value.find("${") == std::string::npos) {
+        newLFFArgs.push_back(k);
+        continue;
+      }
+      cmListFileArgument arg = k;
+      // replace formal arguments
+      for (unsigned int j = 0; j < variables.size(); ++j) {
+        cmSystemTools::ReplaceString(arg.Value, variables[j], expandedArgs[j]);
+      }
+      // replace argc
+      cmSystemTools::ReplaceString(arg.Value, "${ARGC}", argcDef);
 
-        cmSystemTools::ReplaceString(arg.Value, "${ARGN}", expandedArgn);
-        cmSystemTools::ReplaceString(arg.Value, "${ARGV}", expandedArgv);
+      cmSystemTools::ReplaceString(arg.Value, "${ARGN}", expandedArgn);
+      cmSystemTools::ReplaceString(arg.Value, "${ARGV}", expandedArgv);
 
-        // if the current argument of the current function has ${ARGV in it
-        // then try replacing ARGV values
-        if (arg.Value.find("${ARGV") != std::string::npos) {
-          for (unsigned int t = 0; t < expandedArgs.size(); ++t) {
-            cmSystemTools::ReplaceString(arg.Value, argVs[t], expandedArgs[t]);
-          }
+      // if the current argument of the current function has ${ARGV in it
+      // then try replacing ARGV values
+      if (arg.Value.find("${ARGV") != std::string::npos) {
+        for (unsigned int t = 0; t < expandedArgs.size(); ++t) {
+          cmSystemTools::ReplaceString(arg.Value, argVs[t], expandedArgs[t]);
         }
       }
-      arg.Delim = k.Delim;
-      arg.Line = k.Line;
       newLFFArgs.push_back(std::move(arg));
     }
     cmListFileFunction newLFF{ func.OriginalName(), func.Line(),
