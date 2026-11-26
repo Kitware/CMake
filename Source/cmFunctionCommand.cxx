@@ -90,13 +90,11 @@ bool cmFunctionHelperCommand::operator()(
 
   // set the value of argc
   makefile.AddDefinition(ARGC, std::to_string(expandedArgs.size()));
-  makefile.MarkVariableAsUsed(ARGC);
 
   // set the values for ARGV0 ARGV1 ...
   for (auto t = 0u; t < expandedArgs.size(); ++t) {
     auto const value = cmStrCat(ARGV, t);
     makefile.AddDefinition(value, expandedArgs[t]);
-    makefile.MarkVariableAsUsed(value);
   }
 
   // define the formal arguments
@@ -112,20 +110,13 @@ bool cmFunctionHelperCommand::operator()(
   auto const functionArgncDef =
     std::to_string(expandedArgs.size() - (this->Args.size() - 1));
   makefile.AddDefinition(ARGV, argvDef);
-  makefile.MarkVariableAsUsed(ARGV);
   makefile.AddDefinition(ARGN, argnDef);
-  makefile.MarkVariableAsUsed(ARGN);
   makefile.AddDefinition(ARGNC, functionArgncDef);
-  makefile.MarkVariableAsUsed(ARGNC);
 
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION, this->Args.front());
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION);
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_FILE, this->FilePath);
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_FILE);
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_DIR, this->FileDir);
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_DIR);
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_LINE, this->LineString);
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_LINE);
 
   // Invoke all the functions that were collected in the block.
   // for each function

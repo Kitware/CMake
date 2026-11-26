@@ -101,8 +101,6 @@ public:
 class cmMakefile
 {
 public:
-  /* Mark a variable as used */
-  void MarkVariableAsUsed(std::string const& var);
   /* return true if a variable has been initialized */
   bool VariableInitialized(std::string const&) const;
 

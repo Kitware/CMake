@@ -139,19 +139,15 @@ public:
     if (cmValue c = this->Makefile->GetDefinition(kCMAKE_CURRENT_LIST_FILE)) {
       this->OldCurrent = *c;
       this->Makefile->AddDefinition(kCMAKE_PARENT_LIST_FILE, this->OldCurrent);
-      this->Makefile->MarkVariableAsUsed(kCMAKE_PARENT_LIST_FILE);
     }
     this->Makefile->AddDefinition(kCMAKE_CURRENT_LIST_FILE, newCurrent);
     this->Makefile->AddDefinition(kCMAKE_CURRENT_LIST_DIR,
                                   cmSystemTools::GetFilenamePath(newCurrent));
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_FILE);
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_DIR);
   }
   void PopListFileVars()
   {
     if (this->OldParent) {
       this->Makefile->AddDefinition(kCMAKE_PARENT_LIST_FILE, *this->OldParent);
-      this->Makefile->MarkVariableAsUsed(kCMAKE_PARENT_LIST_FILE);
     } else {
       this->Makefile->RemoveDefinition(kCMAKE_PARENT_LIST_FILE);
     }
@@ -159,8 +155,6 @@ public:
     this->Makefile->AddDefinition(
       kCMAKE_CURRENT_LIST_DIR,
       cmSystemTools::GetFilenamePath(this->OldCurrent));
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_FILE);
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_DIR);
   }
 };
 }
@@ -2040,11 +2034,6 @@ void cmMakefile::AddCacheDefinition(std::string const& name, cmValue value,
     case cmPolicies::NEW:
       break;
   }
-}
-
-void cmMakefile::MarkVariableAsUsed(std::string const& var)
-{
-  this->StateSnapshot.GetDefinition(var);
 }
 
 bool cmMakefile::VariableInitialized(std::string const& var) const
@@ -4310,11 +4299,9 @@ void cmMakefile::ClearMatches()
     std::string const& s = this->GetSafeDefinition(var);
     if (!s.empty()) {
       this->AddDefinition(var, "");
-      this->MarkVariableAsUsed(var);
     }
   }
   this->AddDefinition(nMatchesVariable, "0");
-  this->MarkVariableAsUsed(nMatchesVariable);
 }
 
 void cmMakefile::StoreMatches(cmsys::RegularExpression& re)
@@ -4325,13 +4312,11 @@ void cmMakefile::StoreMatches(cmsys::RegularExpression& re)
     if (!m.empty()) {
       std::string const& var = matchVariables[i];
       this->AddDefinition(var, m);
-      this->MarkVariableAsUsed(var);
       highest = static_cast<char>('0' + i);
     }
   }
   char nMatches[] = { highest, '\0' };
   this->AddDefinition(nMatchesVariable, nMatches);
-  this->MarkVariableAsUsed(nMatchesVariable);
 }
 
 cmStateSnapshot cmMakefile::GetStateSnapshot() const
