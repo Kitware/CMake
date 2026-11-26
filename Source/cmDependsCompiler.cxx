@@ -222,26 +222,26 @@ void cmDependsCompiler::WriteDependencies(
           makeDepends << ' ' << lineContinue << "  " << dep;
         }
       } else {
-        makeDepends << target << ": " << dep << std::endl;
+        makeDepends << target << ": " << dep << '\n';
       }
 
       phonyTargets.emplace(dep.data(), dep.length());
     }
-    makeDepends << std::endl << std::endl;
+    makeDepends << "\n\n";
   }
 
   // add phony targets
   for (auto const& target : phonyTargets) {
-    makeDepends << std::endl << target << ':' << std::endl;
+    makeDepends << '\n' << target << ":\n";
   }
 
   // internal dependencies file
   for (auto const& node : dependencies) {
-    internalDepends << node.first << std::endl;
+    internalDepends << node.first << '\n';
     for (auto const& dep : node.second) {
-      internalDepends << ' ' << dep << std::endl;
+      internalDepends << ' ' << dep << '\n';
     }
-    internalDepends << std::endl;
+    internalDepends << '\n';
   }
 }
 
