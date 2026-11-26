@@ -1,0 +1,16 @@
+file(STRINGS "${RunCMake_TEST_BINARY_DIR}/ninja.log" calls)
+
+list(FILTER calls INCLUDE REGEX " -t ")
+set(fresh "${calls}")
+list(FILTER fresh INCLUDE REGEX "/CMakeScratch/")
+set(proj "${calls}")
+list(FILTER proj INCLUDE REGEX "/proj -t recompact$")
+
+if(fresh)
+  list(JOIN fresh "\n  " fresh)
+  string(APPEND RunCMake_TEST_FAILED "Fresh try_compile trees ran ninja tools:\n  ${fresh}\n")
+endif()
+list(LENGTH proj n)
+if(NOT n EQUAL 1)
+  string(APPEND RunCMake_TEST_FAILED "Expected 1 'ninja -t recompact' in proj, got ${n}.\n")
+endif()

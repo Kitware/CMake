@@ -688,6 +688,15 @@ void cmGlobalNinjaGenerator::Generate()
 
 void cmGlobalNinjaGenerator::CleanMetaData()
 {
+  // A fresh try_compile tree has no ninja logs, so the tools do nothing.
+  std::string const& binDir =
+    this->GetCMakeInstance()->GetHomeOutputDirectory();
+  if (this->GetCMakeInstance()->GetIsInTryCompile() &&
+      !cmSystemTools::FileExists(cmStrCat(binDir, "/.ninja_log"_s)) &&
+      !cmSystemTools::FileExists(cmStrCat(binDir, "/.ninja_deps"_s))) {
+    return;
+  }
+
   constexpr size_t ninja_tool_arg_size = 8; // 2 `-_` flags and 4 separators
   auto run_ninja_tool = [this](std::vector<char const*> const& args) {
     std::vector<std::string> command;

@@ -147,3 +147,24 @@ endif()
 if(UNIX)
   run_cmake(CleanupNoFollowSymlink)
 endif()
+
+if(RunCMake_GENERATOR STREQUAL "Ninja" AND NOT WIN32)
+  # On Windows, each try_compile also runs 'ninja -t wincodepage'.
+  function(run_NinjaToolCalls)
+    execute_process(COMMAND ${RunCMake_MAKE_PROGRAM} --version
+      OUTPUT_VARIABLE ninja_version OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(ninja_version VERSION_LESS 1.10) # no 'recompact' tool
+      return()
+    endif()
+    # Log the ninja calls: "<cwd> | <args>".
+    set(ninja "${RunCMake_BINARY_DIR}/NinjaToolCalls-ninja.sh")
+    file(WRITE "${ninja}" "#!/bin/sh
+echo \"$(pwd) | $*\" >> \"${RunCMake_BINARY_DIR}/NinjaToolCalls-build/ninja.log\"
+exec \"${RunCMake_MAKE_PROGRAM}\" \"$@\"
+")
+    file(CHMOD "${ninja}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+    set(RunCMake_MAKE_PROGRAM "${ninja}")
+    run_cmake(NinjaToolCalls)
+  endfunction()
+  run_NinjaToolCalls()
+endif()
