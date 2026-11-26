@@ -54,7 +54,9 @@ public:
   cmPolicies::PolicyMap Policies;
   cmDiagnostics::DiagnosticMap Diagnostics;
   std::string FilePath;
+  std::string FileDir;
   long Line;
+  std::string LineString;
 };
 
 bool cmFunctionHelperCommand::operator()(
@@ -120,11 +122,9 @@ bool cmFunctionHelperCommand::operator()(
   makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION);
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_FILE, this->FilePath);
   makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_FILE);
-  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_DIR,
-                         cmSystemTools::GetFilenamePath(this->FilePath));
+  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_DIR, this->FileDir);
   makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_DIR);
-  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_LINE,
-                         std::to_string(this->Line));
+  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_LINE, this->LineString);
   makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_LINE);
 
   // Invoke all the functions that were collected in the block.
@@ -183,6 +183,8 @@ bool cmFunctionFunctionBlocker::Replay(
   // create a new command and add it to cmake
   auto helper = this->CreateHelper<cmFunctionHelperCommand>(
     this->Args, std::move(functions), mf);
+  helper->FileDir = cmSystemTools::GetFilenamePath(helper->FilePath);
+  helper->LineString = std::to_string(helper->Line);
   return this->AddCommand(std::move(helper),
                           cmStateEnums::CommandType::Function, mf);
 }
