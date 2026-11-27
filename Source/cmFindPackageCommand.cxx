@@ -1391,25 +1391,25 @@ bool cmFindPackageCommand::FindPackage(
   }
 
   // See if there is a Find<PackageName>.cmake module.
-  bool loadedPackage = false;
+  bool result = false;
   if (forceConfigMode) {
-    loadedPackage = this->FindPackageUsingConfigMode();
+    result = this->FindPackageUsingConfigMode();
   } else if (this->Makefile->IsOn("CMAKE_FIND_PACKAGE_PREFER_CONFIG")) {
     if (this->UseConfigFiles && this->FindPackageUsingConfigMode()) {
-      loadedPackage = true;
+      result = true;
     } else {
       if (this->FindPackageUsingModuleMode()) {
-        loadedPackage = true;
+        result = true;
       } else {
         // The package was not loaded. Report errors.
         if (this->HandlePackageMode(HandlePackageModeType::Module)) {
-          loadedPackage = true;
+          result = true;
         }
       }
     }
   } else {
     if (this->UseFindModules && this->FindPackageUsingModuleMode()) {
-      loadedPackage = true;
+      result = true;
     } else {
       // Handle CMAKE_FIND_PACKAGE_WARN_NO_MODULE (warn when CONFIG mode is
       // implicitly assumed)
@@ -1451,13 +1451,13 @@ bool cmFindPackageCommand::FindPackage(
       }
 
       if (this->FindPackageUsingConfigMode()) {
-        loadedPackage = true;
+        result = true;
       }
     }
   }
 
   this->AppendSuccessInformation();
-  return loadedPackage;
+  return result;
 }
 
 bool cmFindPackageCommand::FindPackageUsingConfigMode()
