@@ -287,4 +287,5 @@ private:
   };
 
   std::map<std::string, ByConfig> Configs;
+  mutable std::map<std::string, std::string> ObjectFileDirs;
 };
