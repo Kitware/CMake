@@ -3,12 +3,15 @@ project(FetchGitShallowHash LANGUAGES NONE)
 
 include(ExternalProject)
 
-# repoUrl and gitTag are expected to be set as cache variables
+option(disconnected "Disallow fetching during updates" OFF)
 
 ExternalProject_Add(fetcher
     GIT_REPOSITORY ${repoUrl}
     GIT_TAG ${gitTag}
     GIT_SHALLOW TRUE
+    UPDATE_DISCONNECTED ${disconnected}
+    GIT_PROGRESS ${progress}
+    GIT_CONFIG ${gitConfig}
     GIT_REMOTE_UPDATE_STRATEGY CHECKOUT
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
