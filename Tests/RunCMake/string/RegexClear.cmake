@@ -49,3 +49,17 @@ do_regex_success("making a successful match before add_subdirectory")
 add_subdirectory(subdir)
 
 check_for_success("ensuring the subdirectory did not interfere with the parent") # Ensure that the subdir didn't mess with this scope.
+
+# A failing match clears CMAKE_MATCH_0 to CMAKE_MATCH_9 even when the
+# user sets CMAKE_MATCH_COUNT above 9.
+set(CMAKE_MATCH_9 "9")
+set(CMAKE_MATCH_COUNT 1000000)
+string(REGEX MATCH "(0)(1)" output "12")
+foreach (n RANGE 9)
+  if (NOT "${CMAKE_MATCH_${n}}" STREQUAL "")
+    message(SEND_ERROR "CMAKE_MATCH_${n} is not cleared: ${CMAKE_MATCH_${n}}")
+  endif ()
+endforeach ()
+if (NOT "${CMAKE_MATCH_COUNT}" STREQUAL "0")
+  message(SEND_ERROR "CMAKE_MATCH_COUNT is not 0: ${CMAKE_MATCH_COUNT}")
+endif ()
