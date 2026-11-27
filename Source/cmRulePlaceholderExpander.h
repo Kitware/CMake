@@ -26,8 +26,8 @@ public:
   };
 
   cmRulePlaceholderExpander(
-    cmBuildStep buildStep, std::map<std::string, std::string> compilers,
-    std::map<std::string, std::string> variableMappings,
+    cmBuildStep buildStep, std::map<std::string, std::string> const& compilers,
+    std::map<std::string, std::string> const& variableMappings,
     std::string compilerSysroot, std::string linkerSysroot,
     UseShortPaths useShortPaths);
 
@@ -104,8 +104,9 @@ private:
   std::string TargetImpLib;
 
   cmBuildStep BuildStep = cmBuildStep::Compile;
-  std::map<std::string, std::string> Compilers;
-  std::map<std::string, std::string> VariableMappings;
+  // Owned by the local generator, which outlives every expander.
+  std::map<std::string, std::string> const& Compilers;
+  std::map<std::string, std::string> const& VariableMappings;
   std::string CompilerSysroot;
   std::string LinkerSysroot;
   std::function<std::string(cm::string_view)> ConvertToOutputForExisting;
