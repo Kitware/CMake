@@ -311,4 +311,7 @@ private:
 
   std::map<cmGeneratorTarget const*, std::set<cmSourceFile const*>>
     CommandsVisited;
+
+  mutable std::map<cmGeneratorTarget const*, std::string>
+    RelativeTargetDirectories;
 };
