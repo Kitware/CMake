@@ -25,6 +25,7 @@ set(CMakeLib_TESTS
   testRST.cxx
   testRange.cxx
   testOptional.cxx
+  testOutputConverter.cxx
   testPathResolver.cxx
   testScriptGenerator.cxx
   testSpdxSerializer.cxx
