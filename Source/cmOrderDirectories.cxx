@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cassert>
-#include <functional>
 #include <memory>
 #include <sstream>
 #include <vector>
@@ -554,12 +553,5 @@ bool cmOrderDirectories::IsSameDirectory(std::string const& l,
 
 std::string const& cmOrderDirectories::GetRealPath(std::string const& dir)
 {
-  auto i = this->RealPaths.lower_bound(dir);
-  if (i == this->RealPaths.end() ||
-      this->RealPaths.key_comp()(dir, i->first)) {
-    using value_type = std::map<std::string, std::string>::value_type;
-    i = this->RealPaths.insert(
-      i, value_type(dir, cmSystemTools::GetRealPath(dir)));
-  }
-  return i->second;
+  return this->GlobalGenerator->GetRealPath(dir);
 }
