@@ -62,7 +62,7 @@ static cmJSONHelper<E> EnumHelper(std::vector<std::string> const toString,
                           cmJSONState* state) -> bool {
     for (size_t i = 0; i < toString.size(); ++i) {
       if (value->asString() == toString[i]) {
-        out = (E)i;
+        out = static_cast<E>(i);
         return true;
       }
     }

@@ -95,7 +95,7 @@ std::function<bool(std::string const&, E&)> EnumParser(
   return [toString](std::string const& value, E& out) -> bool {
     for (size_t i = 0; i < toString.size(); ++i) {
       if (value == toString[i]) {
-        out = (E)i;
+        out = static_cast<E>(i);
         return true;
       }
     }

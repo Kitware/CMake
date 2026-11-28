@@ -493,7 +493,7 @@ void cmInstrumentation::GetDynamicSystemInformation(double& memory,
     info.RunMemoryCheck();
     this->RanSystemChecks = true;
   }
-  memory = (double)info.GetHostMemoryUsed();
+  memory = static_cast<double>(info.GetHostMemoryUsed());
   load = info.GetLoadAverage();
 }
 
@@ -524,7 +524,7 @@ void cmInstrumentation::InsertStaticSystemInformation(Json::Value& root)
   infoRoot["processorAPICID"] = info.GetProcessorAPICID();
   infoRoot["processorCacheSize"] = info.GetProcessorCacheSize();
   infoRoot["processorClockFrequency"] =
-    (double)info.GetProcessorClockFrequency();
+    static_cast<double>(info.GetProcessorClockFrequency());
   infoRoot["processorName"] = info.GetExtendedProcessorName();
   infoRoot["totalPhysicalMemory"] =
     static_cast<Json::Value::UInt64>(info.GetTotalPhysicalMemory());
