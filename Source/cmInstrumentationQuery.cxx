@@ -31,16 +31,16 @@ std::vector<std::string> const cmInstrumentationQuery::HookString{
 };
 
 namespace ErrorMessages {
-using ErrorGenerator =
-  std::function<void(Json::Value const*, cmJSONState* state)>;
-ErrorGenerator ErrorGeneratorBuilder(std::string const& errorMessage)
+JsonErrors::ErrorGenerator ErrorGeneratorBuilder(
+  std::string const& errorMessage)
 {
   return [errorMessage](Json::Value const* value, cmJSONState* state) -> void {
     state->AddErrorAtValue(errorMessage, value);
   };
 };
 
-static ErrorGenerator InvalidArray = ErrorGeneratorBuilder("Invalid Array");
+static JsonErrors::ErrorGenerator InvalidArray =
+  ErrorGeneratorBuilder("Invalid Array");
 JsonErrors::ErrorGenerator InvalidRootQueryObject(
   JsonErrors::ObjectError errorType, Json::Value::Members const& extraFields)
 {
@@ -55,8 +55,8 @@ using JSONHelperBuilder = cmJSONHelperBuilder;
 using Version = cmInstrumentationQuery::Version;
 
 template <typename E>
-static std::function<bool(E&, Json::Value const*, cmJSONState*)> EnumHelper(
-  std::vector<std::string> const toString, std::string const& type)
+static cmJSONHelper<E> EnumHelper(std::vector<std::string> const toString,
+                                  std::string const& type)
 {
   return [toString, type](E& out, Json::Value const* value,
                           cmJSONState* state) -> bool {
