@@ -40,6 +40,14 @@ if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
     -DTestUseEnableLanguage=ON)
   run_DarwinInstallNameTool(DarwinInstallNameToolNoLanguages
     -DTestNoLanguages=ON -DTestPlatformFallback=ON)
+  run_DarwinInstallNameTool(DarwinInstallNameToolMultipleLanguages
+    -DTestEnableMultipleLanguages=ON -DTestPlatformFallback=ON)
+  run_DarwinInstallNameTool(DarwinInstallNameToolVersioned
+    -DTestUseEnableLanguage=ON -DTestVersionedTool=-99)
+  run_DarwinInstallNameTool(DarwinInstallNameToolToolchainSuffix
+    -DTestVersionedTool=-98 -DTestToolchainSuffix=-98 -DTestUnversionedTool=ON)
+  run_DarwinInstallNameTool(DarwinInstallNameToolPrecedence
+    -DTestVersionedTool=-99 -DTestUnversionedTool=ON)
 endif()
 
 function(run_IncludeDirectories)
