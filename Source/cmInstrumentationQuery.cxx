@@ -151,7 +151,7 @@ bool cmInstrumentationQuery::ReadJSON(std::string const& filename,
     errorMessage = this->ParseState.GetErrorMessage(true);
     return false;
   }
-  if (!ValidDataVersion(this->QueryRoot.DataVersion)) {
+  if (!this->ValidDataVersion(this->QueryRoot.DataVersion)) {
     // Ignore invalid data versions
     return true;
   }

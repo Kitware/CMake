@@ -242,7 +242,7 @@ void cmInstrumentation::WriteJSONQuery(
   }
   root["callbacks"] = Json::arrayValue;
   for (std::vector<std::string> const& callback : callbacks) {
-    root["callbacks"].append(cmInstrumentation::GetCommandStr(callback));
+    root["callbacks"].append(this->GetCommandStr(callback));
   }
   this->WriteInstrumentationJson(
     dataVersion, root, "query/generated",
@@ -383,7 +383,7 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
   this->LockIndexing();
 
   // Touch index file immediately to claim snippets
-  std::string suffixTime = ComputeSuffixTime();
+  std::string suffixTime = this->ComputeSuffixTime();
   std::string const& indexName = cmStrCat("index-"_s, suffixTime, ".json"_s);
   std::string indexPath = cmStrCat(this->DataDir, "/index/"_s, indexName);
   cmSystemTools::Touch(indexPath, true);
@@ -635,9 +635,9 @@ std::string cmInstrumentation::InstrumentTest(
   }
   // Store command info
   Json::Value root(this->PreTestStats);
-  std::string commandStr = cmStrCat(command, ' ', GetCommandStr(args));
+  std::string commandStr = cmStrCat(command, ' ', this->GetCommandStr(args));
   root["command"] = commandStr;
-  root["role"] = SnippetTypeToString(SnippetType::Test);
+  root["role"] = this->SnippetTypeToString(SnippetType::Test);
   if (!this->CTestID.empty()) {
     root["ctestID"] = this->CTestID;
   }
@@ -666,7 +666,7 @@ std::string cmInstrumentation::InstrumentTest(
   std::chrono::system_clock::time_point endTime =
     systemStart + std::chrono::milliseconds(root["duration"].asUInt64());
   std::string fileName = cmStrCat(
-    SnippetTypeToString(SnippetType::Test), '-',
+    this->SnippetTypeToString(SnippetType::Test), '-',
     this->ComputeSuffixHash(cmStrCat(commandStr, info.GetProcessId(), index)),
     '-', this->ComputeSuffixTime(endTime), ".json"_s);
   this->WriteInstrumentationJson(latestDataVersion, root, "data", fileName);
@@ -707,12 +707,12 @@ int cmInstrumentation::InstrumentCommand(
 
   // Store command info
   Json::Value root(Json::objectValue);
-  std::string commandStr = GetCommandStr(command);
+  std::string commandStr = this->GetCommandStr(command);
 
   if (!commandStr.empty()) {
     root["command"] = commandStr;
   }
-  root["role"] = SnippetTypeToString(commandType);
+  root["role"] = this->SnippetTypeToString(commandType);
   root["workingDir"] = cmSystemTools::GetLogicalWorkingDirectory();
 
   if (data.has_value()) {
@@ -915,7 +915,7 @@ int cmInstrumentation::InstrumentCommand(
 
   // Write JSON
   std::string const& fileName =
-    cmStrCat(SnippetTypeToString(commandType), '-', commandHash, '-',
+    cmStrCat(this->SnippetTypeToString(commandType), '-', commandHash, '-',
              suffixTime, ".json"_s);
 
   // Don't write configure snippet until generate time
@@ -1425,7 +1425,7 @@ Json::Value cmInstrumentation::BuildTraceEvent(std::vector<uint64_t>& workers,
   // from the snippet.
   std::string nameSuffix;
   cm::optional<SnippetType> const snippetType =
-    SnippetTypeFromString(snippetData["role"].asString());
+    this->SnippetTypeFromString(snippetData["role"].asString());
   bool isEnvelope = false;
   if (snippetType) {
     switch (*snippetType) {
@@ -1479,9 +1479,10 @@ Json::Value cmInstrumentation::BuildTraceEvent(std::vector<uint64_t>& workers,
   if (isEnvelope) {
     snippetTraceEvent["tid"] = 0;
   } else {
-    snippetTraceEvent["tid"] = static_cast<Json::Value::UInt64>(
-      AssignTargetToTraceThread(workers, snippetData["timeStart"].asUInt64(),
-                                snippetData["duration"].asUInt64()));
+    snippetTraceEvent["tid"] =
+      static_cast<Json::Value::UInt64>(this->AssignTargetToTraceThread(
+        workers, snippetData["timeStart"].asUInt64(),
+        snippetData["duration"].asUInt64()));
   }
 
   return snippetTraceEvent;
