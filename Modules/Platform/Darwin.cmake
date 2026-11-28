@@ -49,7 +49,6 @@ foreach(lang C CXX OBJC OBJCXX)
 endforeach()
 unset(_CMP0210)
 
-set(CMAKE_PLATFORM_HAS_INSTALLNAME 1)
 set(CMAKE_FIND_LIBRARY_SUFFIXES ".tbd" ".dylib" ".so" ".a")
 
 # hack: if a new cmake (which uses CMAKE_INSTALL_NAME_TOOL) runs on an old build tree
