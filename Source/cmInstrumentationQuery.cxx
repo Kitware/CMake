@@ -39,7 +39,7 @@ JsonErrors::ErrorGenerator ErrorGeneratorBuilder(
   };
 };
 
-static JsonErrors::ErrorGenerator InvalidArray =
+static JsonErrors::ErrorGenerator const InvalidArray =
   ErrorGeneratorBuilder("Invalid Array");
 JsonErrors::ErrorGenerator InvalidRootQueryObject(
   JsonErrors::ObjectError errorType, Json::Value::Members const& extraFields)

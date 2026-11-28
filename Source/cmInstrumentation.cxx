@@ -50,7 +50,7 @@
 using LoadQueriesAfter = cmInstrumentation::LoadQueriesAfter;
 
 namespace {
-cmInstrumentationQuery::Version latestDataVersion =
+cmInstrumentationQuery::Version const latestDataVersion =
   cmInstrumentationQuery::LatestDataVersion();
 
 using SnippetType = cmInstrumentation::SnippetType;
