@@ -10,7 +10,6 @@
 
 class cmInstrumentationQuery
 {
-
 public:
   enum Option
   {

@@ -37,7 +37,7 @@ JsonErrors::ErrorGenerator ErrorGeneratorBuilder(
   return [errorMessage](Json::Value const* value, cmJSONState* state) -> void {
     state->AddErrorAtValue(errorMessage, value);
   };
-};
+}
 
 static JsonErrors::ErrorGenerator const InvalidArray =
   ErrorGeneratorBuilder("Invalid Array");
@@ -49,7 +49,7 @@ JsonErrors::ErrorGenerator InvalidRootQueryObject(
       return "root object";
     })(errorType, extraFields);
 }
-};
+}
 
 using JSONHelperBuilder = cmJSONHelperBuilder;
 using Version = cmInstrumentationQuery::Version;

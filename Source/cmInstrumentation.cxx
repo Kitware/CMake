@@ -1118,7 +1118,7 @@ int cmInstrumentation::CollectTimingAfterBuild(int ppid)
   std::function<int()> waitForBuild = [ppid]() -> int {
     while (0 == uv_kill(ppid, 0)) {
       cmSystemTools::Delay(100);
-    };
+    }
     // FIXME(#27331): Investigate a cross-platform solution to obtain the exit
     // code given the `ppid` above.
     return 0;
