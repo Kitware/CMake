@@ -121,15 +121,15 @@ using QueryRoot = cmInstrumentationQuery::QueryJSONRoot;
 static auto const QueryRootHelper =
   JSONHelperBuilder::Object<QueryRoot>(ErrorMessages::InvalidRootQueryObject,
                                        false)
-    .Bind("version"_s, &QueryRoot::version, VersionHelper, true)
-    .Bind("options"_s, &QueryRoot::options, OptionListHelper, false)
-    .Bind("hooks"_s, &QueryRoot::hooks, HookListHelper, false)
-    .Bind("callbacks"_s, &QueryRoot::callbacks, CallbackListHelper, false);
+    .Bind("version"_s, &QueryRoot::DataVersion, VersionHelper, true)
+    .Bind("options"_s, &QueryRoot::Options, OptionListHelper, false)
+    .Bind("hooks"_s, &QueryRoot::Hooks, HookListHelper, false)
+    .Bind("callbacks"_s, &QueryRoot::Callbacks, CallbackListHelper, false);
 
 static auto const QueryRootVersionOnlyHelper =
   JSONHelperBuilder::Object<QueryRoot>(ErrorMessages::InvalidRootQueryObject,
                                        true)
-    .Bind("version"_s, &QueryRoot::version, VersionHelper, true);
+    .Bind("version"_s, &QueryRoot::DataVersion, VersionHelper, true);
 
 bool cmInstrumentationQuery::ReadJSON(std::string const& filename,
                                       std::string& errorMessage,
@@ -138,29 +138,29 @@ bool cmInstrumentationQuery::ReadJSON(std::string const& filename,
                                       std::vector<Callback>& callbacks)
 {
   Json::Value root;
-  this->parseState = cmJSONState(filename, &root);
-  if (!this->parseState.errors.empty()) {
-    errorMessage = this->parseState.GetErrorMessage(true);
+  this->ParseState = cmJSONState(filename, &root);
+  if (!this->ParseState.errors.empty()) {
+    errorMessage = this->ParseState.GetErrorMessage(true);
     return false;
   }
-  if (!QueryRootVersionOnlyHelper(this->queryRoot, &root, &this->parseState)) {
-    errorMessage = this->parseState.GetErrorMessage(true);
+  if (!QueryRootVersionOnlyHelper(this->QueryRoot, &root, &this->ParseState)) {
+    errorMessage = this->ParseState.GetErrorMessage(true);
     return false;
   }
-  if (!ValidDataVersion(this->queryRoot.version)) {
+  if (!ValidDataVersion(this->QueryRoot.DataVersion)) {
     // Ignore invalid data versions
     return true;
   }
-  if (!QueryRootHelper(this->queryRoot, &root, &this->parseState)) {
-    errorMessage = this->parseState.GetErrorMessage(true);
+  if (!QueryRootHelper(this->QueryRoot, &root, &this->ParseState)) {
+    errorMessage = this->ParseState.GetErrorMessage(true);
     return false;
   }
-  std::move(this->queryRoot.options.begin(), this->queryRoot.options.end(),
+  std::move(this->QueryRoot.Options.begin(), this->QueryRoot.Options.end(),
             std::inserter(options, options.end()));
-  std::move(this->queryRoot.hooks.begin(), this->queryRoot.hooks.end(),
+  std::move(this->QueryRoot.Hooks.begin(), this->QueryRoot.Hooks.end(),
             std::inserter(hooks, hooks.end()));
-  for (auto const& callback : this->queryRoot.callbacks) {
-    callbacks.push_back({ callback, this->queryRoot.version });
+  for (auto const& callback : this->QueryRoot.Callbacks) {
+    callbacks.push_back({ callback, this->QueryRoot.DataVersion });
   }
   return true;
 }

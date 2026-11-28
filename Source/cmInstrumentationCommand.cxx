@@ -31,7 +31,7 @@ namespace {
 
 using Version = cmInstrumentationQuery::Version;
 
-bool validateVersion(std::string const& key, std::string const& versionString,
+bool ValidateVersion(std::string const& key, std::string const& versionString,
                      int& version, cmExecutionStatus& status)
 {
   if (!std::all_of(versionString.begin(), versionString.end(),
@@ -49,7 +49,7 @@ bool validateVersion(std::string const& key, std::string const& versionString,
   return true;
 }
 
-bool validateDataVersion(std::string const& versionString, Version& version,
+bool ValidateDataVersion(std::string const& versionString, Version& version,
                          cmExecutionStatus& status)
 {
   char const* vStart = versionString.c_str();
@@ -152,9 +152,9 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   }
   int apiVersion;
   Version dataVersion;
-  if (!validateVersion("API_VERSION", arguments.ApiVersion, apiVersion,
+  if (!ValidateVersion("API_VERSION", arguments.ApiVersion, apiVersion,
                        status) ||
-      !validateDataVersion(arguments.DataVersion, dataVersion, status)) {
+      !ValidateDataVersion(arguments.DataVersion, dataVersion, status)) {
     return false;
   }
 
