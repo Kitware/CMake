@@ -61,7 +61,7 @@ public:
   };
 
   cmInstrumentationQuery() = default;
-  bool ReadJSON(std::string const& file, std::string& errorMessage,
+  bool ReadJSON(std::string const& filename, std::string& errorMessage,
                 std::set<Option>& options, std::set<Hook>& hooks,
                 std::vector<Callback>& callbacks);
   QueryJSONRoot QueryRoot;

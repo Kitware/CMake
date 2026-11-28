@@ -99,9 +99,8 @@ public:
   int InstrumentCommand(
     SnippetType commandType, std::vector<std::string> const& command,
     std::function<CommandResult()> const& callback,
-    cm::optional<std::map<std::string, std::string>> options = cm::nullopt,
-    cm::optional<std::map<std::string, std::string>> arrayOptions =
-      cm::nullopt,
+    cm::optional<std::map<std::string, std::string>> data = cm::nullopt,
+    cm::optional<std::map<std::string, std::string>> arrayData = cm::nullopt,
     LoadQueriesAfter reloadQueriesAfterCommand = LoadQueriesAfter::No);
   std::string InstrumentTest(
     std::string const& name, int index, std::string const& command,
@@ -119,7 +118,7 @@ public:
   void WriteJSONQuery(cmInstrumentationQuery::Version dataVersion,
                       std::set<cmInstrumentationQuery::Option> const& options,
                       std::set<cmInstrumentationQuery::Hook> const& hooks,
-                      std::vector<std::vector<std::string>> const& callback);
+                      std::vector<std::vector<std::string>> const& callbacks);
   void AddCustomContent(std::string const& name, Json::Value const& contents);
   void WriteCMakeContent(std::unique_ptr<cmGlobalGenerator> const& gg);
   Json::Value DumpTargets(std::unique_ptr<cmGlobalGenerator> const& gg);
@@ -138,7 +137,7 @@ public:
     Latest,
     Oldest
   };
-  std::string GetFileByTimestamp(LatestOrOldest latestOrOldest,
+  std::string GetFileByTimestamp(LatestOrOldest order,
                                  std::string const& dataSubdir,
                                  std::string const& exclude = "");
 
@@ -155,14 +154,13 @@ private:
     Yes,
   };
   void WriteInstrumentationJson(cmInstrumentationQuery::Version version,
-                                Json::Value& index,
-                                std::string const& directory,
+                                Json::Value& root, std::string const& subdir,
                                 std::string const& fileName,
                                 Atomic atomic = Atomic::No);
-  void InsertStaticSystemInformation(Json::Value& index);
+  void InsertStaticSystemInformation(Json::Value& root);
   void GetDynamicSystemInformation(double& memory, double& load);
-  void InsertDynamicSystemInformation(Json::Value& index,
-                                      std::string const& instant);
+  void InsertDynamicSystemInformation(Json::Value& root,
+                                      std::string const& prefix);
   void InsertTimingData(Json::Value& root,
                         std::chrono::steady_clock::time_point steadyStart,
                         std::chrono::system_clock::time_point systemStart);
