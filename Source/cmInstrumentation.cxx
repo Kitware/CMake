@@ -203,7 +203,7 @@ bool cmInstrumentation::ReadJSONQueries(std::string const& directory)
 
 void cmInstrumentation::ReadJSONQuery(std::string const& file)
 {
-  auto query = cmInstrumentationQuery();
+  cmInstrumentationQuery query;
   query.ReadJSON(file, this->ErrorMsg, this->Options, this->Hooks,
                  this->Callbacks);
   if (this->HasOption(cmInstrumentationQuery::Option::CDashVerbose)) {
@@ -233,15 +233,15 @@ void cmInstrumentation::WriteJSONQuery(
 {
   Json::Value root;
   root["options"] = Json::arrayValue;
-  for (auto const& option : options) {
+  for (cmInstrumentationQuery::Option option : options) {
     root["options"].append(cmInstrumentationQuery::OptionString[option]);
   }
   root["hooks"] = Json::arrayValue;
-  for (auto const& hook : hooks) {
+  for (cmInstrumentationQuery::Hook hook : hooks) {
     root["hooks"].append(cmInstrumentationQuery::HookString[hook]);
   }
   root["callbacks"] = Json::arrayValue;
-  for (auto const& callback : callbacks) {
+  for (std::vector<std::string> const& callback : callbacks) {
     root["callbacks"].append(cmInstrumentation::GetCommandStr(callback));
   }
   this->WriteInstrumentationJson(
@@ -282,9 +282,9 @@ Json::Value cmInstrumentation::DumpTargets(
   for (cmGeneratorTarget* gt : targetList) {
     if (this->IsInstrumentableTargetType(gt->GetType())) {
       Json::Value target = Json::objectValue;
-      auto labels = gt->GetSafeProperty("LABELS");
+      std::string labels = gt->GetSafeProperty("LABELS");
       target["labels"] = Json::arrayValue;
-      for (auto const& item : cmList(labels)) {
+      for (std::string const& item : cmList(labels)) {
         target["labels"].append(item);
       }
       target["type"] = cmState::GetTargetTypeName(gt->GetType()).c_str();
@@ -418,7 +418,7 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
     this->InsertStaticSystemInformation(index);
   }
 
-  for (auto const& file : files) {
+  for (Snippet const& file : files) {
     if (lastIndexName.empty()) {
       index["snippets"].append(file.first);
     } else {
@@ -442,7 +442,7 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
                                  indexName);
 
   // Execute callbacks
-  for (auto const& cb : this->Callbacks) {
+  for (Callback const& cb : this->Callbacks) {
     cmSystemTools::RunSingleCommand(
       cmStrCat(cb.Command, " \""_s, indexPath, '"'), nullptr, nullptr, nullptr,
       nullptr, cmSystemTools::OUTPUT_PASSTHROUGH);
@@ -454,7 +454,7 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
   }
 
   // Delete files
-  for (auto const& f : index["snippets"]) {
+  for (Json::Value const& f : index["snippets"]) {
     cmSystemTools::RemoveFile(cmStrCat(this->DataDir, '/', f.asString()));
   }
   cmSystemTools::RemoveFile(indexPath);
@@ -878,7 +878,7 @@ int cmInstrumentation::InstrumentCommand(
   // Output Sizes
   if (root.isMember("outputs")) {
     root["outputSizes"] = Json::arrayValue;
-    for (auto const& output : root["outputs"]) {
+    for (Json::Value const& output : root["outputs"]) {
       root["outputSizes"].append(
         static_cast<Json::Value::UInt64>(cmSystemTools::FileLength(
           cmStrCat(this->BinaryDir, '/', output.asCString()))));
@@ -1039,15 +1039,16 @@ int cmInstrumentation::SpawnBuildDaemon()
   this->CollectTimingData(cmInstrumentationQuery::Hook::PreBuild);
 
   // postBuild Hook
-  auto ppid = uv_os_getppid();
+  uv_pid_t ppid = uv_os_getppid();
   if (ppid) {
     std::vector<std::string> args;
     args.push_back(cmSystemTools::GetCTestCommand());
     args.push_back("--wait-and-collect-instrumentation");
     args.push_back(this->BinaryDir);
     args.push_back(std::to_string(ppid));
-    auto builder = cmUVProcessChainBuilder().SetDetached().AddCommand(args);
-    auto chain = builder.Start();
+    cmUVProcessChainBuilder builder =
+      cmUVProcessChainBuilder().SetDetached().AddCommand(args);
+    cmUVProcessChain chain = builder.Start();
     uv_run(&chain.GetLoop(), UV_RUN_DEFAULT);
   }
   return 0;
@@ -1191,7 +1192,7 @@ void cmInstrumentation::PrepareDataForCDash(std::string const& dataDir,
 
   std::string dstDir;
   Json::Value snippets = root["snippets"];
-  for (auto const& snippet : snippets) {
+  for (Json::Value const& snippet : snippets) {
     // Parse the role of this snippet.
     std::string snippetStr = snippet.asString();
     std::string snippetPath = cmStrCat(dataDir, '/', snippetStr);
@@ -1340,7 +1341,7 @@ void cmInstrumentation::WriteTraceFile(Json::Value const& index,
   static cmsys::RegularExpression const snippetTimeRegex(
     "[A-Za-z]+-[A-Za-z0-9]+-([0-9T\\-]+)\\.json");
 
-  for (auto const& f : index["snippets"]) {
+  for (Json::Value const& f : index["snippets"]) {
     std::string file = f.asString();
     std::string timestamp;
     cmsys::RegularExpressionMatch match;

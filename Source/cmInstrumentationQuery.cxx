@@ -72,19 +72,23 @@ static std::function<bool(E&, Json::Value const*, cmJSONState*)> EnumHelper(
     return false;
   };
 }
-static auto const OptionHelper = EnumHelper<cmInstrumentationQuery::Option>(
-  cmInstrumentationQuery::OptionString, "option");
-static auto const OptionListHelper =
-  JSONHelperBuilder::Vector<cmInstrumentationQuery::Option>(
+static cmJSONHelper<cmInstrumentationQuery::Option> const OptionHelper =
+  EnumHelper<cmInstrumentationQuery::Option>(
+    cmInstrumentationQuery::OptionString, "option");
+static cmJSONHelper<std::vector<cmInstrumentationQuery::Option>> const
+  OptionListHelper = JSONHelperBuilder::Vector<cmInstrumentationQuery::Option>(
     ErrorMessages::InvalidArray, OptionHelper);
-static auto const HookHelper = EnumHelper<cmInstrumentationQuery::Hook>(
-  cmInstrumentationQuery::HookString, "hook");
-static auto const HookListHelper =
-  JSONHelperBuilder::Vector<cmInstrumentationQuery::Hook>(
+static cmJSONHelper<cmInstrumentationQuery::Hook> const HookHelper =
+  EnumHelper<cmInstrumentationQuery::Hook>(cmInstrumentationQuery::HookString,
+                                           "hook");
+static cmJSONHelper<std::vector<cmInstrumentationQuery::Hook>> const
+  HookListHelper = JSONHelperBuilder::Vector<cmInstrumentationQuery::Hook>(
     ErrorMessages::InvalidArray, HookHelper);
-static auto const CallbackHelper = JSONHelperBuilder::String();
-static auto const CallbackListHelper = JSONHelperBuilder::Vector<std::string>(
-  ErrorMessages::InvalidArray, CallbackHelper);
+static cmJSONHelper<std::string> const CallbackHelper =
+  JSONHelperBuilder::String();
+static cmJSONHelper<std::vector<std::string>> const CallbackListHelper =
+  JSONHelperBuilder::Vector<std::string>(ErrorMessages::InvalidArray,
+                                         CallbackHelper);
 
 JsonErrors::ErrorGenerator InvalidVersionObject(
   JsonErrors::ObjectError errorType, Json::Value::Members const& extraFields)
@@ -95,7 +99,7 @@ JsonErrors::ErrorGenerator InvalidVersionObject(
     })(errorType, extraFields);
 }
 
-static auto const VersionObjectHelper =
+static JSONHelperBuilder::Object<Version> const VersionObjectHelper =
   JSONHelperBuilder::Object<Version>(InvalidVersionObject, false)
     .Bind("major"_s, &Version::Major, JSONHelperBuilder::Int(), true)
     .Bind("minor"_s, &Version::Minor, JSONHelperBuilder::Int(), false);
@@ -118,7 +122,7 @@ bool VersionHelper(Version& out, Json::Value const* value, cmJSONState* state)
 
 using QueryRoot = cmInstrumentationQuery::QueryJSONRoot;
 
-static auto const QueryRootHelper =
+static JSONHelperBuilder::Object<QueryRoot> const QueryRootHelper =
   JSONHelperBuilder::Object<QueryRoot>(ErrorMessages::InvalidRootQueryObject,
                                        false)
     .Bind("version"_s, &QueryRoot::DataVersion, VersionHelper, true)
@@ -126,7 +130,7 @@ static auto const QueryRootHelper =
     .Bind("hooks"_s, &QueryRoot::Hooks, HookListHelper, false)
     .Bind("callbacks"_s, &QueryRoot::Callbacks, CallbackListHelper, false);
 
-static auto const QueryRootVersionOnlyHelper =
+static JSONHelperBuilder::Object<QueryRoot> const QueryRootVersionOnlyHelper =
   JSONHelperBuilder::Object<QueryRoot>(ErrorMessages::InvalidRootQueryObject,
                                        true)
     .Bind("version"_s, &QueryRoot::DataVersion, VersionHelper, true);
@@ -159,7 +163,7 @@ bool cmInstrumentationQuery::ReadJSON(std::string const& filename,
             std::inserter(options, options.end()));
   std::move(this->QueryRoot.Hooks.begin(), this->QueryRoot.Hooks.end(),
             std::inserter(hooks, hooks.end()));
-  for (auto const& callback : this->QueryRoot.Callbacks) {
+  for (std::string const& callback : this->QueryRoot.Callbacks) {
     callbacks.push_back({ callback, this->QueryRoot.DataVersion });
   }
   return true;
@@ -167,7 +171,7 @@ bool cmInstrumentationQuery::ReadJSON(std::string const& filename,
 
 bool cmInstrumentationQuery::ValidDataVersion(Version version)
 {
-  auto const latest = LatestDataVersion();
+  Version const latest = LatestDataVersion();
   return version.Major == latest.Major && version.Minor <= latest.Minor;
 }
 

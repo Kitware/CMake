@@ -130,7 +130,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
       CustomContent;
   };
 
-  static auto const parser =
+  static cmArgumentParser<Arguments> const parser =
     cmArgumentParser<Arguments>{}
       .Bind("API_VERSION"_s, &Arguments::ApiVersion)
       .Bind("DATA_VERSION"_s, &Arguments::DataVersion)
@@ -159,9 +159,10 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   }
 
   std::set<cmInstrumentationQuery::Option> options;
-  auto optionParser = EnumParser<cmInstrumentationQuery::Option>(
-    cmInstrumentationQuery::OptionString);
-  for (auto const& arg : arguments.Options) {
+  std::function<bool(std::string const&, cmInstrumentationQuery::Option&)>
+    optionParser = EnumParser<cmInstrumentationQuery::Option>(
+      cmInstrumentationQuery::OptionString);
+  for (std::string const& arg : arguments.Options) {
     cmInstrumentationQuery::Option option;
     if (!optionParser(arg, option)) {
       status.SetError(
@@ -172,9 +173,10 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   }
 
   std::set<cmInstrumentationQuery::Hook> hooks;
-  auto hookParser = EnumParser<cmInstrumentationQuery::Hook>(
-    cmInstrumentationQuery::HookString);
-  for (auto const& arg : arguments.Hooks) {
+  std::function<bool(std::string const&, cmInstrumentationQuery::Hook&)>
+    hookParser = EnumParser<cmInstrumentationQuery::Hook>(
+      cmInstrumentationQuery::HookString);
+  for (std::string const& arg : arguments.Hooks) {
     cmInstrumentationQuery::Hook hook;
     if (!hookParser(arg, hook)) {
       status.SetError(
@@ -187,7 +189,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   // Generate custom content
   cmInstrumentation* instrumentation =
     status.GetMakefile().GetCMakeInstance()->GetInstrumentation();
-  for (auto const& content : arguments.CustomContent) {
+  for (std::vector<std::string> const& content : arguments.CustomContent) {
     if (content.size() != 3) {
       status.SetError("CUSTOM_CONTENT expected 3 arguments");
       return false;
@@ -201,7 +203,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
       value = !cmValue(contentString).IsOff();
     } else if (type == "LIST") {
       value = Json::arrayValue;
-      for (auto const& item : cmList(contentString)) {
+      for (std::string const& item : cmList(contentString)) {
         value.append(item);
       }
     } else if (type == "JSON") {
