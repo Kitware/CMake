@@ -14,6 +14,18 @@ string(REGEX MATCH "^([0-9]+)" __version_x
 string(REGEX MATCH "^([0-9]+\\.[0-9]+)" __version_x_y
     "${CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER_VERSION}")
 
+# Use the LLVM tools that the compiler reports, in case CMAKE_<LANG>_COMPILER is
+# a wrapper outside the compiler installation (e.g. from Spack or ccache)
+foreach(__intel_llvm_tool IN ITEMS ar ranlib)
+  execute_process(
+    COMMAND "${CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER}" -print-prog-name=llvm-${__intel_llvm_tool}
+    OUTPUT_VARIABLE __intel_llvm_path OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(IS_ABSOLUTE "${__intel_llvm_path}")
+    string(TOUPPER "${__intel_llvm_tool}" __intel_llvm_tool)
+    set(CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER_${__intel_llvm_tool} "${__intel_llvm_path}" CACHE FILEPATH "")
+  endif()
+endforeach()
+
 # Try to find tools in the IntelLLVM Clang tools directory
 get_filename_component(__intel_llvm_hint_1 "${CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER}" DIRECTORY)
 get_filename_component(__intel_llvm_hint_1 "${__intel_llvm_hint_1}/../bin-llvm" REALPATH)
