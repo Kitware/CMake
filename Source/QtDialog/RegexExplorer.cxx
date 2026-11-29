@@ -2,6 +2,11 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "RegexExplorer.h"
 
+#include <QCheckBox>
+#include <QComboBox>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+
 #include "cmsys/String.h"
 
 RegexExplorer::RegexExplorer(QWidget* p)
@@ -9,6 +14,17 @@ RegexExplorer::RegexExplorer(QWidget* p)
   , m_matched(false)
 {
   this->setupUi(this);
+
+  QObject::connect(this->regularExpression, &QLineEdit::textChanged, this,
+                   &RegexExplorer::regularExpressionChanged);
+  QObject::connect(this->inputText, &QPlainTextEdit::textChanged, this,
+                   &RegexExplorer::inputTextChanged);
+  QObject::connect(
+    this->matchNumber,
+    static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+    this, &RegexExplorer::matchNumberChanged);
+  QObject::connect(this->matchAll, &QCheckBox::toggled, this,
+                   &RegexExplorer::matchAllToggled);
 
   for (int i = 1; i < cmsys::RegularExpressionMatch::NSUBEXP; ++i) {
     matchNumber->addItem(QString("Match %1").arg(QString::number(i)),
@@ -26,7 +42,7 @@ void RegexExplorer::setStatusColor(QWidget* widget, bool successful)
   widget->setPalette(palette);
 }
 
-void RegexExplorer::on_regularExpression_textChanged(QString const& text)
+void RegexExplorer::regularExpressionChanged(QString const& text)
 {
 #ifdef QT_NO_STL
   m_regex = text.toAscii().constData();
@@ -42,10 +58,10 @@ void RegexExplorer::on_regularExpression_textChanged(QString const& text)
 
   setStatusColor(labelRegexValid, validExpression);
 
-  on_inputText_textChanged();
+  inputTextChanged();
 }
 
-void RegexExplorer::on_inputText_textChanged()
+void RegexExplorer::inputTextChanged()
 {
   if (m_regexParser.is_valid()) {
     QString plainText = inputText->toPlainText();
@@ -95,10 +111,10 @@ void RegexExplorer::on_inputText_textChanged()
 #endif
   match0->setPlainText(matchText);
 
-  on_matchNumber_currentIndexChanged(matchNumber->currentIndex());
+  matchNumberChanged(matchNumber->currentIndex());
 }
 
-void RegexExplorer::on_matchNumber_currentIndexChanged(int index)
+void RegexExplorer::matchNumberChanged(int index)
 {
   if (!m_matched) {
     return;
@@ -119,11 +135,11 @@ void RegexExplorer::on_matchNumber_currentIndexChanged(int index)
   matchN->setPlainText(match);
 }
 
-void RegexExplorer::on_matchAll_toggled(bool checked)
+void RegexExplorer::matchAllToggled(bool checked)
 {
   Q_UNUSED(checked);
 
-  on_inputText_textChanged();
+  inputTextChanged();
 }
 
 void RegexExplorer::clearMatch()
