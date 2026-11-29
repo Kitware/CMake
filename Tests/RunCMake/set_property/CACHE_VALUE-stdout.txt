@@ -1,0 +1,2 @@
+-- VALUE after removal is ''
+-- VALUE is 'a;b;cd'

@@ -6,6 +6,7 @@
 
 #include <iosfwd>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <utility>
@@ -30,7 +31,7 @@ class cmCacheManager
     friend class cmCacheManager;
 
   public:
-    std::string const& GetValue() const { return this->Value; }
+    std::string const& GetValue() const { return *cmValue(this->Value.get()); }
     void SetValue(cmValue);
 
     cmStateEnums::CacheEntryType GetType() const { return this->Type; }
@@ -46,7 +47,10 @@ class cmCacheManager
                         bool asString = false);
 
   private:
-    std::string Value;
+    void SetValueString(std::string value);
+
+    // A null value reads as an empty string, not as an unset entry.
+    std::shared_ptr<std::string const> Value;
     cmStateEnums::CacheEntryType Type = cmStateEnums::UNINITIALIZED;
     cmPropertyMap Properties;
     bool Initialized = false;
