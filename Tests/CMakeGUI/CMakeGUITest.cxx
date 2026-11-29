@@ -21,6 +21,7 @@
 #include "CatchShow.h"
 #include "FirstConfigure.h"
 #include "QCMake.h"
+#include "QCMakeSizeType.h"
 
 using WindowSetupHelper = std::function<void(CMakeSetupDialog*)>;
 Q_DECLARE_METATYPE(WindowSetupHelper)
@@ -527,7 +528,7 @@ QString readCacheValue(QString const& buildDir, QString const& key)
   while (!cache.atEnd()) {
     QString const line = QString::fromLocal8Bit(cache.readLine()).trimmed();
     if (line.startsWith(prefix)) {
-      int const eq = line.indexOf('=');
+      cm_qsizetype const eq = line.indexOf('=');
       if (eq >= 0) {
         return line.mid(eq + 1);
       }
