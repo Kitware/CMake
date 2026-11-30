@@ -1,5 +1,6 @@
 Test project [^
 ]*/Tests/RunCMake/ctest_test/SerialOrder-build
+Selected 6 tests
     Start 2: test1
 1/6 Test #2: test1 \.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.   Passed +[0-9\.]+ sec
     Start 7: test6

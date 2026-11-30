@@ -1,6 +1,7 @@
 ^Test project [^
 ]+/Tests/RunCMake/CTestCommandLine/CustomPrePost
 Custom Pre-Test
+Selected 1 test
     Start 1: Echo
 1/1 Test #1: Echo \.+   Passed +[0-9\.]+ sec
 

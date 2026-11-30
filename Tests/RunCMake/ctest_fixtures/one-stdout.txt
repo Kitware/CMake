@@ -1,4 +1,5 @@
 Test project .*/Tests/RunCMake/ctest_fixtures/one-build
+Selected 4 tests
     Start 3: setupFoo
 1/4 Test #3: setupFoo +.+ +Passed +[0-9\.]+ sec
     Start 2: setupBoth

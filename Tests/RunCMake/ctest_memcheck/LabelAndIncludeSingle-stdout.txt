@@ -1,5 +1,6 @@
 Memory check project [^
 ]*/LabelAndIncludeSingle-build
+Selected 2 tests
     Start [0-9]+: test1
 [0-9]+/2 MemCheck #[0-9]+: test1 \.+ +Passed +[0-9\.]+ sec
     Start [0-9]+: test3

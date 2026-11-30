@@ -1,4 +1,5 @@
 ^Test project .*/Tests/RunCMake/CTestCommandLine/stop-on-failure
+Selected 2 tests
     Start 1: test1
 1/2 Test #1: test1 \.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\*\*\*Failed +[0-9\.]+ sec
 +

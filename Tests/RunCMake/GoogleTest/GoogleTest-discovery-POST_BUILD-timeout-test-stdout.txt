@@ -1,4 +1,5 @@
 Test project .*GoogleTest-discovery-timeout
+Selected 1 test
 [ \t]*Start [0-9]+: discovery_timeout_test_NOT_BUILT
 Could not find executable discovery_timeout_test_NOT_BUILT
 Looked in the following places:

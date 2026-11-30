@@ -1,4 +1,5 @@
 Test project .*/Tests/RunCMake/ctest_fixtures/exclude_any_foo-build
+Selected 4 tests
     Start 2: setupBoth
 1/4 Test #2: setupBoth +.+ +Passed +[0-9\.]+ sec
     Start 1: one

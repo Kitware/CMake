@@ -1,4 +1,5 @@
 Test project .*/Tests/RunCMake/ctest_fixtures/unused-build
+Selected 2 tests
     Start 14: setupUnused
 1/2 Test #14: setupUnused +.+ +Passed +[0-9\.]+ sec
     Start 13: cleanupUnused

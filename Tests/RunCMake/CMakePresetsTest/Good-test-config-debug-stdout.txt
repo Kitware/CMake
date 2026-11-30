@@ -1,5 +1,6 @@
 Test project [^
 ]*/Tests/RunCMake/CMakePresetsTest/Good/build/default
+Selected 1 test
     Start 6: debug-only
 .*
 100% tests passed out of 1
