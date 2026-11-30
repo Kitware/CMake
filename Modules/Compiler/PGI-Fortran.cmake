@@ -11,6 +11,4 @@ set(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON "-Mpreprocess")
 set(CMAKE_Fortran_FORMAT_FIXED_FLAG "-Mnofreeform")
 set(CMAKE_Fortran_FORMAT_FREE_FLAG "-Mfreeform")
 
-string(APPEND CMAKE_Fortran_FLAGS_DEBUG_INIT " -Mbounds")
-
 set(CMAKE_Fortran_MODDIR_FLAG "-module ")
