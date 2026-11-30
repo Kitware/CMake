@@ -127,7 +127,9 @@ bool cmComputeTargetDepends::Compute()
   }
 
   // Compute the intermediate graph.
-  this->CollectSideEffects();
+  if (this->DebugMode) {
+    this->CollectSideEffects();
+  }
   this->ComputeIntermediateGraph();
   if (this->DebugMode) {
     this->DisplaySideEffects();
@@ -491,6 +493,9 @@ void cmComputeTargetDepends::OptimizeLinkDependencies(
   cmGeneratorTarget const* gt, cmGraphEdgeList& outputEdges,
   cmGraphEdgeList const& inputEdges)
 {
+  if (this->SideEffects.empty()) {
+    this->CollectSideEffects();
+  }
   std::set<size_t> emitted;
   for (auto const& edge : inputEdges) {
     if (edge.IsStrong()) {
