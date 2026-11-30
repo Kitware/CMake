@@ -1,4 +1,5 @@
-# Emulate pkg-config for the static requery and modversion/variable tests.
+# Emulate pkg-config for the static requery, modversion/variable, and version
+# tests.
 # CMAKE_ARGV0..3 are: cmake -P <this file> --
 
 macro(print_stdout value)
@@ -45,6 +46,8 @@ if(mode STREQUAL "version")
     print_stdout("0.29.2")
   elseif("$ENV{FAKE_PKG_CONFIG_FLAVOR}" STREQUAL "pkgconf")
     print_stdout("2.1.0")
+  elseif("$ENV{FAKE_PKG_CONFIG_FLAVOR}" STREQUAL "fail")
+    cmake_language(EXIT 1)
   else()
     print_stdout("1.0")
   endif()

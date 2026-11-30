@@ -25,6 +25,7 @@ foreach(flavor IN ITEMS pkg-config pkgconf)
 endforeach()
 unset(RunCMake_TEST_VARIANT_DESCRIPTION)
 run_cmake(FindPkgConfig_STATIC_REQUERY)
+run_cmake(FindPkgConfig_VERSION_CACHE)
 
 if(APPLE)
   run_cmake(FindPkgConfig_extract_frameworks_target)
