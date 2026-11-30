@@ -29,9 +29,10 @@ set(CMAKE_CXX_FLAGS "${flags} -Woverloaded-virtual -Wstrict-null-sentinel" CACHE
 set(CMAKE_C_FLAGS_RELEASE "-O3" CACHE STRING "")
 set(CMAKE_CXX_FLAGS_RELEASE "-O3" CACHE STRING "")
 
-# Cover compilation with C++14 only and not higher standards.
-set(CMAKE_CXX_STANDARD "14" CACHE STRING "")
-# Qt 6 requires C++17, so use Qt 5.
+# Cover compilation with C++17 only and not higher standards.
+set(CMAKE_CXX_STANDARD "17" CACHE STRING "")
+
+# Cover compilation of cmake-gui against Qt5.
 set(CMake_QT_MAJOR_VERSION "5" CACHE STRING "")
 
 include("${CMAKE_CURRENT_LIST_DIR}/configure_fedora45_ninja_common.cmake")

@@ -209,8 +209,8 @@ if(NOT CMake_TEST_EXTERNAL_CMAKE)
   # check for available C++ features
   include(${CMake_SOURCE_DIR}/Source/Checks/cm_cxx_features.cmake)
 
-  if(NOT CMake_HAVE_CXX_MAKE_UNIQUE)
-    message(FATAL_ERROR "The C++ compiler does not support C++14 (e.g. std::make_unique).")
+  if(NOT CMake_HAVE_CXX_OPTIONAL)
+    message(FATAL_ERROR "The C++ compiler does not support C++17 (e.g. std::optional).")
   endif()
 
   if(CMake_ENABLE_INSTRUMENTATION)

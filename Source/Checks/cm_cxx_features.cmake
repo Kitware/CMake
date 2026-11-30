@@ -87,17 +87,15 @@ function(cm_check_cxx_feature name)
   endif()
 endfunction()
 
-cm_check_cxx_feature(make_unique)
-if (NOT CMAKE_CXX_STANDARD LESS "17")
-  if (NOT CMAKE_CROSSCOMPILING OR CMAKE_CROSSCOMPILING_EMULATOR)
-    cm_check_cxx_feature(filesystem TRY_RUN)
-  else()
-    # In cross-compiling mode, it is not possible to check implementation bugs
-    # so rely only on conformance done by compilation
-    cm_check_cxx_feature(filesystem)
-  endif()
+cm_check_cxx_feature(optional)
+
+# We require C++17 language support, but not std::filesystem.
+if (NOT CMAKE_CROSSCOMPILING OR CMAKE_CROSSCOMPILING_EMULATOR)
+  cm_check_cxx_feature(filesystem TRY_RUN)
 else()
-  set(CMake_HAVE_CXX_FILESYSTEM FALSE)
+  # In cross-compiling mode, it is not possible to check implementation bugs
+  # so rely only on conformance done by compilation
+  cm_check_cxx_feature(filesystem)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
