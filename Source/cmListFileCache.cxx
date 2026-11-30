@@ -16,10 +16,12 @@
 #include <cm/string_view>
 
 #include "cmDiagnostics.h"
+#include "cmFileTime.h"
 #include "cmList.h"
 #include "cmListFileLexer.h"
 #include "cmMakefile.h"
 #include "cmMessageType.h"
+#include "cmState.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 #include "cmake.h"
@@ -58,6 +60,7 @@ public:
 
   bool ParseFile();
   bool ParseString(cm::string_view str);
+  bool IssuedWarning() const { return this->Warned; }
 
 private:
   bool Parse();
@@ -85,6 +88,7 @@ private:
   long FunctionLine;
   long FunctionLineEnd;
   std::vector<cmListFileArgument> FunctionArguments;
+  bool Warned = false;
 };
 
 cmListFileParser::cmListFileParser(cmListFile* lf, cmListFileBacktrace lfbt,
@@ -344,6 +348,7 @@ bool cmListFileParser::AddArgument(cmListFileLexer_Token* token,
     }
     return false;
   }
+  this->Warned = true;
   if (this->Makefile) {
     this->Makefile->IssueDiagnostic(cmDiagnostics::CMD_AUTHOR, msg, lfbt);
   }
@@ -454,7 +459,27 @@ bool cmListFile::ParseFile(std::string const& filename, cmMakefile const* mf,
   }
 
   cmListFileParser parser(this, lfbt, mf, filename);
-  return parser.ParseFile();
+  cmFileTime mtime;
+  if (!mf || !mtime.Load(filename)) {
+    return parser.ParseFile();
+  }
+  cmState::ParsedListFile& cached =
+    mf->GetState()->GetParsedListFile(filename);
+  if (cached.Time && cached.Time->Equal(mtime)) {
+    this->Functions = cached.Functions;
+    return true;
+  }
+  if (!parser.ParseFile()) {
+    return false;
+  }
+  // Like cmGlobalGenerator::GetDirectoryContent, do not trust times of
+  // files modified so recently that a rewrite might not change them.
+  if (!parser.IssuedWarning() &&
+      cmFileTime::Now().GetTime() - mtime.GetTime() >=
+        3 * cmFileTime::UtPerS) {
+    cached = { mtime, this->Functions };
+  }
+  return true;
 }
 
 bool cmListFile::ParseString(cm::string_view str,

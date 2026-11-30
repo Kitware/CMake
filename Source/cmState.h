@@ -19,7 +19,9 @@
 #include "cmCommandTypes.h"
 #include "cmDefinitions.h"
 #include "cmDependencyProvider.h"
+#include "cmFileTime.h"
 #include "cmLinkedTree.h"
+#include "cmListFileCache.h"
 #include "cmPolicies.h"
 #include "cmProperty.h"
 #include "cmPropertyDefinition.h"
@@ -33,11 +35,7 @@ class cmGlobVerificationManager;
 class cmMakefile;
 class cmStateSnapshot;
 class cmMessenger;
-class cmListFileBacktrace;
 struct cmGlobCacheEntry;
-
-template <typename T>
-class BT;
 
 namespace cm {
 enum class TargetType;
@@ -280,6 +278,13 @@ public:
   }
   bool IsReconfiguring() const { return this->Reconfiguring; }
 
+  struct ParsedListFile
+  {
+    cm::optional<cmFileTime> Time;
+    std::vector<cmListFileFunction> Functions;
+  };
+  ParsedListFile& GetParsedListFile(std::string const& path);
+
 private:
   friend class cmake;
   cmStateSnapshot Reset(cmStateSnapshot const& diagnosticState);
@@ -326,6 +331,7 @@ private:
 
   std::unordered_map<std::string, CommandDescriptor> BuiltinCommands;
   std::unordered_map<std::string, CommandDescriptor> ScriptedCommands;
+  std::unordered_map<std::string, ParsedListFile> ParsedListFiles;
   std::unordered_set<std::string> FlowControlCommands;
   cmPropertyMap GlobalProperties;
   std::unique_ptr<cmCacheManager> CacheManager;

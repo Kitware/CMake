@@ -1235,3 +1235,8 @@ cmState::Command cmState::GetDependencyProviderCommand(
     ? this->GetCommand(this->DependencyProvider->GetCommand())
     : Command{};
 }
+
+cmState::ParsedListFile& cmState::GetParsedListFile(std::string const& path)
+{
+  return this->ParsedListFiles[path];
+}
