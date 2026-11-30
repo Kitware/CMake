@@ -2311,8 +2311,6 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     // Start from common flags (shared with compile edge) and add
     // emit-module-specific flags.  The emit-module rule template already
     // contains -emit-module, so we only need -emit-module-path here.
-    // Skip if the flags already contain one (e.g. a directory-style path
-    // set by the target's compile options).
     modBuild.Variables["FLAGS"] = commonFlags;
     this->LocalGenerator->AppendFlags(
       modBuild.Variables["FLAGS"],
