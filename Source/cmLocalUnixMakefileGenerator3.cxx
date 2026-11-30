@@ -696,6 +696,10 @@ void cmLocalUnixMakefileGenerator3::WriteMakeVariables(
   if (this->IsWindowsShell()) {
     makefileStream << "SHELL = cmd.exe\n"
                       "\n";
+  } else if (!gg->GetMakefileShell().empty()) {
+    makefileStream << "# The shell in which to execute make rules.\n"
+                      "SHELL = "
+                   << gg->GetMakefileShell() << "\n\n";
   } else {
 #if !defined(__VMS)
     makefileStream << "# The shell in which to execute make rules.\n"

@@ -443,6 +443,8 @@ Entry const kEntries[] = {
     "Default value for MACOSX_BUNDLE target property"_s },
   { "CMAKE_MACOSX_RPATH"_s,
     "Whether to use rpaths on macOS and iOS"_s },
+  { "CMAKE_MAKEFILE_SHELL"_s,
+    "Shell that the Unix Makefiles and MSYS Makefiles generators write as-is to SHELL in the generated makefiles"_s },
   { "CMAKE_MAKE_PROGRAM"_s,
     "Tool that can launch the native build system. The value may be the full path to an executable or just the tool name if it is expected to be in the PATH. The tool selected depends on the CMAKE_GENERATOR used to configure the project:"_s },
   { "CMAKE_MAXIMUM_RECURSION_DEPTH"_s,

@@ -207,6 +207,8 @@ public:
   bool SupportsShortObjectNames() const override;
   void ComputeTargetObjectDirectory(cmGeneratorTarget* gt) const override;
 
+  std::string const& GetMakefileShell() const { return this->MakefileShell; }
+
   std::string IncludeDirective;
   std::string LineContinueDirective;
   bool DefineWindowsNULL;
@@ -334,6 +336,9 @@ protected:
 
 private:
   char const* GetBuildIgnoreErrorsFlag() const override { return "-i"; }
+
+  // CMAKE_MAKEFILE_SHELL, for generators using a POSIX shell.
+  std::string MakefileShell;
 
   std::map<cmStateSnapshot, std::set<cmGeneratorTarget const*>,
            cmStateSnapshot::StrictWeakOrder>

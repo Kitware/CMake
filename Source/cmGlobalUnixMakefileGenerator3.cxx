@@ -126,6 +126,14 @@ void cmGlobalUnixMakefileGenerator3::Generate()
   this->TestPrepTargets.clear();
   this->TestPrepEnabled = false;
 
+  // Read once so every makefile gets the same SHELL.  Windows command shell
+  // generators ignore it; leaving it unread there lets the unused -D warning
+  // tell the user.
+  this->MakefileShell.clear();
+  if (!this->GetCMakeInstance()->GetState()->UseWindowsShell()) {
+    this->MakefileShell = this->GetSafeGlobalSetting("CMAKE_MAKEFILE_SHELL");
+  }
+
   // Compute the "test_prep/" and "install_prep/" targets before generating the
   // local makefiles so they can be emitted in a single pass.
   this->ComputeTestPrepTargets();
