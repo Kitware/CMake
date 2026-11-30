@@ -1,0 +1,2 @@
+-- BEGIN TEST
+-- END TEST

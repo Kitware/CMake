@@ -1981,9 +1981,10 @@ bool cmFindPackageCommand::HandlePackageMode(
       if (!aw.str().empty()) {
         this->Makefile->IssueDiagnostic(cmDiagnostics::CMD_AUTHOR, aw.str());
       }
-    }
-    // output result if in config mode but not in quiet mode
-    else if (!this->Quiet) {
+    } else if (!this->Quiet &&
+               this->Required != RequiredStatus::OptionalExplicit) {
+      // Output result if we are not quiet and the package was not explicitly
+      // optional.
       this->Makefile->DisplayStatus(cmStrCat("Could NOT find "_s, this->Name,
                                              " (missing: "_s, this->Name,
                                              "_DIR)"_s),

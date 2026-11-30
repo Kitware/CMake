@@ -113,6 +113,7 @@ run_cmake(REGISTRY_VIEW-wrong-view)
 run_cmake(REGISTRY_VIEW-propagated)
 run_cmake(DebugRoot)
 run_cmake(ParentVariable)
+run_cmake(OptionalIsQuiet)
 
 if(CMAKE_HOST_WIN32 AND MINGW)
   run_cmake(MSYSTEM_PREFIX)
