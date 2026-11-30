@@ -2190,6 +2190,16 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     return this->GeneratorTarget->GetPolicyStatusCMP0215() == cmPolicies::NEW;
   }();
 
+  bool const emitModuleWithObjects =
+    targetIsImportable && !emitModuleSeparately;
+  std::string const moduleOutputPath =
+    this->LocalGenerator->ConvertToOutputFormat(moduleFilepath,
+                                                cmOutputConverter::SHELL);
+  std::string const modulePathFlag =
+    cmStrCat("-emit-module-path "_s, moduleOutputPath);
+  std::string const emitModuleFlags =
+    cmStrCat("-emit-module "_s, modulePathFlag);
+
   // Build flags common to both compile and emit-module edges.
   if (target.GetType() != cmStateEnums::EXECUTABLE) {
     // Without `-emit-library` or `-emit-executable`, targets with a single
@@ -2211,6 +2221,10 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     this->LocalGenerator->AppendFlags(
       vars["FLAGS"], cmStrCat(libraryLinkNameFlag, ' ', libraryLinkName));
   }
+  if (emitModuleWithObjects &&
+      target.GetPolicyStatusCMP0195() != cmPolicies::NEW) {
+    this->LocalGenerator->AppendFlags(vars["FLAGS"], emitModuleFlags);
+  }
   this->LocalGenerator->AppendFlags(vars["FLAGS"],
                                     this->GetFlags(language, config));
   vars["DEFINES"] = this->GetDefines(language, config);
@@ -2226,7 +2240,7 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   if (targetIsImportable) {
     this->Configs[config].SwiftModuleOutput = moduleFilepath;
   }
-  if (targetIsImportable && !emitModuleSeparately) {
+  if (emitModuleWithObjects) {
     objBuild.Outputs.push_back(moduleFilepath);
   }
 
@@ -2261,15 +2275,9 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   // compile-specific flags (-emit-module, -emit-module-path, -o).
   std::string const commonFlags = vars["FLAGS"];
 
-  std::string const moduleOutputPath =
-    this->LocalGenerator->ConvertToOutputFormat(moduleFilepath,
-                                                cmOutputConverter::SHELL);
-
-  if (targetIsImportable && !emitModuleSeparately) {
-    std::string const emitModuleFlag = "-emit-module";
-    std::string const modulePathFlag = "-emit-module-path";
-    this->LocalGenerator->AppendFlags(
-      vars["FLAGS"], { emitModuleFlag, modulePathFlag, moduleOutputPath });
+  if (emitModuleWithObjects &&
+      target.GetPolicyStatusCMP0195() == cmPolicies::NEW) {
+    this->LocalGenerator->AppendFlags(vars["FLAGS"], emitModuleFlags);
   }
 
   if (isSingleOutput) {
@@ -2312,9 +2320,8 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     // emit-module-specific flags.  The emit-module rule template already
     // contains -emit-module, so we only need -emit-module-path here.
     modBuild.Variables["FLAGS"] = commonFlags;
-    this->LocalGenerator->AppendFlags(
-      modBuild.Variables["FLAGS"],
-      cmStrCat("-emit-module-path ", moduleOutputPath));
+    this->LocalGenerator->AppendFlags(modBuild.Variables["FLAGS"],
+                                      modulePathFlag);
 
     modBuild.RspFile = cmStrCat(moduleFilepath, ".rsp");
 
