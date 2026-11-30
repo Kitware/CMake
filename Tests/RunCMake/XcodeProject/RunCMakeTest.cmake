@@ -28,6 +28,9 @@ endfunction()
 DeterministicProductIds()
 
 run_cmake_with_options(SearchPaths -DCMAKE_CONFIGURATION_TYPES=Debug)
+if(XCODE_VERSION VERSION_GREATER_EQUAL 8.3)
+  run_cmake(SystemHeaderSearchPaths)
+endif()
 
 function(XcodeStandardLinkDirectoriesSubdir)
   set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/XcodeStandardLinkDirectoriesSubdir-build")
