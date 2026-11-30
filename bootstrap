@@ -1389,6 +1389,24 @@ int check_cxx17()
   return oi.value();
 }
 
+#if __cplusplus > 201703L
+#include <filesystem>
+#include <span>
+#include <string>
+int check_cxx20()
+{
+  int a[] = { 0, 1, 2 };
+  std::span<int const> s(a);
+  std::u8string u8 = std::filesystem::path().u8string();
+  return s[0] + (u8.empty() ? 0 : 1);
+}
+#else
+int check_cxx20()
+{
+  return 0;
+}
+#endif
+
 class Class
 {
 public:
@@ -1399,11 +1417,11 @@ private:
 int main()
 {
   auto const c = std::unique_ptr<Class>(new Class);
-  std::cout << c->Get() << check_cxx14() << check_cxx17() << std::endl;
+  std::cout << c->Get() << check_cxx14() << check_cxx17() << check_cxx20() << std::endl;
   return 0;
 }
 ' > "${TMPFILE}.cxx"
-  for std in 17; do
+  for std in 20 17; do
     std_flags="`cmake_extract_standard_flags \"${cmake_toolchain}\" CXX \"${std}\"`"
     for std_flag in '' $std_flags; do
       for thread_flag in '' $test_thread_flags; do
