@@ -2168,6 +2168,9 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     }
     return this->GeneratorTarget->GetPolicyStatusCMP0215() == cmPolicies::NEW;
   }();
+  bool const moduleFlagsBeforeTargetFlags = targetIsImportable &&
+    !emitModuleSeparately &&
+    target.GetPolicyStatusCMP0195() != cmPolicies::NEW;
 
   //  1. Common:
   //    Variables:
@@ -2204,6 +2207,7 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   cmNinjaVars commonVariables;
   cmNinjaDeps commonExplicitDeps;
   cmNinjaDeps objectOutputs;
+  std::string lateObjectFlags;
   {
     this->LocalGenerator->AppendFlags(commonVariables["FLAGS"],
                                       cmStrCat("-module-name ", moduleName));
@@ -2223,7 +2227,11 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
       this->LocalGenerator->AppendFlags(commonVariables["FLAGS"], "-static");
     }
 
-    this->LocalGenerator->AppendFlags(commonVariables["FLAGS"],
+    // Let project options override the default module path on legacy edges.
+    std::string& targetFlags = moduleFlagsBeforeTargetFlags
+      ? lateObjectFlags
+      : commonVariables["FLAGS"];
+    this->LocalGenerator->AppendFlags(targetFlags,
                                       this->GetFlags(language, config));
     commonVariables.emplace("DEFINES", this->GetDefines(language, config));
     commonVariables.emplace("INCLUDES", this->GetIncludes(language, config));
@@ -2249,7 +2257,7 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
       objectOutputs.push_back(moduleObjectFilename);
       this->Configs[config].Objects.push_back(moduleObjectFilename);
     } else {
-      this->GenerateSwiftOutputFileMap(config, commonVariables["FLAGS"]);
+      this->GenerateSwiftOutputFileMap(config, targetFlags);
     }
   }
 
@@ -2361,6 +2369,8 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     } else {
       this->LocalGenerator->AppendFlags(objectBuild.Variables["FLAGS"],
                                         moduleVariables["FLAGS"]);
+      this->LocalGenerator->AppendFlags(objectBuild.Variables["FLAGS"],
+                                        lateObjectFlags);
       objectBuild.Outputs.insert(objectBuild.Outputs.end(),
                                  moduleOutputs.begin(), moduleOutputs.end());
     }
