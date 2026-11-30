@@ -641,6 +641,7 @@ void cmGlobalNinjaGenerator::Generate()
 
   for (auto& it : this->Configs) {
     it.second.TargetDependsClosures.clear();
+    it.second.TargetDependsClosurePhonies.clear();
   }
   this->ExistingDirectories.clear();
 
@@ -1650,65 +1651,135 @@ void cmGlobalNinjaGenerator::AppendTargetDepends(
   }
 }
 
-void cmGlobalNinjaGenerator::AppendTargetDependsClosure(
-  cmGeneratorTarget const* target, std::unordered_set<std::string>& outputs,
-  std::string const& config, std::string const& fileConfig, bool genexOutput,
-  bool omit_self)
+std::vector<cmGlobalNinjaGenerator::TargetDependsClosureEntry>
+cmGlobalNinjaGenerator::GetTargetDependsClosureDirectDepends(
+  cmGeneratorTarget const* target, std::string const& config,
+  std::string const& fileConfig, bool genexOutput)
 {
+  std::vector<TargetDependsClosureEntry> deps;
+  for (auto const& dep_target : this->GetTargetDirectDepends(target)) {
+    if (!dep_target->IsInBuildSystem()) {
+      continue;
+    }
 
-  // try to locate the target in the cache
+    if (!this->IsSingleConfigUtility(target) &&
+        !this->IsSingleConfigUtility(dep_target) &&
+        this->EnableCrossConfigBuild() && !dep_target.IsCross() &&
+        !genexOutput) {
+      continue;
+    }
+
+    deps.emplace_back(dep_target,
+                      &*this->TargetDependsClosureConfigs
+                          .insert(dep_target.IsCross() ? fileConfig : config)
+                          .first);
+  }
+  return deps;
+}
+
+std::vector<cmGlobalNinjaGenerator::TargetDependsClosureEntry> const&
+cmGlobalNinjaGenerator::GetTargetDependsClosureTargets(
+  cmGeneratorTarget const* target, std::string const& config,
+  std::string const& fileConfig, bool genexOutput)
+{
   ByConfig::TargetDependsClosureKey key{
     target,
     config,
     genexOutput,
   };
-  auto find = this->Configs[fileConfig].TargetDependsClosures.lower_bound(key);
-
-  if (find == this->Configs[fileConfig].TargetDependsClosures.end() ||
-      find->first != key) {
-    // We now calculate the closure outputs by inspecting the dependent
-    // targets recursively.
-    // For that we have to distinguish between a local result set that is only
-    // relevant for filling the cache entries properly isolated and a global
-    // result set that is relevant for the result of the top level call to
-    // AppendTargetDependsClosure.
-    std::unordered_set<std::string>
-      this_outs; // this will be the new cache entry
-
-    for (auto const& dep_target : this->GetTargetDirectDepends(target)) {
-      if (!dep_target->IsInBuildSystem()) {
-        continue;
-      }
-
-      if (!this->IsSingleConfigUtility(target) &&
-          !this->IsSingleConfigUtility(dep_target) &&
-          this->EnableCrossConfigBuild() && !dep_target.IsCross() &&
-          !genexOutput) {
-        continue;
-      }
-
-      if (dep_target.IsCross()) {
-        this->AppendTargetDependsClosure(dep_target, this_outs, fileConfig,
-                                         fileConfig, genexOutput, false);
-      } else {
-        this->AppendTargetDependsClosure(dep_target, this_outs, config,
-                                         fileConfig, genexOutput, false);
-      }
-    }
-    find = this->Configs[fileConfig].TargetDependsClosures.emplace_hint(
-      find, key, std::move(this_outs));
+  auto& closures = this->Configs[fileConfig].TargetDependsClosures;
+  auto find = closures.find(key);
+  if (find != closures.end()) {
+    return find->second;
   }
 
-  // now fill the outputs of the final result from the newly generated cache
-  // entry
-  outputs.insert(find->second.begin(), find->second.end());
+  std::vector<TargetDependsClosureEntry> closure;
+  for (auto const& dep : this->GetTargetDependsClosureDirectDepends(
+         target, config, fileConfig, genexOutput)) {
+    auto const& depClosure = this->GetTargetDependsClosureTargets(
+      dep.first, *dep.second, fileConfig, genexOutput);
+    std::vector<TargetDependsClosureEntry> merged;
+    std::set_union(closure.begin(), closure.end(), depClosure.begin(),
+                   depClosure.end(), std::back_inserter(merged));
+    auto pos = std::lower_bound(merged.begin(), merged.end(), dep);
+    if (pos == merged.end() || *pos != dep) {
+      merged.insert(pos, dep);
+    }
+    closure = std::move(merged);
+  }
+  return closures.emplace(std::move(key), std::move(closure)).first->second;
+}
 
-  // finally generate the outputs of the target itself, if applicable
+void cmGlobalNinjaGenerator::AppendTargetDependsClosure(
+  cmGeneratorTarget const* target, std::unordered_set<std::string>& outputs,
+  std::string const& config, std::string const& fileConfig, bool genexOutput)
+{
   cmNinjaDeps outs;
-  if (!omit_self) {
-    this->AppendTargetOutputs(target, outs, config, DependOnTargetArtifact);
+  for (auto const& dep : this->GetTargetDependsClosureTargets(
+         target, config, fileConfig, genexOutput)) {
+    this->AppendTargetOutputs(dep.first, outs, *dep.second,
+                              DependOnTargetArtifact);
   }
   outputs.insert(outs.begin(), outs.end());
+}
+
+std::string const& cmGlobalNinjaGenerator::GetTargetDependsClosurePhony(
+  cmGeneratorTarget const* target, std::string const& config,
+  std::string const& fileConfig, bool genexOutput)
+{
+  ByConfig::TargetDependsClosureKey key{
+    target,
+    config,
+    genexOutput,
+  };
+  auto& phonies = this->Configs[fileConfig].TargetDependsClosurePhonies;
+  auto find = phonies.find(key);
+  if (find != phonies.end()) {
+    return find->second;
+  }
+
+  auto const direct = this->GetTargetDependsClosureDirectDepends(
+    target, config, fileConfig, genexOutput);
+  std::vector<std::vector<TargetDependsClosureEntry> const*> closures;
+  closures.reserve(direct.size());
+  for (auto const& dep : direct) {
+    closures.push_back(&this->GetTargetDependsClosureTargets(
+      dep.first, *dep.second, fileConfig, genexOutput));
+  }
+  cmNinjaDeps deps;
+  for (auto const& dep : direct) {
+    if (std::any_of(closures.begin(), closures.end(), [&dep](auto const* c) {
+          return std::binary_search(c->begin(), c->end(), dep);
+        })) {
+      continue;
+    }
+    this->AppendTargetOutputs(dep.first, deps, *dep.second,
+                              DependOnTargetArtifact);
+    std::string const& depPhony = this->GetTargetDependsClosurePhony(
+      dep.first, *dep.second, fileConfig, genexOutput);
+    if (!depPhony.empty()) {
+      deps.push_back(depPhony);
+    }
+  }
+  std::sort(deps.begin(), deps.end());
+  deps.erase(std::unique(deps.begin(), deps.end()), deps.end());
+
+  std::string name;
+  if (deps.size() == 1) {
+    name = std::move(deps.front());
+  } else if (!deps.empty()) {
+    name = this->BuildAlias(
+      this->BuildAlias(cmStrCat("cmake_custom_command_order_depends_target_"_s,
+                                target->GetName(),
+                                genexOutput ? ":genex"_s : ":static"_s),
+                       config),
+      fileConfig);
+    cmNinjaBuild build("phony");
+    build.Outputs.push_back(name);
+    build.OrderOnlyDeps = std::move(deps);
+    this->WriteBuild(*this->GetImplFileStream(fileConfig), build);
+  }
+  return phonies.emplace(std::move(key), std::move(name)).first->second;
 }
 
 void cmGlobalNinjaGenerator::AppendCodegenOutputs(

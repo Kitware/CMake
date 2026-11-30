@@ -367,7 +367,10 @@ public:
                                   std::unordered_set<std::string>& outputs,
                                   std::string const& config,
                                   std::string const& fileConfig,
-                                  bool genexOutput, bool omit_self = true);
+                                  bool genexOutput);
+  std::string const& GetTargetDependsClosurePhony(
+    cmGeneratorTarget const* target, std::string const& config,
+    std::string const& fileConfig, bool genexOutput);
 
   void AppendDirectoryForConfig(std::string const& prefix,
                                 std::string const& config,
@@ -638,6 +641,16 @@ private:
   std::string TargetAll;
   std::string CMakeCacheFile;
 
+  using TargetDependsClosureEntry =
+    std::pair<cmGeneratorTarget const*, std::string const*>;
+  std::set<std::string> TargetDependsClosureConfigs;
+  std::vector<TargetDependsClosureEntry> GetTargetDependsClosureDirectDepends(
+    cmGeneratorTarget const* target, std::string const& config,
+    std::string const& fileConfig, bool genexOutput);
+  std::vector<TargetDependsClosureEntry> const& GetTargetDependsClosureTargets(
+    cmGeneratorTarget const* target, std::string const& config,
+    std::string const& fileConfig, bool genexOutput);
+
   struct ByConfig
   {
     std::set<std::string> AdditionalCleanFiles;
@@ -652,8 +665,9 @@ private:
       bool GenexOutput;
     };
 
-    std::map<TargetDependsClosureKey, std::unordered_set<std::string>>
+    std::map<TargetDependsClosureKey, std::vector<TargetDependsClosureEntry>>
       TargetDependsClosures;
+    std::map<TargetDependsClosureKey, std::string> TargetDependsClosurePhonies;
 
     TargetAliasMap TargetAliases;
 
