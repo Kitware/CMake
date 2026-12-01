@@ -4314,7 +4314,8 @@ void cmMakefile::ClearMatches()
   if (!nMatchesStr) {
     return;
   }
-  int nMatches = atoi(nMatchesStr->c_str());
+  int const maxMatch = static_cast<int>(cm::size(matchVariables)) - 1;
+  int nMatches = std::min(atoi(nMatchesStr->c_str()), maxMatch);
   for (int i = 0; i <= nMatches; i++) {
     std::string const& var = matchVariables[i];
     std::string const& s = this->GetSafeDefinition(var);
