@@ -6,8 +6,13 @@ Return code to mark a test as skipped.
 Sometimes only a test itself can determine if all requirements for the
 test are met. If such a situation should not be considered a hard failure
 a return code of the process can be specified that will mark the test as
-``Not Run`` if it is encountered. Valid values are in the range of
+skipped if it is encountered. Valid values are in the range of
 0 to 255, inclusive.
+
+.. versionchanged:: 3.9
+  A skipped test is not counted as failed, so it does not cause
+  :manual:`ctest(1)` to return a non-zero exit code.  CTest reports it as
+  ``Skipped`` and lists it among the tests that did not run.
 
 Tests that exceed the timeout specified by :prop_test:`TIMEOUT` still fail
 regardless of ``SKIP_RETURN_CODE``.
