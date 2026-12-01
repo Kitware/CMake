@@ -142,6 +142,13 @@ public:
   };
   static FortranPreprocess GetFortranPreprocess(cm::string_view value);
 
+  /**
+   * Return true if path a is equal to directory b or below it.  The
+   * result is the same as cmSystemTools::ComparePath(a, b) or
+   * cmSystemTools::IsSubDirectory(a, b).
+   */
+  static bool PathEqOrSubDir(std::string const& a, std::string const& b);
+
 protected:
   cmStateSnapshot StateSnapshot;
 

@@ -923,7 +923,12 @@ void cmLocalUnixMakefileGenerator3::WriteConvenienceRule(
 std::string cmLocalUnixMakefileGenerator3::GetRelativeTargetDirectory(
   cmGeneratorTarget const* target) const
 {
-  return this->MaybeRelativeToTopBinDir(target->GetSupportDirectory());
+  // Called for every dependency of every target and for every object.
+  std::string& dir = this->RelativeTargetDirectories[target];
+  if (dir.empty()) {
+    dir = this->MaybeRelativeToTopBinDir(target->GetSupportDirectory());
+  }
+  return dir;
 }
 
 void cmLocalUnixMakefileGenerator3::AppendFlags(

@@ -108,6 +108,9 @@ std::string cmGeneratorExpressionNode::EvaluateDependentExpression(
   cmGeneratorExpressionDAGChecker* dagChecker,
   cmGeneratorTarget const* currentTarget)
 {
+  if (cmGeneratorExpression::Find(prop) == cm::string_view::npos) {
+    return prop;
+  }
   cmGeneratorExpression ge(*eval->Context.LG->GetCMakeInstance(),
                            eval->Backtrace);
   std::unique_ptr<cmCompiledGeneratorExpression> cge = ge.Parse(prop);

@@ -8,8 +8,11 @@
 #include <vector>
 
 #ifdef _WIN32
+#  include <cstring>
 #  include <unordered_map>
 #  include <utility>
+#elif defined(__APPLE__)
+#  include <strings.h>
 #endif
 
 #include "cmsys/String.h"
@@ -21,11 +24,32 @@
 #include "cmValue.h"
 
 namespace {
-bool PathEqOrSubDir(std::string const& a, std::string const& b)
+// True if cmSystemTools::ConvertToUnixSlashes leaves the path unchanged.
+bool IsUnixSlashPath(std::string const& p)
 {
-  return (cmSystemTools::ComparePath(a, b) ||
-          cmSystemTools::IsSubDirectory(a, b));
+  return !p.empty() && p.front() != '~' && p.back() != '/' &&
+    p.find('\\') == std::string::npos && p.find("//") == std::string::npos;
 }
+}
+
+bool cmOutputConverter::PathEqOrSubDir(std::string const& a,
+                                       std::string const& b)
+{
+  if (!IsUnixSlashPath(a) || !IsUnixSlashPath(b)) {
+    return (cmSystemTools::ComparePath(a, b) ||
+            cmSystemTools::IsSubDirectory(a, b));
+  }
+  // Same result, without copying and converting both paths.
+  if (a.size() < b.size() || (a.size() > b.size() && a[b.size()] != '/')) {
+    return false;
+  }
+#if defined(_MSC_VER)
+  return _strnicmp(a.c_str(), b.c_str(), b.size()) == 0;
+#elif defined(_WIN32) || defined(__APPLE__)
+  return strncasecmp(a.c_str(), b.c_str(), b.size()) == 0;
+#else
+  return a.compare(0, b.size(), b) == 0;
+#endif
 }
 
 cmOutputConverter::cmOutputConverter(cmStateSnapshot const& snapshot)

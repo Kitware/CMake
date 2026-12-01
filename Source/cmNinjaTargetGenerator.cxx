@@ -462,9 +462,14 @@ std::string cmNinjaTargetGenerator::GetCompiledSourceNinjaPath(
 std::string cmNinjaTargetGenerator::GetObjectFileDir(
   std::string const& config) const
 {
-  return this->LocalGenerator->MaybeRelativeToTopBinDir(
-    cmStrCat(this->GeneratorTarget->GetSupportDirectory(),
-             this->GetGlobalGenerator()->GetConfigDirectory(config)));
+  // Called several times for every source.
+  std::string& dir = this->ObjectFileDirs[config];
+  if (dir.empty()) {
+    dir = this->LocalGenerator->MaybeRelativeToTopBinDir(
+      cmStrCat(this->GeneratorTarget->GetSupportDirectory(),
+               this->GetGlobalGenerator()->GetConfigDirectory(config)));
+  }
+  return dir;
 }
 
 std::string cmNinjaTargetGenerator::GetObjectFilePath(

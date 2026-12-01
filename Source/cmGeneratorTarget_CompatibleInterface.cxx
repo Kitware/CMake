@@ -20,16 +20,16 @@
 #include <utility>
 #include <vector>
 
-#include <cmext/algorithm>
-
 #include "cmComputeLinkInformation.h"
 #include "cmGeneratorExpression.h"
 #include "cmList.h"
 #include "cmLocalGenerator.h"
 #include "cmMessageType.h"
+#include "cmPropertyMap.h"
 #include "cmRange.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
+#include "cmTarget.h"
 #include "cmTargetTypes.h"
 #include "cmUnreachable.h"
 #include "cmValue.h"
@@ -572,8 +572,8 @@ PropertyType checkInterfacePropertyCompatibility(cmGeneratorTarget const* tgt,
 {
   PropertyType propContent = getTypedProperty<PropertyType>(tgt, p);
 
-  std::vector<std::string> headPropKeys = tgt->GetPropertyKeys();
-  bool const explicitlySet = cm::contains(headPropKeys, p);
+  bool const explicitlySet =
+    tgt->Target->GetDirectProperties().GetPropertyValue(p) != nullptr;
 
   bool const impliedByUse = tgt->IsNullImpliedByLinkLibraries(p);
   assert((impliedByUse ^ explicitlySet) || (!impliedByUse && !explicitlySet));
@@ -612,9 +612,9 @@ PropertyType checkInterfacePropertyCompatibility(cmGeneratorTarget const* tgt,
     // target itself has a POSITION_INDEPENDENT_CODE which disagrees
     // with a dependency.
 
-    std::vector<std::string> propKeys = theTarget->GetPropertyKeys();
-
-    bool const ifaceIsSet = cm::contains(propKeys, interfaceProperty);
+    bool const ifaceIsSet =
+      theTarget->Target->GetDirectProperties().GetPropertyValue(
+        interfaceProperty) != nullptr;
     PropertyType ifacePropContent = getTypedProperty<PropertyType>(
       theTarget, interfaceProperty, genexInterpreter.get());
 
