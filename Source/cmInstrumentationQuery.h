@@ -10,7 +10,6 @@
 
 class cmInstrumentationQuery
 {
-
 public:
   enum Option
   {
@@ -54,18 +53,18 @@ public:
 
   struct QueryJSONRoot
   {
-    std::vector<cmInstrumentationQuery::Option> options;
-    std::vector<cmInstrumentationQuery::Hook> hooks;
-    std::vector<std::string> callbacks;
-    Version version;
+    std::vector<cmInstrumentationQuery::Option> Options;
+    std::vector<cmInstrumentationQuery::Hook> Hooks;
+    std::vector<std::string> Callbacks;
+    Version DataVersion;
   };
 
   cmInstrumentationQuery() = default;
-  bool ReadJSON(std::string const& file, std::string& errorMessage,
+  bool ReadJSON(std::string const& filename, std::string& errorMessage,
                 std::set<Option>& options, std::set<Hook>& hooks,
                 std::vector<Callback>& callbacks);
-  QueryJSONRoot queryRoot;
-  cmJSONState parseState;
+  QueryJSONRoot QueryRoot;
+  cmJSONState ParseState;
   static Version LatestDataVersion();
   static bool ValidDataVersion(Version version);
 };

@@ -50,7 +50,7 @@
 using LoadQueriesAfter = cmInstrumentation::LoadQueriesAfter;
 
 namespace {
-cmInstrumentationQuery::Version latestDataVersion =
+cmInstrumentationQuery::Version const latestDataVersion =
   cmInstrumentationQuery::LatestDataVersion();
 
 using SnippetType = cmInstrumentation::SnippetType;
@@ -64,9 +64,9 @@ enum class CDashSnippetType
 
 struct SnippetTypeInfo
 {
-  SnippetType type;
-  cm::string_view name;
-  CDashSnippetType cdashType;
+  SnippetType Type;
+  cm::string_view Name;
+  CDashSnippetType CDashType;
 };
 
 constexpr SnippetTypeInfo snippetTypes[] = {
@@ -96,8 +96,8 @@ std::string NewInvocationID()
 char const* cmInstrumentation::SnippetTypeToString(SnippetType type)
 {
   for (SnippetTypeInfo const& snippetType : snippetTypes) {
-    if (type == snippetType.type) {
-      return snippetType.name.data();
+    if (type == snippetType.Type) {
+      return snippetType.Name.data();
     }
   }
   return "";
@@ -107,28 +107,28 @@ cm::optional<cmInstrumentation::SnippetType>
 cmInstrumentation::SnippetTypeFromString(std::string const& name)
 {
   for (SnippetTypeInfo const& snippetType : snippetTypes) {
-    if (name == snippetType.name) {
-      return snippetType.type;
+    if (name == snippetType.Name) {
+      return snippetType.Type;
     }
   }
   return cm::nullopt;
 }
 
-cmInstrumentation::cmInstrumentation(std::string const& binary_dir,
+cmInstrumentation::cmInstrumentation(std::string const& binaryDir,
                                      LoadQueriesAfter loadQueries)
 {
   std::string envVal;
-  this->disabled =
+  this->Disabled =
     cmSystemTools::GetEnv("CTEST_DISABLE_INSTRUMENTATION", envVal) &&
     !cmIsOff(envVal);
-  this->binaryDir = binary_dir;
-  this->timingDirv1 =
-    cmStrCat(this->binaryDir, "/.cmake/instrumentation/v1"_s);
-  this->cdashDir = cmStrCat(this->timingDirv1, "/cdash"_s);
-  this->dataDir = cmStrCat(this->timingDirv1, "/data"_s);
+  this->BinaryDir = binaryDir;
+  this->TimingDirV1 =
+    cmStrCat(this->BinaryDir, "/.cmake/instrumentation/v1"_s);
+  this->CDashDir = cmStrCat(this->TimingDirV1, "/cdash"_s);
+  this->DataDir = cmStrCat(this->TimingDirV1, "/data"_s);
   if (cm::optional<std::string> configDir =
         cmSystemTools::GetCMakeConfigDirectory()) {
-    this->userTimingDirv1 =
+    this->UserTimingDirV1 =
       cmStrCat(configDir.value(), "/instrumentation/v1"_s);
   }
   if (loadQueries == LoadQueriesAfter::Yes) {
@@ -141,23 +141,23 @@ void cmInstrumentation::LoadQueries()
   this->ResetQueries();
   auto const readJSONQueries = [this](std::string const& dir) {
     if (cmSystemTools::FileIsDirectory(dir) && this->ReadJSONQueries(dir)) {
-      this->hasQuery = true;
+      this->HasQueryFlag = true;
     }
   };
-  readJSONQueries(cmStrCat(this->timingDirv1, "/query"_s));
-  readJSONQueries(cmStrCat(this->timingDirv1, "/query/generated"_s));
-  if (!this->userTimingDirv1.empty()) {
-    readJSONQueries(cmStrCat(this->userTimingDirv1, "/query"_s));
+  readJSONQueries(cmStrCat(this->TimingDirV1, "/query"_s));
+  readJSONQueries(cmStrCat(this->TimingDirV1, "/query/generated"_s));
+  if (!this->UserTimingDirV1.empty()) {
+    readJSONQueries(cmStrCat(this->UserTimingDirV1, "/query"_s));
   }
 }
 
 void cmInstrumentation::ResetQueries()
 {
-  this->hasQuery = false;
-  this->options.clear();
-  this->hooks.clear();
-  this->callbacks.clear();
-  this->errorMsg.clear();
+  this->HasQueryFlag = false;
+  this->Options.clear();
+  this->Hooks.clear();
+  this->Callbacks.clear();
+  this->ErrorMsg.clear();
 }
 
 void cmInstrumentation::CheckCDashVariable()
@@ -165,24 +165,24 @@ void cmInstrumentation::CheckCDashVariable()
   std::string envVal;
   if (cmSystemTools::GetEnv("CTEST_USE_INSTRUMENTATION", envVal) &&
       !cmIsOff(envVal)) {
-    std::set<cmInstrumentationQuery::Option> options_ = {
+    std::set<cmInstrumentationQuery::Option> options = {
       cmInstrumentationQuery::Option::CDashSubmit
     };
     if (cmSystemTools::GetEnv("CTEST_USE_VERBOSE_INSTRUMENTATION", envVal) &&
         !cmIsOff(envVal)) {
-      options_.insert(cmInstrumentationQuery::Option::CDashVerbose);
+      options.insert(cmInstrumentationQuery::Option::CDashVerbose);
     }
-    std::set<cmInstrumentationQuery::Hook> hooks_;
-    this->WriteJSONQuery(latestDataVersion, options_, hooks_, {});
+    std::set<cmInstrumentationQuery::Hook> hooks;
+    this->WriteJSONQuery(latestDataVersion, options, hooks, {});
   }
 }
 
 cmsys::SystemInformation& cmInstrumentation::GetSystemInformation()
 {
-  if (!this->systemInformation) {
-    this->systemInformation = std::make_unique<cmsys::SystemInformation>();
+  if (!this->SystemInformation) {
+    this->SystemInformation = std::make_unique<cmsys::SystemInformation>();
   }
-  return *this->systemInformation;
+  return *this->SystemInformation;
 }
 
 bool cmInstrumentation::ReadJSONQueries(std::string const& directory)
@@ -203,9 +203,9 @@ bool cmInstrumentation::ReadJSONQueries(std::string const& directory)
 
 void cmInstrumentation::ReadJSONQuery(std::string const& file)
 {
-  auto query = cmInstrumentationQuery();
-  query.ReadJSON(file, this->errorMsg, this->options, this->hooks,
-                 this->callbacks);
+  cmInstrumentationQuery query;
+  query.ReadJSON(file, this->ErrorMsg, this->Options, this->Hooks,
+                 this->Callbacks);
   if (this->HasOption(cmInstrumentationQuery::Option::CDashVerbose)) {
     this->AddOption(cmInstrumentationQuery::Option::CDashSubmit);
   }
@@ -213,57 +213,57 @@ void cmInstrumentation::ReadJSONQuery(std::string const& file)
     this->AddHook(cmInstrumentationQuery::Hook::PrepareForCDash);
     this->AddOption(cmInstrumentationQuery::Option::DynamicSystemInformation);
   }
-  if (!this->errorMsg.empty()) {
+  if (!this->ErrorMsg.empty()) {
     cmSystemTools::Error(cmStrCat(
       "Could not load instrumentation queries from "_s,
-      cmSystemTools::GetParentDirectory(file), ":\n"_s, this->errorMsg));
+      cmSystemTools::GetParentDirectory(file), ":\n"_s, this->ErrorMsg));
   }
 }
 
 bool cmInstrumentation::HasErrors() const
 {
-  return !this->errorMsg.empty();
+  return !this->ErrorMsg.empty();
 }
 
 void cmInstrumentation::WriteJSONQuery(
   cmInstrumentationQuery::Version dataVersion,
-  std::set<cmInstrumentationQuery::Option> const& options_,
-  std::set<cmInstrumentationQuery::Hook> const& hooks_,
-  std::vector<std::vector<std::string>> const& callbacks_)
+  std::set<cmInstrumentationQuery::Option> const& options,
+  std::set<cmInstrumentationQuery::Hook> const& hooks,
+  std::vector<std::vector<std::string>> const& callbacks)
 {
   Json::Value root;
   root["options"] = Json::arrayValue;
-  for (auto const& option : options_) {
+  for (cmInstrumentationQuery::Option option : options) {
     root["options"].append(cmInstrumentationQuery::OptionString[option]);
   }
   root["hooks"] = Json::arrayValue;
-  for (auto const& hook : hooks_) {
+  for (cmInstrumentationQuery::Hook hook : hooks) {
     root["hooks"].append(cmInstrumentationQuery::HookString[hook]);
   }
   root["callbacks"] = Json::arrayValue;
-  for (auto const& callback : callbacks_) {
-    root["callbacks"].append(cmInstrumentation::GetCommandStr(callback));
+  for (std::vector<std::string> const& callback : callbacks) {
+    root["callbacks"].append(this->GetCommandStr(callback));
   }
   this->WriteInstrumentationJson(
     dataVersion, root, "query/generated",
-    cmStrCat("query-"_s, this->writtenJsonQueries++, ".json"_s));
+    cmStrCat("query-"_s, this->WrittenJsonQueries++, ".json"_s));
 }
 
 void cmInstrumentation::AddCustomContent(std::string const& name,
                                          Json::Value const& contents)
 {
-  this->customContent[name] = contents;
+  this->CustomContent[name] = contents;
 }
 
 void cmInstrumentation::WriteCMakeContent(
   std::unique_ptr<cmGlobalGenerator> const& gg)
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     return;
   }
   Json::Value root;
   root["targets"] = this->DumpTargets(gg);
-  root["custom"] = this->customContent;
+  root["custom"] = this->CustomContent;
   root["project"] =
     gg->GetCMakeInstance()->GetCacheDefinition("CMAKE_PROJECT_NAME").GetCStr();
   this->WriteInstrumentationJson(
@@ -282,9 +282,9 @@ Json::Value cmInstrumentation::DumpTargets(
   for (cmGeneratorTarget* gt : targetList) {
     if (this->IsInstrumentableTargetType(gt->GetType())) {
       Json::Value target = Json::objectValue;
-      auto labels = gt->GetSafeProperty("LABELS");
+      std::string labels = gt->GetSafeProperty("LABELS");
       target["labels"] = Json::arrayValue;
-      for (auto const& item : cmList(labels)) {
+      for (std::string const& item : cmList(labels)) {
         target["labels"].append(item);
       }
       target["type"] = cmState::GetTargetTypeName(gt->GetType()).c_str();
@@ -298,7 +298,7 @@ std::string cmInstrumentation::GetFileByTimestamp(
   cmInstrumentation::LatestOrOldest order, std::string const& dataSubdir,
   std::string const& exclude)
 {
-  std::string fullDir = cmStrCat(this->dataDir, '/', dataSubdir);
+  std::string fullDir = cmStrCat(this->DataDir, '/', dataSubdir);
   std::string result;
   if (cmSystemTools::FileExists(fullDir)) {
     cmsys::Directory d;
@@ -319,11 +319,11 @@ std::string cmInstrumentation::GetFileByTimestamp(
 
 void cmInstrumentation::RemoveOldFiles(std::string const& dataSubdir)
 {
-  std::string const dataSubdirPath = cmStrCat(this->dataDir, '/', dataSubdir);
+  std::string const dataSubdirPath = cmStrCat(this->DataDir, '/', dataSubdir);
   std::string oldIndex =
     this->GetFileByTimestamp(LatestOrOldest::Oldest, "index");
   if (!oldIndex.empty()) {
-    oldIndex = cmStrCat(this->dataDir, "/index/"_s, std::move(oldIndex));
+    oldIndex = cmStrCat(this->DataDir, "/index/"_s, std::move(oldIndex));
   }
   if (cmSystemTools::FileExists(dataSubdirPath)) {
     std::string latestFile =
@@ -350,32 +350,32 @@ void cmInstrumentation::RemoveOldFiles(std::string const& dataSubdir)
 
 void cmInstrumentation::ClearGeneratedQueries()
 {
-  std::string dir = cmStrCat(this->timingDirv1, "/query/generated"_s);
+  std::string dir = cmStrCat(this->TimingDirV1, "/query/generated"_s);
   if (cmSystemTools::FileIsDirectory(dir)) {
     cmSystemTools::RemoveADirectory(dir);
   }
-  this->writtenJsonQueries = 0;
+  this->WrittenJsonQueries = 0;
 }
 
 bool cmInstrumentation::HasQuery() const
 {
-  return this->hasQuery;
+  return this->HasQueryFlag;
 }
 
 bool cmInstrumentation::HasOption(cmInstrumentationQuery::Option option) const
 {
-  return (this->options.find(option) != this->options.end());
+  return (this->Options.find(option) != this->Options.end());
 }
 
 bool cmInstrumentation::HasHook(cmInstrumentationQuery::Hook hook) const
 {
-  return (this->hooks.find(hook) != this->hooks.end());
+  return (this->Hooks.find(hook) != this->Hooks.end());
 }
 
 int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
 {
   // Don't run collection if instrumentation or the hook is disabled.
-  if (this->disabled ||
+  if (this->Disabled ||
       (hook != cmInstrumentationQuery::Hook::Manual && !this->HasHook(hook))) {
     return 0;
   }
@@ -383,27 +383,27 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
   this->LockIndexing();
 
   // Touch index file immediately to claim snippets
-  std::string suffix_time = ComputeSuffixTime();
-  std::string const& index_name = cmStrCat("index-"_s, suffix_time, ".json"_s);
-  std::string index_path = cmStrCat(this->dataDir, "/index/"_s, index_name);
-  cmSystemTools::Touch(index_path, true);
+  std::string suffixTime = this->ComputeSuffixTime();
+  std::string const& indexName = cmStrCat("index-"_s, suffixTime, ".json"_s);
+  std::string indexPath = cmStrCat(this->DataDir, "/index/"_s, indexName);
+  cmSystemTools::Touch(indexPath, true);
 
   // Gather Snippets
-  using snippet = std::pair<std::string, std::string>;
-  std::vector<snippet> files;
+  using Snippet = std::pair<std::string, std::string>;
+  std::vector<Snippet> files;
   cmsys::Directory d;
-  std::string last_index_name =
-    this->GetFileByTimestamp(LatestOrOldest::Latest, "index", index_name);
-  std::string last_index_path =
-    cmStrCat(this->dataDir, "/index/"_s, last_index_name);
-  if (d.Load(this->dataDir)) {
+  std::string lastIndexName =
+    this->GetFileByTimestamp(LatestOrOldest::Latest, "index", indexName);
+  std::string lastIndexPath =
+    cmStrCat(this->DataDir, "/index/"_s, lastIndexName);
+  if (d.Load(this->DataDir)) {
     for (unsigned int i = 0; i < d.GetNumberOfFiles(); i++) {
       std::string fpath = d.GetFilePath(i);
       std::string const& fname = d.GetFileName(i);
       if (fname.rfind('.', 0) == 0 || d.FileIsDirectory(i)) {
         continue;
       }
-      files.push_back(snippet(fname, std::move(fpath)));
+      files.push_back(Snippet(fname, std::move(fpath)));
     }
   }
 
@@ -411,19 +411,19 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
   Json::Value index(Json::objectValue);
   index["snippets"] = Json::arrayValue;
   index["hook"] = cmInstrumentationQuery::HookString[hook];
-  index["dataDir"] = this->dataDir;
-  index["buildDir"] = this->binaryDir;
+  index["dataDir"] = this->DataDir;
+  index["buildDir"] = this->BinaryDir;
   if (this->HasOption(
         cmInstrumentationQuery::Option::StaticSystemInformation)) {
     this->InsertStaticSystemInformation(index);
   }
 
-  for (auto const& file : files) {
-    if (last_index_name.empty()) {
+  for (Snippet const& file : files) {
+    if (lastIndexName.empty()) {
       index["snippets"].append(file.first);
     } else {
       int compare;
-      cmSystemTools::FileTimeCompare(file.second, last_index_path, &compare);
+      cmSystemTools::FileTimeCompare(file.second, lastIndexPath, &compare);
       if (compare == 1) {
         index["snippets"].append(file.first);
       }
@@ -432,39 +432,39 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
 
   // Parse snippets into the Google trace file
   if (this->HasOption(cmInstrumentationQuery::Option::Trace)) {
-    std::string trace_name = cmStrCat("trace-"_s, suffix_time, ".json"_s);
-    this->WriteTraceFile(index, trace_name);
-    index["trace"] = cmStrCat("trace/"_s, trace_name);
+    std::string traceName = cmStrCat("trace-"_s, suffixTime, ".json"_s);
+    this->WriteTraceFile(index, traceName);
+    index["trace"] = cmStrCat("trace/"_s, traceName);
   }
 
   // Write index file
   this->WriteInstrumentationJson(latestDataVersion, index, "data/index",
-                                 index_name);
+                                 indexName);
 
   // Execute callbacks
-  for (auto const& cb : this->callbacks) {
+  for (Callback const& cb : this->Callbacks) {
     cmSystemTools::RunSingleCommand(
-      cmStrCat(cb.Command, " \""_s, index_path, '"'), nullptr, nullptr,
-      nullptr, nullptr, cmSystemTools::OUTPUT_PASSTHROUGH);
+      cmStrCat(cb.Command, " \""_s, indexPath, '"'), nullptr, nullptr, nullptr,
+      nullptr, cmSystemTools::OUTPUT_PASSTHROUGH);
   }
 
   // Special case for CDash collation
   if (this->HasOption(cmInstrumentationQuery::Option::CDashSubmit)) {
-    this->PrepareDataForCDash(this->dataDir, index_path);
+    this->PrepareDataForCDash(this->DataDir, indexPath);
   }
 
   // Delete files
-  for (auto const& f : index["snippets"]) {
-    cmSystemTools::RemoveFile(cmStrCat(this->dataDir, '/', f.asString()));
+  for (Json::Value const& f : index["snippets"]) {
+    cmSystemTools::RemoveFile(cmStrCat(this->DataDir, '/', f.asString()));
   }
-  cmSystemTools::RemoveFile(index_path);
+  cmSystemTools::RemoveFile(indexPath);
 
   // Delete old content and trace files
   this->RemoveOldFiles("content");
   this->RemoveOldFiles("compile-trace");
   this->RemoveOldFiles("trace");
 
-  this->indexLock.Release();
+  this->IndexLock.Release();
 
   return 0;
 }
@@ -488,26 +488,26 @@ void cmInstrumentation::GetDynamicSystemInformation(double& memory,
                                                     double& load)
 {
   cmsys::SystemInformation& info = this->GetSystemInformation();
-  if (!this->ranSystemChecks) {
+  if (!this->RanSystemChecks) {
     info.RunCPUCheck();
     info.RunMemoryCheck();
-    this->ranSystemChecks = true;
+    this->RanSystemChecks = true;
   }
-  memory = (double)info.GetHostMemoryUsed();
+  memory = static_cast<double>(info.GetHostMemoryUsed());
   load = info.GetLoadAverage();
 }
 
 void cmInstrumentation::InsertStaticSystemInformation(Json::Value& root)
 {
   cmsys::SystemInformation& info = this->GetSystemInformation();
-  if (!this->ranOSCheck) {
+  if (!this->RanOSCheck) {
     info.RunOSCheck();
-    this->ranOSCheck = true;
+    this->RanOSCheck = true;
   }
-  if (!this->ranSystemChecks) {
+  if (!this->RanSystemChecks) {
     info.RunCPUCheck();
     info.RunMemoryCheck();
-    this->ranSystemChecks = true;
+    this->RanSystemChecks = true;
   }
   Json::Value infoRoot;
   infoRoot["familyId"] = info.GetFamilyID();
@@ -524,7 +524,7 @@ void cmInstrumentation::InsertStaticSystemInformation(Json::Value& root)
   infoRoot["processorAPICID"] = info.GetProcessorAPICID();
   infoRoot["processorCacheSize"] = info.GetProcessorCacheSize();
   infoRoot["processorClockFrequency"] =
-    (double)info.GetProcessorClockFrequency();
+    static_cast<double>(info.GetProcessorClockFrequency());
   infoRoot["processorName"] = info.GetExtendedProcessorName();
   infoRoot["totalPhysicalMemory"] =
     static_cast<Json::Value::UInt64>(info.GetTotalPhysicalMemory());
@@ -557,10 +557,10 @@ void cmInstrumentation::InsertTimingData(
   root["duration"] = static_cast<Json::Value::UInt64>(duration);
 }
 
-Json::Value cmInstrumentation::ReadJsonSnippet(std::string const& file_name)
+Json::Value cmInstrumentation::ReadJsonSnippet(std::string const& fileName)
 {
   Json::Value snippetData;
-  std::string snippetPath = cmStrCat(this->timingDirv1, "/data/"_s, file_name);
+  std::string snippetPath = cmStrCat(this->TimingDirV1, "/data/"_s, fileName);
   cmJSONState parseState(snippetPath, &snippetData);
   if (!parseState.errors.empty()) {
 #if JSONCPP_VERSION_HEXA < 0x01070300
@@ -574,7 +574,7 @@ Json::Value cmInstrumentation::ReadJsonSnippet(std::string const& file_name)
 
 void cmInstrumentation::WriteInstrumentationJson(
   cmInstrumentationQuery::Version version, Json::Value& root,
-  std::string const& subdir, std::string const& file_name, Atomic atomic)
+  std::string const& subdir, std::string const& fileName, Atomic atomic)
 {
   root["version"] = Json::objectValue;
   root["version"]["major"] = version.Major;
@@ -582,15 +582,15 @@ void cmInstrumentation::WriteInstrumentationJson(
 
   Json::StreamWriterBuilder wbuilder;
   wbuilder["indentation"] = "\t";
-  std::unique_ptr<Json::StreamWriter> JsonWriter =
+  std::unique_ptr<Json::StreamWriter> jsonWriter =
     std::unique_ptr<Json::StreamWriter>(wbuilder.newStreamWriter());
-  std::string const& directory = cmStrCat(this->timingDirv1, '/', subdir);
+  std::string const& directory = cmStrCat(this->TimingDirV1, '/', subdir);
   cmSystemTools::MakeDirectory(directory);
-  std::string const file_path = cmStrCat(directory, '/', file_name);
+  std::string const filePath = cmStrCat(directory, '/', fileName);
 
-  auto writeJson = [&root, &JsonWriter, atomic](cmsys::ofstream& stream) {
+  auto writeJson = [&root, &jsonWriter, atomic](cmsys::ofstream& stream) {
     try {
-      JsonWriter->write(root, &stream);
+      jsonWriter->write(root, &stream);
       stream << "\n";
       if (atomic == Atomic::No) {
         stream.close();
@@ -605,18 +605,18 @@ void cmInstrumentation::WriteInstrumentationJson(
   if (atomic == Atomic::Yes) {
     // Write to a temporary file and atomically rename it into place, so that
     // an interrupt during the write cannot leave a truncated snippet.
-    cmGeneratedFileStream ftmp(file_path);
+    cmGeneratedFileStream ftmp(filePath);
     if (!ftmp) {
-      throw std::runtime_error(std::string("Unable to open: ") + file_name);
+      throw std::runtime_error(std::string("Unable to open: ") + fileName);
     }
     writeJson(ftmp);
     // The atomic rename happens when the stream is closed/destroyed.
     return;
   }
 
-  cmsys::ofstream ftmp(file_path.c_str());
+  cmsys::ofstream ftmp(filePath.c_str());
   if (!ftmp.good()) {
-    throw std::runtime_error(std::string("Unable to open: ") + file_name);
+    throw std::runtime_error(std::string("Unable to open: ") + fileName);
   }
 
   writeJson(ftmp);
@@ -630,16 +630,16 @@ std::string cmInstrumentation::InstrumentTest(
   cm::optional<std::string> output,
   cm::optional<ProcessMetrics> processMetrics)
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     return {};
   }
   // Store command info
-  Json::Value root(this->preTestStats);
-  std::string command_str = cmStrCat(command, ' ', GetCommandStr(args));
-  root["command"] = command_str;
-  root["role"] = SnippetTypeToString(SnippetType::Test);
-  if (!this->ctestID.empty()) {
-    root["ctestID"] = this->ctestID;
+  Json::Value root(this->PreTestStats);
+  std::string commandStr = cmStrCat(command, ' ', this->GetCommandStr(args));
+  root["command"] = commandStr;
+  root["role"] = this->SnippetTypeToString(SnippetType::Test);
+  if (!this->CTestID.empty()) {
+    root["ctestID"] = this->CTestID;
   }
   root["testName"] = name;
   root["result"] = static_cast<Json::Value::Int64>(result);
@@ -665,33 +665,33 @@ std::string cmInstrumentation::InstrumentTest(
   cmsys::SystemInformation& info = this->GetSystemInformation();
   std::chrono::system_clock::time_point endTime =
     systemStart + std::chrono::milliseconds(root["duration"].asUInt64());
-  std::string file_name = cmStrCat(
-    SnippetTypeToString(SnippetType::Test), '-',
-    this->ComputeSuffixHash(cmStrCat(command_str, info.GetProcessId(), index)),
+  std::string fileName = cmStrCat(
+    this->SnippetTypeToString(SnippetType::Test), '-',
+    this->ComputeSuffixHash(cmStrCat(commandStr, info.GetProcessId(), index)),
     '-', this->ComputeSuffixTime(endTime), ".json"_s);
-  this->WriteInstrumentationJson(latestDataVersion, root, "data", file_name);
-  return file_name;
+  this->WriteInstrumentationJson(latestDataVersion, root, "data", fileName);
+  return fileName;
 }
 
 void cmInstrumentation::GetPreTestStats()
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     return;
   }
   if (this->HasOption(
         cmInstrumentationQuery::Option::DynamicSystemInformation)) {
-    this->InsertDynamicSystemInformation(this->preTestStats, "before");
+    this->InsertDynamicSystemInformation(this->PreTestStats, "before");
   }
 }
 
 int cmInstrumentation::InstrumentCommand(
-  SnippetType command_type, std::vector<std::string> const& command,
+  SnippetType commandType, std::vector<std::string> const& command,
   std::function<cmInstrumentation::CommandResult()> const& callback,
   cm::optional<std::map<std::string, std::string>> data,
   cm::optional<std::map<std::string, std::string>> arrayData,
   LoadQueriesAfter reloadQueriesAfterCommand)
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     int ret = callback().ExitCode;
     if (reloadQueriesAfterCommand == LoadQueriesAfter::Yes) {
       this->LoadQueries();
@@ -700,18 +700,19 @@ int cmInstrumentation::InstrumentCommand(
   }
   // Unless instrumentation is disabled, begin gathering data for configure in
   // case the cmake_instrumentation command creates a query.
-  if (!this->hasQuery && reloadQueriesAfterCommand == LoadQueriesAfter::No) {
+  if (!this->HasQueryFlag &&
+      reloadQueriesAfterCommand == LoadQueriesAfter::No) {
     return callback().ExitCode;
   }
 
   // Store command info
   Json::Value root(Json::objectValue);
-  std::string command_str = GetCommandStr(command);
+  std::string commandStr = this->GetCommandStr(command);
 
-  if (!command_str.empty()) {
-    root["command"] = command_str;
+  if (!commandStr.empty()) {
+    root["command"] = commandStr;
   }
-  root["role"] = SnippetTypeToString(command_type);
+  root["role"] = this->SnippetTypeToString(commandType);
   root["workingDir"] = cmSystemTools::GetLogicalWorkingDirectory();
 
   if (data.has_value()) {
@@ -734,7 +735,7 @@ int cmInstrumentation::InstrumentCommand(
     }
   }
   // Create empty config entry if config not found
-  switch (command_type) {
+  switch (commandType) {
     case SnippetType::Compile:
     case SnippetType::Link:
     case SnippetType::Custom:
@@ -747,7 +748,7 @@ int cmInstrumentation::InstrumentCommand(
       break;
   }
 
-  switch (command_type) {
+  switch (commandType) {
     case SnippetType::CMakeBuild:
       // Block the instrumentation build daemon from spawning during this
       // build. This lock will be released when the process exits at the end
@@ -766,12 +767,12 @@ int cmInstrumentation::InstrumentCommand(
       break;
     }
     case SnippetType::CTest:
-      this->ctestID = NewInvocationID();
-      root["ctestID"] = this->ctestID;
+      this->CTestID = NewInvocationID();
+      root["ctestID"] = this->CTestID;
       break;
     case SnippetType::CMakeInstall:
-      this->installID = NewInvocationID();
-      root["installID"] = this->installID;
+      this->InstallID = NewInvocationID();
+      root["installID"] = this->InstallID;
       break;
     default:
       break;
@@ -780,7 +781,7 @@ int cmInstrumentation::InstrumentCommand(
   // Check existing compile trace json to check for modifications
   std::string compileTraceFile;
   if (this->HasOption(cmInstrumentationQuery::Option::CompileTrace) &&
-      command_type == SnippetType::Compile) {
+      commandType == SnippetType::Compile) {
     compileTraceFile = this->GetCompileTraceFile(
       command, root["outputs"], root["workingDir"].asString());
   }
@@ -790,8 +791,8 @@ int cmInstrumentation::InstrumentCommand(
     : -1;
 
   // Pre-Command
-  auto steady_start = std::chrono::steady_clock::now();
-  auto system_start = std::chrono::system_clock::now();
+  auto steadyStart = std::chrono::steady_clock::now();
+  auto systemStart = std::chrono::system_clock::now();
   double preConfigureMemory = 0;
   double preConfigureLoad = 0;
   if (this->HasOption(
@@ -804,12 +805,12 @@ int cmInstrumentation::InstrumentCommand(
   // Execute Command
   cmInstrumentation::CommandResult callbackResult = callback();
   int ret = callbackResult.ExitCode;
-  switch (command_type) {
+  switch (commandType) {
     case SnippetType::CTest:
-      this->ctestID.clear();
+      this->CTestID.clear();
       break;
     case SnippetType::CMakeInstall:
-      this->installID.clear();
+      this->InstallID.clear();
       break;
     default:
       break;
@@ -823,7 +824,7 @@ int cmInstrumentation::InstrumentCommand(
     }
   }
   if (this->HasOption(cmInstrumentationQuery::Option::ProcessMetrics)) {
-    switch (command_type) {
+    switch (commandType) {
       case SnippetType::Compile:
       case SnippetType::Link:
       case SnippetType::Custom:
@@ -856,14 +857,14 @@ int cmInstrumentation::InstrumentCommand(
   }
 
   // Post-Command
-  this->InsertTimingData(root, steady_start, system_start);
+  this->InsertTimingData(root, steadyStart, systemStart);
   if (this->HasOption(
         cmInstrumentationQuery::Option::DynamicSystemInformation)) {
     this->InsertDynamicSystemInformation(root, "after");
   }
 
   // See SpawnBuildDaemon(); this data is currently meaningless for build.
-  root["result"] = command_type == SnippetType::Build ? Json::nullValue : ret;
+  root["result"] = commandType == SnippetType::Build ? Json::nullValue : ret;
 
   // If the command was interrupted (e.g. by Ctrl+C), record the signal number
   // that stopped it, so consumers can distinguish an interrupted command from
@@ -877,56 +878,56 @@ int cmInstrumentation::InstrumentCommand(
   // Output Sizes
   if (root.isMember("outputs")) {
     root["outputSizes"] = Json::arrayValue;
-    for (auto const& output : root["outputs"]) {
+    for (Json::Value const& output : root["outputs"]) {
       root["outputSizes"].append(
         static_cast<Json::Value::UInt64>(cmSystemTools::FileLength(
-          cmStrCat(this->binaryDir, '/', output.asCString()))));
+          cmStrCat(this->BinaryDir, '/', output.asCString()))));
     }
   }
 
-  auto addCMakeContent = [this](Json::Value& root_) -> void {
+  auto addCMakeContent = [this](Json::Value& snippet) -> void {
     std::string contentFile =
       this->GetFileByTimestamp(LatestOrOldest::Latest, "content");
     if (!contentFile.empty()) {
-      root_["cmakeContent"] = cmStrCat("content/"_s, contentFile);
+      snippet["cmakeContent"] = cmStrCat("content/"_s, contentFile);
     }
   };
   // Don't insert path to CMake content until generate time
-  if (command_type != SnippetType::Configure) {
+  if (commandType != SnippetType::Configure) {
     addCMakeContent(root);
   }
 
   // Compute file name properties
   std::chrono::system_clock::time_point endTime =
-    system_start + std::chrono::milliseconds(root["duration"].asUInt64());
+    systemStart + std::chrono::milliseconds(root["duration"].asUInt64());
   cmsys::SystemInformation& info = this->GetSystemInformation();
   std::string const commandHash =
-    this->ComputeSuffixHash(cmStrCat(command_str, info.GetProcessId()));
+    this->ComputeSuffixHash(cmStrCat(commandStr, info.GetProcessId()));
   std::string const suffixTime = this->ComputeSuffixTime(endTime);
 
   // Compile Trace
   if (this->HasOption(cmInstrumentationQuery::Option::CompileTrace) &&
-      command_type == SnippetType::Compile) {
+      commandType == SnippetType::Compile) {
     this->CollectCompileTraceFile(root, compileTraceFile,
                                   oldCompileTraceTimestamp, commandHash,
                                   suffixTime);
   }
 
   // Write JSON
-  std::string const& file_name =
-    cmStrCat(SnippetTypeToString(command_type), '-', commandHash, '-',
+  std::string const& fileName =
+    cmStrCat(this->SnippetTypeToString(commandType), '-', commandHash, '-',
              suffixTime, ".json"_s);
 
   // Don't write configure snippet until generate time
-  if (command_type == SnippetType::Configure) {
-    this->configureSnippetData[file_name] = root;
+  if (commandType == SnippetType::Configure) {
+    this->ConfigureSnippetData[fileName] = root;
   } else {
     // Add reference to CMake content and write out configure snippet after
     // generate
-    if (command_type == SnippetType::Generate) {
-      for (auto it = this->configureSnippetData.begin();
-           it != this->configureSnippetData.end(); ++it) {
-        if (std::next(it) != this->configureSnippetData.end()) {
+    if (commandType == SnippetType::Generate) {
+      for (auto it = this->ConfigureSnippetData.begin();
+           it != this->ConfigureSnippetData.end(); ++it) {
+        if (std::next(it) != this->ConfigureSnippetData.end()) {
           it->second["cmakeContent"] = Json::nullValue;
         } else {
           addCMakeContent(it->second);
@@ -934,7 +935,7 @@ int cmInstrumentation::InstrumentCommand(
         this->WriteInstrumentationJson(latestDataVersion, it->second, "data",
                                        it->first);
       }
-      this->configureSnippetData.clear();
+      this->ConfigureSnippetData.clear();
     }
     // Write the cmakeBuild/cmakeInstall/ctest envelope atomically (temp file +
     // rename).  This is the snippet flushed while unwinding from a user
@@ -942,7 +943,7 @@ int cmInstrumentation::InstrumentCommand(
     // the atomic write guarantees it is either absent or complete.  Per-step
     // snippets are never flushed under interrupt and are left non-atomic.
     Atomic atomic = Atomic::No;
-    switch (command_type) {
+    switch (commandType) {
       case SnippetType::CMakeBuild:
       case SnippetType::CMakeInstall:
       case SnippetType::CTest:
@@ -951,7 +952,7 @@ int cmInstrumentation::InstrumentCommand(
       default:
         break;
     }
-    this->WriteInstrumentationJson(latestDataVersion, root, "data", file_name,
+    this->WriteInstrumentationJson(latestDataVersion, root, "data", fileName,
                                    atomic);
   }
   return ret;
@@ -960,25 +961,24 @@ int cmInstrumentation::InstrumentCommand(
 std::string cmInstrumentation::GetCommandStr(
   std::vector<std::string> const& args)
 {
-  std::string command_str;
+  std::string commandStr;
   for (std::string const& arg : args) {
     if (arg.find(' ') != std::string::npos) {
-      command_str = cmStrCat(std::move(command_str), '"', arg, "\" "_s);
+      commandStr = cmStrCat(std::move(commandStr), '"', arg, "\" "_s);
     } else {
-      command_str = cmStrCat(std::move(command_str), arg, ' ');
+      commandStr = cmStrCat(std::move(commandStr), arg, ' ');
     }
   }
-  if (!command_str.empty()) {
-    command_str.pop_back();
+  if (!commandStr.empty()) {
+    commandStr.pop_back();
   }
-  return command_str;
+  return commandStr;
 }
 
-std::string cmInstrumentation::ComputeSuffixHash(
-  std::string const& command_str)
+std::string cmInstrumentation::ComputeSuffixHash(std::string const& commandStr)
 {
   cmCryptoHash hasher(cmCryptoHash::AlgoSHA3_256);
-  std::string hash = hasher.HashString(command_str);
+  std::string hash = hasher.HashString(commandStr);
   hash.resize(20, '0');
   return hash;
 }
@@ -1022,7 +1022,7 @@ bool cmInstrumentation::IsInstrumentableTargetType(cm::TargetType type)
  */
 int cmInstrumentation::SpawnBuildDaemon()
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     return 0;
   }
   // Do not inherit handles from the parent process, so that the daemon is
@@ -1035,19 +1035,20 @@ int cmInstrumentation::SpawnBuildDaemon()
   }
   this->WriteBuildID();
   // Release lock before spawning the build daemon, to prevent blocking it.
-  this->buildLock.Release();
+  this->BuildLock.Release();
   this->CollectTimingData(cmInstrumentationQuery::Hook::PreBuild);
 
   // postBuild Hook
-  auto ppid = uv_os_getppid();
+  uv_pid_t ppid = uv_os_getppid();
   if (ppid) {
     std::vector<std::string> args;
     args.push_back(cmSystemTools::GetCTestCommand());
     args.push_back("--wait-and-collect-instrumentation");
-    args.push_back(this->binaryDir);
+    args.push_back(this->BinaryDir);
     args.push_back(std::to_string(ppid));
-    auto builder = cmUVProcessChainBuilder().SetDetached().AddCommand(args);
-    auto chain = builder.Start();
+    cmUVProcessChainBuilder builder =
+      cmUVProcessChainBuilder().SetDetached().AddCommand(args);
+    cmUVProcessChain chain = builder.Start();
     uv_run(&chain.GetLoop(), UV_RUN_DEFAULT);
   }
   return 0;
@@ -1057,20 +1058,20 @@ int cmInstrumentation::SpawnBuildDaemon()
 bool cmInstrumentation::LockBuildDaemon()
 {
   // 0 = non-blocking, 0s timeout
-  return this->AcquireLock(".build.lock", this->buildLock, 0);
+  return this->AcquireLock(".build.lock", this->BuildLock, 0);
 }
 
 std::string cmInstrumentation::WriteBuildID()
 {
   std::string id = NewInvocationID();
-  cmGeneratedFileStream stream(cmStrCat(this->timingDirv1, "/.build.id"_s));
+  cmGeneratedFileStream stream(cmStrCat(this->TimingDirV1, "/.build.id"_s));
   stream << id << '\n';
   return id;
 }
 
 std::string cmInstrumentation::GetBuildID()
 {
-  std::string path = cmStrCat(this->timingDirv1, "/.build.id"_s);
+  std::string path = cmStrCat(this->TimingDirV1, "/.build.id"_s);
   cmsys::ifstream stream(path.c_str());
   std::string id;
   std::getline(stream, id);
@@ -1080,22 +1081,22 @@ std::string cmInstrumentation::GetBuildID()
 // Prevent multiple index processes from claiming snippets simultaneously
 bool cmInstrumentation::LockIndexing()
 {
-  return this->AcquireLock(".index.lock", this->indexLock,
+  return this->AcquireLock(".index.lock", this->IndexLock,
                            // -1 = no timeout
                            static_cast<unsigned long>(-1));
 }
 
-bool cmInstrumentation::AcquireLock(std::string const& lock_file,
+bool cmInstrumentation::AcquireLock(std::string const& lockFile,
                                     cmFileLock& lock, unsigned long timeout)
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     return false;
   }
-  std::string const lock_path = cmStrCat(this->timingDirv1, '/', lock_file);
-  if (!cmSystemTools::FileExists(lock_path)) {
-    cmSystemTools::Touch(lock_path, true);
+  std::string const lockPath = cmStrCat(this->TimingDirV1, '/', lockFile);
+  if (!cmSystemTools::FileExists(lockPath)) {
+    cmSystemTools::Touch(lockPath, true);
   }
-  return lock.Lock(lock_path, timeout).IsOk();
+  return lock.Lock(lockPath, timeout).IsOk();
 }
 
 /*
@@ -1106,7 +1107,7 @@ bool cmInstrumentation::AcquireLock(std::string const& lock_file,
  */
 int cmInstrumentation::CollectTimingAfterBuild(int ppid)
 {
-  if (this->disabled) {
+  if (this->Disabled) {
     return 0;
   }
   // Check if another process is already instrumenting the build.
@@ -1117,7 +1118,7 @@ int cmInstrumentation::CollectTimingAfterBuild(int ppid)
   std::function<int()> waitForBuild = [ppid]() -> int {
     while (0 == uv_kill(ppid, 0)) {
       cmSystemTools::Delay(100);
-    };
+    }
     // FIXME(#27331): Investigate a cross-platform solution to obtain the exit
     // code given the `ppid` above.
     return 0;
@@ -1129,131 +1130,131 @@ int cmInstrumentation::CollectTimingAfterBuild(int ppid)
     },
     std::map<std::string, std::string>{ { "buildID", this->GetBuildID() } },
     cm::nullopt, LoadQueriesAfter::Yes);
-  this->buildLock.Release();
+  this->BuildLock.Release();
   this->CollectTimingData(cmInstrumentationQuery::Hook::PostBuild);
   return ret;
 }
 
 void cmInstrumentation::AddHook(cmInstrumentationQuery::Hook hook)
 {
-  this->hooks.insert(hook);
+  this->Hooks.insert(hook);
 }
 
 void cmInstrumentation::AddOption(cmInstrumentationQuery::Option option)
 {
-  this->options.insert(option);
+  this->Options.insert(option);
 }
 
 std::string const& cmInstrumentation::GetCDashDir() const
 {
-  return this->cdashDir;
+  return this->CDashDir;
 }
 
 std::string const& cmInstrumentation::GetDataDir() const
 {
-  return this->dataDir;
+  return this->DataDir;
 }
 
 /** Copy the snippets referred to by an index file to a separate
  * directory where they will be parsed for submission to CDash.
  **/
-void cmInstrumentation::PrepareDataForCDash(std::string const& data_dir,
-                                            std::string const& index_path)
+void cmInstrumentation::PrepareDataForCDash(std::string const& dataDir,
+                                            std::string const& indexPath)
 {
-  cmSystemTools::MakeDirectory(this->cdashDir);
-  cmSystemTools::MakeDirectory(cmStrCat(this->cdashDir, "/configure"_s));
-  cmSystemTools::MakeDirectory(cmStrCat(this->cdashDir, "/build"_s));
-  cmSystemTools::MakeDirectory(cmStrCat(this->cdashDir, "/build/commands"_s));
-  cmSystemTools::MakeDirectory(cmStrCat(this->cdashDir, "/build/targets"_s));
-  cmSystemTools::MakeDirectory(cmStrCat(this->cdashDir, "/test"_s));
+  cmSystemTools::MakeDirectory(this->CDashDir);
+  cmSystemTools::MakeDirectory(cmStrCat(this->CDashDir, "/configure"_s));
+  cmSystemTools::MakeDirectory(cmStrCat(this->CDashDir, "/build"_s));
+  cmSystemTools::MakeDirectory(cmStrCat(this->CDashDir, "/build/commands"_s));
+  cmSystemTools::MakeDirectory(cmStrCat(this->CDashDir, "/build/targets"_s));
+  cmSystemTools::MakeDirectory(cmStrCat(this->CDashDir, "/test"_s));
 
   Json::Value root;
-  std::string error_msg;
-  cmJSONState parseState = cmJSONState(index_path, &root);
+  std::string errorMsg;
+  cmJSONState parseState = cmJSONState(indexPath, &root);
   if (!parseState.errors.empty()) {
     cmSystemTools::Error(parseState.GetErrorMessage(true));
     return;
   }
 
   if (!root.isObject()) {
-    error_msg = cmStrCat("Expected index file "_s, index_path,
-                         " to contain an object"_s);
-    cmSystemTools::Error(error_msg);
+    errorMsg =
+      cmStrCat("Expected index file "_s, indexPath, " to contain an object"_s);
+    cmSystemTools::Error(errorMsg);
     return;
   }
 
   if (!root.isMember("snippets")) {
-    error_msg = cmStrCat("Expected index file "_s, index_path,
-                         " to have a key 'snippets'"_s);
-    cmSystemTools::Error(error_msg);
+    errorMsg = cmStrCat("Expected index file "_s, indexPath,
+                        " to have a key 'snippets'"_s);
+    cmSystemTools::Error(errorMsg);
     return;
   }
 
-  std::string dst_dir;
+  std::string dstDir;
   Json::Value snippets = root["snippets"];
-  for (auto const& snippet : snippets) {
+  for (Json::Value const& snippet : snippets) {
     // Parse the role of this snippet.
-    std::string snippet_str = snippet.asString();
-    std::string snippet_path = cmStrCat(data_dir, '/', snippet_str);
-    Json::Value snippet_root;
-    parseState = cmJSONState(snippet_path, &snippet_root);
+    std::string snippetStr = snippet.asString();
+    std::string snippetPath = cmStrCat(dataDir, '/', snippetStr);
+    Json::Value snippetRoot;
+    parseState = cmJSONState(snippetPath, &snippetRoot);
     if (!parseState.errors.empty()) {
       cmSystemTools::Error(parseState.GetErrorMessage(true));
       continue;
     }
-    if (!snippet_root.isObject()) {
-      error_msg = cmStrCat("Expected snippet file "_s, snippet_path,
-                           " to contain an object"_s);
-      cmSystemTools::Error(error_msg);
+    if (!snippetRoot.isObject()) {
+      errorMsg = cmStrCat("Expected snippet file "_s, snippetPath,
+                          " to contain an object"_s);
+      cmSystemTools::Error(errorMsg);
       continue;
     }
-    if (!snippet_root.isMember("role")) {
-      error_msg = cmStrCat("Expected snippet file "_s, snippet_path,
-                           " to have a key 'role'"_s);
-      cmSystemTools::Error(error_msg);
+    if (!snippetRoot.isMember("role")) {
+      errorMsg = cmStrCat("Expected snippet file "_s, snippetPath,
+                          " to have a key 'role'"_s);
+      cmSystemTools::Error(errorMsg);
       continue;
     }
 
-    std::string snippet_role = snippet_root["role"].asString();
-    auto const* snippet_type =
+    std::string snippetRole = snippetRoot["role"].asString();
+    auto const* snippetType =
       std::find_if(std::begin(snippetTypes), std::end(snippetTypes),
-                   [&snippet_role](SnippetTypeInfo const& info) {
-                     return info.name == snippet_role;
+                   [&snippetRole](SnippetTypeInfo const& info) {
+                     return info.Name == snippetRole;
                    });
-    if (snippet_type == std::end(snippetTypes)) {
+    if (snippetType == std::end(snippetTypes)) {
       std::string message =
-        "Unexpected snippet type encountered: " + snippet_role;
+        "Unexpected snippet type encountered: " + snippetRole;
       cmSystemTools::Message(message, "Warning");
       continue;
     }
 
-    switch (snippet_type->cdashType) {
+    switch (snippetType->CDashType) {
       case CDashSnippetType::Skip:
         continue;
       case CDashSnippetType::Configure:
-        dst_dir = cmStrCat(this->cdashDir, "/configure"_s);
+        dstDir = cmStrCat(this->CDashDir, "/configure"_s);
         break;
       case CDashSnippetType::Test:
-        dst_dir = cmStrCat(this->cdashDir, "/test"_s);
+        dstDir = cmStrCat(this->CDashDir, "/test"_s);
         break;
       case CDashSnippetType::Build: {
         // We organize snippets on a per-target basis (when possible)
         // for Build.xml.
-        if (snippet_root.isMember("target")) {
-          dst_dir = cmStrCat(this->cdashDir, "/build/targets/"_s,
-                             snippet_root["target"].asString());
-          cmSystemTools::MakeDirectory(dst_dir);
+        if (snippetRoot.isMember("target")) {
+          dstDir = cmStrCat(this->CDashDir, "/build/targets/"_s,
+                            snippetRoot["target"].asString());
+          cmSystemTools::MakeDirectory(dstDir);
         } else {
-          dst_dir = cmStrCat(this->cdashDir, "/build/commands"_s);
+          dstDir = cmStrCat(this->CDashDir, "/build/commands"_s);
         }
         break;
       }
     }
 
-    std::string dst = cmStrCat(dst_dir, '/', snippet_str);
-    if (!cmSystemTools::CopyFileAlways(snippet_path, dst)) {
-      error_msg = cmStrCat("Failed to copy "_s, snippet_path, " to "_s, dst);
-      cmSystemTools::Error(error_msg);
+    std::string dst = cmStrCat(dstDir, '/', snippetStr);
+    if (!cmSystemTools::CopyFileAlways(snippetPath, dst)) {
+      errorMsg = cmStrCat("Failed to copy "_s, snippetPath, " to "_s, dst);
+      cmSystemTools::Error(errorMsg);
     }
   }
 }
@@ -1288,9 +1289,9 @@ std::string cmInstrumentation::GetCompileTraceFile(
   if (cmSystemTools::FileExists(cmStrCat(workingDir, '/', traceFile), true)) {
     return cmStrCat(workingDir, '/', traceFile);
   }
-  if (cmSystemTools::FileExists(cmStrCat(this->binaryDir, '/', traceFile),
+  if (cmSystemTools::FileExists(cmStrCat(this->BinaryDir, '/', traceFile),
                                 true)) {
-    return cmStrCat(this->binaryDir, '/', traceFile);
+    return cmStrCat(this->BinaryDir, '/', traceFile);
   }
 
   return traceFile;
@@ -1317,7 +1318,7 @@ void cmInstrumentation::CollectCompileTraceFile(Json::Value& root,
     cmStrCat(candidateName.substr(0, candidateName.size() - ext.size()), '-',
              commandHash, '-', suffixTime, ext);
   std::string const copiedFile = cmStrCat("compile-trace/"_s, copiedName);
-  std::string const destination = cmStrCat(this->dataDir, '/', copiedFile);
+  std::string const destination = cmStrCat(this->DataDir, '/', copiedFile);
   cmSystemTools::MakeDirectory(cmSystemTools::GetFilenamePath(destination));
   if (!cmSystemTools::CopyFileAlways(traceFile, destination)) {
     cmSystemTools::Error(cmStrCat("Failed to copy compile trace file "_s,
@@ -1328,7 +1329,7 @@ void cmInstrumentation::CollectCompileTraceFile(Json::Value& root,
 }
 
 void cmInstrumentation::WriteTraceFile(Json::Value const& index,
-                                       std::string const& trace_name)
+                                       std::string const& traceName)
 {
   struct Snippet
   {
@@ -1340,7 +1341,7 @@ void cmInstrumentation::WriteTraceFile(Json::Value const& index,
   static cmsys::RegularExpression const snippetTimeRegex(
     "[A-Za-z]+-[A-Za-z0-9]+-([0-9T\\-]+)\\.json");
 
-  for (auto const& f : index["snippets"]) {
+  for (Json::Value const& f : index["snippets"]) {
     std::string file = f.asString();
     std::string timestamp;
     cmsys::RegularExpressionMatch match;
@@ -1356,8 +1357,8 @@ void cmInstrumentation::WriteTraceFile(Json::Value const& index,
               return snippetA.Timestamp > snippetB.Timestamp;
             });
 
-  std::string traceDir = cmStrCat(this->timingDirv1, "/data/trace/"_s);
-  std::string traceFile = cmStrCat(traceDir, trace_name);
+  std::string traceDir = cmStrCat(this->TimingDirV1, "/data/trace/"_s);
+  std::string traceFile = cmStrCat(traceDir, traceName);
   cmSystemTools::MakeDirectory(traceDir);
   cmsys::ofstream traceStream;
   Json::StreamWriterBuilder wbuilder;
@@ -1424,7 +1425,7 @@ Json::Value cmInstrumentation::BuildTraceEvent(std::vector<uint64_t>& workers,
   // from the snippet.
   std::string nameSuffix;
   cm::optional<SnippetType> const snippetType =
-    SnippetTypeFromString(snippetData["role"].asString());
+    this->SnippetTypeFromString(snippetData["role"].asString());
   bool isEnvelope = false;
   if (snippetType) {
     switch (*snippetType) {
@@ -1478,9 +1479,10 @@ Json::Value cmInstrumentation::BuildTraceEvent(std::vector<uint64_t>& workers,
   if (isEnvelope) {
     snippetTraceEvent["tid"] = 0;
   } else {
-    snippetTraceEvent["tid"] = static_cast<Json::Value::UInt64>(
-      AssignTargetToTraceThread(workers, snippetData["timeStart"].asUInt64(),
-                                snippetData["duration"].asUInt64()));
+    snippetTraceEvent["tid"] =
+      static_cast<Json::Value::UInt64>(this->AssignTargetToTraceThread(
+        workers, snippetData["timeStart"].asUInt64(),
+        snippetData["duration"].asUInt64()));
   }
 
   return snippetTraceEvent;

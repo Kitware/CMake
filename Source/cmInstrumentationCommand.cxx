@@ -31,7 +31,7 @@ namespace {
 
 using Version = cmInstrumentationQuery::Version;
 
-bool validateVersion(std::string const& key, std::string const& versionString,
+bool ValidateVersion(std::string const& key, std::string const& versionString,
                      int& version, cmExecutionStatus& status)
 {
   if (!std::all_of(versionString.begin(), versionString.end(),
@@ -49,7 +49,7 @@ bool validateVersion(std::string const& key, std::string const& versionString,
   return true;
 }
 
-bool validateDataVersion(std::string const& versionString, Version& version,
+bool ValidateDataVersion(std::string const& versionString, Version& version,
                          cmExecutionStatus& status)
 {
   char const* vStart = versionString.c_str();
@@ -95,7 +95,7 @@ std::function<bool(std::string const&, E&)> EnumParser(
   return [toString](std::string const& value, E& out) -> bool {
     for (size_t i = 0; i < toString.size(); ++i) {
       if (value == toString[i]) {
-        out = (E)i;
+        out = static_cast<E>(i);
         return true;
       }
     }
@@ -130,7 +130,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
       CustomContent;
   };
 
-  static auto const parser =
+  static cmArgumentParser<Arguments> const parser =
     cmArgumentParser<Arguments>{}
       .Bind("API_VERSION"_s, &Arguments::ApiVersion)
       .Bind("DATA_VERSION"_s, &Arguments::DataVersion)
@@ -152,16 +152,17 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   }
   int apiVersion;
   Version dataVersion;
-  if (!validateVersion("API_VERSION", arguments.ApiVersion, apiVersion,
+  if (!ValidateVersion("API_VERSION", arguments.ApiVersion, apiVersion,
                        status) ||
-      !validateDataVersion(arguments.DataVersion, dataVersion, status)) {
+      !ValidateDataVersion(arguments.DataVersion, dataVersion, status)) {
     return false;
   }
 
   std::set<cmInstrumentationQuery::Option> options;
-  auto optionParser = EnumParser<cmInstrumentationQuery::Option>(
-    cmInstrumentationQuery::OptionString);
-  for (auto const& arg : arguments.Options) {
+  std::function<bool(std::string const&, cmInstrumentationQuery::Option&)>
+    optionParser = EnumParser<cmInstrumentationQuery::Option>(
+      cmInstrumentationQuery::OptionString);
+  for (std::string const& arg : arguments.Options) {
     cmInstrumentationQuery::Option option;
     if (!optionParser(arg, option)) {
       status.SetError(
@@ -172,9 +173,10 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   }
 
   std::set<cmInstrumentationQuery::Hook> hooks;
-  auto hookParser = EnumParser<cmInstrumentationQuery::Hook>(
-    cmInstrumentationQuery::HookString);
-  for (auto const& arg : arguments.Hooks) {
+  std::function<bool(std::string const&, cmInstrumentationQuery::Hook&)>
+    hookParser = EnumParser<cmInstrumentationQuery::Hook>(
+      cmInstrumentationQuery::HookString);
+  for (std::string const& arg : arguments.Hooks) {
     cmInstrumentationQuery::Hook hook;
     if (!hookParser(arg, hook)) {
       status.SetError(
@@ -187,7 +189,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
   // Generate custom content
   cmInstrumentation* instrumentation =
     status.GetMakefile().GetCMakeInstance()->GetInstrumentation();
-  for (auto const& content : arguments.CustomContent) {
+  for (std::vector<std::string> const& content : arguments.CustomContent) {
     if (content.size() != 3) {
       status.SetError("CUSTOM_CONTENT expected 3 arguments");
       return false;
@@ -201,7 +203,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
       value = !cmValue(contentString).IsOff();
     } else if (type == "LIST") {
       value = Json::arrayValue;
-      for (auto const& item : cmList(contentString)) {
+      for (std::string const& item : cmList(contentString)) {
         value.append(item);
       }
     } else if (type == "JSON") {
