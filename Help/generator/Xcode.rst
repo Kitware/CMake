@@ -43,7 +43,7 @@ Swift Support
 
 When using the ``Xcode`` generator with Xcode 6.1 or higher,
 one may enable the ``Swift`` language with the :command:`enable_language`
-command or the :command:`project`.
+command or the :command:`project` command.
 
 .. _`Xcode Generator Limitations`:
 
