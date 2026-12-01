@@ -380,6 +380,20 @@ function(_ep_get_netrc_file name netrc_file_var)
 endfunction()
 
 
+function(_ep_get_git_hash_algorithm git_tag out_var)
+  set(algorithm "")
+  if(git_tag MATCHES "^[0-9a-fA-F]+$")
+    string(LENGTH "${git_tag}" length)
+    if(length EQUAL 40)
+      set(algorithm sha1)
+    elseif(length EQUAL 64)
+      set(algorithm sha256)
+    endif()
+  endif()
+  set(${out_var} "${algorithm}" PARENT_SCOPE)
+endfunction()
+
+
 function(_ep_write_gitclone_script
   script_filename
   source_dir
@@ -422,7 +436,15 @@ function(_ep_write_gitclone_script
   else()
     set(git_clone_options)
   endif()
+  _ep_get_git_hash_algorithm("${git_tag}" git_hash_algorithm)
+  set(git_clone_commit_only FALSE)
   if(git_shallow)
+    # A clone of only a commit has no branches, and so no directory of
+    # reflogs for its refs. The update step runs git stash when the checkout
+    # has local changes, and before git 2.6 that fails without the directory.
+    if(git_hash_algorithm AND NOT Git_VERSION VERSION_LESS 2.6)
+      set(git_clone_commit_only TRUE)
+    endif()
     if(NOT Git_VERSION VERSION_LESS 1.7.10)
       list(APPEND git_clone_options "--depth 1 --no-single-branch")
     else()
@@ -463,6 +485,16 @@ function(_ep_write_gitclone_script
   endif()
 
   string (REPLACE ";" " " git_clone_options "${git_clone_options}")
+
+  # What git clone would configure, for a clone of only a commit. The TLS
+  # settings are those given to the submodules.
+  set(git_commit_only_config
+    "remote.${git_remote_name}.url=${git_repository}"
+    "remote.${git_remote_name}.fetch=+refs/heads/*:refs/remotes/${git_remote_name}/*"
+    ${git_config}
+    ${git_submodules_config_options}
+  )
+  list(REMOVE_ITEM git_commit_only_config -c)
 
   configure_file(
     ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/gitclone.cmake.in
@@ -521,6 +553,7 @@ function(_ep_write_gitupdate_script
   else()
     set(git_checkout_explicit-- "")
   endif()
+  _ep_get_git_hash_algorithm("${git_tag}" git_hash_algorithm)
   set(git_stash_save_options --quiet)
   if(Git_VERSION VERSION_GREATER_EQUAL 1.7.7)
     # This avoids stashing files covered by .gitignore

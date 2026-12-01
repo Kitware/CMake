@@ -361,10 +361,9 @@ is used.
   is not allowed.
 
   .. versionchanged:: 4.6
-    A full commit hash may be used with ``GIT_SHALLOW``.  A shallow clone
-    contains only the branch tips and tags, so a commit that is neither is
-    then fetched by itself.  This requires a server that sends commits it
-    does not advertise, as servers using Git protocol version 2 do.
+    A full commit hash may be used with ``GIT_SHALLOW``.  Fetching a
+    commit that is neither a branch tip nor tagged may require a server
+    that sends commits it does not advertise.
 
   Note that if not provided, ``GIT_TAG`` defaults to ``master``, not the
   default Git branch name.
@@ -391,10 +390,25 @@ is used.
 ``GIT_SHALLOW <bool>``
   .. versionadded:: 3.6
 
-  When this option is enabled, the ``git clone`` operation will be given
-  the ``--depth 1`` option. This performs a shallow clone, which avoids
-  downloading the whole history and instead retrieves just the commit
-  denoted by the ``GIT_TAG`` option.
+  When enabled, clone the branch tips and tags at depth 1.
+
+  .. versionchanged:: 4.6
+    With a full commit hash in ``GIT_TAG``, CMake first tries to clone only
+    that commit.  This requires Git 2.6 or later.  Such a clone has no
+    branches, and only the tags that point at the commit.  If Git is older,
+    the server refuses to send the commit by itself, or a fetch refspec is
+    configured for the remote, such as with ``GIT_CONFIG``, the branch tips
+    and tags are cloned as before.
+
+    When ``GIT_TAG`` later changes to another commit hash, CMake first
+    tries to fetch only that commit and its tags.  When it changes to the
+    name of a branch or tag, the branch tips and tags are fetched as for an
+    ordinary shallow clone.  If the server refuses to
+    send a commit by itself, the branches and tags are fetched with their
+    history, which may have the commit.  Later updates then fetch the
+    branches and tags too.  Before then they are not available, for example
+    with ``UPDATE_DISCONNECTED``, and a tag that the clone does have is not
+    updated if it moves in the remote repository.
 
 ``GIT_PROGRESS <bool>``
   .. versionadded:: 3.8
@@ -406,6 +420,9 @@ is used.
   finishes. While this option can be used to provide progress to prevent
   the appearance of the build having stalled, it may also make the build
   overly noisy if lots of external projects are used.
+  For a shallow clone of a full commit hash, output from the initial
+  single-commit attempt is shown when that attempt succeeds.  An ordinary
+  clone following a failed attempt reports progress as it runs.
 
 ``GIT_CONFIG <option1> [<option2>...]``
   .. versionadded:: 3.8

@@ -34,6 +34,104 @@ endif()
 set(error_code 1)
 set(number_of_tries 0)
 math(EXPR max_tries "1 + @git_clone_retries@")
+
+# For a shallow clone of a commit hash, first try to fetch only that commit
+# into a new repository configured as git clone would, which has no option
+# for this before git 2.49. Some servers only send the commits of advertised
+# refs, so after any failure make the ordinary clone below, which may have
+# the commit, and reports its own errors.
+if(@git_clone_commit_only@)
+  set(git_progress "@git_progress@")
+  set(fetch_progress "")
+  if(git_progress)
+    message(STATUS "Cloning commit @git_tag@")
+    set(fetch_progress --progress)
+  endif()
+  # Keep recoverable git errors out of the build tool's diagnostics.
+  set(capture_output
+    OUTPUT_VARIABLE clone_output
+    ERROR_VARIABLE clone_output
+  )
+
+  # git init doesn't know the object format of the remote repository.
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E env "GIT_DEFAULT_HASH=@git_hash_algorithm@"
+            "@git_EXECUTABLE@" init "@src_name@"
+    WORKING_DIRECTORY "@work_dir@"
+    RESULT_VARIABLE error_code
+    ${capture_output}
+    ${maybe_show_command}
+  )
+  set(git_commit_only_config "@git_commit_only_config@")
+  foreach(config IN LISTS git_commit_only_config)
+    if(NOT error_code AND config MATCHES "^([^=]+)=(.*)$")
+      # Name the file, as git config would otherwise write to $GIT_CONFIG.
+      execute_process(
+        COMMAND "@git_EXECUTABLE@" config --file .git/config
+                --add "${CMAKE_MATCH_1}" "${CMAKE_MATCH_2}"
+        WORKING_DIRECTORY "@work_dir@/@src_name@"
+        RESULT_VARIABLE error_code
+        ${capture_output}
+        ${maybe_show_command}
+      )
+    else()
+      set(error_code 1)
+    endif()
+  endforeach()
+  if(NOT error_code)
+    # Any other fetch refspec of the remote, whether from GIT_CONFIG or the
+    # user's configuration, asks for more than the commit, which the
+    # ordinary clone fetches. git config would otherwise read $GIT_CONFIG.
+    execute_process(
+      COMMAND "${CMAKE_COMMAND}" -E env --unset=GIT_CONFIG
+              "@git_EXECUTABLE@" config --get-all "remote.@git_remote_name@.fetch"
+      WORKING_DIRECTORY "@work_dir@/@src_name@"
+      RESULT_VARIABLE error_code
+      OUTPUT_VARIABLE fetch_refspecs
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_VARIABLE clone_output
+      ${maybe_show_command}
+    )
+    if(NOT fetch_refspecs STREQUAL "+refs/heads/*:refs/remotes/@git_remote_name@/*")
+      set(error_code 1)
+    endif()
+  endif()
+  if(NOT error_code)
+    # git fetches the tags that point at the commit too, as the ordinary
+    # clone has them, but only if the commit is fetched into a ref.
+    execute_process(
+      COMMAND "@git_EXECUTABLE@" fetch --depth 1 ${fetch_progress}
+              "@git_remote_name@" "+@git_tag@:refs/cmake/commit"
+      WORKING_DIRECTORY "@work_dir@/@src_name@"
+      RESULT_VARIABLE error_code
+      ${capture_output}
+      ${maybe_show_command}
+    )
+  endif()
+  if(NOT error_code)
+    execute_process(
+      COMMAND "@git_EXECUTABLE@" update-ref -d refs/cmake/commit
+      WORKING_DIRECTORY "@work_dir@/@src_name@"
+      RESULT_VARIABLE error_code
+      ${maybe_show_command}
+    )
+  endif()
+
+  if(error_code)
+    message(DEBUG "${clone_output}")
+    if(git_progress)
+      message(STATUS "Cloning the branch tips and tags instead")
+    endif()
+    execute_process(
+      COMMAND ${CMAKE_COMMAND} -E rm -rf "@source_dir@"
+      COMMAND_ERROR_IS_FATAL ANY
+      ${maybe_show_command}
+    )
+  elseif(git_progress AND NOT clone_output STREQUAL "")
+    message(NOTICE "${clone_output}")
+  endif()
+endif()
+
 while(error_code AND number_of_tries LESS ${max_tries})
   if(number_of_tries GREATER 0 AND @git_clone_retry_delay@ GREATER 0)
     message(STATUS "Retry #${number_of_tries}, waiting @git_clone_retry_delay@ seconds before next attempt...")
@@ -61,9 +159,8 @@ endif()
 # reports the error.
 set(git_shallow "@git_shallow@")
 set(git_tag "@git_tag@")
-string(LENGTH "${git_tag}" git_tag_length)
-if(git_shallow AND git_tag MATCHES "^[0-9a-fA-F]+$" AND
-   (git_tag_length EQUAL 40 OR git_tag_length EQUAL 64))
+set(git_hash_algorithm "@git_hash_algorithm@")
+if(git_shallow AND git_hash_algorithm)
   execute_process(
     COMMAND "@git_EXECUTABLE@" rev-parse --verify --quiet "${git_tag}^0"
     WORKING_DIRECTORY "@work_dir@/@src_name@"

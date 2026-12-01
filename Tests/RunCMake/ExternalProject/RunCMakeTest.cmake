@@ -5,6 +5,8 @@ include(RunCMake)
 # Remove any proxy configuration that may change behavior.
 unset(ENV{http_proxy})
 unset(ENV{https_proxy})
+# Make git config write to the test repositories rather than this file.
+unset(ENV{GIT_CONFIG})
 
 if(RunCMake_GENERATOR STREQUAL "Borland Makefiles" OR
    RunCMake_GENERATOR STREQUAL "Watcom WMake")
@@ -260,6 +262,10 @@ if(GIT_EXECUTABLE)
   # Fetching a commit by its hash needs git 2.5 or later.
   if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.5)
     run_cmake(FetchGitShallowHash)
+  endif()
+  # Cloning only that commit needs git 2.6 or later.
+  if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.6)
+    run_cmake(FetchGitShallowCommit)
   endif()
   # git checkout <tree-ish> -- needs git 1.8.5 or later.
   if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 1.8.5)
