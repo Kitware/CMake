@@ -101,8 +101,6 @@ public:
 class cmMakefile
 {
 public:
-  /* Mark a variable as used */
-  void MarkVariableAsUsed(std::string const& var);
   /* return true if a variable has been initialized */
   bool VariableInitialized(std::string const&) const;
 
@@ -1180,8 +1178,7 @@ public:
     CallRAII& operator=(CallRAII const&) = delete;
 
   protected:
-    CallRAII(cmMakefile* mf, cmListFileContext const& lfc,
-             cmExecutionStatus& status);
+    CallRAII(cmMakefile* mf, cmListFileContext lfc, cmExecutionStatus& status);
 
     cmMakefile* Detach();
 

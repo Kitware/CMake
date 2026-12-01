@@ -2,7 +2,6 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmMacroCommand.h"
 
-#include <functional>
 #include <memory>
 #include <utility>
 
@@ -18,7 +17,6 @@
 #include "cmMakefile.h"
 #include "cmPolicies.h"
 #include "cmRange.h"
-#include "cmState.h"
 #include "cmStateTypes.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
@@ -119,30 +117,30 @@ bool cmMacroHelperCommand::operator()(
 
     // for each argument of the current function
     for (cmListFileArgument const& k : func.Arguments()) {
-      cmListFileArgument arg;
-      arg.Value = k.Value;
-      if (k.Delim != cmListFileArgument::Bracket) {
-        // replace formal arguments
-        for (unsigned int j = 0; j < variables.size(); ++j) {
-          cmSystemTools::ReplaceString(arg.Value, variables[j],
-                                       expandedArgs[j]);
-        }
-        // replace argc
-        cmSystemTools::ReplaceString(arg.Value, "${ARGC}", argcDef);
+      // Every replaced pattern starts with "${".
+      if (k.Delim == cmListFileArgument::Bracket ||
+          k.Value.find("${") == std::string::npos) {
+        newLFFArgs.push_back(k);
+        continue;
+      }
+      cmListFileArgument arg = k;
+      // replace formal arguments
+      for (unsigned int j = 0; j < variables.size(); ++j) {
+        cmSystemTools::ReplaceString(arg.Value, variables[j], expandedArgs[j]);
+      }
+      // replace argc
+      cmSystemTools::ReplaceString(arg.Value, "${ARGC}", argcDef);
 
-        cmSystemTools::ReplaceString(arg.Value, "${ARGN}", expandedArgn);
-        cmSystemTools::ReplaceString(arg.Value, "${ARGV}", expandedArgv);
+      cmSystemTools::ReplaceString(arg.Value, "${ARGN}", expandedArgn);
+      cmSystemTools::ReplaceString(arg.Value, "${ARGV}", expandedArgv);
 
-        // if the current argument of the current function has ${ARGV in it
-        // then try replacing ARGV values
-        if (arg.Value.find("${ARGV") != std::string::npos) {
-          for (unsigned int t = 0; t < expandedArgs.size(); ++t) {
-            cmSystemTools::ReplaceString(arg.Value, argVs[t], expandedArgs[t]);
-          }
+      // if the current argument of the current function has ${ARGV in it
+      // then try replacing ARGV values
+      if (arg.Value.find("${ARGV") != std::string::npos) {
+        for (unsigned int t = 0; t < expandedArgs.size(); ++t) {
+          cmSystemTools::ReplaceString(arg.Value, argVs[t], expandedArgs[t]);
         }
       }
-      arg.Delim = k.Delim;
-      arg.Line = k.Line;
       newLFFArgs.push_back(std::move(arg));
     }
     cmListFileFunction newLFF{ func.OriginalName(), func.Line(),
@@ -208,18 +206,10 @@ bool cmMacroFunctionBlocker::Replay(std::vector<cmListFileFunction> functions,
     mf.AppendProperty("MACROS", this->Args[0]);
   }
   // create a new command and add it to cmake
-  cmMacroHelperCommand f;
-  f.Args = this->Args;
-  f.Functions = std::move(functions);
-  f.FilePath = this->GetStartingContext().FilePath;
-  f.Line = this->GetStartingContext().Line;
-  mf.RecordPolicies(f.Policies);
-  mf.RecordDiagnostics(f.Diagnostics);
-  return mf.GetState()->AddScriptedCommand(
-    this->Args[0], cmStateEnums::CommandType::Macro,
-    BT<cmState::Command>(std::move(f),
-                         mf.GetBacktrace().Push(this->GetStartingContext())),
-    mf);
+  auto helper = this->CreateHelper<cmMacroHelperCommand>(
+    this->Args, std::move(functions), mf);
+  return this->AddCommand(std::move(helper), cmStateEnums::CommandType::Macro,
+                          mf);
 }
 }
 

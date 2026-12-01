@@ -39,7 +39,7 @@ private:
   bool IsKeyword(cm::static_string_view keyword,
                  cmExpandedCommandArgument const& argument) const;
 
-  bool GetBooleanValue(cmExpandedCommandArgument& arg) const;
+  bool GetBooleanValue(cmExpandedCommandArgument const& arg) const;
 
   template <int N>
   int matchKeysImpl(cmExpandedCommandArgument const&);

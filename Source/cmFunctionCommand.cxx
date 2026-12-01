@@ -2,7 +2,6 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmFunctionCommand.h"
 
-#include <functional>
 #include <memory>
 #include <utility>
 
@@ -18,7 +17,6 @@
 #include "cmMakefile.h"
 #include "cmPolicies.h"
 #include "cmRange.h"
-#include "cmState.h"
 #include "cmStateTypes.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
@@ -56,7 +54,9 @@ public:
   cmPolicies::PolicyMap Policies;
   cmDiagnostics::DiagnosticMap Diagnostics;
   std::string FilePath;
+  std::string FileDir;
   long Line;
+  std::string LineString;
 };
 
 bool cmFunctionHelperCommand::operator()(
@@ -90,13 +90,11 @@ bool cmFunctionHelperCommand::operator()(
 
   // set the value of argc
   makefile.AddDefinition(ARGC, std::to_string(expandedArgs.size()));
-  makefile.MarkVariableAsUsed(ARGC);
 
   // set the values for ARGV0 ARGV1 ...
   for (auto t = 0u; t < expandedArgs.size(); ++t) {
     auto const value = cmStrCat(ARGV, t);
     makefile.AddDefinition(value, expandedArgs[t]);
-    makefile.MarkVariableAsUsed(value);
   }
 
   // define the formal arguments
@@ -112,22 +110,13 @@ bool cmFunctionHelperCommand::operator()(
   auto const functionArgncDef =
     std::to_string(expandedArgs.size() - (this->Args.size() - 1));
   makefile.AddDefinition(ARGV, argvDef);
-  makefile.MarkVariableAsUsed(ARGV);
   makefile.AddDefinition(ARGN, argnDef);
-  makefile.MarkVariableAsUsed(ARGN);
   makefile.AddDefinition(ARGNC, functionArgncDef);
-  makefile.MarkVariableAsUsed(ARGNC);
 
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION, this->Args.front());
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION);
   makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_FILE, this->FilePath);
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_FILE);
-  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_DIR,
-                         cmSystemTools::GetFilenamePath(this->FilePath));
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_DIR);
-  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_LINE,
-                         std::to_string(this->Line));
-  makefile.MarkVariableAsUsed(CMAKE_CURRENT_FUNCTION_LIST_LINE);
+  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_DIR, this->FileDir);
+  makefile.AddDefinition(CMAKE_CURRENT_FUNCTION_LIST_LINE, this->LineString);
 
   // Invoke all the functions that were collected in the block.
   // for each function
@@ -183,18 +172,12 @@ bool cmFunctionFunctionBlocker::Replay(
 {
   cmMakefile& mf = status.GetMakefile();
   // create a new command and add it to cmake
-  cmFunctionHelperCommand f;
-  f.Args = this->Args;
-  f.Functions = std::move(functions);
-  f.FilePath = this->GetStartingContext().FilePath;
-  f.Line = this->GetStartingContext().Line;
-  mf.RecordPolicies(f.Policies);
-  mf.RecordDiagnostics(f.Diagnostics);
-  return mf.GetState()->AddScriptedCommand(
-    this->Args.front(), cmStateEnums::CommandType::Function,
-    BT<cmState::Command>(std::move(f),
-                         mf.GetBacktrace().Push(this->GetStartingContext())),
-    mf);
+  auto helper = this->CreateHelper<cmFunctionHelperCommand>(
+    this->Args, std::move(functions), mf);
+  helper->FileDir = cmSystemTools::GetFilenamePath(helper->FilePath);
+  helper->LineString = std::to_string(helper->Line);
+  return this->AddCommand(std::move(helper),
+                          cmStateEnums::CommandType::Function, mf);
 }
 
 } // anonymous namespace

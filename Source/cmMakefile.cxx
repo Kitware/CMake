@@ -139,19 +139,15 @@ public:
     if (cmValue c = this->Makefile->GetDefinition(kCMAKE_CURRENT_LIST_FILE)) {
       this->OldCurrent = *c;
       this->Makefile->AddDefinition(kCMAKE_PARENT_LIST_FILE, this->OldCurrent);
-      this->Makefile->MarkVariableAsUsed(kCMAKE_PARENT_LIST_FILE);
     }
     this->Makefile->AddDefinition(kCMAKE_CURRENT_LIST_FILE, newCurrent);
     this->Makefile->AddDefinition(kCMAKE_CURRENT_LIST_DIR,
                                   cmSystemTools::GetFilenamePath(newCurrent));
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_FILE);
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_DIR);
   }
   void PopListFileVars()
   {
     if (this->OldParent) {
       this->Makefile->AddDefinition(kCMAKE_PARENT_LIST_FILE, *this->OldParent);
-      this->Makefile->MarkVariableAsUsed(kCMAKE_PARENT_LIST_FILE);
     } else {
       this->Makefile->RemoveDefinition(kCMAKE_PARENT_LIST_FILE);
     }
@@ -159,8 +155,6 @@ public:
     this->Makefile->AddDefinition(
       kCMAKE_CURRENT_LIST_DIR,
       cmSystemTools::GetFilenamePath(this->OldCurrent));
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_FILE);
-    this->Makefile->MarkVariableAsUsed(kCMAKE_CURRENT_LIST_DIR);
   }
 };
 }
@@ -488,11 +482,11 @@ cmMakefile::CallRAII::CallRAII(cmMakefile* mf, std::string const& file,
 {
 }
 
-cmMakefile::CallRAII::CallRAII(cmMakefile* mf, cmListFileContext const& lfc,
+cmMakefile::CallRAII::CallRAII(cmMakefile* mf, cmListFileContext lfc,
                                cmExecutionStatus& status)
   : Makefile{ mf }
 {
-  this->Makefile->Backtrace = this->Makefile->Backtrace.Push(lfc);
+  this->Makefile->Backtrace = this->Makefile->Backtrace.Push(std::move(lfc));
   ++this->Makefile->RecursionDepth;
   this->Makefile->ExecutionStatusStack.push_back(&status);
 }
@@ -532,9 +526,10 @@ public:
   }
 
   CallScope(cmMakefile* mf, cmListFileFunction const& lff,
-            cmListFileContext const& lfc, cmExecutionStatus& status)
-    : CallRAII{ mf, lfc, status }
+            cmListFileContext context, cmExecutionStatus& status)
+    : CallRAII{ mf, std::move(context), status }
   {
+    cmListFileContext const& lfc = this->Makefile->Backtrace.Top();
 #if !defined(CMAKE_BOOTSTRAP)
     this->ProfilingDataRAII =
       this->Makefile->GetCMakeInstance()->CreateProfilingEntry(
@@ -2052,11 +2047,6 @@ void cmMakefile::AddCacheDefinition(std::string const& name, cmValue value,
   }
 }
 
-void cmMakefile::MarkVariableAsUsed(std::string const& var)
-{
-  this->StateSnapshot.GetDefinition(var);
-}
-
 bool cmMakefile::VariableInitialized(std::string const& var) const
 {
   return this->StateSnapshot.IsInitialized(var);
@@ -3237,6 +3227,11 @@ bool cmMakefile::ExpandArguments(
     // Otherwise, it may be a list of arguments.
     if (i.Delim == cmListFileArgument::Quoted) {
       outArgs.emplace_back(value, true);
+    } else if (value.find(';') == std::string::npos) {
+      // Without a separator, the value is one element, or none if empty.
+      if (!value.empty()) {
+        outArgs.emplace_back(std::move(value), false);
+      }
     } else {
       cmList stringArgs{ value };
       for (std::string const& stringArg : stringArgs) {
@@ -4321,11 +4316,9 @@ void cmMakefile::ClearMatches()
     std::string const& s = this->GetSafeDefinition(var);
     if (!s.empty()) {
       this->AddDefinition(var, "");
-      this->MarkVariableAsUsed(var);
     }
   }
   this->AddDefinition(nMatchesVariable, "0");
-  this->MarkVariableAsUsed(nMatchesVariable);
 }
 
 void cmMakefile::StoreMatches(cmsys::RegularExpression& re)
@@ -4336,13 +4329,11 @@ void cmMakefile::StoreMatches(cmsys::RegularExpression& re)
     if (!m.empty()) {
       std::string const& var = matchVariables[i];
       this->AddDefinition(var, m);
-      this->MarkVariableAsUsed(var);
       highest = static_cast<char>('0' + i);
     }
   }
   char nMatches[] = { highest, '\0' };
   this->AddDefinition(nMatchesVariable, nMatches);
-  this->MarkVariableAsUsed(nMatchesVariable);
 }
 
 cmStateSnapshot cmMakefile::GetStateSnapshot() const
