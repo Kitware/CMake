@@ -62,7 +62,6 @@ ErrorGenerator INVALID_NAMED_OBJECT_KEY(
   ObjectError errorType, Json::Value::Members const& extraFields);
 }
 
-#if __cplusplus >= 201703L
 namespace details {
 // A meta-function to check if a given callable type
 // can be called with the only string ref arg.
@@ -80,7 +79,6 @@ struct is_bool_filter<F,
   static constexpr bool value = true;
 };
 }
-#endif
 
 struct cmJSONHelperBuilder
 {
@@ -391,7 +389,6 @@ struct cmJSONHelperBuilder
       bool success = true;
       for (auto const& key : value->getMemberNames()) {
         state->push_stack(key, &(*value)[key]);
-#if __cplusplus >= 201703L
         if constexpr (std::is_same_v<Filter, std::true_type>) {
           // Filtering functionality isn't needed at all...
         } else if constexpr (details::is_bool_filter<Filter>::value) {
@@ -401,7 +398,6 @@ struct cmJSONHelperBuilder
             continue;
           }
         } else {
-#endif
           // A full-featured `Filter` has been given
           auto res = filter(key, &(*value)[key], state);
           if (res == FilterResult::Skip) {
@@ -413,9 +409,7 @@ struct cmJSONHelperBuilder
             success = false;
             break;
           }
-#if __cplusplus >= 201703L
         }
-#endif
         typename Container::value_type::second_type t;
         // ATTENTION Call the function first (for it's side-effects),
         // then accumulate the result!
@@ -431,50 +425,15 @@ struct cmJSONHelperBuilder
   static cmJSONHelper<std::map<std::string, T>> MapFilter(
     JsonErrors::ErrorGenerator const& error, F func, Filter filter)
   {
-    // clang-format off
-    return FilteredObject<std::map<std::string, T>>(
-      error, func,
-#if __cplusplus >= 201703L
-      // In C++ 17 a filter callable can be passed as is.
-      // Depending on its type `FilteredObject()` will call
-      // it with a key only (backward compatible behavior)
-      // or with 3 args supported by the full-featured
-      // filtering feature.
-      filter
-#else
-      // For C++14 and below, to keep backward compatibility
-      // with CMake Presets code, `MapFilter()` can accept only
-      // `bool(const std::string&)` callables.
-      [filter](const std::string &key, const Json::Value * /*value*/,
-              cmJSONState * /*state*/) -> FilterResult {
-        // Simple adaptor to translate `bool` to `FilterResult`
-        return filter(key) ? FilterResult::Continue : FilterResult::Skip;
-      }
-#endif
-    );
-    // clang-format on
+    return FilteredObject<std::map<std::string, T>>(error, func, filter);
   }
 
   template <typename T, typename F>
   static cmJSONHelper<std::map<std::string, T>> Map(
     JsonErrors::ErrorGenerator const& error, F func)
   {
-    // clang-format off
-    return FilteredObject<std::map<std::string, T>>(
-      error, func,
-#if __cplusplus >= 201703L
-      // With C++ 17 and above, pass a marker type, that no
-      // filtering is needed at all.
-      std::true_type()
-#else
-      // In C++ 14 and below, pass an always-true dummy functor.
-      [](const std::string& /*key*/, const Json::Value* /*value*/,
-         cmJSONState* /*state*/) -> FilterResult {
-        return FilterResult::Continue;
-      }
-#endif
-    );
-    // clang-format on
+    return FilteredObject<std::map<std::string, T>>(error, func,
+                                                    std::true_type());
   }
 
   template <typename T, typename F>
