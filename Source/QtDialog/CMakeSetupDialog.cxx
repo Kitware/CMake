@@ -33,7 +33,6 @@
 #include "FirstConfigure.h"
 #include "QCMake.h"
 #include "QCMakeCacheView.h"
-#include "QCMakeSizeType.h"
 #include "RegexExplorer.h"
 #include "WarningMessagesDialog.h"
 
@@ -1162,12 +1161,12 @@ void CMakeSetupDialog::saveBuildPaths(QStringList const& paths)
   QSettings settings;
   settings.beginGroup("Settings/StartPath");
 
-  cm_qsizetype num = paths.count();
+  qsizetype num = paths.count();
   if (num > 10) {
     num = 10;
   }
 
-  for (cm_qsizetype i = 0; i < num; i++) {
+  for (qsizetype i = 0; i < num; i++) {
     settings.setValue(QString("WhereBuild%1").arg(i), paths[i]);
   }
 }

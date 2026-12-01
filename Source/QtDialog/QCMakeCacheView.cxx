@@ -13,7 +13,6 @@
 #include <QSortFilterProxyModel>
 #include <QStyle>
 
-#include "QCMakeSizeType.h"
 #include "QCMakeWidgets.h"
 
 // filter for searches
@@ -273,8 +272,8 @@ void QCMakeCacheModel::setProperties(QCMakePropertyList const& props)
       parentItems[1]->setData(1, GroupRole);
       root->appendRow(parentItems);
 
-      cm_qsizetype num = props2.size();
-      for (cm_qsizetype i = 0; i < num; i++) {
+      qsizetype num = props2.size();
+      for (qsizetype i = 0; i < num; i++) {
         QCMakeProperty const& prop = props2[i];
         QList<QStandardItem*> items;
         items.append(new QStandardItem());
@@ -295,8 +294,8 @@ void QCMakeCacheModel::setProperties(QCMakePropertyList const& props)
       root->appendRow(parentItem);
       parentItem->setData(1, GroupRole);
 
-      cm_qsizetype num = props2.size();
-      for (cm_qsizetype i = 0; i < num; i++) {
+      qsizetype num = props2.size();
+      for (qsizetype i = 0; i < num; i++) {
         QCMakeProperty const& prop = props2[i];
         QList<QStandardItem*> items;
         items.append(new QStandardItem());
@@ -322,9 +321,9 @@ void QCMakeCacheModel::setViewType(QCMakeCacheModel::ViewType t)
 
   QCMakePropertyList props = this->properties();
   QCMakePropertyList oldProps;
-  cm_qsizetype numNew = this->NewPropertyCount;
-  cm_qsizetype numTotal = props.count();
-  for (cm_qsizetype i = numNew; i < numTotal; i++) {
+  qsizetype numNew = this->NewPropertyCount;
+  qsizetype numTotal = props.count();
+  for (qsizetype i = numNew; i < numTotal; i++) {
     oldProps.append(props[i]);
   }
 
@@ -487,7 +486,7 @@ bool QCMakeCacheModel::editEnabled() const
   return this->EditEnabled;
 }
 
-cm_qsizetype QCMakeCacheModel::newPropertyCount() const
+qsizetype QCMakeCacheModel::newPropertyCount() const
 {
   return this->NewPropertyCount;
 }

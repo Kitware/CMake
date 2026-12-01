@@ -11,7 +11,6 @@
 #include "cmStringAlgorithms.h"
 
 #include "Compilers.h"
-#include "QCMakeSizeType.h"
 
 StartCompilerSetup::StartCompilerSetup(QString defaultGeneratorPlatform,
                                        QString defaultGeneratorToolset,
@@ -249,8 +248,7 @@ void StartCompilerSetup::onGeneratorChanged(int index)
 
     // Default to generator platform from environment
     if (!DefaultGeneratorPlatform.isEmpty()) {
-      cm_qsizetype platform_index =
-        platforms.indexOf(DefaultGeneratorPlatform);
+      qsizetype platform_index = platforms.indexOf(DefaultGeneratorPlatform);
       if (platform_index != -1) {
         // The index is off-by-one due to the first empty item added above.
         this->PlatformOptions->setCurrentIndex(
