@@ -3227,6 +3227,9 @@ void cmGlobalXCodeGenerator::CreateBuildSettings(cmGeneratorTarget* gtgt,
   BuildObjectListOrString fdirs(this, true);
   BuildObjectListOrString sysdirs(this, true);
   BuildObjectListOrString sysfdirs(this, true);
+  // Xcode 8.3 and later translate SYSTEM_HEADER_SEARCH_PATHS to Clang's
+  // -isystem flag.
+  // https://developer.apple.com/documentation/xcode/build-settings-reference#System-Header-Search-Paths
   bool const emitSystemIncludes = this->XcodeVersion >= 83;
 
   // Choose a language to use for target-wide include directories.
