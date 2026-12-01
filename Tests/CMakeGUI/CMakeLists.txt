@@ -134,3 +134,10 @@ add_cmake_gui_lib_test(QCMakePresetComboBox
   MOC_SOURCES
     QCMakePresetComboBoxTest.h
   )
+add_cmake_gui_lib_test(RegexExplorer
+  SOURCES
+    RegexExplorerTest.cxx
+    RegexExplorerTest.h
+  MOC_SOURCES
+    RegexExplorerTest.h
+  )
