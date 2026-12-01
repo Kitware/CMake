@@ -1,5 +1,6 @@
 include(RunCMake)
 
+run_cmake(CACHE_VALUE)
 run_cmake(COMPILE_DEFINITIONS)
 run_cmake(COMPILE_FEATURES)
 run_cmake(COMPILE_OPTIONS)

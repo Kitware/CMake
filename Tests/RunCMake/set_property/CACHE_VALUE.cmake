@@ -1,0 +1,7 @@
+set(CacheEntry x CACHE STRING "")
+set_property(CACHE CacheEntry PROPERTY VALUE)
+message(STATUS "VALUE after removal is '$CACHE{CacheEntry}'")
+set_property(CACHE CacheEntry APPEND PROPERTY VALUE a)
+set_property(CACHE CacheEntry APPEND PROPERTY VALUE b c)
+set_property(CACHE CacheEntry APPEND_STRING PROPERTY VALUE d)
+message(STATUS "VALUE is '$CACHE{CacheEntry}'")
