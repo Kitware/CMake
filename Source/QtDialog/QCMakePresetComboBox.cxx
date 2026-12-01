@@ -18,14 +18,12 @@ QCMakePresetComboBox::QCMakePresetComboBox(QWidget* parent)
                      this->m_resetting = false;
                      this->emitPresetChanged();
                    });
-  QObject::connect(
-    this,
-    static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-    this, [this](int /*row*/) {
-      if (!this->m_resetting) {
-        this->emitPresetChanged();
-      }
-    });
+  QObject::connect(this, &QComboBox::currentIndexChanged, this,
+                   [this](int /*row*/) {
+                     if (!this->m_resetting) {
+                       this->emitPresetChanged();
+                     }
+                   });
 }
 
 QVector<QCMakePreset> const& QCMakePresetComboBox::presets() const

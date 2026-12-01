@@ -57,10 +57,8 @@ StartCompilerSetup::StartCompilerSetup(QString defaultGeneratorPlatform,
                    &StartCompilerSetup::onSelectionChanged);
   QObject::connect(this->CompilerSetupOptions[3], &QRadioButton::toggled, this,
                    &StartCompilerSetup::onSelectionChanged);
-  QObject::connect(
-    this->GeneratorOptions,
-    static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-    this, &StartCompilerSetup::onGeneratorChanged);
+  QObject::connect(this->GeneratorOptions, &QComboBox::currentIndexChanged,
+                   this, &StartCompilerSetup::onGeneratorChanged);
 }
 
 QFrame* StartCompilerSetup::CreateToolsetWidgets()
