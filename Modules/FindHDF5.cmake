@@ -725,6 +725,18 @@ if(NOT HDF5_FOUND AND NOT HDF5_NO_FIND_PACKAGE_CONFIG_FILE)
               set(_suffix "")
             endif()
 
+            # If this language isn't using the wrapper, then try to seed the
+            # search options with the wrapper
+            find_program(HDF5_${_lang}_COMPILER_EXECUTABLE
+              NAMES ${HDF5_${_lang}_COMPILER_NAMES} NAMES_PER_DIR
+              HINTS ${HDF5_ROOT}
+              PATH_SUFFIXES bin Bin
+              DOC "HDF5 ${_lang} Wrapper compiler.  Used only to detect HDF5 compile flags."
+              ${_HDF5_SEARCH_OPTS}
+            )
+            mark_as_advanced( HDF5_${_lang}_COMPILER_EXECUTABLE )
+            unset(HDF5_${_lang}_COMPILER_NAMES)
+
             if(HDF5_FIND_DEBUG)
                 message(STATUS "Trying to get properties of target ${HDF5_${_lang}_TARGET}${_suffix}")
             endif()
