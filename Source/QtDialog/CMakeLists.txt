@@ -24,8 +24,6 @@ find_package(Qt${CMake_QT_MAJOR_VERSION} ${CMake_QT_MINIMUM_VERSION}
     REQUIRED QUIET
 )
 
-set(CMake_QT_EXTRA_LIBRARIES)
-
 if(MSVC)
   # QTBUG-118993: Qt uses deprecated stdext::checked_array_iterator
   add_compile_definitions(_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING)
@@ -35,12 +33,6 @@ add_compile_definitions(QT_NO_KEYWORDS)
 # Opt in to the stricter Qt API checks up to Qt 6.12.  Qt versions older
 # than 6.8 ignore this.  Raise the version after checking newer Qt releases.
 add_compile_definitions(QT_ENABLE_STRICT_MODE_UP_TO=0x060C00)
-
-if(CMake_QT_STATIC_QXcbIntegrationPlugin_LIBRARIES)
-  list(APPEND CMake_QT_EXTRA_LIBRARIES ${CMake_QT_STATIC_QXcbIntegrationPlugin_LIBRARIES})
-  set_property(SOURCE CMakeSetup.cxx
-    PROPERTY COMPILE_DEFINITIONS USE_QXcbIntegrationPlugin)
-endif()
 
 # We need to install platform plugin and add qt.conf on Mac and Windows
 # for Qt versions without qt_generate_deploy_app_script.
@@ -136,12 +128,10 @@ add_library(
   WarningMessagesDialog.cxx
   WarningMessagesDialog.h
   )
-# CMake_QT_EXTRA_LIBRARIES have to come before the main libraries on the link line
 target_link_libraries(
   CMakeGUILib
   PUBLIC
     CMakeLib
-    ${CMake_QT_EXTRA_LIBRARIES}
     Qt${CMake_QT_MAJOR_VERSION}::Core
     Qt${CMake_QT_MAJOR_VERSION}::Widgets
   )
