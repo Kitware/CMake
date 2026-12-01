@@ -6,10 +6,6 @@
 
 #pragma once
 
-#define CMAKE_CXX_STD_98 199711L
-#define CMAKE_CXX_STD_11 201103L
-#define CMAKE_CXX_STD_14 201402L
-#define CMAKE_CXX_STD_17 201703L
 #define CMAKE_CXX_STD_20 202002L
 #define CMAKE_CXX_STD_23 202302L
 
@@ -17,14 +13,6 @@
 #  define CMAKE_CXX_STD _MSVC_LANG
 #else
 #  define CMAKE_CXX_STD __cplusplus
-#endif
-
-#ifndef CONSTEXPR_CXX17
-#  if CMAKE_CXX_STD >= CMAKE_CXX_STD_17
-#    define CONSTEXPR_CXX17 constexpr
-#  else
-#    define CONSTEXPR_CXX17
-#  endif
 #endif
 
 #ifndef CONSTEXPR_CXX20
