@@ -167,6 +167,11 @@ struct StandardLevelComputer
       // this compiler has no notion of language standard levels
       return std::string{};
     }
+    bool const defaultStdUnknown =
+      makefile
+        ->GetDefinition(cmStrCat("CMAKE_"_s, this->Language,
+                                 "_STANDARD_COMPUTED_DEFAULT_UNKNOWN"_s))
+        .IsOn();
 
     cmPolicies::PolicyStatus const cmp0128{ makefile->GetPolicyStatus(
       cmPolicies::CMP0128) };
@@ -268,7 +273,8 @@ struct StandardLevelComputer
 
     // If the request matches the compiler's defaults we don't need to add
     // anything.
-    if (*standardProp == *defaultStd && ext == defaultExt) {
+    if (!defaultStdUnknown && *standardProp == *defaultStd &&
+        ext == defaultExt) {
       if (cmp0128 == cmPolicies::NEW) {
         return strictPermissiveOption(*standardProp);
       }
@@ -313,7 +319,8 @@ struct StandardLevelComputer
     // extension mode doesn't match then we need to use a flag.
     if ((cmp0128 != cmPolicies::NEW && stdIt <= defaultStdIt) ||
         (cmp0128 == cmPolicies::NEW &&
-         (stdIt < defaultStdIt || ext != defaultExt))) {
+         (stdIt < defaultStdIt || ext != defaultExt ||
+          (defaultStdUnknown && stdIt == defaultStdIt)))) {
       auto offset = std::distance(std::cbegin(stds), stdIt);
       return cmStrCat("CMAKE_"_s, this->Language, stdsStrings[offset], '_',
                       type, "_COMPILE_OPTION"_s);
@@ -348,6 +355,11 @@ struct StandardLevelComputer
       // this compiler has no notion of language standard levels
       return std::string{};
     }
+    bool const defaultStdUnknown =
+      makefile
+        ->GetDefinition(cmStrCat("CMAKE_"_s, this->Language,
+                                 "_STANDARD_COMPUTED_DEFAULT_UNKNOWN"_s))
+        .IsOn();
 
     cmPolicies::PolicyStatus const cmp0128{ makefile->GetPolicyStatus(
       cmPolicies::CMP0128) };
@@ -389,7 +401,8 @@ struct StandardLevelComputer
 
     // If the request matches the compiler's defaults we don't need to add
     // anything.
-    if (*standardProp == *defaultStd && ext == defaultExt) {
+    if (!defaultStdUnknown && *standardProp == *defaultStd &&
+        ext == defaultExt) {
       if (cmp0128 == cmPolicies::NEW) {
         return std::string{};
       }
@@ -416,7 +429,8 @@ struct StandardLevelComputer
     // extension mode doesn't match then we need to use a flag.
     if ((cmp0128 != cmPolicies::NEW && stdIt <= defaultStdIt) ||
         (cmp0128 == cmPolicies::NEW &&
-         (stdIt < defaultStdIt || ext != defaultExt))) {
+         (stdIt < defaultStdIt || ext != defaultExt ||
+          (defaultStdUnknown && stdIt == defaultStdIt)))) {
       auto offset = std::distance(std::cbegin(stds), stdIt);
       return stdsStrings[offset];
     }

@@ -29,6 +29,7 @@ char const* qnxnto = "INFO" ":" "qnxnto[]";
 #define CXX_STD_17 201703L
 #define CXX_STD_20 202002L
 #define CXX_STD_23 202302L
+#define CXX_STD_26 202603L
 
 #define CXX_STD __cplusplus
 
@@ -58,6 +59,15 @@ const char* info_language_extensions_default = "INFO" ":" "extensions_default["
 #endif
 "]";
 
+const char* info_language_standard_default_unknown =
+  "INFO" ":" "standard_default_unknown["
+#if CXX_STD > CXX_STD_26
+  "ON"
+#else
+  "OFF"
+#endif
+  "]";
+
 /*--------------------------------------------------------------------------*/
 
 int main(int argc, char* argv[])
@@ -78,6 +88,7 @@ int main(int argc, char* argv[])
   require += info_simulate_version[argc];
 #endif
   require += info_language_standard_default[argc];
+  require += info_language_standard_default_unknown[argc];
   require += info_language_extensions_default[argc];
   (void)argv;
   return require;

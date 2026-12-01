@@ -6,6 +6,7 @@ endif()
 
 run_cmake(C)
 run_cmake(CXX)
+run_cmake(CXXStandardDefault)
 
 if(CMake_TEST_CUDA)
   run_cmake(CUDA)
