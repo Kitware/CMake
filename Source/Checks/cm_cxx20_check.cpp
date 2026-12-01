@@ -1,6 +1,7 @@
 #include <compare>
 #include <concepts>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <span>
 #include <string>
@@ -42,6 +43,9 @@ int main()
   IDispatchPtr disp(ptr);
 #endif
 
+  std::u8string u8 = std::filesystem::path().u8string();
+
   return *u + s[0] + twice(0) + (p == q ? 0 : 1) +
-    (sv.starts_with("cm") && str.ends_with("ke") ? 0 : 1);
+    (sv.starts_with("cm") && str.ends_with("ke") ? 0 : 1) +
+    (u8.empty() ? 0 : 1);
 }
