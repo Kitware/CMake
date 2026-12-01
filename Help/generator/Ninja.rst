@@ -137,8 +137,10 @@ Swift Support
 
 .. versionadded:: 3.15
 
-The Swift support is experimental, not considered stable, and may change
-in future releases of CMake.
+When using the ``Ninja`` generator, one may enable the ``Swift`` language with
+the :command:`enable_language` command or the :command:`project` command.
+It is also supported using the :generator:`Ninja Multi-Config` generator since
+it was added in CMake 3.17.
 
 See Also
 ^^^^^^^^
