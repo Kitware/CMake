@@ -69,14 +69,7 @@ public:
     Preset(Preset const& /*other*/) = default;
     Preset& operator=(Preset const& /*other*/) = default;
     virtual ~Preset() = default;
-#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
     Preset& operator=(Preset&& /*other*/) = default;
-#else
-    // The move assignment operators for several STL classes did not become
-    // noexcept until C++17, which causes some tools to warn about this move
-    // assignment operator throwing an exception when it shouldn't.
-    Preset& operator=(Preset&& /*other*/) = delete;
-#endif
 
     std::string Name;
     std::vector<std::string> Inherits;
@@ -110,14 +103,7 @@ public:
     ConfigurePreset(ConfigurePreset const& /*other*/) = default;
     ConfigurePreset& operator=(ConfigurePreset const& /*other*/) = default;
     ~ConfigurePreset() override = default;
-#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
     ConfigurePreset& operator=(ConfigurePreset&& /*other*/) = default;
-#else
-    // The move assignment operators for several STL classes did not become
-    // noexcept until C++17, which causes some tools to warn about this move
-    // assignment operator throwing an exception when it shouldn't.
-    ConfigurePreset& operator=(ConfigurePreset&& /*other*/) = delete;
-#endif
 
     std::string Generator;
     std::string Architecture;
@@ -161,14 +147,7 @@ public:
     BuildPreset(BuildPreset const& /*other*/) = default;
     BuildPreset& operator=(BuildPreset const& /*other*/) = default;
     ~BuildPreset() override = default;
-#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
     BuildPreset& operator=(BuildPreset&& /*other*/) = default;
-#else
-    // The move assignment operators for several STL classes did not become
-    // noexcept until C++17, which causes some tools to warn about this move
-    // assignment operator throwing an exception when it shouldn't.
-    BuildPreset& operator=(BuildPreset&& /*other*/) = delete;
-#endif
 
     std::string ConfigurePreset;
     cm::optional<bool> InheritConfigureEnvironment;
@@ -195,14 +174,7 @@ public:
     TestPreset(TestPreset const& /*other*/) = default;
     TestPreset& operator=(TestPreset const& /*other*/) = default;
     ~TestPreset() override = default;
-#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
     TestPreset& operator=(TestPreset&& /*other*/) = default;
-#else
-    // The move assignment operators for several STL classes did not become
-    // noexcept until C++17, which causes some tools to warn about this move
-    // assignment operator throwing an exception when it shouldn't.
-    TestPreset& operator=(TestPreset&& /*other*/) = delete;
-#endif
 
     struct OutputOptions
     {
@@ -332,14 +304,7 @@ public:
     PackagePreset(PackagePreset const& /*other*/) = default;
     PackagePreset& operator=(PackagePreset const& /*other*/) = default;
     ~PackagePreset() override = default;
-#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
     PackagePreset& operator=(PackagePreset&& /*other*/) = default;
-#else
-    // The move assignment operators for several STL classes did not become
-    // noexcept until C++17, which causes some tools to warn about this move
-    // assignment operator throwing an exception when it shouldn't.
-    PackagePreset& operator=(PackagePreset&& /*other*/) = delete;
-#endif
 
     std::string ConfigurePreset;
     cm::optional<bool> InheritConfigureEnvironment;
@@ -371,14 +336,7 @@ public:
     WorkflowPreset(WorkflowPreset const& /*other*/) = default;
     WorkflowPreset& operator=(WorkflowPreset const& /*other*/) = default;
     ~WorkflowPreset() override = default;
-#if __cplusplus >= 201703L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201703L)
     WorkflowPreset& operator=(WorkflowPreset&& /*other*/) = default;
-#else
-    // The move assignment operators for several STL classes did not become
-    // noexcept until C++17, which causes some tools to warn about this move
-    // assignment operator throwing an exception when it shouldn't.
-    WorkflowPreset& operator=(WorkflowPreset&& /*other*/) = delete;
-#endif
 
     struct WorkflowStep
     {
