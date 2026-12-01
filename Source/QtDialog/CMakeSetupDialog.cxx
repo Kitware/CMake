@@ -25,11 +25,6 @@
 #include <QUrl>
 #include <QVector>
 
-#ifdef QT_WINEXTRAS
-#  include <QWinTaskbarButton>
-#  include <QWinTaskbarProgress>
-#endif
-
 #include "cmSystemTools.h"
 #include "cmVersion.h"
 
@@ -363,11 +358,6 @@ void CMakeSetupDialog::initialize()
   } else {
     this->onBinaryDirectoryChanged(this->BinaryDirectory->lineEdit()->text());
   }
-
-#ifdef QT_WINEXTRAS
-  this->TaskbarButton = new QWinTaskbarButton(this);
-  this->TaskbarButton->setWindow(this->windowHandle());
-#endif
 }
 
 CMakeSetupDialog::~CMakeSetupDialog()
@@ -465,10 +455,6 @@ void CMakeSetupDialog::doConfigure()
     this->CacheValues->scrollToTop();
   }
   this->ProgressBar->reset();
-
-#ifdef QT_WINEXTRAS
-  this->TaskbarButton->progress()->reset();
-#endif
 }
 
 bool CMakeSetupDialog::doConfigureInternal()
@@ -590,9 +576,6 @@ void CMakeSetupDialog::doGenerate()
 
   this->enterState(ReadyConfigure);
   this->ProgressBar->reset();
-#ifdef QT_WINEXTRAS
-  this->TaskbarButton->progress()->reset();
-#endif
 
   this->ConfigureNeeded = true;
 }
@@ -877,12 +860,6 @@ void CMakeSetupDialog::showProgress(QString const& /*msg*/, float percent)
 {
   percent = (percent * ProgressFactor) + ProgressOffset;
   this->ProgressBar->setValue(qRound(percent * 100));
-
-#ifdef QT_WINEXTRAS
-  QWinTaskbarProgress* progress = this->TaskbarButton->progress();
-  progress->setVisible(true);
-  progress->setValue(qRound(percent * 100));
-#endif
 }
 
 void CMakeSetupDialog::error(QString const& msg)
