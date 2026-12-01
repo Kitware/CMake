@@ -736,7 +736,7 @@ Configuration:
   --bootstrap-system-jsoncpp use system-installed jsoncpp library for bootstrap
   --bootstrap-system-librhash use system-installed librhash library for bootstrap
 
-  --qt-gui                build the Qt-based GUI (requires Qt >= 4.2)
+  --qt-gui                build the Qt-based GUI (requires Qt 6.2 or newer)
   --no-qt-gui             do not build the Qt-based GUI (default)
   --qt-qmake=<qmake>      use <qmake> as the qmake executable to find Qt
 

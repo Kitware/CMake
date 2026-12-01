@@ -32,6 +32,4 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3" CACHE STRING "")
 # Cover compilation with C++17 only and not higher standards.
 set(CMAKE_CXX_STANDARD "17" CACHE STRING "")
 
-set(CMake_QT_MAJOR_VERSION "6" CACHE STRING "")
-
 include("${CMAKE_CURRENT_LIST_DIR}/configure_fedora45_ninja_common.cmake")
