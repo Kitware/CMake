@@ -4,7 +4,12 @@ separate_arguments(unix_out UNIX_COMMAND "${unix_cmd}")
 
 if(NOT "${unix_out}" STREQUAL "${unix_exp}")
   message(FATAL_ERROR "separate_arguments unix-style failed.  "
-    "Expected\n  [${unix_exp}]\nbut got\n  [${unix_out}]\n")
+    "Given\n"
+    "  [${unix_cmd}]\n"
+    "Expect\n"
+    "  [${unix_exp}]\n"
+    "Actual\n"
+    "  [${unix_out}]\n")
 endif()
 
 separate_arguments(empty_out UNIX_COMMAND)
