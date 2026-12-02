@@ -9,7 +9,6 @@
 #include <QLocale>
 #include <QString>
 #include <QTranslator>
-#include <QtPlugin>
 
 #include "cmsys/CommandLineArguments.hxx"
 #include "cmsys/Encoding.hxx"
@@ -51,10 +50,6 @@ cmDocumentationEntry const cmDocumentationOptions[3] = {
 #if defined(Q_OS_MAC)
 static int cmOSXInstall(std::string dir);
 static void cmAddPluginPath();
-#endif
-
-#if defined(USE_QXcbIntegrationPlugin)
-Q_IMPORT_PLUGIN(QXcbIntegrationPlugin);
 #endif
 
 int CMakeGUIExec(CMakeSetupDialog* window);
@@ -106,12 +101,6 @@ int main(int argc, char** argv)
 // searching for the platform plugins
 #if defined(Q_OS_MAC)
   cmAddPluginPath();
-#endif
-
-// HighDpiScaling is always enabled starting with Qt6, but will still issue a
-// deprecation warning if you try to set the attribute for it
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  QGuiApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 #endif
 
   SetupDefaultQSettings();

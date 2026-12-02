@@ -10,7 +10,6 @@ class QCMakePresetItemModelTest : public QObject
 {
   Q_OBJECT
 private slots:
-  void initTestCase();
   void initTestCase_data();
 
   void data();

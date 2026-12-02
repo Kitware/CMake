@@ -4,8 +4,6 @@
 
 #include <QFont>
 
-#include "QCMakeSizeType.h"
-
 QCMakePresetItemModel::QCMakePresetItemModel(QObject* parent)
   : QAbstractItemModel(parent)
 {
@@ -30,7 +28,7 @@ QVariant QCMakePresetItemModel::data(QModelIndex const& index, int role) const
         return QVariant{};
       }
       auto const& preset =
-        this->m_presets[static_cast<cm_qsizetype>(index.internalId())];
+        this->m_presets[static_cast<qsizetype>(index.internalId())];
       return preset.displayName.isEmpty() ? preset.name : preset.displayName;
     }
     case Qt::ToolTipRole:
@@ -40,7 +38,7 @@ QVariant QCMakePresetItemModel::data(QModelIndex const& index, int role) const
       if (index.internalId() == SEPARATOR_INDEX) {
         return QVariant{};
       }
-      return this->m_presets[static_cast<cm_qsizetype>(index.internalId())]
+      return this->m_presets[static_cast<qsizetype>(index.internalId())]
         .description;
     case Qt::UserRole:
       if (index.internalId() == CUSTOM_INDEX) {
@@ -50,7 +48,7 @@ QVariant QCMakePresetItemModel::data(QModelIndex const& index, int role) const
         return QVariant{};
       }
       return QVariant::fromValue(
-        this->m_presets[static_cast<cm_qsizetype>(index.internalId())]);
+        this->m_presets[static_cast<qsizetype>(index.internalId())]);
     case Qt::FontRole:
       if (index.internalId() == CUSTOM_INDEX) {
         QFont font;
@@ -69,8 +67,7 @@ Qt::ItemFlags QCMakePresetItemModel::flags(QModelIndex const& index) const
     Qt::ItemIsEditable | Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
   if (index.internalId() != SEPARATOR_INDEX &&
       (index.internalId() == CUSTOM_INDEX ||
-       this->m_presets[static_cast<cm_qsizetype>(index.internalId())]
-         .enabled)) {
+       this->m_presets[static_cast<qsizetype>(index.internalId())].enabled)) {
     flags |= Qt::ItemIsSelectable | Qt::ItemIsEnabled;
   }
   return flags;

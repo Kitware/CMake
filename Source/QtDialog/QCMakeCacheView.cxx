@@ -13,7 +13,6 @@
 #include <QSortFilterProxyModel>
 #include <QStyle>
 
-#include "QCMakeSizeType.h"
 #include "QCMakeWidgets.h"
 
 // filter for searches
@@ -50,11 +49,7 @@ protected:
     }
 
     // check all strings for a match
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
     auto const filter = this->filterRegularExpression();
-#else
-    auto const filter = this->filterRegExp();
-#endif
     return std::any_of(
       strs.cbegin(), strs.cend(),
       [&filter](QString const& str) { return str.contains(filter); });
@@ -187,11 +182,7 @@ QCMakeCacheModel::QCMakeCacheModel(QObject* p)
 
 QCMakeCacheModel::~QCMakeCacheModel() = default;
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 static size_t qHash(QCMakeProperty const& p, size_t seed = 0)
-#else
-static uint qHash(QCMakeProperty const& p, uint seed = 0)
-#endif
 {
   return qHash(p.Key, seed);
 }
@@ -219,28 +210,16 @@ void QCMakeCacheModel::setProperties(QCMakePropertyList const& props)
   QSet<QCMakeProperty> newProps2;
 
   if (this->ShowNewProperties) {
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    newProps = props.toSet();
-#else
     newProps = QSet<QCMakeProperty>(props.begin(), props.end());
-#endif
     newProps2 = newProps;
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    QSet<QCMakeProperty> oldProps = this->properties().toSet();
-#else
     QCMakePropertyList const& oldPropsList = this->properties();
     QSet<QCMakeProperty> oldProps =
       QSet<QCMakeProperty>(oldPropsList.begin(), oldPropsList.end());
-#endif
     oldProps.intersect(newProps);
     newProps.subtract(oldProps);
     newProps2.subtract(newProps);
   } else {
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    newProps2 = props.toSet();
-#else
     newProps2 = QSet<QCMakeProperty>(props.begin(), props.end());
-#endif
   }
 
   bool b = this->blockSignals(true);
@@ -293,8 +272,8 @@ void QCMakeCacheModel::setProperties(QCMakePropertyList const& props)
       parentItems[1]->setData(1, GroupRole);
       root->appendRow(parentItems);
 
-      cm_qsizetype num = props2.size();
-      for (cm_qsizetype i = 0; i < num; i++) {
+      qsizetype num = props2.size();
+      for (qsizetype i = 0; i < num; i++) {
         QCMakeProperty const& prop = props2[i];
         QList<QStandardItem*> items;
         items.append(new QStandardItem());
@@ -315,8 +294,8 @@ void QCMakeCacheModel::setProperties(QCMakePropertyList const& props)
       root->appendRow(parentItem);
       parentItem->setData(1, GroupRole);
 
-      cm_qsizetype num = props2.size();
-      for (cm_qsizetype i = 0; i < num; i++) {
+      qsizetype num = props2.size();
+      for (qsizetype i = 0; i < num; i++) {
         QCMakeProperty const& prop = props2[i];
         QList<QStandardItem*> items;
         items.append(new QStandardItem());
@@ -342,9 +321,9 @@ void QCMakeCacheModel::setViewType(QCMakeCacheModel::ViewType t)
 
   QCMakePropertyList props = this->properties();
   QCMakePropertyList oldProps;
-  cm_qsizetype numNew = this->NewPropertyCount;
-  cm_qsizetype numTotal = props.count();
-  for (cm_qsizetype i = numNew; i < numTotal; i++) {
+  qsizetype numNew = this->NewPropertyCount;
+  qsizetype numTotal = props.count();
+  for (qsizetype i = numNew; i < numTotal; i++) {
     oldProps.append(props[i]);
   }
 
@@ -507,7 +486,7 @@ bool QCMakeCacheModel::editEnabled() const
   return this->EditEnabled;
 }
 
-cm_qsizetype QCMakeCacheModel::newPropertyCount() const
+qsizetype QCMakeCacheModel::newPropertyCount() const
 {
   return this->NewPropertyCount;
 }
@@ -653,15 +632,9 @@ QSize QCMakeCacheModelDelegate::sizeHint(QStyleOptionViewItem const& option,
   // increase to checkbox size
   QStyleOptionButton opt;
   opt.QStyleOption::operator=(option);
-#if QT_VERSION >= QT_VERSION_CHECK(5, 13, 0)
   sz = sz.expandedTo(
     style->subElementRect(QStyle::SE_ItemViewItemCheckIndicator, &opt, nullptr)
       .size());
-#else
-  sz = sz.expandedTo(
-    style->subElementRect(QStyle::SE_ViewItemCheckIndicator, &opt, nullptr)
-      .size());
-#endif
 
   return sz;
 }

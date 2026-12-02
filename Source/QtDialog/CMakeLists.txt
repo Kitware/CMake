@@ -13,45 +13,16 @@ set(QT_COMPONENTS
   Gui
 )
 
-set(CMake_QT_MAJOR_VERSION "A" CACHE
-  STRING "Expected Qt major version. Valid values are A (auto-select), 5, 6.")
-set(SUPPORTED_QT_VERSIONS "A" 5 6)
-set_property(CACHE CMake_QT_MAJOR_VERSION PROPERTY STRINGS ${SUPPORTED_QT_VERSIONS})
-# Select a Qt version and store it in a normal variable of the same name.
-if(NOT CMake_QT_MAJOR_VERSION STREQUAL "A")
-  if(NOT CMake_QT_MAJOR_VERSION IN_LIST SUPPORTED_QT_VERSIONS)
-    message(FATAL_ERROR "Supported Qt versions are \"${SUPPORTED_QT_VERSIONS}\"."
-            " But CMake_QT_MAJOR_VERSION is set to ${CMake_QT_MAJOR_VERSION}.")
-  endif()
-  set(CMake_QT_MAJOR_VERSION "${CMake_QT_MAJOR_VERSION}")
-else()
-  find_package(Qt6Widgets QUIET)
-  set(CMake_QT_MAJOR_VERSION 6)
-  if(NOT Qt6Widgets_FOUND)
-    find_package(Qt5Widgets QUIET)
-    if(NOT Qt5Widgets_FOUND)
-      message(FATAL_ERROR "Could not find a valid Qt installation.")
-    endif()
-    set(CMake_QT_MAJOR_VERSION 5)
-  endif()
-endif()
+# The Qt major version and the oldest supported version of it.  The CMake
+# code below refers to Qt${CMake_QT_MAJOR_VERSION}:: so that a later Qt
+# major version only needs these two variables changed.
+set(CMake_QT_MAJOR_VERSION 6)
+set(CMake_QT_MINIMUM_VERSION 6.2)
 
-find_package(Qt${CMake_QT_MAJOR_VERSION}
+find_package(Qt${CMake_QT_MAJOR_VERSION} ${CMake_QT_MINIMUM_VERSION}
     COMPONENTS ${QT_COMPONENTS}
     REQUIRED QUIET
 )
-
-set(CMake_QT_EXTRA_LIBRARIES)
-
-# Try to find the package WinExtras for the task bar progress
-if(WIN32)
-  find_package(Qt${CMake_QT_MAJOR_VERSION}WinExtras QUIET)
-  if(Qt${CMake_QT_MAJOR_VERSION}WinExtras_FOUND)
-    add_compile_definitions(QT_WINEXTRAS)
-    list(APPEND CMake_QT_EXTRA_LIBRARIES Qt${CMake_QT_MAJOR_VERSION}::WinExtras)
-    list(APPEND QT_COMPONENTS WinExtras)
-  endif()
-endif()
 
 if(MSVC)
   # QTBUG-118993: Qt uses deprecated stdext::checked_array_iterator
@@ -63,15 +34,8 @@ add_compile_definitions(QT_NO_KEYWORDS)
 # than 6.8 ignore this.  Raise the version after checking newer Qt releases.
 add_compile_definitions(QT_ENABLE_STRICT_MODE_UP_TO=0x060C00)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt${CMake_QT_MAJOR_VERSION}Widgets_EXECUTABLE_COMPILE_FLAGS}")
-
-if(CMake_QT_STATIC_QXcbIntegrationPlugin_LIBRARIES)
-  list(APPEND CMake_QT_EXTRA_LIBRARIES ${CMake_QT_STATIC_QXcbIntegrationPlugin_LIBRARIES})
-  set_property(SOURCE CMakeSetup.cxx
-    PROPERTY COMPILE_DEFINITIONS USE_QXcbIntegrationPlugin)
-endif()
-
-# We need to install platform plugin and add qt.conf for Qt5 on Mac and Windows.
+# We need to install platform plugin and add qt.conf on Mac and Windows
+# for Qt versions without qt_generate_deploy_app_script.
 if(CMake_INSTALL_DEPENDENCIES AND (APPLE OR WIN32) AND NOT COMMAND qt_generate_deploy_app_script)
   function(_qt_get_plugin_name_with_version target out_var)
       string(REGEX REPLACE "^Qt::(.+)" "Qt${CMake_QT_MAJOR_VERSION}::\\1"
@@ -109,11 +73,9 @@ if(CMake_INSTALL_DEPENDENCIES AND (APPLE OR WIN32) AND NOT COMMAND qt_generate_d
     endif()
   endmacro()
   if(APPLE)
-    if(CMake_QT_MAJOR_VERSION VERSION_GREATER_EQUAL 6)
-      # Qt6 provides the plugins as individual packages that need to be found.
-      find_package(Qt${CMake_QT_MAJOR_VERSION}QCocoaIntegrationPlugin QUIET PATHS ${Qt${CMake_QT_MAJOR_VERSION}Gui_DIR})
-      find_package(Qt${CMake_QT_MAJOR_VERSION}QMacStylePlugin QUIET PATHS ${Qt${CMake_QT_MAJOR_VERSION}Widgets_DIR})
-    endif()
+    # Qt provides the plugins as individual packages that need to be found.
+    find_package(Qt${CMake_QT_MAJOR_VERSION}QCocoaIntegrationPlugin QUIET PATHS ${Qt${CMake_QT_MAJOR_VERSION}Gui_DIR})
+    find_package(Qt${CMake_QT_MAJOR_VERSION}QMacStylePlugin QUIET PATHS ${Qt${CMake_QT_MAJOR_VERSION}Widgets_DIR})
     install_qt_plugin("Qt${CMake_QT_MAJOR_VERSION}::QCocoaIntegrationPlugin" QT_PLUGINS)
     if(TARGET Qt${CMake_QT_MAJOR_VERSION}::QMacStylePlugin)
       install_qt_plugin("Qt${CMake_QT_MAJOR_VERSION}::QMacStylePlugin" QT_PLUGINS)
@@ -124,10 +86,8 @@ if(CMake_INSTALL_DEPENDENCIES AND (APPLE OR WIN32) AND NOT COMMAND qt_generate_d
       DESTINATION "${CMake_INSTALL_APP_DIR_SLASH}Resources"
       ${COMPONENT})
   elseif(WIN32)
-    if(CMake_QT_MAJOR_VERSION VERSION_GREATER_EQUAL 6)
-      # Qt6 provides the plugins as individual packages that need to be found.
-      find_package(Qt${CMake_QT_MAJOR_VERSION}QWindowsIntegrationPlugin QUIET PATHS ${Qt${CMake_QT_MAJOR_VERSION}Gui_DIR})
-    endif()
+    # Qt provides the plugins as individual packages that need to be found.
+    find_package(Qt${CMake_QT_MAJOR_VERSION}QWindowsIntegrationPlugin QUIET PATHS ${Qt${CMake_QT_MAJOR_VERSION}Gui_DIR})
     install_qt_plugin("Qt${CMake_QT_MAJOR_VERSION}::QWindowsIntegrationPlugin" QT_PLUGINS)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qt.conf"
       "[Paths]\nPlugins = ../${_qt_plugin_dir}\n")
@@ -160,7 +120,6 @@ add_library(
   QCMakePresetComboBox.h
   QCMakePresetItemModel.cxx
   QCMakePresetItemModel.h
-  QCMakeSizeType.h
   QCMakeWidgets.cxx
   QCMakeWidgets.h
   RegexExplorer.cxx
@@ -168,12 +127,10 @@ add_library(
   WarningMessagesDialog.cxx
   WarningMessagesDialog.h
   )
-# CMake_QT_EXTRA_LIBRARIES have to come before the main libraries on the link line
 target_link_libraries(
   CMakeGUILib
   PUBLIC
     CMakeLib
-    ${CMake_QT_EXTRA_LIBRARIES}
     Qt${CMake_QT_MAJOR_VERSION}::Core
     Qt${CMake_QT_MAJOR_VERSION}::Widgets
   )
@@ -203,15 +160,9 @@ set(MOC_SRCS
   )
 set(QRC_SRCS CMakeSetup.qrc)
 
-if(CMake_QT_MAJOR_VERSION VERSION_LESS 6)
-  qt5_wrap_ui(UI_BUILT_SRCS ${UI_SRCS})
-  qt5_wrap_cpp(MOC_BUILT_SRCS ${MOC_SRCS})
-  qt5_add_resources(QRC_BUILT_SRCS ${QRC_SRCS})
-else()
-  qt_wrap_ui(UI_BUILT_SRCS ${UI_SRCS})
-  qt_wrap_cpp(MOC_BUILT_SRCS ${MOC_SRCS})
-  qt_add_resources(QRC_BUILT_SRCS ${QRC_SRCS})
-endif()
+qt_wrap_ui(UI_BUILT_SRCS ${UI_SRCS})
+qt_wrap_cpp(MOC_BUILT_SRCS ${MOC_SRCS})
+qt_add_resources(QRC_BUILT_SRCS ${QRC_SRCS})
 add_library(CMakeGUIQRCLib OBJECT ${QRC_BUILT_SRCS})
 
 if(FALSE) # CMake's bootstrap binary does not support automoc

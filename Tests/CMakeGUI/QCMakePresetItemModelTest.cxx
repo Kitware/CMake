@@ -5,7 +5,6 @@
 #include <utility>
 
 #include <QHash>
-#include <QMetaType>
 #include <QSignalSpy>
 #include <QVariant>
 #include <QVector>
@@ -15,13 +14,6 @@
 #include "QCMakePresetItemModel.h"
 
 using QItemDataHash = QHash<Qt::ItemDataRole, QVariant>;
-
-void QCMakePresetItemModelTest::initTestCase()
-{
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  QMetaType::registerComparators<QCMakePreset>();
-#endif
-}
 
 void QCMakePresetItemModelTest::initTestCase_data()
 {

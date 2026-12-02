@@ -17,8 +17,6 @@
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 
-#include "QCMakeSizeType.h"
-
 #ifdef Q_OS_WIN
 #  include "qt_windows.h" // For SetErrorMode
 #endif
@@ -361,7 +359,7 @@ void QCMake::setProperties(QCMakePropertyList const& newProps)
 
     QCMakeProperty prop;
     prop.Key = QString::fromStdString(key);
-    cm_qsizetype idx = props.indexOf(prop);
+    qsizetype idx = props.indexOf(prop);
     if (idx == -1) {
       toremove.append(QString::fromStdString(key));
     } else {

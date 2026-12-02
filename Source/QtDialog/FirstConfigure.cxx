@@ -11,7 +11,6 @@
 #include "cmStringAlgorithms.h"
 
 #include "Compilers.h"
-#include "QCMakeSizeType.h"
 
 StartCompilerSetup::StartCompilerSetup(QString defaultGeneratorPlatform,
                                        QString defaultGeneratorToolset,
@@ -58,10 +57,8 @@ StartCompilerSetup::StartCompilerSetup(QString defaultGeneratorPlatform,
                    &StartCompilerSetup::onSelectionChanged);
   QObject::connect(this->CompilerSetupOptions[3], &QRadioButton::toggled, this,
                    &StartCompilerSetup::onSelectionChanged);
-  QObject::connect(
-    this->GeneratorOptions,
-    static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-    this, &StartCompilerSetup::onGeneratorChanged);
+  QObject::connect(this->GeneratorOptions, &QComboBox::currentIndexChanged,
+                   this, &StartCompilerSetup::onGeneratorChanged);
 }
 
 QFrame* StartCompilerSetup::CreateToolsetWidgets()
@@ -249,8 +246,7 @@ void StartCompilerSetup::onGeneratorChanged(int index)
 
     // Default to generator platform from environment
     if (!DefaultGeneratorPlatform.isEmpty()) {
-      cm_qsizetype platform_index =
-        platforms.indexOf(DefaultGeneratorPlatform);
+      qsizetype platform_index = platforms.indexOf(DefaultGeneratorPlatform);
       if (platform_index != -1) {
         // The index is off-by-one due to the first empty item added above.
         this->PlatformOptions->setCurrentIndex(

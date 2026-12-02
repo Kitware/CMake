@@ -8,7 +8,6 @@
 #include <QTreeView>
 
 #include "QCMake.h"
-#include "QCMakeSizeType.h"
 
 class QSortFilterProxyModel;
 class QCMakeCacheModel;
@@ -101,7 +100,7 @@ public:
   bool editEnabled() const;
 
   // returns how many new properties there are
-  cm_qsizetype newPropertyCount() const;
+  qsizetype newPropertyCount() const;
 
   // return flags (overloaded to modify flag based on EditEnabled flag)
   Qt::ItemFlags flags(QModelIndex const& index) const;
@@ -116,7 +115,7 @@ public:
 
 protected:
   bool EditEnabled;
-  cm_qsizetype NewPropertyCount;
+  qsizetype NewPropertyCount;
   bool ShowNewProperties;
   ViewType View;
 

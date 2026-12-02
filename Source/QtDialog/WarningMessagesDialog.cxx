@@ -14,7 +14,6 @@
 #include "cmDiagnostics.h"
 
 #include "QCMake.h"
-#include "QCMakeSizeType.h"
 
 WarningMessagesDialog::WarningMessagesDialog(QWidget* prnt, QCMake* instance)
   : QDialog(prnt)
@@ -45,9 +44,9 @@ void WarningMessagesDialog::setInitialValues()
       items[cmDiagnostics::CategoryInfo[category].Parent];
 
     QTreeWidgetItem* const item = new QTreeWidgetItem(parent);
-    item->setText(0,
-                  QString::fromUtf8(cname.data(),
-                                    static_cast<cm_qsizetype>(cname.size())));
+    item->setText(
+      0,
+      QString::fromUtf8(cname.data(), static_cast<qsizetype>(cname.size())));
 
     auto makeButton = [](QString const& text) {
       QToolButton* const button = new QToolButton;

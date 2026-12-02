@@ -21,15 +21,9 @@ include_directories(
   )
 
 set(MOC_SRCS)
-if(CMake_QT_MAJOR_VERSION VERSION_LESS 6)
-  qt5_wrap_cpp(MOC_SRCS
-    CatchShow.h
-    )
-else()
-  qt_wrap_cpp(MOC_SRCS
-    CatchShow.h
-    )
-endif()
+qt_wrap_cpp(MOC_SRCS
+  CatchShow.h
+  )
 add_library(CMakeGUITestLib STATIC ${MOC_SRCS}
   CatchShow.cxx
   CatchShow.h
@@ -40,15 +34,9 @@ target_link_libraries(CMakeGUITestLib
   Qt${CMake_QT_MAJOR_VERSION}::Widgets)
 
 set(MOC_SRCS)
-if(CMake_QT_MAJOR_VERSION VERSION_LESS 6)
-  qt5_wrap_cpp(MOC_SRCS
-    CMakeGUITest.h
-    )
-else()
-  qt_wrap_cpp(MOC_SRCS
-    CMakeGUITest.h
-    )
-endif()
+qt_wrap_cpp(MOC_SRCS
+  CMakeGUITest.h
+  )
 add_executable(CMakeGUITest CMakeGUITest.cxx ${MOC_SRCS})
 set_property(TARGET CMakeGUITest PROPERTY RUNTIME_OUTPUT_DIRECTORY "${CMake_BIN_DIR}")
 target_link_libraries(CMakeGUITest CMakeGUIMainLib CMakeGUITestLib
@@ -74,15 +62,9 @@ function(add_cmake_gui_lib_test name)
   cmake_parse_arguments(_t "" "" "SOURCES;MOC_SOURCES" ${ARGN})
 
   set(MOC_SRCS)
-  if(CMake_QT_MAJOR_VERSION VERSION_LESS 6)
-    qt5_wrap_cpp(MOC_SRCS
-      ${_t_MOC_SOURCES}
-      )
-  else()
-    qt_wrap_cpp(MOC_SRCS
-      ${_t_MOC_SOURCES}
-      )
-  endif()
+  qt_wrap_cpp(MOC_SRCS
+    ${_t_MOC_SOURCES}
+    )
   add_executable(${name} ${_t_SOURCES} ${MOC_SRCS})
   target_link_libraries(${name} CMakeGUILib CMakeGUITestLib
     Qt${CMake_QT_MAJOR_VERSION}::Core

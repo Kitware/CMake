@@ -1,8 +1,6 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 
-#define QT_DEPRECATED_WARNINGS_SINCE QT_VERSION_CHECK(5, 14, 0)
-
 #include "QCMakeWidgets.h"
 
 #include <utility>
@@ -10,13 +8,10 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileSystemModel>
+#include <QRegularExpression>
 #include <QResizeEvent>
 #include <QSortFilterProxyModel>
 #include <QToolButton>
-
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
-#  include <QRegularExpression>
-#endif
 
 QCMakeFileEditor::QCMakeFileEditor(QWidget* p, QString var)
   : QLineEdit(p)
@@ -132,7 +127,6 @@ QString QCMakeFileCompleter::pathFromIndex(QModelIndex const& idx) const
 namespace QtCMake {
 bool setSearchFilter(QSortFilterProxyModel* model, QString const& searchString)
 {
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
   QRegularExpression const regex(searchString,
                                  QRegularExpression::CaseInsensitiveOption |
                                    QRegularExpression::DontCaptureOption);
@@ -142,10 +136,6 @@ bool setSearchFilter(QSortFilterProxyModel* model, QString const& searchString)
   }
   model->setFilterFixedString(QString{});
   return false;
-#else
-  model->setFilterFixedString(searchString);
-  return true;
-#endif
 }
 
 void setSearchFilterColor(QLineEdit* edit, bool valid)
