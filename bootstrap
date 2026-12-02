@@ -556,7 +556,6 @@ CMAKE_STD_CXX_HEADERS="\
 "
 CMAKE_STD_CXX_SOURCES="\
   fs_path \
-  string_view \
 "
 
 LexerParser_CXX_SOURCES="\
