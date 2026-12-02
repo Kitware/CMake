@@ -5607,12 +5607,13 @@ bool CreateCxxStdlibTarget(cmMakefile* makefile, cmLocalGenerator* lg,
     gt->ComputeCompileFeatures(config);
   }
 
+  // Standard library modules should ignore all warnings.
+  // Conveniently -w is available on all supported compilers.
+  stdlibTgt->AddCxxModuleSynthCompileOption(BT<std::string>("-w"));
+
   auto compilerId = makefile->GetSafeDefinition("CMAKE_CXX_COMPILER_ID");
   if (compilerId == "MSVC") {
     stdlibTgt->SetCxxModuleNeedsInterfaceObjects(true);
-  } else if (cmHasLiteralSuffix(compilerId, "Clang")) {
-    stdlibTgt->AddCxxModuleSynthCompileOption(
-      BT<std::string>("-Wno-reserved-module-identifier"));
   }
 
   lg->AddImportedGeneratorTarget(gt.get());
