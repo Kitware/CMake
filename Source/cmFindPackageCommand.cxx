@@ -1391,25 +1391,23 @@ bool cmFindPackageCommand::FindPackage(
   }
 
   // See if there is a Find<PackageName>.cmake module.
-  bool loadedPackage = false;
+  bool result = false;
   if (forceConfigMode) {
-    loadedPackage = this->FindPackageUsingConfigMode();
+    result = this->FindPackageUsingConfigMode(Fallback::None);
   } else if (this->Makefile->IsOn("CMAKE_FIND_PACKAGE_PREFER_CONFIG")) {
-    if (this->UseConfigFiles && this->FindPackageUsingConfigMode()) {
-      loadedPackage = true;
+    if (this->UseConfigFiles) {
+      result = this->FindPackageUsingConfigMode(Fallback::Module);
     } else {
-      if (this->FindPackageUsingModuleMode()) {
-        loadedPackage = true;
-      } else {
-        // The package was not loaded. Report errors.
-        if (this->HandlePackageMode(HandlePackageModeType::Module)) {
-          loadedPackage = true;
-        }
+      assert(this->UseFindModules);
+      if (!this->FindPackageUsingModuleMode()) {
+        this->SetFoundVariables(false);
+        this->ReportMissingFindModule();
       }
+      result = true;
     }
   } else {
     if (this->UseFindModules && this->FindPackageUsingModuleMode()) {
-      loadedPackage = true;
+      result = true;
     } else {
       // Handle CMAKE_FIND_PACKAGE_WARN_NO_MODULE (warn when CONFIG mode is
       // implicitly assumed)
@@ -1450,17 +1448,25 @@ bool cmFindPackageCommand::FindPackage(
         this->Makefile->IssueDiagnostic(cmDiagnostics::CMD_AUTHOR, aw.str());
       }
 
-      if (this->FindPackageUsingConfigMode()) {
-        loadedPackage = true;
+      if (this->UseConfigFiles) {
+        result = this->FindPackageUsingConfigMode(Fallback::None);
+      } else {
+        assert(this->UseFindModules);
+        this->SetFoundVariables(false);
+        this->ReportMissingFindModule();
+        // If we are not using config files, and did not find a Module, the
+        // command is still considered to have completed successfully. (If the
+        // package was required, an error has already been set.)
+        result = true;
       }
     }
   }
 
   this->AppendSuccessInformation();
-  return loadedPackage;
+  return result;
 }
 
-bool cmFindPackageCommand::FindPackageUsingConfigMode()
+void cmFindPackageCommand::InitializeConfigSearch()
 {
   this->Variable = cmStrCat(this->Name, "_DIR"_s);
 
@@ -1509,9 +1515,6 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode()
   this->IgnoredPrefixPaths.clear();
   this->IgnoredPrefixPaths.insert(ignoredPrefixes.begin(),
                                   ignoredPrefixes.end());
-
-  // Find and load the package.
-  return this->HandlePackageMode(HandlePackageModeType::Config);
 }
 
 void cmFindPackageCommand::SetVersionVariables(
@@ -1643,6 +1646,51 @@ void cmFindPackageCommand::RestoreFindDefinitions()
   }
 }
 
+void cmFindPackageCommand::ReportMissingFindModule() const
+{
+  // The package was not loaded. Warn if the package was required, or if
+  // we are not quiet and the package was not explicitly optional.
+  bool const required = this->IsRequired();
+  bool const explicitlyOptional =
+    (this->Required == RequiredStatus::OptionalExplicit);
+  if (required || !(this->Quiet || explicitlyOptional)) {
+    std::ostringstream e;
+    e << "No \"Find" << this->Name << ".cmake\" found in CMAKE_MODULE_PATH.";
+    if (this->Required == RequiredStatus::RequiredFromFindVar) {
+      e << "\nThis package is considered required because the "
+           "CMAKE_FIND_REQUIRED variable has been enabled.\n";
+    } else if (this->Required == RequiredStatus::RequiredFromPackageVar) {
+      e << "\nThis package is considered required because the "
+        << cmStrCat("CMAKE_REQUIRE_FIND_PACKAGE_"_s, this->Name)
+        << " variable has been enabled.\n";
+    }
+
+    this->Makefile->IssueMessage(
+      required ? MessageType::FATAL_ERROR : MessageType::WARNING, e.str());
+    if (required) {
+      cmSystemTools::SetFatalErrorOccurred();
+    }
+
+    this->Makefile->IssueDiagnostic(
+      cmDiagnostics::CMD_AUTHOR,
+      cmStrCat(
+        "Find"_s, this->Name,
+        ".cmake must either be part of this project itself, in this case "
+        "adjust CMAKE_MODULE_PATH so that it points to the correct location "
+        "inside its source tree.\n"
+        "Or it must be installed by a package which has already been found "
+        "via find_package().  In this case make sure that package has indeed "
+        "been found and adjust CMAKE_MODULE_PATH to contain the location "
+        "where that package has installed "
+        "Find"_s,
+        this->Name,
+        ".cmake.  This must be a location provided by that package.  This "
+        "error in general means that the buildsystem of this project is "
+        "relying on a Find-module without ensuring that it is actually "
+        "available.\n"_s));
+  }
+}
+
 bool cmFindPackageCommand::FindPackageUsingModuleMode()
 {
   std::string moduleFileName = cmStrCat("Find"_s, this->Name, ".cmake"_s);
@@ -1726,9 +1774,11 @@ bool cmFindPackageCommand::FindPackageUsingModuleMode()
   return result;
 }
 
-bool cmFindPackageCommand::HandlePackageMode(
-  HandlePackageModeType const handlePackageModeType)
+bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
 {
+  assert(this->UseConfigFiles);
+
+  this->InitializeConfigSearch();
   this->ConsideredConfigs.clear();
 
   // Try to find the config file.
@@ -1736,43 +1786,40 @@ bool cmFindPackageCommand::HandlePackageMode(
 
   // Try to load the config file if the directory is known
   bool fileFound = false;
-  if (this->UseConfigFiles) {
-    if (!def.IsOff()) {
-      // Get the directory from the variable value.
-      std::string dir = *def;
-      cmSystemTools::ConvertToUnixSlashes(dir);
+  if (!def.IsOff()) {
+    // Get the directory from the variable value.
+    std::string dir = *def;
+    cmSystemTools::ConvertToUnixSlashes(dir);
 
-      // Treat relative paths with respect to the current source dir.
-      if (!cmSystemTools::FileIsFullPath(dir)) {
-        dir = "/" + dir;
-        dir = this->Makefile->GetCurrentSourceDirectory() + dir;
+    // Treat relative paths with respect to the current source dir.
+    if (!cmSystemTools::FileIsFullPath(dir)) {
+      dir = "/" + dir;
+      dir = this->Makefile->GetCurrentSourceDirectory() + dir;
+    }
+    // The file location was cached.  Look for the correct file.
+    std::string file;
+    FoundPackageMode foundMode = FoundPackageMode::None;
+    if (this->FindConfigFile(dir, pdt::Any, file, foundMode)) {
+      if (this->DebugState) {
+        this->DebugState->FoundAt(file);
       }
-      // The file location was cached.  Look for the correct file.
-      std::string file;
-      FoundPackageMode foundMode = FoundPackageMode::None;
-      if (this->FindConfigFile(dir, pdt::Any, file, foundMode)) {
-        if (this->DebugState) {
-          this->DebugState->FoundAt(file);
-        }
-        this->FileFound = std::move(file);
-        this->FileFoundMode = foundMode;
-        fileFound = true;
-      }
-      def = this->Makefile->GetDefinition(this->Variable);
+      this->FileFound = std::move(file);
+      this->FileFoundMode = foundMode;
+      fileFound = true;
     }
+    def = this->Makefile->GetDefinition(this->Variable);
+  }
 
-    // Search for the config file if it is not already found.
-    if (def.IsOff() || !fileFound) {
-      fileFound = this->FindConfig();
-    }
+  // Search for the config file if it is not already found.
+  if (def.IsOff() || !fileFound) {
+    fileFound = this->FindConfig();
+  }
 
-    // Sanity check.
-    if (fileFound && this->FileFound.empty()) {
-      this->Makefile->IssueMessage(
-        MessageType::INTERNAL_ERROR,
-        "fileFound is true but FileFound is empty!");
-      fileFound = false;
-    }
+  // Sanity check.
+  if (fileFound && this->FileFound.empty()) {
+    this->Makefile->IssueMessage(MessageType::INTERNAL_ERROR,
+                                 "fileFound is true but FileFound is empty!");
+    fileFound = false;
   }
 
   std::string const foundVar = cmStrCat(this->Name, "_FOUND"_s);
@@ -1781,6 +1828,11 @@ bool cmFindPackageCommand::HandlePackageMode(
   std::string notFoundMessage;
 
   // If the directory for the config file was found, try to read the file.
+  //
+  // NOTE: The result of this function is whether the find_package command
+  // succeeds, not whether we actually find a package. Accordingly, it should
+  // only be false if a fatal error is encountered while processing a package
+  // configuration file.
   bool result = true;
   bool found = false;
   bool configFileSetFOUNDFalse = false;
@@ -1802,6 +1854,13 @@ bool cmFindPackageCommand::HandlePackageMode(
     this->StoreVersionFound();
 
     // Parse the configuration file.
+    //
+    // NOTE: At this point, we are committed to using this package, so any
+    // serious problems should be treated as hard errors. The only thing that
+    // is allowed to go "wrong" at this point without causing the command to
+    // fail outright is if the package configuration file parses successfully
+    // but explicitly sets its FOUND state to false. (However, in that case,
+    // we should still refrain from further searching.)
     if (this->CpsReader) {
       // The package has been found.
       found = true;
@@ -1813,7 +1872,9 @@ bool cmFindPackageCommand::HandlePackageMode(
       // Check whether the Config file has set Foo_FOUND to FALSE:
       if (this->Makefile->IsDefinitionSet(foundVar) &&
           !this->Makefile->IsOn(foundVar)) {
-        // we get here if the Config file has set Foo_FOUND actively to FALSE
+        // We get here if the Config script has set Foo_FOUND actively to
+        // FALSE. If that happens, we should not (potentially) look for a find
+        // module also.
         found = false;
         configFileSetFOUNDFalse = true;
         notFoundMessage =
@@ -1835,29 +1896,47 @@ bool cmFindPackageCommand::HandlePackageMode(
       result = false;
     }
 
-    if (this->UseConfigFiles && found) {
+    if (found) {
       this->PackageInfo->Directory =
         cmSystemTools::GetFilenamePath(this->FileFound);
       this->PackageInfo->Version = this->VersionFound;
     }
   }
 
-  if (this->UseFindModules && !found &&
-      handlePackageModeType == HandlePackageModeType::Config &&
-      this->Makefile->IsOn("CMAKE_FIND_PACKAGE_PREFER_CONFIG")) {
-    // Config mode failed. Allow Module case.
-    result = false;
+  if (result && !found && !configFileSetFOUNDFalse && this->UseFindModules &&
+      fallbackMode == Fallback::Module) {
+    // Config mode failed.
+    this->SetFoundVariables(false);
+
+    // Try Module case.
+    if (this->FindPackageUsingModuleMode()) {
+      return true;
+    }
+  } else {
+    this->SetFoundVariables(found);
   }
 
-  // package not found
+  // The package was not found. Issue any necessary messages.
+  //
+  // NOTE: If result is false, something has gone seriously wrong and an error
+  // has already been reported, so we should not issue additional messages.
   if (result && !found) {
-    // warn if package required or
-    // (neither quiet nor in config mode and not explicitly optional)
-    if (this->IsRequired() ||
-        (!(this->Quiet ||
-           (this->UseConfigFiles && !this->UseFindModules &&
-            this->ConsideredConfigs.empty())) &&
-         this->Required != RequiredStatus::OptionalExplicit)) {
+    // Warn if the package was required, or if we are not quiet and the package
+    // was not explicitly optional. In the latter case, we also filter on
+    // whether there is a reportable error. Reportable errors are:
+    // - We were allowed to use Modules but didn't find the package.
+    // - We tried one or more package configuration files, and either
+    //   encountered errors or they were rejected.
+    //
+    // A separate branch handles the case when no package configuration file
+    // was found when it is not required, but we are not quiet and the package
+    // was not explicitly optional.
+    bool const required = this->IsRequired();
+    bool const quiet =
+      (this->Quiet || (this->Required == RequiredStatus::OptionalExplicit));
+    bool const problem = (this->UseFindModules || configFileSetFOUNDFalse ||
+                          !this->ConsideredConfigs.empty());
+    if (required || (!quiet && problem)) {
       // The variable is not set.
       std::ostringstream e;
       std::ostringstream aw;
@@ -1907,60 +1986,34 @@ bool cmFindPackageCommand::HandlePackageMode(
             cmStrCat(" (requested version "_s, this->VersionComplete, ')');
         }
 
-        if (this->UseConfigFiles) {
-          if (this->UseFindModules) {
-            e << "By not providing \"Find" << this->Name
-              << ".cmake\" in "
-                 "CMAKE_MODULE_PATH this project has asked CMake to find a "
-                 "package configuration file provided by \""
-              << this->Name
-              << "\", "
-                 "but CMake did not find one.\n";
-          }
-
-          if (this->Configs.size() == 1) {
-            e << "Could not find a package configuration file named \""
-              << this->Configs[0].Name << "\" provided by package \""
-              << this->Name << "\"" << requestedVersionString << ".\n";
-          } else {
-            auto configs = cmMakeRange(this->Configs);
-            auto configNames =
-              configs.transform([](ConfigName const& cn) { return cn.Name; });
-            e << "Could not find a package configuration file provided by \""
-              << this->Name << "\"" << requestedVersionString
-              << " with any of the following names:\n"
-              << cmWrap("  "_s, configNames, ""_s, "\n"_s) << '\n';
-          }
-
-          e << "Add the installation prefix of \"" << this->Name
-            << "\" to CMAKE_PREFIX_PATH or set \"" << this->Variable
-            << "\" to a directory containing one of the above files. "
-               "If \""
-            << this->Name
-            << "\" provides a separate development "
-               "package or SDK, be sure it has been installed.";
-        } else // if(!this->UseFindModules && !this->UseConfigFiles)
-        {
-          e << "No \"Find" << this->Name
-            << ".cmake\" found in "
-               "CMAKE_MODULE_PATH.";
-
-          aw
-            << "Find" << this->Name
-            << ".cmake must either be part of this "
-               "project itself, in this case adjust CMAKE_MODULE_PATH so that "
-               "it points to the correct location inside its source tree.\n"
-               "Or it must be installed by a package which has already been "
-               "found via find_package().  In this case make sure that "
-               "package has indeed been found and adjust CMAKE_MODULE_PATH to "
-               "contain the location where that package has installed "
-               "Find"
-            << this->Name
-            << ".cmake.  This must be a location "
-               "provided by that package.  This error in general means that "
-               "the buildsystem of this project is relying on a Find-module "
-               "without ensuring that it is actually available.\n";
+        if (this->UseFindModules) {
+          e << "By not providing \"Find" << this->Name
+            << ".cmake\" in CMAKE_MODULE_PATH this project has asked CMake to "
+               "find a package configuration file provided by \""
+            << this->Name << "\", but CMake did not find one.\n";
         }
+
+        if (this->Configs.size() == 1) {
+          e << "Could not find a package configuration file named \""
+            << this->Configs[0].Name << "\" provided by package \""
+            << this->Name << "\"" << requestedVersionString << ".\n";
+        } else {
+          auto configs = cmMakeRange(this->Configs);
+          auto configNames =
+            configs.transform([](ConfigName const& cn) { return cn.Name; });
+          e << "Could not find a package configuration file provided by \""
+            << this->Name << "\"" << requestedVersionString
+            << " with any of the following names:\n"
+            << cmWrap("  "_s, configNames, ""_s, "\n"_s) << '\n';
+        }
+
+        e << "Add the installation prefix of \"" << this->Name
+          << "\" to CMAKE_PREFIX_PATH or set \"" << this->Variable
+          << "\" to a directory containing one of the above files. "
+             "If \""
+          << this->Name
+          << "\" provides a separate development package or SDK, be sure it "
+             "has been installed.";
       }
       if (this->Required == RequiredStatus::RequiredFromFindVar) {
         e << "\nThis package is considered required because the "
@@ -1972,24 +2025,30 @@ bool cmFindPackageCommand::HandlePackageMode(
       }
 
       this->Makefile->IssueMessage(
-        this->IsRequired() ? MessageType::FATAL_ERROR : MessageType::WARNING,
-        e.str());
-      if (this->IsRequired()) {
+        required ? MessageType::FATAL_ERROR : MessageType::WARNING, e.str());
+      if (required) {
         cmSystemTools::SetFatalErrorOccurred();
       }
 
       if (!aw.str().empty()) {
         this->Makefile->IssueDiagnostic(cmDiagnostics::CMD_AUTHOR, aw.str());
       }
-    }
-    // output result if in config mode but not in quiet mode
-    else if (!this->Quiet) {
+    } else if (!quiet) {
+      // Output result if we are not quiet and the package was not explicitly
+      // optional.
       this->Makefile->DisplayStatus(cmStrCat("Could NOT find "_s, this->Name,
                                              " (missing: "_s, this->Name,
                                              "_DIR)"_s),
                                     -1);
     }
   }
+
+  return result;
+}
+
+void cmFindPackageCommand::SetFoundVariables(bool found) const
+{
+  std::string const foundVar = cmStrCat(this->Name, "_FOUND"_s);
 
   // Set a variable marking whether the package was found.
   this->Makefile->AddDefinition(foundVar, found ? "1" : "0");
@@ -2020,10 +2079,7 @@ bool cmFindPackageCommand::HandlePackageMode(
   }
 
   this->Makefile->AddDefinition(consideredConfigsVar, consideredConfigFiles);
-
   this->Makefile->AddDefinition(consideredVersionsVar, consideredVersions);
-
-  return result;
 }
 
 bool cmFindPackageCommand::FindConfig()

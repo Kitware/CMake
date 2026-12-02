@@ -1,0 +1,10 @@
+CMake Warning at ConfigExecutedTwice\.cmake:[0-9]+ \(find_package\):
+  Found package configuration file:
+
+    [^
+]*/Tests/RunCMake/find_package/BrokenConfig\.cmake
+
+  but it set Broken_FOUND to FALSE so package "Broken" is considered to be
+  NOT FOUND\.
+Call Stack \(most recent call first\):
+  CMakeLists\.txt:3 \(include\)

@@ -111,8 +111,15 @@ private:
   // packages via CPS. Bypasses providers if argsForProvider is empty.
   bool FindPackage(std::vector<std::string> const& argsForProvider);
 
+  /// If config mode fails, should it try module mode?
+  enum class Fallback : bool
+  {
+    None,
+    Module,
+  };
+
   bool FindPackageUsingModuleMode();
-  bool FindPackageUsingConfigMode();
+  bool FindPackageUsingConfigMode(Fallback fallbackMode);
 
   // Add additional search path labels and groups not present in the
   // parent class
@@ -127,17 +134,15 @@ private:
     unsigned int major, unsigned int minor, unsigned int patch,
     unsigned int tweak);
   void SetModuleVariables();
+  void SetFoundVariables(bool found) const;
   void AddFindDefinition(std::string const& var, cm::string_view value);
   void RestoreFindDefinitions();
 
+  void ReportMissingFindModule() const;
+
   class SetRestoreFindDefinitions;
 
-  enum /*class*/ HandlePackageModeType
-  {
-    Module,
-    Config
-  };
-  bool HandlePackageMode(HandlePackageModeType type);
+  void InitializeConfigSearch();
 
   bool FindConfig();
   bool FindPrefixedConfig();
