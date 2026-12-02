@@ -7,11 +7,11 @@
 
 #include <cstddef>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include <cm/filesystem>
 #include <cm/string_view>
-#include <cm/type_traits>
 
 namespace cm {
 class static_string_view;
@@ -42,7 +42,7 @@ struct is_pathable<cm::static_string_view> : std::true_type
 template <typename T>
 struct is_pathable<
   T, std::enable_if_t<std::is_same<char*, std::decay_t<T>>::value, void>>
-  : cm::bool_constant<std::is_same<char*, std::decay_t<T>>::value>
+  : std::bool_constant<std::is_same<char*, std::decay_t<T>>::value>
 {
 };
 

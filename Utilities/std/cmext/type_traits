@@ -8,8 +8,7 @@
 #include <cstddef>
 #include <memory>
 #include <tuple>
-
-#include <cm/type_traits>
+#include <type_traits>
 
 namespace cm {
 
@@ -24,69 +23,69 @@ struct is_unique_ptr<std::unique_ptr<T>> : std::true_type
 };
 
 // type traits for std::pair template
-template <typename, typename = void_t<>>
+template <typename, typename = std::void_t<>>
 struct is_pair : std::false_type
 {
 };
 template <typename T>
-struct is_pair<T, void_t<typename T::first_type, typename T::second_type>>
+struct is_pair<T, std::void_t<typename T::first_type, typename T::second_type>>
   : std::true_type
 {
 };
 
 // type traits for std::tuple template
-template <std::size_t N, typename T, typename = void_t<>>
+template <std::size_t N, typename T, typename = std::void_t<>>
 struct is_tuple : std::false_type
 {
 };
 template <std::size_t N, typename T>
-struct is_tuple<N, T, void_t<typename std::tuple_element<N - 1, T>::type>>
+struct is_tuple<N, T, std::void_t<typename std::tuple_element<N - 1, T>::type>>
   : std::true_type
 {
 };
 
 // type traits for containers
-template <typename, typename = void_t<>>
+template <typename, typename = std::void_t<>>
 struct is_container : std::false_type
 {
 };
 template <typename T>
 struct is_container<
   T,
-  cm::void_t<typename T::value_type, typename T::size_type,
-             typename T::difference_type, typename T::iterator>>
+  std::void_t<typename T::value_type, typename T::size_type,
+              typename T::difference_type, typename T::iterator>>
   : std::true_type
 {
 };
 
-template <typename, typename = void_t<>>
+template <typename, typename = std::void_t<>>
 struct is_associative_container : std::false_type
 {
 };
 template <typename T>
 struct is_associative_container<
-  T, cm::void_t<typename T::key_type, typename T::key_compare>>
+  T, std::void_t<typename T::key_type, typename T::key_compare>>
   : cm::is_container<T>
 {
 };
 
-template <typename, typename = void_t<>>
+template <typename, typename = std::void_t<>>
 struct is_unordered_associative_container : std::false_type
 {
 };
 template <typename T>
 struct is_unordered_associative_container<
   T,
-  cm::void_t<typename T::key_type, typename T::hasher, typename T::key_equal,
-             typename T::local_iterator>> : cm::is_container<T>
+  std::void_t<typename T::key_type, typename T::hasher, typename T::key_equal,
+              typename T::local_iterator>> : cm::is_container<T>
 {
 };
 
 template <typename T>
 using is_sequence_container =
-  cm::bool_constant<cm::is_container<T>::value &&
-                    !cm::is_associative_container<T>::value &&
-                    !cm::is_unordered_associative_container<T>::value>;
+  std::bool_constant<cm::is_container<T>::value &&
+                     !cm::is_associative_container<T>::value &&
+                     !cm::is_unordered_associative_container<T>::value>;
 
 template <typename T>
 struct remove_member_pointer

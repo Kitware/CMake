@@ -8,7 +8,6 @@ set(SRCS cm/bits/fs_path.cxx
          cm/bits/string_view.cxx
          cm/filesystem
          cm/optional
-         cm/shared_mutex
          cm/string_view
          cm/utility
          cmext/string_view)

@@ -10,11 +10,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <memory>
 #include <sstream>
 #include <utility>
 
-#include <cm/iterator>
 #include <cm/optional>
 #include <cm/type_traits> // IWYU pragma: keep
 #include <cm/vector>
@@ -4309,7 +4309,7 @@ void cmMakefile::ClearMatches()
   if (!nMatchesStr) {
     return;
   }
-  int const maxMatch = static_cast<int>(cm::size(matchVariables)) - 1;
+  int const maxMatch = static_cast<int>(std::size(matchVariables)) - 1;
   int nMatches = std::min(atoi(nMatchesStr->c_str()), maxMatch);
   for (int i = 0; i <= nMatches; i++) {
     std::string const& var = matchVariables[i];

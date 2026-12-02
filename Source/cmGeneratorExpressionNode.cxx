@@ -9,6 +9,7 @@
 #include <cstring>
 #include <exception>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -16,7 +17,6 @@
 #include <unordered_map>
 #include <utility>
 
-#include <cm/iterator>
 #include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
@@ -5434,7 +5434,7 @@ static const struct TargetPolicyNode : public cmGeneratorExpressionNode
     eval->HadContextSensitiveCondition = true;
     eval->HadHeadSensitiveCondition = true;
 
-    for (size_t i = 1; i < cm::size(targetPolicyWhitelist); ++i) {
+    for (size_t i = 1; i < std::size(targetPolicyWhitelist); ++i) {
       char const* policy = targetPolicyWhitelist[i];
       if (parameters.front() == policy) {
         cmLocalGenerator* lg = eval->HeadTarget->GetLocalGenerator();

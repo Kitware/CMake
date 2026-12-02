@@ -1242,7 +1242,7 @@ private:
   template <typename Range>
   static std::string Join(Range const& r, cm::string_view glue)
   {
-    if (cm::size(r) == 0) {
+    if (std::size(r) == 0) {
       return std::string{};
     }
 

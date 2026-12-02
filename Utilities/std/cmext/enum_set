@@ -576,12 +576,12 @@ struct cm_enum_set_traits
 };
 
 namespace cm {
-template <typename Enum, typename = cm::void_t<>>
+template <typename Enum, typename = std::void_t<>>
 struct is_enum_set : std::false_type
 {
 };
 template <typename Enum>
-struct is_enum_set<Enum, cm::void_t<typename cm_enum_set_traits<Enum>::type>>
+struct is_enum_set<Enum, std::void_t<typename cm_enum_set_traits<Enum>::type>>
   : std::true_type
 {
 };
