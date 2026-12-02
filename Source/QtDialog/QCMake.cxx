@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include <QDir>
 #include <QString>
@@ -382,8 +383,7 @@ void QCMake::setProperties(QCMakePropertyList const& newProps)
   }
 
   // add some new properties
-  QCMakePropertyList const& addedProps = props;
-  for (QCMakeProperty const& s : addedProps) {
+  for (QCMakeProperty const& s : std::as_const(props)) {
     this->CMakeInstance->WatchUnusedCli(s.Key.toStdString());
 
     if (s.Type == QCMakeProperty::BOOL) {
