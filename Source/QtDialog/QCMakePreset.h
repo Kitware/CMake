@@ -15,10 +15,10 @@ public:
   QString description;
   QString generator;
   QString architecture;
-  bool setArchitecture;
+  bool setArchitecture = false;
   QString toolset;
-  bool setToolset;
-  bool enabled;
+  bool setToolset = false;
+  bool enabled = false;
 };
 
 bool operator==(QCMakePreset const& lhs, QCMakePreset const& rhs);
