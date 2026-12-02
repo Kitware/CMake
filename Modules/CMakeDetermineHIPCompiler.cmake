@@ -48,7 +48,10 @@ if(NOT CMAKE_HIP_COMPILER)
       set(CMAKE_HIP_COMPILER_ARG1 "${CMAKE_HIP_FLAGS_ENV_INIT}" CACHE STRING "Arguments to CXX compiler")
     endif()
     if(NOT EXISTS ${CMAKE_HIP_COMPILER_INIT})
-      message(FATAL_ERROR "Could not find the compiler specified in the environment variable HIPCXX:\n$ENV{HIPCXX}.\n${CMAKE_HIP_COMPILER_INIT}")
+      message(FATAL_ERROR
+        "Could not find the compiler specified in the environment variable HIPCXX:\n"
+        "  $ENV{HIPCXX}\n"
+        "  ${CMAKE_HIP_COMPILER_INIT}")
     endif()
   endif()
 

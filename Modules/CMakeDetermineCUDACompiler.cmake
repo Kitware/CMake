@@ -26,7 +26,10 @@ else()
         set(CMAKE_CUDA_COMPILER_ARG1 "${CMAKE_CUDA_FLAGS_ENV_INIT}" CACHE STRING "Arguments to CUDA compiler")
       endif()
       if(NOT EXISTS ${CMAKE_CUDA_COMPILER_INIT})
-        message(FATAL_ERROR "Could not find the compiler specified in the environment variable CUDACXX:\n$ENV{CUDACXX}.\n${CMAKE_CUDA_COMPILER_INIT}")
+        message(FATAL_ERROR
+          "Could not find the compiler specified in the environment variable CUDACXX:\n"
+          "  $ENV{CUDACXX}\n"
+          "  ${CMAKE_CUDA_COMPILER_INIT}")
       endif()
     endif()
 

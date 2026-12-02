@@ -28,9 +28,11 @@ else()
       if(CMAKE_Fortran_FLAGS_ENV_INIT)
         set(CMAKE_Fortran_COMPILER_ARG1 "${CMAKE_Fortran_FLAGS_ENV_INIT}" CACHE STRING "Arguments to Fortran compiler")
       endif()
-      if(EXISTS ${CMAKE_Fortran_COMPILER_INIT})
-      else()
-        message(FATAL_ERROR "Could not find the compiler specified in the environment variable FC:\n$ENV{FC}.")
+      if(NOT EXISTS ${CMAKE_Fortran_COMPILER_INIT})
+        message(FATAL_ERROR
+          "Could not find the compiler specified in the environment variable FC:\n"
+          "  $ENV{FC}\n"
+          "  ${CMAKE_Fortran_COMPILER_INIT}")
       endif()
     endif()
 

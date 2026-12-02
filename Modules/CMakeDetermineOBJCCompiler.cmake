@@ -40,7 +40,10 @@ else()
           set(CMAKE_OBJC_COMPILER_ARG1 "${CMAKE_OBJC_FLAGS_ENV_INIT}" CACHE STRING "Arguments to Objective-C compiler")
         endif()
         if(NOT EXISTS ${CMAKE_OBJC_COMPILER_INIT})
-          message(FATAL_ERROR "Could not find the compiler specified in the environment variable ${var}:\n  $ENV{${var}}")
+          message(FATAL_ERROR
+            "Could not find the compiler specified in the environment variable ${var}:\n"
+            "  $ENV{${var}}\n"
+            "  ${CMAKE_OBJC_COMPILER_INIT}")
         endif()
         break()
       endif()
