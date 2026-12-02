@@ -3976,8 +3976,6 @@ void cmFindPackageDebugState::WriteEvent(cmConfigureLog& log,
           return "no_exist";
         case cmFindPackageCommand::SearchResult::Ignored:
           return "ignored";
-        case cmFindPackageCommand::SearchResult::NoConfigFile:
-          return "no_config_file";
         case cmFindPackageCommand::SearchResult::NotFound:
           return "not_found";
       }

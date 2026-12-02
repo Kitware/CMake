@@ -300,7 +300,6 @@ private:
     Error,
     NoExist,
     Ignored,
-    NoConfigFile,
     NotFound,
   };
   struct ConsideredPath
