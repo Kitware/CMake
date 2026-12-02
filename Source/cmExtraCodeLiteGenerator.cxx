@@ -137,7 +137,7 @@ std::vector<std::string> cmExtraCodeLiteGenerator::CreateProjectsByTarget(
         case cm::TargetType::STATIC_LIBRARY:
         case cm::TargetType::MODULE_LIBRARY:
           visualname = cmStrCat("lib"_s, std::move(visualname));
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cm::TargetType::EXECUTABLE:
           xml->StartElement("Project");
           xml->Attribute("Name", visualname);

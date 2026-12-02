@@ -128,7 +128,7 @@ bool IsPrefixCMP0223(cmCMakePath const& prefix, cmMakefile& mf)
   switch (mf.GetPolicyStatus(cmPolicies::CMP0223)) {
     case cmPolicies::WARN:
       mf.IssuePolicyWarning(cmPolicies::CMP0223);
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       return true;
     case cmPolicies::NEW:

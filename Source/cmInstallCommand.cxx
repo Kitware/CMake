@@ -2129,7 +2129,7 @@ bool HandleDirectoryMode(std::vector<std::string> const& args,
               args[i] != cmCMakePath(args[i]).Normal().String()) {
             status.GetMakefile().IssuePolicyWarning(cmPolicies::CMP0177);
           }
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           destination = args[i];
           break;

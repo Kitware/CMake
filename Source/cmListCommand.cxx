@@ -38,7 +38,7 @@ bool GetIndexArg(std::string const& arg, int* idx, cmMakefile& mf)
         mf.IssuePolicyWarning(
           cmPolicies::CMP0121, {},
           cmStrCat("Invalid list index \""_s, arg, "\"."_s));
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       }
       case cmPolicies::OLD:
         // OLD behavior is to allow compatibility, so just ignore the

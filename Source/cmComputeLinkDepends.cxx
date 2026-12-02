@@ -373,7 +373,7 @@ public:
             "de-duplication strategy will be applied."_s,
             target->GetBacktrace());
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         // rely on default initialization of the class
         break;

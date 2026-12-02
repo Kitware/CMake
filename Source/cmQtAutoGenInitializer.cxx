@@ -430,7 +430,7 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
     case cmPolicies::WARN:
       // Ignore GENERATED files but warn
       this->CMP0071Warn = true;
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // Ignore GENERATED files
       break;
@@ -445,7 +445,7 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
     case cmPolicies::WARN:
       // Ignore but .hh files but warn
       this->CMP0100Warn = true;
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // Ignore .hh files
       break;

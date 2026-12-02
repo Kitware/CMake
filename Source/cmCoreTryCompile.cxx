@@ -390,7 +390,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
             if (tgt->IsExecutableWithExports()) {
               break;
             }
-            CM_FALLTHROUGH;
+            [[fallthrough]];
           default:
             this->Makefile->IssueMessage(
               MessageType::FATAL_ERROR,
@@ -804,7 +804,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
             "is not honoring caller config-specific compiler flags "
             "(e.g. CMAKE_C_FLAGS_DEBUG) in the test project."_s);
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         // OLD behavior is to do nothing.
         break;
@@ -841,7 +841,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
     switch (this->Makefile->GetPolicyStatus(cmPolicies::CMP0210)) {
       case cmPolicies::WARN:
         // This policy does WARN, but not during try_compile.
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         // OLD behavior is to do nothing here. CMAKE_<LANG>_LINK_FLAGS was
         // previously used internally by executables only, and not during
@@ -1031,7 +1031,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         case cmPolicies::WARN:
           warnCMP0067 = this->Makefile->PolicyOptionalWarningEnabled(
             "CMAKE_POLICY_WARNING_CMP0067");
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           // OLD behavior is to not honor the language standard variables.
           honorStandard = false;

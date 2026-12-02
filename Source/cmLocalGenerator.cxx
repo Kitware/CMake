@@ -864,7 +864,7 @@ void cmLocalGenerator::GenerateInstallRules()
             "CMAKE_POLICY_WARNING_CMP0082")) {
         this->IssuePolicyWarning(cmPolicies::CMP0082);
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD: {
       std::vector<cmStateSnapshot> children =
         this->Makefile->GetStateSnapshot().GetChildren();
@@ -1716,7 +1716,7 @@ void cmLocalGenerator::GetTargetFlags(
       linkFlags = this->GetStaticLibraryFlags(config, linkLanguage, target);
       break;
     case cm::TargetType::MODULE_LIBRARY:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cm::TargetType::SHARED_LIBRARY: {
       if (this->IsSplitSwiftBuild() || linkLanguage != "Swift") {
         std::string libFlags;
@@ -2963,7 +2963,7 @@ void cmLocalGenerator::AppendFlags(std::string& flags,
                    name, "' will be used as is."_s),
           target->GetBacktrace());
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       this->AppendFlags(
         flags, this->GetGlobalGenerator()->GetEncodedLiteral(newFlags));
@@ -3912,7 +3912,7 @@ void cmLocalGenerator::AddPerLanguageLinkFlags(std::string& flags,
                    "_LINK_FLAGS will be ignored for all non-EXECUTABLE "
                    "targets which use these flags."_s));
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // OLD behavior is to do nothing here, since the use of
       // CMAKE_<LANG>_LINK_FLAGS for EXECUTABLEs is handled elsewhere.
@@ -3946,7 +3946,7 @@ void cmLocalGenerator::AppendTargetCreationLinkFlags(
         cmStrCat("CMAKE_SHARED_MODULE_CREATE_"_s, linkLanguage, "_FLAGS"_s);
       createFlagsVal = this->Makefile->GetDefinition(createFlagsVar);
       // On some platforms we use shared library creation flags for modules.
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cm::TargetType::SHARED_LIBRARY:
       if (!createFlagsVal) {
         createFlagsVar =

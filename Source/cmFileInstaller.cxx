@@ -179,7 +179,7 @@ void cmFileInstaller::DefaultFilePermissions()
       if (this->Makefile->IsOn("CMAKE_INSTALL_SO_NO_EXE")) {
         break;
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmInstallType_EXECUTABLE:
     case cmInstallType_PROGRAMS:
       this->FilePermissions |= mode_owner_execute;

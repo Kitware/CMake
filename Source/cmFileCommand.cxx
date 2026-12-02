@@ -421,7 +421,7 @@ bool HandleStringsCommand(std::vector<std::string> const& args,
               "For compatibility, CMake is leaving CMAKE_MATCH_<n> "
               "unchanged."_s);
           }
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           store_regex = false;
           break;
@@ -1491,7 +1491,7 @@ bool HandleRename(std::vector<std::string> const& args,
       } else {
         err = "path not replaced";
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmSystemTools::RenameResult::Failure:
       if (!arguments.Result.empty()) {
         status.GetMakefile().AddDefinition(arguments.Result, err);

@@ -740,7 +740,7 @@ void cmLocalNinjaGenerator::WriteCustomCommandBuildStatement(
                 cmPolicies::GetPolicyWarning(cmPolicies::CMP0116),
                 cc->GetBacktrace());
             }
-            CM_FALLTHROUGH;
+            [[fallthrough]];
           case cmPolicies::OLD:
             break;
           case cmPolicies::NEW:
@@ -841,7 +841,7 @@ cmLocalNinjaGenerator::MakeCustomCommandGenerators(
   bool transformDepfile = false;
   switch (cc.GetCMP0116Status()) {
     case cmPolicies::WARN:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       break;
     case cmPolicies::NEW:

@@ -2037,7 +2037,7 @@ void cmMakefile::AddCacheDefinition(std::string const& name, cmValue value,
                    "normal variable \""_s,
                    name, "\" will be removed from the current scope."_s));
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // if there was a definition then remove it
       this->StateSnapshot.RemoveDefinition(name);
@@ -2906,7 +2906,7 @@ MessageType cmMakefile::ExpandVariablesInStringImpl(
           }
           break;
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case '\\':
         if (!noEscapes) {
           char const* next = in + 1;
@@ -2990,7 +2990,7 @@ MessageType cmMakefile::ExpandVariablesInStringImpl(
           }
         }
         // Failed to find a valid @ expansion; treat it as literal.
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       default: {
         if (!openstack.empty() &&
             !(cmsysString_isalnum(inc) || inc == '_' || inc == '/' ||

@@ -595,7 +595,7 @@ static const struct InListNode : public cmGeneratorExpressionNode
           check = true;
           checkValues.assign(parameters[1], cmList::EmptyElements::Yes);
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         values.assign(parameters[1]);
         if (check && values != checkValues) {
@@ -1019,7 +1019,7 @@ bool IsPrefixCMP0223(cmCMakePath const& prefix, cm::GenEx::Evaluation* eval)
   switch (lg->GetPolicyStatus(cmPolicies::CMP0223)) {
     case cmPolicies::WARN:
       lg->IssuePolicyWarning(cmPolicies::CMP0223, {}, {}, eval->Backtrace);
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       return true;
     case cmPolicies::NEW:
@@ -3457,7 +3457,7 @@ static const struct ConfigurationTestNode : public cmGeneratorExpressionNode
                            "\", may match multiple configurations."_s),
                   eval->Backtrace);
               }
-              CM_FALLTHROUGH;
+              [[fallthrough]];
             case cmPolicies::OLD:
               return true;
             case cmPolicies::NEW:
@@ -4648,7 +4648,7 @@ static const struct RulePropertyNode : public cmGeneratorExpressionNode
           // No error. We just skip cyclic references.
           return std::string{};
         case cmGeneratorExpressionDAGChecker::ALREADY_SEEN:
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmGeneratorExpressionDAGChecker::DAG:
           break;
       }
@@ -5441,7 +5441,7 @@ static const struct TargetPolicyNode : public cmGeneratorExpressionNode
         switch (statusForTarget(eval->HeadTarget, policy)) {
           case cmPolicies::WARN:
             lg->IssuePolicyWarning(policyForString(policy));
-            CM_FALLTHROUGH;
+            [[fallthrough]];
           case cmPolicies::OLD:
             return "0";
           case cmPolicies::NEW:
@@ -5530,7 +5530,7 @@ struct TargetFilesystemArtifactDependencyCMP0112
                      target->GetName(), "\"\n"_s),
             eval->Backtrace);
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         eval->DependTargets.insert(target);
         break;

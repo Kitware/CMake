@@ -220,7 +220,7 @@ cmJSONState::Location cmJSONState::LocateInDocument(ptrdiff_t offset)
         if (beginDoc + 1 != last && beginDoc[1] == '\n') {
           continue; // consume CRLF as a single token.
         }
-        CM_FALLTHROUGH; // CR without a following LF is same as LF
+        [[fallthrough]]; // CR without a following LF is same as LF
       case '\n':
         col = 1;
         ++line;

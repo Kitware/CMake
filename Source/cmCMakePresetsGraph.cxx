@@ -31,7 +31,7 @@
         out.reset();                                                          \
         return true;                                                          \
       case ExpandMacroResult::Defer:                                          \
-        CM_FALLTHROUGH;                                                       \
+        [[fallthrough]];                                                      \
       case ExpandMacroResult::Ok:                                             \
         break;                                                                \
     }                                                                         \
@@ -484,7 +484,7 @@ bool ExpandMacros(cmCMakePresetsGraph* graph, T const& preset,
           out.reset();
           return true;
         case ExpandMacroResult::Defer:
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case ExpandMacroResult::Ok:
           break;
       }

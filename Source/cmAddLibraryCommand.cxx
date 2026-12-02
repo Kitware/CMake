@@ -246,7 +246,7 @@ bool cmAddLibraryCommand(std::vector<std::string> const& args,
             " option but the target platform does not support dynamic "
             "linking. "
             "Building a STATIC library instead. This may lead to problems."_s));
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         type = cm::TargetType::STATIC_LIBRARY;
         break;

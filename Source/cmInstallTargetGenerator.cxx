@@ -718,7 +718,7 @@ void cmInstallTargetGenerator::AddRPathCheckRule(
     case cmPolicies::WARN:
       // No author warning needed here, we warn later in
       // cmInstallTargetGenerator::AddChrpathPatchRule().
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD: {
       // Get the install RPATH from the link information.
       std::string newRpath = cli->GetChrpathString();
@@ -855,7 +855,7 @@ void cmInstallTargetGenerator::AddChrpathPatchRule(
     switch (this->Target->GetPolicyStatusCMP0095()) {
       case cmPolicies::WARN:
         this->IssueCMP0095Warning(newRpath);
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         os << indent << "     NEW_RPATH \"" << newRpath << "\"";
         break;

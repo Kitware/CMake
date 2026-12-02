@@ -2284,7 +2284,7 @@ struct ReadOnlyProperty
         case cmPolicies::WARN:
           context->IssuePolicyWarning(cmPolicies::CMP0160, {},
                                       this->message(prop, target));
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           readOnly = false;
           break;
@@ -3467,7 +3467,7 @@ std::string cmTarget::ImportedGetFullPath(
         case cmPolicies::WARN:
           this->impl->Makefile->IssuePolicyWarning(cmPolicies::CMP0111, {},
                                                    message());
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           break;
         default:
@@ -3707,7 +3707,7 @@ bool cmTarget::GetMappedConfig(std::string const& desiredConfig, cmValue& loc,
             "CMAKE_POLICY_WARNING_CMP0200")) {
         break;
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       return this->GetMappedConfigOld(desiredConfig, loc, imp, suffix);
     case cmPolicies::NEW:

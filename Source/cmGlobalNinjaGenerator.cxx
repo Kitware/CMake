@@ -1558,7 +1558,7 @@ void cmGlobalNinjaGenerator::AppendTargetOutputs(
         break;
       }
     }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cm::TargetType::EXECUTABLE: {
       if (target->IsApple() && target->HasImportLibrary(config)) {
         outputs.push_back(this->ConvertToNinjaPath(target->GetFullPath(
@@ -1574,7 +1574,7 @@ void cmGlobalNinjaGenerator::AppendTargetOutputs(
         break;
       }
     }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cm::TargetType::GLOBAL_TARGET:
     case cm::TargetType::INTERFACE_LIBRARY:
     case cm::TargetType::UTILITY: {

@@ -846,7 +846,7 @@ bool cmCMakeHostSystemInformationCommand(std::vector<std::string> const& args,
           if (anyDistrib && !sysroot.empty()) {
             makefile.IssuePolicyWarning(cmPolicies::CMP0221);
           }
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           selectHost = false;
           break;

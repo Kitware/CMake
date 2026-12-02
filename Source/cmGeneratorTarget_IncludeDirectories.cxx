@@ -6,8 +6,6 @@
 #include <cmext/string_view>
 /* clang-format on */
 
-#include "cmConfigure.h"
-
 #include <set>
 #include <string>
 #include <unordered_set>
@@ -58,7 +56,7 @@ std::string AddLangSpecificInterfaceIncludeDirectories(
       dagChecker.ReportError(nullptr,
                              cmStrCat("$<TARGET_PROPERTY:"_s,
                                       target->GetName(), ",propertyName"_s));
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmGeneratorExpressionDAGChecker::CYCLIC_REFERENCE:
       // No error. We just skip cyclic references.
     case cmGeneratorExpressionDAGChecker::ALREADY_SEEN:
