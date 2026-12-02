@@ -1,8 +1,8 @@
-set(unix_cmd "a \"b c\" 'd e' \";\" \\ \\'\\\" '\\'' \"\\\"\"")
-set(unix_exp "a;b c;d e;\;; '\";';\"")
+set(unix_cmd [[a "b c" 'd e' ";" \ \'\" '\'' "\""]])
+set(unix_exp [[a;b c;d e;\;; '";';"]])
 
-set(windows_cmd "a \"b c\" 'd e' \";\" \\ \"c:\\windows\\path\\\\\" \\\"")
-set(windows_exp "a;b c;'d;e';\;;\\;c:\\windows\\path\\;\"")
+set(windows_cmd [[a "b c" 'd e' ";" \ "c:\windows\path\\" \"]])
+set(windows_exp [[a;b c;'d;e';\;;\;c:\windows\path\;"]])
 
 if(CMAKE_HOST_WIN32)
   set(native_cmd "${windows_cmd}")
