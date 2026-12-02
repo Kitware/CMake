@@ -265,8 +265,11 @@ Generating Files
     for the output files.
 
     .. versionchanged:: 4.5
-      Arguments to ``OUTPUT`` may use
+      When using the ``CODEGEN`` option, arguments to ``OUTPUT`` may use
+      a restricted set of
       :manual:`generator expressions <cmake-generator-expressions(7)>`.
+      :ref:`Target-dependent expressions <Target-Dependent Expressions>`
+      are not permitted.
 
   ``IMPLICIT_DEPENDS``
     Request scanning of implicit dependencies of an input file.
@@ -362,6 +365,11 @@ Generating Files
     .. versionchanged:: 3.30
       The output file path may now use ``#`` characters, except
       when using the :generator:`Borland Makefiles` generator.
+
+    .. versionchanged:: 4.5
+      Arguments to ``OUTPUT`` may use the aforementioned restricted set of
+      :manual:`generator expressions <cmake-generator-expressions(7)>` when
+      using the ``CODEGEN`` option.
 
   ``USES_TERMINAL``
     .. versionadded:: 3.2
