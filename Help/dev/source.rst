@@ -83,9 +83,6 @@ Available features are:
   * ``<cm/string_view>``:
     ``cm::string_view``
 
-  * ``<cm/utility>``:
-    ``cm::in_place_t``, ``cm::in_place``
-
 * From ``C++20``:
 
   * ``<cm/array>``:
