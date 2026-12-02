@@ -30,8 +30,10 @@ elseif("${CMAKE_GENERATOR}" MATCHES "^Ninja")
     set(CMAKE_Swift_COMPILER_INIT NOTFOUND)
 
     if(NOT $ENV{SWIFTC} STREQUAL "")
-      get_filename_component(CMAKE_Swift_COMPILER_INIT $ENV{SWIFTC} PROGRAM
-        PROGRAM_ARGS CMAKE_Swift_FLAGS_ENV_INIT)
+      block(SCOPE_FOR POLICIES)
+        cmake_policy(SET CMP0236 NEW)
+        get_filename_component(CMAKE_Swift_COMPILER_INIT "$ENV{SWIFTC}" PROGRAM PROGRAM_ARGS CMAKE_Swift_FLAGS_ENV_INIT)
+      endblock()
       if(CMAKE_Swift_FLAGS_ENV_INIT)
         set(CMAKE_Swift_COMPILER_ARG1 "${CMAKE_Swift_FLAGS_ENV_INIT}" CACHE
           STRING "Arguments to the Swift compiler")
