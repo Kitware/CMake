@@ -1032,11 +1032,7 @@ private:
   std::map<std::string, std::string> OutputExtensions;
   std::map<std::string, std::string> LanguageToOutputExtension;
   std::map<std::string, std::string> RustEmitToOutputExtension;
-#if __cplusplus >= 201402L || defined(_MSVC_LANG) && _MSVC_LANG >= 201402L
   std::map<std::string, std::string, std::less<void>> ExtensionToLanguage;
-#else
-  std::map<std::string, std::string> ExtensionToLanguage;
-#endif
   std::map<std::string, int> LanguageToLinkerPreference;
 
 #if !defined(CMAKE_BOOTSTRAP)

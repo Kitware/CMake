@@ -1325,11 +1325,7 @@ cm::string_view cmGlobalGenerator::GetLanguageFromExtension(
   if (ext.front() == '.') {
     ext = ext.substr(1);
   }
-#if __cplusplus >= 201402L || defined(_MSVC_LANG) && _MSVC_LANG >= 201402L
   auto const it = this->ExtensionToLanguage.find(ext);
-#else
-  auto const it = this->ExtensionToLanguage.find(std::string(ext));
-#endif
   if (it != this->ExtensionToLanguage.end()) {
     return it->second;
   }
@@ -2636,12 +2632,7 @@ cmGlobalGenerator::RegisterTargetDirectory(cmGeneratorTarget const* tgt,
   }
 
   // Get the registration instance for the target.
-#if __cplusplus >= 201703L
   auto registration = this->TargetDirectoryRegistrations.try_emplace(tgt);
-#else
-  auto registration = this->TargetDirectoryRegistrations.insert(
-    std::make_pair(tgt, TargetDirectoryRegistration()));
-#endif
   // If it was just inserted, search for a `CollidesWith` possibility.
   if (registration.second) {
     auto& otherTargets = this->TargetDirectories[targetDir];

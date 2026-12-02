@@ -13,7 +13,6 @@
 
 namespace {
 
-#if __cplusplus >= 201703L
 constexpr unsigned validateDiagnosticsSubtree(unsigned parent, unsigned index)
 {
   // Ensure that all diagnostics, starting from the specified index, have the
@@ -32,7 +31,6 @@ static_assert(validateDiagnosticsSubtree(cmDiagnostics::CMD_NONE, 1) ==
                 cmDiagnostics::CategoryCount,
               "Diagnostics are not properly ordered"
               " (hint: LHS is the index of the first misordered diagnostic)");
-#endif
 
 cm::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
 {
@@ -54,14 +52,6 @@ cm::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
   return cm::nullopt;
 }
 }
-
-#if __cplusplus < 201703L
-// Prior to C++17, the compiler is unhappy if this member doesn't have explicit
-// storage... and clang-tidy is unhappy if it does.
-// NOLINTNEXTLINE(*-redundant-declaration)
-constexpr cmDiagnostics::DiagnosticCategoryInformation
-  cmDiagnostics::CategoryInfo[cmDiagnostics::CategoryCount];
-#endif
 
 cm::string_view cmDiagnostics::GetActionString(DiagnosticAction action)
 {
