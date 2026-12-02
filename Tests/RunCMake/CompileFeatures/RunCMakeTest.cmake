@@ -129,6 +129,25 @@ function(test_cmp0128_warn_match)
   test_build()
 endfunction()
 
+function(test_unknown_standard_default)
+  if(extensions_default)
+    set(flag "${${lang}${standard_default}_EXT_FLAG}")
+  else()
+    set(flag "${${lang}${standard_default}_FLAG}")
+  endif()
+
+  if(NOT flag)
+    return()
+  endif()
+
+  mangle_flags(flag)
+
+  # An uncertain default must not suppress an explicit standard request.
+  set(name UnknownStandardDefault)
+  set(RunCMake_TEST_OPTIONS -DCMAKE_POLICY_DEFAULT_CMP0128=NEW)
+  test_build(--verbose)
+endfunction()
+
 function(test_cmp0128_warn_unset)
   # For compilers that had CMAKE_<LANG>_EXTENSION_COMPILE_OPTION (only IAR)
   # there is no behavioral change and thus no warning.
@@ -160,6 +179,7 @@ function(test_lang lang ext)
     set(extensions_opposite ON)
   endif()
 
+  test_unknown_standard_default()
   test_cmp0128_new_extensions_opposite()
   test_cmp0128_new_no_unnecessary_flag()
   test_cmp0128_old_same_standard()
