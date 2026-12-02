@@ -10,6 +10,10 @@
 #include "cmValue.h"
 #include "cmake.h"
 
+#ifdef _WIN32
+#  include "cmPolicies.h"
+#endif
+
 // cmGetFilenameComponentCommand
 bool cmGetFilenameComponentCommand(std::vector<std::string> const& args,
                                    cmExecutionStatus& status)
@@ -74,9 +78,18 @@ bool cmGetFilenameComponentCommand(std::vector<std::string> const& args,
     // If that failed then assume a command-line string was given
     // and split the program part from the rest of the arguments.
     if (result.empty()) {
+#ifdef _WIN32
+      auto const splitProgramFromArgs =
+        status.GetMakefile().GetPolicyStatus(cmPolicies::CMP0236) ==
+          cmPolicies::NEW
+        ? cmSystemTools::SplitWindowsProgramFromArgs
+        : cmSystemTools::SplitUnixProgramFromArgs;
+#else
+      auto const splitProgramFromArgs =
+        cmSystemTools::SplitUnixProgramFromArgs;
+#endif
       std::string program;
-      if (cmSystemTools::SplitProgramFromArgs(filename, program,
-                                              programArgs)) {
+      if (splitProgramFromArgs(filename, program, programArgs)) {
         if (cmSystemTools::FileExists(program)) {
           result = program;
         } else {

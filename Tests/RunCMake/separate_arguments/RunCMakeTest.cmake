@@ -13,3 +13,6 @@ run_cmake(NativeCommand)
 
 run_cmake(ProgramCommand)
 run_cmake(ProgramCommandWithSeparateArgs)
+if(CMAKE_HOST_WIN32)
+  run_cmake_script(WindowsProgram)
+endif()

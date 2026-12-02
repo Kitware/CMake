@@ -800,8 +800,32 @@ bool cmSystemTools::SplitProgramFromArgs(std::string const& command,
                                          std::string& program,
                                          std::string& args)
 {
-  // FIXME(#28349): This does not match CommandLineToArgv on Windows.
+#ifdef _WIN32
+  return cmSystemTools::SplitWindowsProgramFromArgs(command, program, args);
+#else
+  return cmSystemTools::SplitUnixProgramFromArgs(command, program, args);
+#endif
+}
+
+bool cmSystemTools::SplitUnixProgramFromArgs(std::string const& command,
+                                             std::string& program,
+                                             std::string& args)
+{
   UnixCommandLineParser parser{ command.c_str() };
+  if (cm::optional<std::string> argv0 = parser.Next()) {
+    program = std::move(*argv0);
+    // The remainder of the command line holds unparsed arguments.
+    args = parser.Input;
+    return true;
+  }
+  return false;
+}
+
+bool cmSystemTools::SplitWindowsProgramFromArgs(std::string const& command,
+                                                std::string& program,
+                                                std::string& args)
+{
+  WindowsCommandLineParser parser{ command.c_str() };
   if (cm::optional<std::string> argv0 = parser.Next()) {
     program = std::move(*argv0);
     // The remainder of the command line holds unparsed arguments.

@@ -1,0 +1,53 @@
+CMP0236
+-------
+
+.. versionadded:: 4.6
+
+:command:`separate_arguments` and :command:`get_filename_component`
+``PROGRAM`` splitting works on Windows.
+
+In CMake 4.5 and below these commands did not handle Windows command-line
+syntax:
+
+* The :command:`separate_arguments` command's ``PROGRAM`` splitting
+  operation, when invoked without ``SEPARATE_ARGS``, always parsed the
+  input as a ``UNIX_COMMAND`` with POSIX shell syntax, even when the
+  input had Windows command-line syntax:
+
+  .. code-block:: cmake
+
+    separate_arguments(output WINDOWS_COMMAND PROGRAM "${input}")
+
+  or on Windows hosts:
+
+  .. code-block:: cmake
+
+    separate_arguments(output NATIVE_COMMAND PROGRAM "${input}")
+
+* The :command:`get_filename_component` command's ``PROGRAM`` splitting
+  operation always parsed the input as POSIX shell syntax, even on Windows:
+
+  .. code-block:: cmake
+
+    get_filename_component(output "${input}" PROGRAM)
+
+  or:
+
+  .. code-block:: cmake
+
+    get_filename_component(output "${input}" PROGRAM PROGRAM_ARGS args)
+
+CMake 4.6 and above prefer to parse as Windows command-line syntax when
+appropriate.  This policy provides compatibility with projects that may
+have worked around these bugs by modifying their input to the commands.
+
+The ``OLD`` behavior for this policy is for both commands to always parse
+input as POSIX shell syntax.  The ``NEW`` behavior for this policy is for
+``separate_arguments`` to parse as a ``WINDOWS_COMMAND`` when specified,
+and for ``get_filename_component`` to parse natively on each platform.
+
+.. |INTRODUCED_IN_CMAKE_VERSION| replace:: 4.6
+.. |WARNS_OR_DOES_NOT_WARN| replace:: does *not* warn
+.. include:: include/STANDARD_ADVICE.rst
+
+.. include:: include/DEPRECATED.rst

@@ -1,0 +1,20 @@
+^-- CMP0236 unset, WINDOWS_COMMAND
+-- cmd=' "[^"']*/cmake\.exe" "echo" a "b" '
+-- separated='[^']*/cmake\.exe; "echo" a "b" '
+-- cmd=' "[^"']*\\cmake\.exe" "echo" a "b" '
+-- separated=''
+-- CMP0236 unset, NATIVE_COMMAND
+-- cmd=' "[^"']*/cmake\.exe" "echo" a "b" '
+-- separated='[^']*/cmake\.exe; "echo" a "b" '
+-- cmd=' "[^"']*\\cmake\.exe" "echo" a "b" '
+-- separated=''
+-- CMP0236 NEW, WINDOWS_COMMAND
+-- cmd=' "[^"']*/cmake\.exe" "echo" a "b" '
+-- separated='[^']*/cmake\.exe; "echo" a "b" '
+-- cmd=' "[^"']*\\cmake\.exe" "echo" a "b" '
+-- separated='[^']*\\cmake\.exe; "echo" a "b" '
+-- CMP0236 NEW, NATIVE_COMMAND
+-- cmd=' "[^"']*/cmake\.exe" "echo" a "b" '
+-- separated='[^']*/cmake\.exe; "echo" a "b" '
+-- cmd=' "[^"']*\\cmake\.exe" "echo" a "b" '
+-- separated='[^']*\\cmake\.exe; "echo" a "b" '$

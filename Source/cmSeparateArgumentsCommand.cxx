@@ -12,6 +12,7 @@
 #include "cmExecutionStatus.h"
 #include "cmList.h"
 #include "cmMakefile.h"
+#include "cmPolicies.h"
 #include "cmRange.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
@@ -95,6 +96,14 @@ bool cmSeparateArgumentsCommand(std::vector<std::string> const& args,
     return true;
   }
 
+  if (arguments.NativeCommand) {
+#if defined(_WIN32)
+    arguments.WindowsCommand = true;
+#else
+    arguments.UnixCommand = true;
+#endif
+  }
+
   if (arguments.Program && !arguments.SeparateArgs) {
     std::string program;
     std::string programArgs;
@@ -109,7 +118,13 @@ bool cmSeparateArgumentsCommand(std::vector<std::string> const& args,
     // If that failed then assume a command-line string was given
     // and split the program part from the rest of the arguments.
     if (program.empty()) {
-      if (cmSystemTools::SplitProgramFromArgs(command, program, programArgs)) {
+      auto const splitProgramFromArgs =
+        (arguments.WindowsCommand &&
+         status.GetMakefile().GetPolicyStatus(cmPolicies::CMP0236) ==
+           cmPolicies::NEW)
+        ? cmSystemTools::SplitWindowsProgramFromArgs
+        : cmSystemTools::SplitUnixProgramFromArgs;
+      if (splitProgramFromArgs(command, program, programArgs)) {
         if (!cmSystemTools::FileExists(program)) {
           program = cmSystemTools::FindProgram(program);
         }
@@ -126,14 +141,6 @@ bool cmSeparateArgumentsCommand(std::vector<std::string> const& args,
 
   // split command given
   std::vector<std::string> values;
-
-  if (arguments.NativeCommand) {
-#if defined(_WIN32)
-    arguments.WindowsCommand = true;
-#else
-    arguments.UnixCommand = true;
-#endif
-  }
 
   if (arguments.UnixCommand) {
     cmSystemTools::ParseUnixCommandLine(command.c_str(), values);
