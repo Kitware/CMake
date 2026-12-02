@@ -165,3 +165,50 @@ if(CMake_TEST_Fortran)
 endif()
 
 run_cmake(InstallNameDir)
+
+if(CMAKE_HOST_WIN32 AND RunCMake_GENERATOR MATCHES "^(Borland|MinGW|NMake|Watcom)")
+  set(windows_shell 1)
+endif()
+
+function(run_MakefileShell)
+  set(shell "/x/my\\ sh --opt $(V)")
+  if(windows_shell)
+    set(ignored_shell "${shell}")
+    set(RunCMake-stderr-file MakefileShell-ignored-stderr.txt)
+  else()
+    set(expect_shell "${shell}")
+  endif()
+  # Nothing is built, so this shell never runs.
+  set(RunCMake_TEST_OPTIONS "-DCMAKE_MAKEFILE_SHELL=${shell}" -Wunused-cli)
+  run_cmake(MakefileShell)
+  unset(RunCMake-stderr-file)
+
+  set(RunCMake_TEST_VARIANT_DESCRIPTION "-empty")
+  set(RunCMake_TEST_OPTIONS -DCMAKE_MAKEFILE_SHELL=)
+  if(windows_shell)
+    set(ignored_shell "")
+  else()
+    set(expect_shell "/bin/sh")
+  endif()
+  run_cmake(MakefileShell)
+endfunction()
+run_MakefileShell()
+
+function(run_MakefileShellBuild)
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/MakefileShellBuild-build)
+  set(wrapper ${RunCMake_BINARY_DIR}/MakefileShellBuild-wrapper.sh)
+  file(WRITE "${wrapper}" "#!/bin/sh
+echo \"$*\" >> '${RunCMake_TEST_BINARY_DIR}/shell.log'
+exec /bin/sh \"$@\"
+")
+  file(CHMOD "${wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+  # The value is written to SHELL as-is, so escape spaces for GNU Make.
+  string(REPLACE " " "\\ " shell "${wrapper}")
+  set(RunCMake_TEST_OPTIONS "-DCMAKE_MAKEFILE_SHELL=${shell}")
+  run_cmake(MakefileShellBuild)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  run_cmake_command(MakefileShellBuild-build ${CMAKE_COMMAND} --build .)
+endfunction()
+if(MAKE_IS_GNU AND NOT windows_shell)
+  run_MakefileShellBuild()
+endif()
