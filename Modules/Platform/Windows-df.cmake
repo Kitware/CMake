@@ -34,10 +34,10 @@ set(CMAKE_Fortran_CREATE_CONSOLE_EXE )
 
 set(CMAKE_BUILD_TYPE_INIT Debug)
 set (CMAKE_Fortran_FLAGS_INIT "")
-set (CMAKE_Fortran_FLAGS_DEBUG_INIT "/debug:full")
+set (CMAKE_Fortran_FLAGS_DEBUG_INIT "")
 set (CMAKE_Fortran_FLAGS_MINSIZEREL_INIT "/Optimize:2 /Define:NDEBUG")
 set (CMAKE_Fortran_FLAGS_RELEASE_INIT "/Optimize:1 /Define:NDEBUG")
-set (CMAKE_Fortran_FLAGS_RELWITHDEBINFO_INIT "/Optimize:1 /debug:full /Define:NDEBUG")
+set (CMAKE_Fortran_FLAGS_RELWITHDEBINFO_INIT "/Optimize:1 /Define:NDEBUG")
 
 set (CMAKE_Fortran_STANDARD_LIBRARIES_INIT "user32.lib")
 
