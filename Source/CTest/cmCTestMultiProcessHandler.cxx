@@ -431,6 +431,12 @@ void cmCTestMultiProcessHandler::RunTests()
   }
   this->TestHandler->SetMaxIndex(this->FindMaxIndex());
 
+  if (this->Total != 0) {
+    cmCTestOptionalLog(this->CTest, HANDLER_OUTPUT, this->Quiet, "Selected "_s,
+                       this->Total,
+                       this->Total > 1 ? " tests\n"_s : " test\n"_s);
+  }
+
   this->InitializeLoop();
   this->StartNextTestsOnIdle();
   uv_run(this->Loop, UV_RUN_DEFAULT);

@@ -1,5 +1,6 @@
 Test project [^
 ]*/Tests/RunCMake/CMakePresetsTest/Good/build/default
+Selected 2 tests
     Start 1: testa
 .*
     Start 3: testc

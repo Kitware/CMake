@@ -1,5 +1,6 @@
 Test project [^
 ]*/Tests/RunCMake/ctest_test/ResourceLock-build
+Selected 4 tests
     Start 2: test1
 1/4 Test #2: test1 \.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.   Passed +[0-9\.]+ sec
     Start 3: test2

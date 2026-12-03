@@ -1,5 +1,6 @@
 Test project [^
 ]*/Tests/RunCMake/CTestCommandLine/TestsFromFile-exclude
+Selected 2 tests
  +Start 2: Test2
 1/2 Test #2: Test2 \.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.\.   Passed +[0-9\.]+ sec
  +Start 3: Test11

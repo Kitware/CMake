@@ -1,4 +1,5 @@
 Test project .*GoogleTest-build
+Selected 1 test
 [ \t]*Start [0-9]+: property_timeout\.case_no_discovery
 [^
 ]+property_timeout\.case_no_discovery +.+\*\*\*Timeout +[0-9\.]+ sec

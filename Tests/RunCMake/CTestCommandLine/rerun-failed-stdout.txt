@@ -1,5 +1,6 @@
 ^Test project [^
 ]*/Tests/RunCMake/CTestCommandLine/rerun
+Selected 1 test
     Start 2: fails
 1/1 Test #2: fails \.+\*\*\*Failed +[0-9\.]+ sec
 +

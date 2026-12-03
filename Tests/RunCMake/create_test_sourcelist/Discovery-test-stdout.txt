@@ -1,5 +1,6 @@
 Test project [^
 ]*/Tests/RunCMake/create_test_sourcelist/Discovery-build
+Selected 3 tests
     Start 1: case_one
 .*
     Start 2: case_two

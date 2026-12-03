@@ -1,4 +1,5 @@
 Test project .*/Tests/RunCMake/ctest_fixtures/wontRun-build
+Selected 2 tests
     Start  9: setupFails
 1/2 Test  #9: setupFails +.+\*\*\*Failed +[0-9\.]+ sec
     Start 10: wontRun

@@ -1,5 +1,6 @@
 Memory check project [^
 ]*/LabelAndExclude-build
+Selected 3 tests
     Start [0-9]+: RunCMake
 [0-9]+/3 MemCheck #[0-9]+: RunCMake \.+ +Passed +[0-9\.]+ sec
     Start [0-9]+: test1
