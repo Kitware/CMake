@@ -83,9 +83,10 @@ function(checkBuilt)
 endfunction()
 
 # Checks that ref resolves to the expected commit in the repository the
-# build in dir fetched, or that it is missing. Name a commit as "<hash>^0",
-# not "<hash>^{commit}": the MSYS2 and Cygwin builds of git expand braces in
-# the arguments that a native Windows process gives them.
+# build in dir fetched, or that it is missing. Name a commit as "<hash>~0".
+# It is not "<hash>^{commit}" because the MSYS2 and Cygwin builds of git
+# expand braces in the arguments that a native Windows process gives them,
+# and not "<hash>^0" because cmd.exe, which runs a git.cmd, removes the caret.
 function(checkRef dir ref expected)
   execute_process(
     WORKING_DIRECTORY ${dir}/fetcher-prefix/src/fetcher
@@ -212,9 +213,9 @@ if(NOT envConfigContents STREQUAL "")
 endif()
 checkRef(${binDir} HEAD ${secondCommit})
 checkOnlyCommit(${binDir} ${secondCommitTags})
-checkRef(${binDir} "${firstCommit}^0" missing)
-checkRef(${binDir} "${thirdCommit}^0" missing)
-checkRef(${binDir} "${otherCommit}^0" missing)
+checkRef(${binDir} "${firstCommit}~0" missing)
+checkRef(${binDir} "${thirdCommit}~0" missing)
+checkRef(${binDir} "${otherCommit}~0" missing)
 # Look only at the clone's own configuration: the users may add remotes.
 execute_process(
   WORKING_DIRECTORY ${binDir}/fetcher-prefix/src/fetcher
@@ -232,8 +233,8 @@ makeLocalChanges(${binDir})
 # offline, and an unknown name must fail without fetching or recloning.
 checkUpdate(${firstCommit} ${firstCommit})
 checkOnlyCommit(${binDir} ${secondCommitTags})
-checkRef(${binDir} "${thirdCommit}^0" missing)
-checkRef(${binDir} "${otherCommit}^0" missing)
+checkRef(${binDir} "${thirdCommit}~0" missing)
+checkRef(${binDir} "${otherCommit}~0" missing)
 # Take the repository away, so that any fetch would fail.
 file(RENAME ${srcRepo} ${srcRepo}-offline)
 checkUpdate(${secondCommit} ${secondCommit} -Ddisconnected=ON)
@@ -256,7 +257,7 @@ checkUpdate(origin/other ${otherCommit} -Ddisconnected=OFF)
 # The branch tips are fetched without their history, as for an ordinary
 # shallow clone, though a fresh one would lack our old pin.
 checkRef(${binDir} "refs/remotes/origin/master^" missing)
-checkRef(${binDir} "${firstCommit}^0" ${firstCommit})
+checkRef(${binDir} "${firstCommit}~0" ${firstCommit})
 checkUpdate(refs/tags/other ${secondCommit})
 checkUpdate(origin/HEAD ${thirdCommit})
 checkUpdate(annotated_tag ${secondCommit})
@@ -264,7 +265,7 @@ file(RENAME ${srcRepo} ${srcRepo}-offline)
 checkUpdate(${otherCommit} ${otherCommit} -Ddisconnected=ON)
 file(RENAME ${srcRepo}-offline ${srcRepo})
 checkRef(${binDir} refs/remotes/origin/other ${otherCommit})
-checkRef(${binDir} "refs/tags/other^0" ${secondCommit})
+checkRef(${binDir} "refs/tags/other~0" ${secondCommit})
 
 # A missing pin fails, and leaves the checkout and its local changes.
 set(missingCommit 0123456789abcdef0123456789abcdef01234567)
@@ -412,7 +413,7 @@ configureAndBuild(${secondCommit} ${binDir}-update-tags)
 checkBuilt()
 checkRef(${binDir}-update-tags HEAD ${secondCommit})
 checkOnlyCommit(${binDir}-update-tags ${secondCommitTags})
-checkRef(${binDir}-update-tags "${firstCommit}^0" missing)
+checkRef(${binDir}-update-tags "${firstCommit}~0" missing)
 # A lightweight tag would make its commit an advertised one for the server
 # above, so make it only now.
 execGitCommand(tag lightweight_tag ${firstCommit})
@@ -465,7 +466,7 @@ if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.29)
     checkBuilt()
     checkRef(${binDir} HEAD ${pin})
     checkOnlyCommit(${binDir})
-    checkRef(${binDir} "${tip}^0" missing)
+    checkRef(${binDir} "${tip}~0" missing)
   endblock()
 endif()
 
@@ -476,7 +477,7 @@ configureAndBuild(${secondCommit} ${binDir}-local -D repoUrl:STRING=${srcRepo})
 checkBuilt()
 checkRef(${binDir}-local HEAD ${secondCommit})
 checkOnlyCommit(${binDir}-local ${secondCommitTags})
-checkRef(${binDir}-local "${otherCommit}^0" missing)
+checkRef(${binDir}-local "${otherCommit}~0" missing)
 
 # A fetch refspec given with GIT_CONFIG asks for more than the commit, so
 # the ordinary clone is made. Before git 2.21, git clone fetches only the

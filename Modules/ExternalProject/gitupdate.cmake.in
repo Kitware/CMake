@@ -91,8 +91,10 @@ function(do_fetch)
 endfunction()
 
 function(get_hash_for_ref ref out_var err_var)
+  # The commit is named with ~0 and not ^0, because cmd.exe, which runs a
+  # git.cmd, removes the caret.
   execute_process(
-    COMMAND "@git_EXECUTABLE@" --git-dir=.git rev-parse "${ref}^0"
+    COMMAND "@git_EXECUTABLE@" --git-dir=.git rev-parse "${ref}~0"
     WORKING_DIRECTORY "@work_dir@"
     RESULT_VARIABLE error_code
     OUTPUT_VARIABLE ref_hash

@@ -32,6 +32,10 @@ block()
   if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 1.8.5)
     run_cmake(FetchGitUpdatePath)
   endif()
+  if(CMAKE_HOST_WIN32)
+    # cmd.exe runs a git.cmd.
+    run_cmake(FetchGitWindowsCmd)
+  endif()
 endblock()
 
 run_cmake(TLSVersionBadArg)

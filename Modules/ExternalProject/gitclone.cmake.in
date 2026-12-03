@@ -161,8 +161,10 @@ set(git_shallow "@git_shallow@")
 set(git_tag "@git_tag@")
 set(git_hash_algorithm "@git_hash_algorithm@")
 if(git_shallow AND git_hash_algorithm)
+  # The commit is named with ~0 and not ^0, because cmd.exe, which runs a
+  # git.cmd, removes the caret.
   execute_process(
-    COMMAND "@git_EXECUTABLE@" rev-parse --verify --quiet "${git_tag}^0"
+    COMMAND "@git_EXECUTABLE@" rev-parse --verify --quiet "${git_tag}~0"
     WORKING_DIRECTORY "@work_dir@/@src_name@"
     RESULT_VARIABLE error_code
     OUTPUT_QUIET
