@@ -450,7 +450,9 @@ typedef struct {
 	 * \param       opaque  lzma_allocator.opaque (see below)
 	 * \param       ptr     Pointer returned by lzma_allocator.alloc(),
 	 *                      or when it is set to NULL, a pointer returned
-	 *                      by the standard malloc().
+	 *                      by the standard malloc(). In addition, NULL
+	 *                      is a possible value. The function should do
+	 *                      nothing when ptr == NULL.
 	 */
 	void (LZMA_API_CALL *free)(void *opaque, void *ptr);
 
@@ -561,7 +563,7 @@ typedef struct {
 	 * \brief       New seek input position for LZMA_SEEK_NEEDED
 	 *
 	 * When lzma_code() returns LZMA_SEEK_NEEDED, the new input position
-	 * needed by liblzma will be available seek_pos. The value is
+	 * needed by liblzma will be available in seek_pos. The value is
 	 * guaranteed to not exceed the file size that was specified when
 	 * this lzma_stream was initialized.
 	 *
@@ -687,6 +689,17 @@ extern LZMA_API(void) lzma_get_progress(lzma_stream *strm,
  * the memory usage limit should have been to decode the input. Note that
  * this may give misleading information if decoding .xz Streams that have
  * multiple Blocks, because each Block can have different memory requirements.
+ *
+ * Bugs in liblzma 5.8.4 and older:
+ *   - lzma_stream_decoder_mt(): If lzma_code() returned LZMA_MEMLIMIT_ERROR,
+ *     then lzma_memusage() returned a bogus value that was smaller than the
+ *     required amount of memory. lzma_memlimit_set() accepted the value, but
+ *     continuing with lzma_code() kept failing with LZMA_MEMLIMIT_ERROR.
+ *   - lzma_stream_decoder(), lzma_alone_decoder(), and lzma_lzip_decoder():
+ *     If lzma_memusage() was called immediately after a lzma_stream had been
+ *     reinitialized, lzma_memusage() didn't account for the memory that was
+ *     cached from the previous initialization. lzma_memusage() returned
+ *     correct information once at least one output byte was produced.
  *
  * \param       strm    Pointer to lzma_stream that is at least initialized
  *                      with LZMA_STREAM_INIT.
