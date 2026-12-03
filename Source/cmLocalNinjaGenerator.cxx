@@ -663,8 +663,17 @@ void cmLocalNinjaGenerator::WriteCustomCommandBuildStatement(
       // dependencies.
       auto j = targets.begin();
       assert(j != targets.end());
-      this->GetGlobalNinjaGenerator()->AppendTargetDependsClosure(
-        *j, orderOnlyDeps, ccg.GetOutputConfig(), fileConfig, ccgs.size() > 1);
+      if (targets.size() == 1) {
+        std::string const& phony = gg->GetTargetDependsClosurePhony(
+          *j, ccg.GetOutputConfig(), fileConfig, ccgs.size() > 1);
+        if (!phony.empty()) {
+          orderOnlyDeps.insert(phony);
+        }
+      } else {
+        gg->AppendTargetDependsClosure(*j, orderOnlyDeps,
+                                       ccg.GetOutputConfig(), fileConfig,
+                                       ccgs.size() > 1);
+      }
       ++j;
 
       for (; j != targets.end(); ++j) {

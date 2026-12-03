@@ -281,6 +281,8 @@ function (run_CustomCommandExplictDepends)
 endfunction ()
 run_CustomCommandExplictDepends()
 
+run_cmake(CustomCommandTransitiveDepends)
+
 function (run_AssumedSources)
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/AssumedSources-build)
   run_cmake(AssumedSources)

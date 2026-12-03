@@ -395,6 +395,10 @@ run_cmake(CustomCommandDepfile)
 run_cmake(CustomCommandDepfileAsOutput)
 run_cmake(CustomCommandDepfileAsByproduct)
 
+set(RunCMake_TEST_OPTIONS "-DCMAKE_CONFIGURATION_TYPES=Debug\\;Release;-DCMAKE_CROSS_CONFIGS=all")
+run_cmake_configure(CustomCommandTransitiveDepends)
+unset(RunCMake_TEST_OPTIONS)
+
 else()
 
 include("${CMAKE_CURRENT_LIST_DIR}/../Ninja/AliasOutputPathPrefixDriver.cmake")
