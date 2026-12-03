@@ -155,9 +155,12 @@ Commands
     )
 
   Where contents are being fetched from a remote location and you do not
-  control that server, it is advisable to use a hash for ``GIT_TAG`` rather
-  than a branch or tag name.  A commit hash is more secure and helps to
-  confirm that the downloaded contents are what you expected.
+  control that server, it is advisable to use a full commit hash for
+  ``GIT_TAG`` rather than a branch or tag name.  A full commit hash is more
+  secure and helps to confirm that the downloaded contents are what you
+  expected.  Do not abbreviate the hash.  An abbreviated hash does not
+  reliably identify a commit, so the server can still provide different
+  contents for it.
 
   .. versionchanged:: 3.14
     Commands for the download, update, or patch steps can access the terminal.
@@ -1000,12 +1003,12 @@ that all five projects are available on a company git server.  The
   FetchContent_Declare(
     projB
     GIT_REPOSITORY git@mycompany.com:git/projB.git
-    GIT_TAG        4a89dc7e24ff212a7b5167bef7ab079d
+    GIT_TAG        4a89dc7e24ff212a7b5167bef7ab079d3c5e8f10
   )
   FetchContent_Declare(
     projC
     GIT_REPOSITORY git@mycompany.com:git/projC.git
-    GIT_TAG        4ad4016bd1d8d5412d135cf8ceea1bb9
+    GIT_TAG        4ad4016bd1d8d5412d135cf8ceea1bb9a6d07b42
   )
   FetchContent_Declare(
     projD
@@ -1029,12 +1032,12 @@ that all five projects are available on a company git server.  The
   FetchContent_Declare(
     projD
     GIT_REPOSITORY git@mycompany.com:git/projD.git
-    GIT_TAG        20b415f9034bbd2a2e8216e9a5c9e632
+    GIT_TAG        20b415f9034bbd2a2e8216e9a5c9e6329e1f4c7d
   )
   FetchContent_Declare(
     projE
     GIT_REPOSITORY git@mycompany.com:git/projE.git
-    GIT_TAG        68e20f674a48be38d60e129f600faf7d
+    GIT_TAG        68e20f674a48be38d60e129f600faf7d5b2a90e3
   )
 
   FetchContent_MakeAvailable(projD projE)
@@ -1047,7 +1050,7 @@ that all five projects are available on a company git server.  The
   FetchContent_Declare(
     projD
     GIT_REPOSITORY git@mycompany.com:git/projD.git
-    GIT_TAG        7d9a17ad2c962aa13e2fbb8043fb6b8a
+    GIT_TAG        7d9a17ad2c962aa13e2fbb8043fb6b8ac4186f0e
   )
 
   FetchContent_MakeAvailable(projD)

@@ -177,9 +177,39 @@ if(git_shallow AND git_hash_algorithm)
   endif()
 endif()
 
+set(checkout_rev "@git_tag@")
+if(git_hash_algorithm)
+  # git takes a full hash for an object only at the length of the
+  # repository's own hashes. At another length it is a ref of that name, or
+  # else the start of a longer hash. Don't check out what such a ref points
+  # at. A name that git does not find is left for the checkout to report.
+  execute_process(
+    COMMAND "@git_EXECUTABLE@" rev-parse --verify --quiet "${git_tag}"
+    WORKING_DIRECTORY "@work_dir@/@src_name@"
+    RESULT_VARIABLE error_code
+    OUTPUT_VARIABLE object_hash
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+  )
+  string(TOLOWER "${git_tag}" git_tag_lower)
+  string(FIND "${object_hash}" "${git_tag_lower}" position)
+  if(NOT error_code AND NOT position EQUAL 0)
+    message(FATAL_ERROR
+      "GIT_TAG '${git_tag}' is not a commit hash in this repository, "
+      "where it names a ref at '${object_hash}'"
+    )
+  endif()
+
+  # git checkout prefers a local branch named after its argument to the
+  # commit with that hash, and git clone makes such a branch of the
+  # remote's default branch. With ~0 the argument can only be a commit.
+  # It is not ^0 because cmd.exe, which runs a git.cmd, removes the caret.
+  set(checkout_rev "${git_tag}~0")
+endif()
+
 execute_process(
   COMMAND "@git_EXECUTABLE@"
-          checkout "@git_tag@" @git_checkout_explicit--@
+          checkout "${checkout_rev}" @git_checkout_explicit--@
   WORKING_DIRECTORY "@work_dir@/@src_name@"
   RESULT_VARIABLE error_code
   ${maybe_show_command}

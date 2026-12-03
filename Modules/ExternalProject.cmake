@@ -356,6 +356,20 @@ is used.
     The lack of such deterministic behavior makes the main project lose
     traceability and repeatability.
 
+  Always specify the full commit hash, not an abbreviation of it.  An
+  abbreviated hash does not reliably identify a commit.  The remote can
+  provide a branch or tag with that name, or a different commit whose hash
+  starts with the same digits, and that may be checked out instead with no
+  error.
+
+  .. versionchanged:: 4.6
+    A value that has the form of a full commit hash, which is 40 or 64
+    hexadecimal digits, is never taken for the name of a branch or tag.
+    Previously, a branch of the repository whose name is that hash could be
+    checked out instead of the commit.  A branch or tag with such a name
+    can be specified by a longer name, such as ``origin/<name>`` or
+    ``refs/tags/<name>``.
+
   If ``GIT_SHALLOW`` is enabled then ``GIT_TAG`` works only with
   branch names, tags, and full commit hashes.  An abbreviated commit hash
   is not allowed.
