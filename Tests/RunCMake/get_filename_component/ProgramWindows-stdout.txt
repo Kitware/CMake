@@ -1,0 +1,6 @@
+^-- cmd=' "[^"']+/cmake\.exe" "--version" '
+-- program='[^']+/cmake\.exe'
+-- args=' "--version" '
+-- cmd=' "[^"']+\\cmake\.exe" "--version" '
+-- program='[^']+\\cmake\.exe'
+-- args=' "--version" '$

@@ -321,6 +321,12 @@ public:
       arguments.  Returns false on unfinished quoting or escaping.  */
   static bool SplitProgramFromArgs(std::string const& command,
                                    std::string& program, std::string& args);
+  static bool SplitUnixProgramFromArgs(std::string const& command,
+                                       std::string& program,
+                                       std::string& args);
+  static bool SplitWindowsProgramFromArgs(std::string const& command,
+                                          std::string& program,
+                                          std::string& args);
 
   /**
    * Handle response file in an argument list and return a new argument list

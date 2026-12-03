@@ -712,6 +712,10 @@ class cmMakefile;
          4, 6, 0, WARN)                                                       \
   SELECT(POLICY, CMP0235,                                                     \
          "Targets reusing a precompiled header have their own compiler PDB.", \
+         4, 6, 0, WARN)                                                       \
+  SELECT(POLICY, CMP0236,                                                     \
+         "separate_arguments and get_filename_component PROGRAM splitting "   \
+         "works on Windows.",                                                 \
          4, 6, 0, WARN)
 
 #define CM_SELECT_ID(F, A1, A2, A3, A4, A5, A6) F(A1)

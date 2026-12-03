@@ -535,21 +535,33 @@ void cmSystemTools::ReportLastSystemError(char const* msg)
   cmSystemTools::Error(m);
 }
 
-void cmSystemTools::ParseWindowsCommandLine(char const* command,
-                                            std::vector<std::string>& args)
+namespace {
+struct WindowsCommandLineParser
+{
+  char const* Input = nullptr;
+  cm::optional<std::string> Next();
+};
+cm::optional<std::string> WindowsCommandLineParser::Next()
 {
   // See the MSDN document "Parsing C Command-Line Arguments" at
   // http://msdn2.microsoft.com/en-us/library/a1y7w461.aspx for rules
   // of parsing the windows command line.
-
-  bool in_argument = false;
+  char const* c = this->Input;
+  // Skip leading whitespace.
+  while (cmsysString_isspace(*c)) {
+    ++c;
+  }
+  if (!*c) {
+    this->Input = c;
+    return cm::nullopt;
+  }
+  // Parse one command-line argument until an unquoted space.
   bool in_quotes = false;
   int backslashes = 0;
   std::string arg;
-  for (char const* c = command; *c; ++c) {
+  for (; *c; ++c) {
     if (*c == '\\') {
       ++backslashes;
-      in_argument = true;
     } else if (*c == '"') {
       int backslash_pairs = backslashes >> 1;
       int backslash_escaped = backslashes & 1;
@@ -558,33 +570,38 @@ void cmSystemTools::ParseWindowsCommandLine(char const* command,
       if (backslash_escaped) {
         /* An odd number of backslashes precede this quote.
            It is escaped.  */
-        arg.append(1, '"');
+        arg.push_back('"');
       } else {
         /* An even number of backslashes precede this quote.
            It is not escaped.  */
         in_quotes = !in_quotes;
       }
-      in_argument = true;
     } else {
       arg.append(backslashes, '\\');
       backslashes = 0;
       if (cmsysString_isspace(*c)) {
         if (in_quotes) {
-          arg.append(1, *c);
-        } else if (in_argument) {
-          args.push_back(arg);
-          arg.clear();
-          in_argument = false;
+          arg.push_back(*c);
+        } else {
+          break;
         }
       } else {
-        in_argument = true;
-        arg.append(1, *c);
+        arg.push_back(*c);
       }
     }
   }
   arg.append(backslashes, '\\');
-  if (in_argument) {
-    args.push_back(arg);
+  this->Input = c;
+  return cm::make_optional<std::string>(std::move(arg));
+}
+}
+
+void cmSystemTools::ParseWindowsCommandLine(char const* command,
+                                            std::vector<std::string>& args)
+{
+  WindowsCommandLineParser parser{ command };
+  while (cm::optional<std::string> arg = parser.Next()) {
+    args.emplace_back(std::move(*arg));
   }
 }
 
@@ -721,38 +738,45 @@ std::vector<std::string> cmSystemTools::ParseArguments(std::string const& cmd)
   return args;
 }
 
-bool cmSystemTools::SplitProgramFromArgs(std::string const& command,
-                                         std::string& program,
-                                         std::string& args)
+namespace {
+struct UnixCommandLineParser
 {
-  char const* c = command.c_str();
-
+  char const* Input = nullptr;
+  cm::optional<std::string> Next();
+};
+cm::optional<std::string> UnixCommandLineParser::Next()
+{
+  char const* c = this->Input;
   // Skip leading whitespace.
   while (cmsysString_isspace(*c)) {
     ++c;
   }
-
-  // Parse one command-line element up to an unquoted space.
+  if (!*c) {
+    this->Input = c;
+    return cm::nullopt;
+  }
+  // Parse one command-line argument until an unquoted space.
   bool in_escape = false;
   bool in_double = false;
   bool in_single = false;
+  std::string arg;
   for (; *c; ++c) {
     if (in_single) {
       if (*c == '\'') {
         in_single = false;
       } else {
-        program += *c;
+        arg.push_back(*c);
       }
     } else if (in_escape) {
       in_escape = false;
-      program += *c;
+      arg.push_back(*c);
     } else if (*c == '\\') {
       in_escape = true;
     } else if (in_double) {
       if (*c == '"') {
         in_double = false;
       } else {
-        program += *c;
+        arg.push_back(*c);
       }
     } else if (*c == '"') {
       in_double = true;
@@ -761,14 +785,54 @@ bool cmSystemTools::SplitProgramFromArgs(std::string const& command,
     } else if (cmsysString_isspace(*c)) {
       break;
     } else {
-      program += *c;
+      arg.push_back(*c);
     }
   }
+  this->Input = c;
+  if (!in_single && !in_escape && !in_double) {
+    return cm::make_optional<std::string>(std::move(arg));
+  }
+  return cm::nullopt;
+}
+}
 
-  // The remainder of the command line holds unparsed arguments.
-  args = c;
+bool cmSystemTools::SplitProgramFromArgs(std::string const& command,
+                                         std::string& program,
+                                         std::string& args)
+{
+#ifdef _WIN32
+  return cmSystemTools::SplitWindowsProgramFromArgs(command, program, args);
+#else
+  return cmSystemTools::SplitUnixProgramFromArgs(command, program, args);
+#endif
+}
 
-  return !in_single && !in_escape && !in_double;
+bool cmSystemTools::SplitUnixProgramFromArgs(std::string const& command,
+                                             std::string& program,
+                                             std::string& args)
+{
+  UnixCommandLineParser parser{ command.c_str() };
+  if (cm::optional<std::string> argv0 = parser.Next()) {
+    program = std::move(*argv0);
+    // The remainder of the command line holds unparsed arguments.
+    args = parser.Input;
+    return true;
+  }
+  return false;
+}
+
+bool cmSystemTools::SplitWindowsProgramFromArgs(std::string const& command,
+                                                std::string& program,
+                                                std::string& args)
+{
+  WindowsCommandLineParser parser{ command.c_str() };
+  if (cm::optional<std::string> argv0 = parser.Next()) {
+    program = std::move(*argv0);
+    // The remainder of the command line holds unparsed arguments.
+    args = parser.Input;
+    return true;
+  }
+  return false;
 }
 
 std::size_t cmSystemTools::CalculateCommandLineLengthLimit()

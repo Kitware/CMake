@@ -21,9 +21,9 @@ function(run_compiler_env lang)
 
   # Set the compiler
   if(lang STREQUAL "C")
-    set(ENV{CC} "'${temp_CMAKE_${lang}_COMPILER}' -DFOO1 -DFOO2")
+    set(ENV{CC} "\"${temp_CMAKE_${lang}_COMPILER}\" -DFOO1 -DFOO2")
   else()
-    set(ENV{${lang}} "'${temp_CMAKE_${lang}_COMPILER}' -DFOO1 -DFOO2")
+    set(ENV{${lang}} "\"${temp_CMAKE_${lang}_COMPILER}\" -DFOO1 -DFOO2")
   endif()
 
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/${lang}-env-build)

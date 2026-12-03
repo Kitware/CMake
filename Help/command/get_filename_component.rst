@@ -65,6 +65,12 @@ any command-line arguments present in the ``<FileName>`` string are split
 from the program name and stored in ``<arg_var>``.  This is used to
 separate a program name from its arguments in a command line string.
 
+.. versionchanged:: 4.6
+
+  On Windows hosts, input is parsed as Windows command-line syntax.
+  Previously it was always parsed as POSIX shell syntax.
+  See policy :policy:`CMP0236`.
+
 See Also
 ^^^^^^^^
 

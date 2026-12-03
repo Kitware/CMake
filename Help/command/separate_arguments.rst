@@ -57,6 +57,12 @@ be one of the following keywords:
   * First element of the list: ``/path/to/cc``
   * Second element of the list: ``" -c main.c"``
 
+  .. versionchanged:: 4.6
+
+    ``PROGRAM`` without ``SEPARATE_ARGS`` honors ``WINDOWS_COMMAND`` mode.
+    Previously it always parsed the input as a ``UNIX_COMMAND``.
+    See policy :policy:`CMP0236`.
+
 ``SEPARATE_ARGS``
   When this sub-option of ``PROGRAM`` option is specified, command-line
   arguments will be split as well and stored in ``<variable>``.
