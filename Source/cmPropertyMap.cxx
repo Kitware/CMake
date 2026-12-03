@@ -12,7 +12,7 @@ void cmPropertyMap::Clear()
   this->Map.clear();
 }
 
-void cmPropertyMap::SetProperty(std::string const& name, cmValue value)
+void cmPropertyMap::SetProperty(cm::string_view name, cmValue value)
 {
   if (!value) {
     this->Map.erase(name);
@@ -30,7 +30,7 @@ void cmPropertyMap::SetProperty(std::string const& name, cmValue value)
   this->Map.emplace(*entry.Name, std::move(entry));
 }
 
-void cmPropertyMap::AppendProperty(std::string const& name,
+void cmPropertyMap::AppendProperty(cm::string_view name,
                                    std::string const& value, bool asString)
 {
   // Skip if nothing to append.
@@ -54,12 +54,12 @@ void cmPropertyMap::AppendProperty(std::string const& name,
   }
 }
 
-void cmPropertyMap::RemoveProperty(std::string const& name)
+void cmPropertyMap::RemoveProperty(cm::string_view name)
 {
   this->Map.erase(name);
 }
 
-cmValue cmPropertyMap::GetPropertyValue(std::string const& name) const
+cmValue cmPropertyMap::GetPropertyValue(cm::string_view name) const
 {
   auto it = this->Map.find(name);
   if (it != this->Map.end()) {
