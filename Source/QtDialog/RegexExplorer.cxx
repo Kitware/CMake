@@ -19,10 +19,8 @@ RegexExplorer::RegexExplorer(QWidget* p)
                    &RegexExplorer::regularExpressionChanged);
   QObject::connect(this->inputText, &QPlainTextEdit::textChanged, this,
                    &RegexExplorer::inputTextChanged);
-  QObject::connect(
-    this->matchNumber,
-    static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-    this, &RegexExplorer::matchNumberChanged);
+  QObject::connect(this->matchNumber, &QComboBox::currentIndexChanged, this,
+                   &RegexExplorer::matchNumberChanged);
   QObject::connect(this->matchAll, &QCheckBox::toggled, this,
                    &RegexExplorer::matchAllToggled);
 

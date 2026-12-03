@@ -43,8 +43,8 @@ struct QCMakeProperty
   QVariant Value;
   QStringList Strings;
   QString Help;
-  PropertyType Type;
-  bool Advanced;
+  PropertyType Type = STRING;
+  bool Advanced = false;
   bool operator==(QCMakeProperty const& other) const
   {
     return this->Key == other.Key;

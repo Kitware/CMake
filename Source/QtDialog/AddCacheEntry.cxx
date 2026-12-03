@@ -40,10 +40,8 @@ AddCacheEntry::AddCacheEntry(QWidget* p, QStringList const& varNames,
   AddCacheEntry::setTabOrder(string, this->Description);
   QCompleter* completer = new QCompleter(this->VarNames, this);
   this->Name->setCompleter(completer);
-  connect(
-    completer,
-    static_cast<void (QCompleter::*)(QString const&)>(&QCompleter::activated),
-    this, &AddCacheEntry::onCompletionActivated);
+  connect(completer, qOverload<QString const&>(&QCompleter::activated), this,
+          &AddCacheEntry::onCompletionActivated);
 }
 
 QString AddCacheEntry::name() const
