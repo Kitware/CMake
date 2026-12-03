@@ -23,7 +23,7 @@ Synopsis
   cmake_language(PRINT_PROPERTIES
                  `TARGETS <PRINT_PROPERTIES-TARGETS_>`__ <targets>...
                  <options>...
-                 [{ ALL [<filter>] | NAMED <properties>... }])
+                 [{ ALL [<filter>...] | NAMED <properties>... }])
   cmake_language(PRINT_PROPERTIES
                  { `SOURCES <PRINT_PROPERTIES-SOURCES_>`__       <sources>... |
                    `DIRECTORIES <PRINT_PROPERTIES-DIRECTORIES_>`__   <dirs>...    |
@@ -654,6 +654,10 @@ Printing Variables
       Lower-case both the pattern and the candidate string before matching,
       so ``NAME_REGEX`` and ``VALUE_REGEX`` match case-insensitively.
 
+    When both regex filters are given, only variables matching both are
+    printed.  Each filter may be given at most once; if one is repeated, only
+    its last occurrence takes effect.
+
   ``NAMED <vars>...``
     Prints one ``<var> = "<value>"`` entry per line, in the order given.  Note
     that a regular variable shadows a cache entry of the same name.  A
@@ -702,22 +706,26 @@ Printing Properties
 .. signature::
   cmake_language(PRINT_PROPERTIES
     TARGETS <targets>... <options>...
-   [{ ALL [<filter>] | NAMED <properties>... }])
+   [{ ALL [<filter>...] | NAMED <properties>... }])
   :target: PRINT_PROPERTIES-TARGETS
 
   Prints the values of properties for the specified targets.
   The set of properties to print may be specified by one of:
 
-  ``ALL [<filter>]`` (default)
+  ``ALL [<filter>...]`` (default)
     Enumerates every property set on each named target, printing one entry
     per property.
 
-    The optional ``<filter>`` may be one of:
+    Each optional ``<filter>`` may be one of:
 
     ``PROPERTY_NAME_REGEX <name-regex>``
       Print properties whose name matches the given regular expression.
     ``PROPERTY_VALUE_REGEX <value-regex>``
       Print properties whose value matches the given regular expression.
+
+    When both filters are given, only properties matching both are printed.
+    Each filter may be given at most once; if one is repeated, only its last
+    occurrence takes effect.
 
     If no property survives the regex filters for a given target, a
     ``CMake Warning`` is emitted in place of that target's block.
