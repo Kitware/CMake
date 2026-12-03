@@ -8,7 +8,7 @@ readonly name="liblzma"
 readonly ownership="liblzma upstream <xz-devel@tukaani.org>"
 readonly subtree="Utilities/cmliblzma"
 readonly repo="https://git.tukaani.org/xz.git"
-readonly tag="v5.6.3"
+readonly tag="v5.8.5"
 readonly shortlog=false
 readonly exact_tree_match=false
 readonly paths="
@@ -16,6 +16,8 @@ readonly paths="
   src/common/common_w32res.rc
   src/common/mythread.h
   src/common/sysdefs.h
+  src/common/tuklib_cgroup.c
+  src/common/tuklib_cgroup.h
   src/common/tuklib_common.h
   src/common/tuklib_config.h
   src/common/tuklib_cpucores.c
