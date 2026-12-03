@@ -66,7 +66,6 @@ Checks: >
   readability-*,
   -readability-avoid-nested-conditional-operator,
   -readability-avoid-unconditional-preprocessor-if,
-  -readability-container-contains,
   -readability-convert-member-functions-to-static,
   -readability-enum-initial-value,
   -readability-function-cognitive-complexity,

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include <cm/string_view>
+#include <cmext/algorithm>
 #include <cmext/string_view>
 
 #include "cmCryptoHash.h"
@@ -72,8 +73,7 @@ bool IsGNUWarning(cm::string_view flag)
     "pedantic"_s,
   } };
 
-  return std::find(LONG_NAMES.begin(), LONG_NAMES.end(), flag) !=
-    LONG_NAMES.end();
+  return cm::contains(LONG_NAMES, flag);
 }
 
 void AppendUsage(std::string& usageHashInput, std::string const& entry)
