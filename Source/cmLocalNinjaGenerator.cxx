@@ -6,9 +6,9 @@
 #include <cassert>
 #include <cstdio>
 #include <memory>
-#include <sstream>
 #include <utility>
 
+#include <cm/string_view>
 #include <cm/unordered_set>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -548,7 +548,7 @@ std::string cmLocalNinjaGenerator::BuildCommandLine(
     }
   }
 
-  std::ostringstream cmd;
+  std::string cmd;
 #ifdef _WIN32
   (void)context;
   cmGlobalNinjaGenerator const* gg = this->GetGlobalNinjaGenerator();
@@ -556,28 +556,23 @@ std::string cmLocalNinjaGenerator::BuildCommandLine(
     cmdLines.size() > 1 || (customStep.empty() && RuleNeedsCMD(cmdLines[0]));
   for (auto li = cmdLines.begin(); li != cmdLines.end(); ++li) {
     if (li != cmdLines.begin()) {
-      cmd << " && ";
+      cmd += " && ";
     } else if (needCMD) {
-      cmd << gg->GetComspec() << " /C \"";
+      cmd = cmStrCat(gg->GetComspec(), " /C \""_s);
     }
     // Put current cmdLine in brackets if it contains "||" because it has
     // higher precedence than "&&" in cmd.exe
     if (li->find("||") != std::string::npos) {
-      cmd << "( " << *li << " )";
+      cmd = cmStrCat(std::move(cmd), "( "_s, *li, " )"_s);
     } else {
-      cmd << *li;
+      cmd += *li;
     }
   }
   if (needCMD) {
-    cmd << "\"";
+    cmd += '"';
   }
 #else
-  for (auto li = cmdLines.begin(); li != cmdLines.end(); ++li) {
-    if (li != cmdLines.begin()) {
-      cmd << " && ";
-    }
-    cmd << *li;
-  }
+  cmd = cmJoin(cmdLines, " && ");
 #  ifndef CMAKE_BOOTSTRAP
   if (context == CommandLineContext::Build &&
       this->GetCMakeInstance()->GetInstrumentation()->HasOption(
@@ -585,13 +580,13 @@ std::string cmLocalNinjaGenerator::BuildCommandLine(
     // Prevent shell exec optimization from passing accumulated child resource
     // usage to the final instrumentation wrapper. Keep this build-only shell
     // syntax out of compile_commands.json, for compiler tooling support
-    cmd << " && :";
+    cmd += " && :";
   }
 #  else
   (void)context;
 #  endif
 #endif
-  return cmd.str();
+  return cmd;
 }
 
 void cmLocalNinjaGenerator::AppendCustomCommandLines(
@@ -605,15 +600,13 @@ void cmLocalNinjaGenerator::AppendCustomCommandLines(
       wd = this->GetCurrentBinaryDirectory();
     }
 
-    std::ostringstream cdCmd;
 #ifdef _WIN32
-    std::string cdStr = "cd /D ";
+    constexpr cm::string_view cdStr = "cd /D "_s;
 #else
-    std::string cdStr = "cd ";
+    constexpr cm::string_view cdStr = "cd "_s;
 #endif
-    cdCmd << cdStr
-          << this->ConvertToOutputFormat(wd, cmOutputConverter::SHELL);
-    cmdLines.push_back(cdCmd.str());
+    cmdLines.push_back(cmStrCat(
+      cdStr, this->ConvertToOutputFormat(wd, cmOutputConverter::SHELL)));
   }
 
   std::string launcher = this->MakeCustomLauncher(ccg);

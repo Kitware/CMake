@@ -3,7 +3,6 @@
 
 #include "cmLinkLineComputer.h"
 
-#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -230,10 +229,7 @@ void cmLinkLineComputer::ComputeLinkLibraries(
   cmComputeLinkInformation& cli, std::string const& stdLibString,
   std::vector<BT<std::string>>& linkLibraries)
 {
-  std::ostringstream rpathOut;
-  rpathOut << this->ComputeRPath(cli);
-
-  std::string rpath = rpathOut.str();
+  std::string rpath = this->ComputeRPath(cli);
   if (!rpath.empty()) {
     linkLibraries.emplace_back(std::move(rpath));
   }
@@ -242,22 +238,21 @@ void cmLinkLineComputer::ComputeLinkLibraries(
   this->ComputeLinkLibs(cli, linkLibraries);
 
   // Add the linker runtime search path if any.
-  std::ostringstream fout;
+  std::string remainingLibs;
   std::string rpath_link = cli.GetRPathLinkString();
   if (!cli.GetRPathLinkFlag().empty() && !rpath_link.empty()) {
-    fout << cli.GetRPathLinkFlag();
-    fout << this->OutputConverter->EscapeForShell(rpath_link,
-                                                  !this->ForResponse);
-    fout << " ";
+    remainingLibs = cmStrCat(
+      cli.GetRPathLinkFlag(),
+      this->OutputConverter->EscapeForShell(rpath_link, !this->ForResponse),
+      ' ');
   }
 
   if (!stdLibString.empty()) {
-    fout << stdLibString << " ";
+    remainingLibs = cmStrCat(std::move(remainingLibs), stdLibString, ' ');
   }
 
-  std::string remainingLibs = fout.str();
   if (!remainingLibs.empty()) {
-    linkLibraries.emplace_back(remainingLibs);
+    linkLibraries.emplace_back(std::move(remainingLibs));
   }
 }
 

@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <map>
-#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -361,9 +360,9 @@ void cmVisualStudioGeneratorOptions::OutputPreprocessorDefinitions(
     tag = "Defines";
   }
 
-  std::ostringstream oss;
+  std::string definitions;
   if (!this->LocalGenerator->IsVFProj()) {
-    oss << "%(" << tag << ')';
+    definitions = cmStrCat("%("_s, tag, ')');
   }
   auto de = cmRemoveDuplicates(this->Defines);
   for (std::string const& di : cmMakeRange(this->Defines.cbegin(), de)) {
@@ -380,10 +379,10 @@ void cmVisualStudioGeneratorOptions::OutputPreprocessorDefinitions(
       define = this->LocalGenerator->EscapeForShell(di, true);
     }
     // Store the flag in the project file.
-    oss << ';' << define;
+    definitions = cmStrCat(std::move(definitions), ';', define);
   }
 
-  this->OutputFlag(fout, indent, tag, oss.str());
+  this->OutputFlag(fout, indent, tag, definitions);
 }
 
 void cmVisualStudioGeneratorOptions::OutputAdditionalIncludeDirectories(
@@ -400,8 +399,8 @@ void cmVisualStudioGeneratorOptions::OutputAdditionalIncludeDirectories(
     tag = "IncludePaths";
   }
 
-  std::ostringstream oss;
-  char const* sep = "";
+  std::string includes;
+  cm::string_view sep = ""_s;
   for (std::string include : this->Includes) {
     // first convert all of the slashes
     std::string::size_type pos = 0;
@@ -418,36 +417,36 @@ void cmVisualStudioGeneratorOptions::OutputAdditionalIncludeDirectories(
     if (!this->LocalGenerator->IsVFProj()) {
       cmVS10EscapeForMSBuild(include);
     }
-    oss << sep << include;
-    sep = ";";
+    includes = cmStrCat(std::move(includes), sep, include);
+    sep = ";"_s;
 
     if (lang == "Fortran"_s) {
       include += "/$(ConfigurationName)";
-      oss << sep << include;
+      includes = cmStrCat(std::move(includes), sep, include);
     }
   }
 
   if (!this->LocalGenerator->IsVFProj()) {
-    oss << sep << "%(" << tag << ')';
+    includes = cmStrCat(std::move(includes), sep, "%("_s, tag, ')');
   }
 
-  this->OutputFlag(fout, indent, tag, oss.str());
+  this->OutputFlag(fout, indent, tag, includes);
 }
 
 void cmVisualStudioGeneratorOptions::OutputFlagMap(std::ostream& fout,
                                                    int indent)
 {
   for (auto const& m : this->FlagMap) {
-    std::ostringstream oss;
-    char const* sep = "";
+    std::string flags;
+    cm::string_view sep = ""_s;
     for (std::string i : m.second) {
       if (!this->LocalGenerator->IsVFProj()) {
         cmVS10EscapeForMSBuild(i);
       }
-      oss << sep << i;
-      sep = ";";
+      flags = cmStrCat(std::move(flags), sep, i);
+      sep = ";"_s;
     }
 
-    this->OutputFlag(fout, indent, m.first, oss.str());
+    this->OutputFlag(fout, indent, m.first, flags);
   }
 }

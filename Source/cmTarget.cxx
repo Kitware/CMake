@@ -8,10 +8,11 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <ostream>
 #include <set>
-#include <sstream>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 
 #include <cm/string_view>
 #include <cmext/algorithm>
@@ -69,17 +70,15 @@ cmValue cmTargetPropertyComputer::GetSources<cmTarget>(cmTarget const* tgt)
     return nullptr;
   }
 
-  std::ostringstream ss;
-  char const* sep = "";
+  std::string sources;
+  cm::string_view sep = ""_s;
   for (auto const& entry : entries) {
     cmList files{ entry.Value };
     for (std::string const& file : files) {
       if ((cmHasLiteralPrefix(file, "$<TARGET_OBJECTS:") &&
            file.back() == '>') ||
           cmGeneratorExpression::Find(file) == std::string::npos) {
-        ss << sep;
-        sep = ";";
-        ss << file;
+        sources = cmStrCat(std::move(sources), sep, file);
       } else {
         cmSourceFile* sf = tgt->GetMakefile()->GetOrCreateSource(file);
         // Construct what is known about this source file location.
@@ -90,15 +89,13 @@ cmValue cmTargetPropertyComputer::GetSources<cmTarget>(cmTarget const* tgt)
         }
         sname += location.GetName();
 
-        ss << sep;
-        sep = ";";
-        // Append this list entry.
-        ss << sname;
+        sources = cmStrCat(std::move(sources), sep, sname);
       }
+      sep = ";"_s;
     }
   }
   static std::string srcs;
-  srcs = ss.str();
+  srcs = std::move(sources);
   return cmValue(srcs);
 }
 
@@ -2776,27 +2773,24 @@ void CheckLINK_INTERFACE_LIBRARIES(std::string const& prop,
   static cmsys::RegularExpression keys("(^|;)(debug|optimized|general)(;|$)");
   if (keys.find(value)) {
     // Report an error.
-    std::ostringstream e;
-    e << "Property " << prop << " may not contain link-type keyword \""
-      << keys.match(2) << "\".  "
-      << "The " << base << " property has a per-configuration "
-      << "version called " << base << "_<CONFIG> which may be "
-      << "used to specify per-configuration rules.";
+    std::string e = cmStrCat(
+      "Property "_s, prop, " may not contain link-type keyword \""_s,
+      keys.match(2), "\".  The "_s, base,
+      " property has a per-configuration version called "_s, base,
+      "_<CONFIG> which may be used to specify per-configuration rules."_s);
     if (!imported) {
-      e << "  "
-        << "Alternatively, an IMPORTED library may be created, configured "
-        << "with a per-configuration location, and then named in the "
-        << "property value.  "
-        << "See the add_library command's IMPORTED mode for details."
-        << "\n"
-        << "If you have a list of libraries that already contains the "
-        << "keyword, use the target_link_libraries command with its "
-        << "LINK_INTERFACE_LIBRARIES mode to set the property.  "
-        << "The command automatically recognizes link-type keywords and sets "
-        << "the LINK_INTERFACE_LIBRARIES and LINK_INTERFACE_LIBRARIES_DEBUG "
-        << "properties accordingly.";
+      e += "  Alternatively, an IMPORTED library may be created, configured "
+           "with a per-configuration location, and then named in the "
+           "property value.  "
+           "See the add_library command's IMPORTED mode for details.\n"
+           "If you have a list of libraries that already contains the "
+           "keyword, use the target_link_libraries command with its "
+           "LINK_INTERFACE_LIBRARIES mode to set the property.  "
+           "The command automatically recognizes link-type keywords and sets "
+           "the LINK_INTERFACE_LIBRARIES and LINK_INTERFACE_LIBRARIES_DEBUG "
+           "properties accordingly.";
     }
-    context->IssueMessage(MessageType::FATAL_ERROR, e.str());
+    context->IssueMessage(MessageType::FATAL_ERROR, e);
   }
 }
 

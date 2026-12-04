@@ -7,7 +7,6 @@
 #include <functional>
 #include <memory>
 #include <set>
-#include <sstream>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -934,16 +933,9 @@ bool HandleRemoveAtCommand(std::vector<std::string> const& args,
   auto list = GetList(listName, status.GetMakefile());
 
   if (!list || list->empty()) {
-    std::ostringstream str;
-    str << "index: ";
-    for (size_t i = 1; i < args.size(); ++i) {
-      str << args[i];
-      if (i != args.size() - 1) {
-        str << ", ";
-      }
-    }
-    str << " out of range (0, 0)";
-    status.SetError(str.str());
+    status.SetError(cmStrCat("index: "_s,
+                             cmJoin(cmMakeRange(args).advance(1), ", "),
+                             " out of range (0, 0)"_s));
     return false;
   }
 

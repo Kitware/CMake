@@ -5,7 +5,7 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
-#include <sstream>
+#include <utility>
 #include <vector>
 
 #include <cmext/string_view>
@@ -146,19 +146,20 @@ static void DiagnoseAncientPolicies(
   std::vector<cmPolicies::PolicyID> const& ancient, unsigned int majorVer,
   unsigned int minorVer, unsigned int patchVer, cmMakefile* mf)
 {
-  std::ostringstream e;
-  e << "The project requests behavior compatible with CMake version \""
-    << majorVer << '.' << minorVer << '.' << patchVer
-    << "\", which requires the OLD behavior for some policies:\n";
+  std::string e = cmStrCat(
+    "The project requests behavior compatible with CMake version \""_s,
+    majorVer, '.', minorVer, '.', patchVer,
+    "\", which requires the OLD behavior for some policies:\n"_s);
   for (cmPolicies::PolicyID i : ancient) {
-    e << "  " << idToString(i) << ": " << idToShortDescription(i) << '\n';
+    e = cmStrCat(std::move(e), "  "_s, idToString(i), ": "_s,
+                 idToShortDescription(i), '\n');
   }
-  e << "However, this version of CMake no longer supports the OLD "
+  e += "However, this version of CMake no longer supports the OLD "
        "behavior for these policies.  "
        "Please either update your CMakeLists.txt files to conform to "
        "the new behavior or use an older version of CMake that still "
        "supports the old behavior.";
-  mf->IssueMessage(MessageType::FATAL_ERROR, e.str());
+  mf->IssueMessage(MessageType::FATAL_ERROR, e);
 }
 
 static bool GetPolicyDefault(cmMakefile* mf, std::string const& policy,
