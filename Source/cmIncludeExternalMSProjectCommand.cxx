@@ -70,7 +70,7 @@ bool cmIncludeExternalMSProjectCommand(std::vector<std::string> const& args,
 
     // Hack together a utility target storing enough information
     // to reproduce the target inclusion.
-    std::string utility_name = args[0];
+    std::string const& utility_name = args[0];
 
     std::string path = args[1];
     cmSystemTools::ConvertToUnixSlashes(path);

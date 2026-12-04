@@ -490,7 +490,7 @@ std::vector<std::string> cmGeneratorFileSet::EvaluateDirectoryEntries(
       }
 
       for (auto const& priorDir : result) {
-        auto priorDirCacheEntry = dirCache.at(priorDir);
+        auto const& priorDirCacheEntry = dirCache.at(priorDir);
         bool sameFile = dirCacheEntry.fileId.has_value() &&
           priorDirCacheEntry.fileId.has_value() &&
           (*dirCacheEntry.fileId == *priorDirCacheEntry.fileId);

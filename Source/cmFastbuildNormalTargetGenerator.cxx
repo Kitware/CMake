@@ -1926,7 +1926,7 @@ void cmFastbuildNormalTargetGenerator::AppendTargetDep(
   if (depType == cm::TargetType::INTERFACE_LIBRARY) {
     return;
   }
-  std::string const feature = item.GetFeatureName();
+  std::string const& feature = item.GetFeatureName();
 
   if (item.Target->IsImported()) {
 
@@ -2244,7 +2244,7 @@ void cmFastbuildNormalTargetGenerator::AppendLinkDeps(
 
   LogMessage(cmStrCat("Link items size: "_s, items.size()));
   for (cmComputeLinkInformation::Item const& item : items) {
-    std::string const feature = item.GetFeatureName();
+    std::string const& feature = item.GetFeatureName();
     LogMessage("GetFeatureName: " + feature);
     std::string const formatted =
       item.GetFormattedItem(item.Value.Value).Value;

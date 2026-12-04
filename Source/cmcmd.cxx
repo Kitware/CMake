@@ -2101,7 +2101,7 @@ int _cmake_E_cmake_fastbuild_check_depends(Command::Arguments args)
     return CMakeCommandUsage(args[0]);
   }
   cmSystemTools::InitializeCMake(args[0].c_str());
-  auto const dummyFile = args[2];
+  auto const& dummyFile = args[2];
   for (auto const& arg : cmMakeRange(args).advance(3)) {
     if (!cmSystemTools::FileExists(arg)) {
       cmSystemTools::RemoveFile(dummyFile);

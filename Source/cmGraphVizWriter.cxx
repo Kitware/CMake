@@ -473,7 +473,7 @@ void cmGraphVizWriter::WriteConnection(cmGeneratedFileStream& fs,
 
 bool cmGraphVizWriter::ItemExcluded(cmLinkItem const& item)
 {
-  auto const itemName = item.AsStr();
+  auto const& itemName = item.AsStr();
 
   if (this->ItemNameFilteredOut(itemName)) {
     return true;

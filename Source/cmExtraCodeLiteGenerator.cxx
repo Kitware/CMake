@@ -551,7 +551,7 @@ void cmExtraCodeLiteGenerator::CreateNewProjectFile(
   ////////////////////////////////////
   xml.StartDocument("utf-8");
   xml.StartElement("CodeLite_Project");
-  std::string targetName = gt->GetName();
+  std::string const& targetName = gt->GetName();
   std::string visualname = targetName;
   switch (gt->GetType()) {
     case cm::TargetType::STATIC_LIBRARY:

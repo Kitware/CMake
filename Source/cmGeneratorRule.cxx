@@ -167,9 +167,8 @@ cmValue cmGeneratorRule::GetProperty(std::string const& property) const
   // property not yet instantiated, retrieve it from cmRule
   value = this->Rule->GetProperty(property);
   if (value) {
-    std::string expandedValue{ *value };
-    this->Properties.SetProperty(
-      property, this->RuleExpander.ExpandVariables(expandedValue));
+    this->Properties.SetProperty(property,
+                                 this->RuleExpander.ExpandVariables(*value));
     return this->Properties.GetPropertyValue(property);
   }
 

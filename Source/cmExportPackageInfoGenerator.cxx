@@ -394,7 +394,7 @@ bool cmExportPackageInfoGenerator::NoteLinkedTarget(
     // Target is imported from a found package.
     using Package = cm::optional<std::pair<std::string, cmPackageInformation>>;
     auto pkgInfo = [](cmTarget* t) -> Package {
-      cmFindPackageStack pkgStack = t->GetFindPackageStack();
+      cmFindPackageStack const& pkgStack = t->GetFindPackageStack();
       if (!pkgStack.Empty()) {
         return std::make_pair(pkgStack.Top().Name,
                               *pkgStack.Top().PackageInfo);

@@ -127,7 +127,7 @@ dap::StackTraceResponse GetStackTraceResponse(
   dap::boolean showParameterValues = false;
   dap::boolean showLine = false;
   if (format.has_value()) {
-    auto formatValue = format.value();
+    auto const& formatValue = format.value();
     if (formatValue.parameters.has_value()) {
       showParameters = formatValue.parameters.value();
     }

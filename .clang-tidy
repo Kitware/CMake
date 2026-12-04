@@ -55,7 +55,6 @@ Checks: >
   performance-*,
   -performance-avoid-endl,
   -performance-enum-size,
-  -performance-unnecessary-copy-initialization,
   -performance-unnecessary-value-param,
   -performance-use-std-move,
   readability-*,

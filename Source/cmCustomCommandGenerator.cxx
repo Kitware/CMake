@@ -367,9 +367,8 @@ static std::string escapeForShellOldStyle(std::string const& str)
   std::string result;
 #if defined(_WIN32) && !defined(__CYGWIN__)
   // if there are spaces
-  std::string temp = str;
-  if (temp.find(' ') != std::string::npos &&
-      temp.find('"') == std::string::npos) {
+  if (str.find(' ') != std::string::npos &&
+      str.find('"') == std::string::npos) {
     result = cmStrCat('"', str, '"');
     return result;
   }
