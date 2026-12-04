@@ -56,6 +56,7 @@
 #include "cmLocalGenerator.h"
 #include "cmMakefile.h"
 #include "cmMessenger.h"
+#include "cmPackageInfoReader.h"
 #include "cmPolicies.h"
 #include "cmState.h"
 #include "cmStateDirectory.h"
@@ -457,6 +458,7 @@ Json::Value cmake::ReportCapabilitiesJson() const
   obj["instrumentation"]["apiVersion"] = 1;
   obj["instrumentation"]["dataVersion"]["major"] = dataVersion.Major;
   obj["instrumentation"]["dataVersion"]["minor"] = dataVersion.Minor;
+  obj["cpsSupport"] = cmPackageInfoReader::ReportCapabilities();
   obj["serverMode"] = false;
   obj["tls"] = static_cast<bool>(curlVersion->features & CURL_VERSION_SSL);
 #  ifdef CMake_ENABLE_DEBUGGER

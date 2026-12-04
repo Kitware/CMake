@@ -1226,6 +1226,22 @@ Available commands are:
       A list of strings with all the :ref:`Extra Generators` compatible with
       the generator.
 
+  ``cpsSupport``
+    .. versionadded:: 4.6
+
+    A JSON object describing CMake's capabilities with respect to the |CPS|_.
+    Keys are:
+
+    ``schemaVersion``
+      A JSON object describing what versions of the CPS schema are understood
+      by CMake.  Keys are ``lower`` and ``upper``, which are JSON objects
+      describing the lower and upper bounds of recognized schema versions.
+      Note that this is a half-open range; that is, the upper bound represents
+      the first version which is *not* understood.  Each version consists of
+      ``major`` and ``minor`` members specifying non-negative integer version
+      components, and an ``inclusive`` Boolean member specifying whether the
+      bound is inclusive or exclusive.
+
   ``fileApi``
     Optional member that is present when the :manual:`cmake-file-api(7)`
     is available.  The value is a JSON object with one member:
@@ -1271,6 +1287,9 @@ Available commands are:
 
     ``true`` if the :cmake-option:`--debugger` mode is supported
     and ``false`` otherwise.
+
+.. _CPS: https://cps-org.github.io/cps/
+.. |CPS| replace:: Common Package Specification
 
 .. option:: cat [--] <files>...
 
