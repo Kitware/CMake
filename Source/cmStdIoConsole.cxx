@@ -36,7 +36,7 @@ public:
   {
   }
 
-  ~ConsoleBuf() throw() override {}
+  ~ConsoleBuf() noexcept override {}
 
 protected:
   HANDLE console_ = nullptr;
@@ -53,7 +53,7 @@ public:
   {
   }
 
-  ~ConsoleBufRead() throw() override {}
+  ~ConsoleBufRead() noexcept override {}
 
 protected:
   // Called to read an input character when the input buffer may be empty.
@@ -89,8 +89,7 @@ protected:
                               nullptr, 0, nullptr, nullptr)) {
       this->Buf_.resize(nlen);
       if (WideCharToMultiByte(CP_UTF8, 0, this->TmpW_.data(), int(wlen),
-                              this->Buf_.data(), int(nlen), nullptr,
-                              nullptr)) {
+                              this->Buf_.data(), nlen, nullptr, nullptr)) {
         // The converted content is now in the input buffer.
         this->setg_();
 
@@ -127,7 +126,7 @@ public:
     this->setp_();
   }
 
-  ~ConsoleBufWrite() throw() override { sync(); }
+  ~ConsoleBufWrite() noexcept override { sync(); }
 
 protected:
   // Called to sync input and output buffers with the underlying device.
@@ -180,7 +179,7 @@ protected:
                                        nullptr, 0)) {
       this->TmpW_.resize(wlen);
       if (MultiByteToWideChar(CP_UTF8, 0, this->pbase(), int(nlen),
-                              this->TmpW_.data(), int(wlen)) &&
+                              this->TmpW_.data(), wlen) &&
           WriteConsoleW(this->console_, this->TmpW_.data(), wlen, nullptr,
                         nullptr)) {
         result = traits_type::not_eof(ch);

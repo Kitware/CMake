@@ -108,6 +108,8 @@ std::string cmCryptoHash::GetHashAlgoName() const
       return "SHA3_384";
     case RHASH_SHA3_512:
       return "SHA3_512";
+    default:
+      break;
   }
   CM_UNREACHABLE;
   return "UNKNOWN";

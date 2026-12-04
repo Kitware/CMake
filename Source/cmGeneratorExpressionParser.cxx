@@ -231,6 +231,8 @@ void cmGeneratorExpressionParser::ParseContent(
       assert(this->it != this->Tokens.end());
       ++this->it;
       return;
+    default:
+      break;
   }
   CM_UNREACHABLE;
 }
