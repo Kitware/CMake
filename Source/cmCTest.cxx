@@ -482,13 +482,6 @@ bool cmCTest::CreateNewTag(bool quiet)
   std::string const testingDir = this->Impl->OutputDir;
   std::string const tagfile = testingDir + "/TAG";
 
-  auto const result = cmSystemTools::MakeDirectory(testingDir);
-  if (!result.IsSuccess()) {
-    cmCTestLog(this, ERROR_MESSAGE, "Cannot create directory \""_s, testingDir,
-               "\": "_s, result.GetString(), '\n');
-    return false;
-  }
-
   cmCTestOptionalLog(this, DEBUG, quiet, "TestModel: "_s,
                      this->GetTestGroupString(), '\n');
   cmCTestOptionalLog(this, DEBUG, quiet, "TestModel: "_s,
