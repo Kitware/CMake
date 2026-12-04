@@ -381,10 +381,18 @@ cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(size_t completed,
     this->ComputeWeightedCost();
 
     std::string const stampDir = this->CTest->GetStampDir();
-    cmSystemTools::MakeDirectory(stampDir);
     std::string const stampFile =
       cmStrCat(stampDir, '/', this->TestProperties->GetStampFile());
-    cmSystemTools::Touch(stampFile, true);
+    auto result = cmSystemTools::MakeDirectory(stampDir);
+    std::string const& failed = result.IsSuccess() ? stampFile : stampDir;
+    if (result.IsSuccess()) {
+      result = cmSystemTools::Touch(stampFile, true);
+    }
+    if (!result.IsSuccess() && !this->MultiTestHandler.StampWriteFailed) {
+      this->MultiTestHandler.StampWriteFailed = true;
+      cmCTestLog(this->CTest, WARNING, "Cannot save test stamp file \""_s,
+                 failed, "\": "_s, result.GetString(), '\n');
+    }
   }
   // If the test does not need to rerun push the current TestResult onto the
   // TestHandler vector

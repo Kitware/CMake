@@ -1,0 +1,6 @@
+^Cannot save test stamp file "[^"]*/Temporary/LastTestRun":[^
+]*
+Cannot save test checkpoint: [^
+]*/Temporary/CTestCheckpoint\.txt
+Cannot save test cost data: [^
+]*/Temporary/CTestCostData\.txt$

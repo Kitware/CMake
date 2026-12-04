@@ -271,4 +271,8 @@ private:
   int RepeatCount = 1;
   bool Quiet = false;
   bool SerialTestRunning = false;
+  // Report a failure to write the checkpoint file only once per run.
+  bool CheckpointWriteFailed = false;
+  // Report a failure to write a test stamp file only once per run.
+  bool StampWriteFailed = false;
 };

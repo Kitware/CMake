@@ -1166,6 +1166,11 @@ void cmCTestMultiProcessHandler::UpdateCostData()
   std::string tmpout = fname + ".tmp";
   cmsys::ofstream fout;
   fout.open(tmpout.c_str());
+  if (!fout) {
+    cmCTestLog(this->CTest, WARNING, "Cannot save test cost data: "_s, fname,
+               '\n');
+    return;
+  }
 
   PropertiesMap temp = this->Properties;
 
@@ -1387,6 +1392,14 @@ void cmCTestMultiProcessHandler::WriteCheckpoint(int index)
     this->CTest->GetOutputDir() + "/Temporary/CTestCheckpoint.txt";
   cmsys::ofstream fout;
   fout.open(fname.c_str(), std::ios::app);
+  if (!fout) {
+    if (!this->CheckpointWriteFailed) {
+      this->CheckpointWriteFailed = true;
+      cmCTestLog(this->CTest, WARNING, "Cannot save test checkpoint: "_s,
+                 fname, '\n');
+    }
+    return;
+  }
   fout << index << "\n";
   fout.close();
 }
