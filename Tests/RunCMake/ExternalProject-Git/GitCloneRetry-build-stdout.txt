@@ -6,4 +6,4 @@
 ]*TestGitRetry-prefix/tmp/TestGitRetry-gitclone\.cmake:[0-9]+ \(message\):
  +Failed to clone repository:[
  ]*
- +'[^']*/Tests/RunCMake/ExternalProject/GitCloneRetry-build/TestGitRetry\.git'
+ +'[^']*/Tests/RunCMake/ExternalProject-Git/GitCloneRetry-build/TestGitRetry\.git'
