@@ -58,6 +58,18 @@ block()
   run_ctest_start(${CASE} Experimental)
 endblock()
 
+# A regular file where the output directory needs to be: ctest_start reports
+# the failure instead of writing into it.
+block()
+  set(CASE SetOutputDirBlocked)
+  set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/${CASE}-build")
+  set(RunCMake_TEST_NO_CLEAN 1)
+  file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
+  set(OUTPUT_DIR "${RunCMake_TEST_BINARY_DIR}/blocked")
+  file(WRITE "${OUTPUT_DIR}" "")
+  run_ctest_start(${CASE} Experimental)
+endblock()
+
 function(run_ConfigInBuild)
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/ConfigInBuild-build)
   set(RunCMake_TEST_NO_CLEAN 1)

@@ -1412,6 +1412,30 @@ block()
     ${CMAKE_CTEST_COMMAND} -C Debug --output-dir ${OUTPUT_DIR})
 endblock()
 
+# A regular file where the output directory needs to be.  CTest reports the
+# failure up front instead of running the tests.
+block()
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/OutputDirBlocked-build)
+  set(OUTPUT_DIR "${RunCMake_TEST_BINARY_DIR}/blocked")
+  run_cmake(OutputDirBlocked-cmake)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  file(WRITE "${OUTPUT_DIR}" "")
+  run_cmake_command(OutputDirBlocked-ctest
+    ${CMAKE_CTEST_COMMAND} -C Debug --output-dir ${OUTPUT_DIR})
+endblock()
+
+# The same failure in dashboard mode, which reports it before running any
+# step.
+block()
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/OutputDirBlockedDashboard-build)
+  set(OUTPUT_DIR "${RunCMake_TEST_BINARY_DIR}/blocked")
+  run_cmake(OutputDirBlockedDashboard-cmake)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  file(WRITE "${OUTPUT_DIR}" "")
+  run_cmake_command(OutputDirBlockedDashboard-ctest
+    ${CMAKE_CTEST_COMMAND} -C Debug -T Start --output-dir ${OUTPUT_DIR})
+endblock()
+
 # Test --output-dir.  This project calls include(CTest), which creates the
 # default "Testing" directory at configure time, so check that it is left
 # unused rather than absent.
