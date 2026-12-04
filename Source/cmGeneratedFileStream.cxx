@@ -54,6 +54,9 @@ cmGeneratedFileStream::cmGeneratedFileStream(std::string const& name,
 
 cmGeneratedFileStream::~cmGeneratedFileStream()
 {
+  // Finish writing to ensure all errors are captured.
+  this->flush();
+
   // This is the first destructor called.  Check the status of the
   // stream and give the information to the private base.  Next the
   // stream will be destroyed which will close the temporary file.
@@ -87,6 +90,9 @@ cmGeneratedFileStream& cmGeneratedFileStream::Open(std::string const& name,
 
 bool cmGeneratedFileStream::Close()
 {
+  // Finish writing to ensure all errors are captured.
+  this->flush();
+
   // Save whether the temporary output file is valid before closing.
   this->Okay = !this->fail();
 

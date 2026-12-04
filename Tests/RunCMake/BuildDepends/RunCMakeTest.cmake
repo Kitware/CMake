@@ -182,6 +182,11 @@ if ((RunCMake_GENERATOR STREQUAL "Unix Makefiles"
     )
   run_BuildDepends(CompileDepends -DMAKE_SUPPORTS_SPACES=${MAKE_SUPPORTS_SPACES})
   run_BuildDepends(CustomCommandDepends -DMAKE_SUPPORTS_SPACES=${MAKE_SUPPORTS_SPACES})
+  if(RunCMake_GENERATOR STREQUAL "Unix Makefiles")
+    unset(run_BuildDepends_skip_step_3)
+    run_BuildDepends(MakeCompilerDepends)
+    set(run_BuildDepends_skip_step_3 1)
+  endif()
 endif()
 
 if (RunCMake_GENERATOR MATCHES "Makefiles")
