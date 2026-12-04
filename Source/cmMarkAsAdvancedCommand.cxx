@@ -51,7 +51,7 @@ bool cmMarkAsAdvancedCommand(std::vector<std::string> const& args,
             issueMessage = true;
           }
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         oldBehavior = true;
         break;

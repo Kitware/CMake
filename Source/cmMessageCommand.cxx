@@ -124,7 +124,7 @@ bool cmMessageCommand(std::vector<std::string> const& args,
         return true;
       case cmDiagnostics::FatalError:
         fatal = true;
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmDiagnostics::SendError:
         type = MessageType::FATAL_ERROR;
         level = Message::LogLevel::LOG_ERROR;
@@ -201,7 +201,7 @@ bool cmMessageCommand(std::vector<std::string> const& args,
         return true;
       case cmDiagnostics::FatalError:
         fatal = true;
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmDiagnostics::SendError:
         type = MessageType::FATAL_ERROR;
         level = Message::LogLevel::LOG_ERROR;

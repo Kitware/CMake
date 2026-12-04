@@ -1744,14 +1744,14 @@ bool cmCTest::SetArgsFromPreset(cmCMakePresetsArgs const& args)
         case cmCMakePresetsGraph::TestPreset::OutputOptions::VerbosityEnum::
           Extra:
           this->Impl->ExtraVerbose = true;
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmCMakePresetsGraph::TestPreset::OutputOptions::VerbosityEnum::
           Verbose:
           this->Impl->Verbose = true;
           break;
         case cmCMakePresetsGraph::TestPreset::OutputOptions::VerbosityEnum::
           Default:
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         default:
           // leave default settings
           break;
@@ -1816,7 +1816,7 @@ bool cmCTest::SetArgsFromPreset(cmCMakePresetsArgs const& args)
           break;
         case cmCMakePresetsGraph::TestPreset::ExecutionOptions::ShowOnlyEnum::
           Human:
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         default:
           break;
       }

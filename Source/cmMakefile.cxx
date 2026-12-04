@@ -10,11 +10,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <memory>
 #include <sstream>
 #include <utility>
 
-#include <cm/iterator>
 #include <cm/optional>
 #include <cm/type_traits> // IWYU pragma: keep
 #include <cm/vector>
@@ -2037,7 +2037,7 @@ void cmMakefile::AddCacheDefinition(std::string const& name, cmValue value,
                    "normal variable \""_s,
                    name, "\" will be removed from the current scope."_s));
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // if there was a definition then remove it
       this->StateSnapshot.RemoveDefinition(name);
@@ -2907,7 +2907,7 @@ MessageType cmMakefile::ExpandVariablesInStringImpl(
           }
           break;
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case '\\':
         if (!noEscapes) {
           char const* next = in + 1;
@@ -2991,7 +2991,7 @@ MessageType cmMakefile::ExpandVariablesInStringImpl(
           }
         }
         // Failed to find a valid @ expansion; treat it as literal.
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       default: {
         if (!openstack.empty() &&
             !(cmsysString_isalnum(inc) || inc == '_' || inc == '/' ||
@@ -4310,7 +4310,7 @@ void cmMakefile::ClearMatches()
   if (!nMatchesStr) {
     return;
   }
-  int const maxMatch = static_cast<int>(cm::size(matchVariables)) - 1;
+  int const maxMatch = static_cast<int>(std::size(matchVariables)) - 1;
   int nMatches = std::min(atoi(nMatchesStr->c_str()), maxMatch);
   for (int i = 0; i <= nMatches; i++) {
     std::string const& var = matchVariables[i];

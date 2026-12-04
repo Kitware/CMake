@@ -161,7 +161,7 @@ void StartCompilerSetup::setCompilerOption(CompilerOption option)
     case CompilerOption::DefaultPreset:
       this->CompilerSetupOptions[0]->setText(
         tr("Use default preset compilers"));
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case CompilerOption::DefaultNative:
       index = 0;
       break;

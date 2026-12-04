@@ -109,7 +109,7 @@ bool cmIncludeCommand(std::vector<std::string> const& args,
         switch (PolicyStatus) {
           case cmPolicies::WARN: {
             status.GetMakefile().IssuePolicyWarning(ModulePolicy->second);
-            CM_FALLTHROUGH;
+            [[fallthrough]];
           }
           case cmPolicies::OLD:
             break;

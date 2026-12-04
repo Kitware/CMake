@@ -238,7 +238,7 @@ static std::string cmVS10EscapeComment(std::string const& comment)
       case '>': /* no break */
       case '^':
         echoable += '^'; /* no break */
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       default:
         echoable += c;
         break;

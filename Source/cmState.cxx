@@ -472,7 +472,7 @@ void cmState::AddDisallowedCommand(std::string const& name,
       switch (mf.GetPolicyStatus(policy)) {
         case cmPolicies::WARN:
           mf.IssuePolicyWarning(policy, {}, additionalWarning);
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case cmPolicies::OLD:
           break;
         case cmPolicies::NEW:

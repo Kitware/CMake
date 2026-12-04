@@ -201,7 +201,7 @@ static bool HandleTargetsMode(std::vector<std::string> const& args,
           cmPolicies::CMP0103, {},
           cmStrCat("export() command already specified for the file\n  "_s,
                    arguments.Filename, "\nDid you miss 'APPEND' keyword?"_s));
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         break;
       default:
@@ -621,7 +621,7 @@ static bool HandlePackageMode(std::vector<std::string> const& args,
   // CMP0090 decides both the default and what variable changes it.
   switch (mf.GetPolicyStatus(cmPolicies::CMP0090)) {
     case cmPolicies::WARN:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // Default is to export, but can be disabled.
       if (mf.IsOn("CMAKE_EXPORT_NO_PACKAGE_REGISTRY")) {

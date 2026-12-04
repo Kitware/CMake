@@ -60,7 +60,6 @@
 
   { include: [ "<filesystem>", public, "<cm/filesystem>", public ] },
   { include: [ "<optional>", public, "<cm/optional>", public ] },
-  { include: [ "<shared_mutex>", public, "<cm/shared_mutex>", public ] },
   { include: [ "<string_view>", public, "<cm/string_view>", public ] },
 
   # major and minor are used as macro arguments. Those are false matches.

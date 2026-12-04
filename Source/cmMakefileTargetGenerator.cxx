@@ -76,7 +76,7 @@ cmMakefileTargetGenerator::cmMakefileTargetGenerator(cmGeneratorTarget* target)
   }
   switch (this->GeneratorTarget->GetPolicyStatusCMP0113()) {
     case cmPolicies::WARN:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       this->CMP0113New = false;
       break;

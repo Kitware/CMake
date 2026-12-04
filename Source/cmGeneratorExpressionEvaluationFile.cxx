@@ -246,7 +246,7 @@ std::string cmGeneratorExpressionEvaluationFile::FixRelativePath(
           "\nThis is not defined behavior unless CMP0070 is set to NEW.  "
           "For compatibility with older versions of CMake, the previous "
           "undefined behavior will be used."_s));
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // OLD behavior is to use the relative path unchanged,
       // which ends up being used relative to the working dir.

@@ -176,6 +176,11 @@ if(NOT DEFINED CMAKE_C_STANDARD AND NOT CMake_NO_C_STANDARD)
     set(CMAKE_C_STANDARD 99)
   endif()
 endif()
+# Select the newest C++ standard that the compiler supports.  Building CMake
+# itself requires C++17, which is checked below.  The older standard levels
+# stay for CMake_TEST_EXTERNAL_CMAKE, where the test suite may be configured
+# with a compiler that cannot build CMake, and the few test binaries that it
+# compiles do not need C++17.
 if(NOT DEFINED CMAKE_CXX_STANDARD AND NOT CMake_NO_CXX_STANDARD)
   if(CMAKE_CXX_COMPILER_ID STREQUAL SunPro AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 5.14)
     set(CMAKE_CXX_STANDARD 98)

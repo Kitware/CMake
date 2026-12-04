@@ -120,7 +120,7 @@ bool HandleExprCommand(std::vector<std::string> const& args,
       fmt = "0x%" KWIML_INT_PRIx64;
       break;
     case NumericFormat::DECIMAL:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     default:
       fmt = "%" KWIML_INT_PRId64;
       break;

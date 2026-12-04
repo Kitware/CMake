@@ -7,12 +7,12 @@
 #include <cassert>
 #include <future>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <sstream>
 #include <system_error>
 #include <utility>
 
-#include <cm/iterator>
 #include <cmext/string_view>
 
 #include <windows.h>
@@ -338,9 +338,9 @@ bool IsVisualStudioMacrosFileRegistered(std::string const& macrosFile,
   if (ERROR_SUCCESS == result) {
     // Iterate the subkeys and look for the values of interest in each subkey:
     wchar_t subkeyname[256];
-    DWORD cch_subkeyname = cm::size(subkeyname);
+    DWORD cch_subkeyname = std::size(subkeyname);
     wchar_t keyclass[256];
-    DWORD cch_keyclass = cm::size(keyclass);
+    DWORD cch_keyclass = std::size(keyclass);
     FILETIME lastWriteTime;
     lastWriteTime.dwHighDateTime = 0;
     lastWriteTime.dwLowDateTime = 0;
@@ -404,8 +404,8 @@ bool IsVisualStudioMacrosFileRegistered(std::string const& macrosFile,
       }
 
       ++index;
-      cch_subkeyname = cm::size(subkeyname);
-      cch_keyclass = cm::size(keyclass);
+      cch_subkeyname = std::size(subkeyname);
+      cch_keyclass = std::size(keyclass);
       lastWriteTime.dwHighDateTime = 0;
       lastWriteTime.dwLowDateTime = 0;
     }

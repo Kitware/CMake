@@ -1215,7 +1215,7 @@ void cmGlobalGenerator::CheckCompilerIdCompatibility(
               "Converting "_s, lang,
               R"( compiler id "XLClang" to "XL" for compatibility.)"_s));
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         // OLD behavior is to convert XLClang to XL.
         mf->AddDefinition(compilerIdVar, "XL");
@@ -1236,7 +1236,7 @@ void cmGlobalGenerator::CheckCompilerIdCompatibility(
             cmStrCat("Converting "_s, lang,
                      R"( compiler id "LCC" to "GNU" for compatibility.)"_s));
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         // OLD behavior is to convert LCC to GNU.
         mf->AddDefinition(compilerIdVar, "GNU");

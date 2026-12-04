@@ -34,8 +34,6 @@
 #define CMAKE_DATA_DIR "/@CMAKE_DATA_DIR@"
 #define CMAKE_DOC_DIR "/@CMAKE_DOC_DIR@"
 
-#define CM_FALLTHROUGH cmsys_FALLTHROUGH
-
 #if defined(_WIN32) && !defined(NOMINMAX)
 #  define NOMINMAX
 #endif

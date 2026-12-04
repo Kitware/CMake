@@ -1724,7 +1724,7 @@ bool cmFindPackageCommand::FindPackageUsingModuleMode()
       switch (status) {
         case cmPolicies::WARN: {
           this->Makefile->IssuePolicyWarning(it->second);
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         }
         case cmPolicies::OLD:
           break;
@@ -2565,7 +2565,7 @@ void cmFindPackageCommand::PushFindPackageRootPathStack()
   switch (this->Makefile->GetPolicyStatus(cmPolicies::CMP0074)) {
     case cmPolicies::WARN:
       this->Makefile->MaybeWarnCMP0074(rootVar, rootDef, rootEnv);
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // OLD behavior is to ignore the <PackageName>_ROOT variables.
       return;
@@ -2593,7 +2593,7 @@ void cmFindPackageCommand::PushFindPackageRootPathStack()
   switch (this->Makefile->GetPolicyStatus(cmPolicies::CMP0144)) {
     case cmPolicies::WARN:
       this->Makefile->MaybeWarnCMP0144(rootVAR, rootDEF, rootENV);
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // OLD behavior is to ignore the <PACKAGENAME>_ROOT variables.
       rootDEF = nullptr;
@@ -3285,16 +3285,16 @@ bool cmFindPackageCommand::CheckVersion(std::string const& config_file)
             switch (std::min(this->VersionFoundCount, 4u)) {
               case 4:
                 this->VersionFoundTweak = versionParts[3];
-                CM_FALLTHROUGH;
+                [[fallthrough]];
               case 3:
                 this->VersionFoundPatch = versionParts[2];
-                CM_FALLTHROUGH;
+                [[fallthrough]];
               case 2:
                 this->VersionFoundMinor = versionParts[1];
-                CM_FALLTHROUGH;
+                [[fallthrough]];
               case 1:
                 this->VersionFoundMajor = versionParts[0];
-                CM_FALLTHROUGH;
+                [[fallthrough]];
               default:
                 break;
             }
@@ -3435,16 +3435,16 @@ bool cmFindPackageCommand::CheckVersionFile(std::string const& version_file,
       switch (this->VersionFoundCount) {
         case 4:
           this->VersionFoundTweak = parsed_tweak;
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case 3:
           this->VersionFoundPatch = parsed_patch;
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case 2:
           this->VersionFoundMinor = parsed_minor;
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         case 1:
           this->VersionFoundMajor = parsed_major;
-          CM_FALLTHROUGH;
+          [[fallthrough]];
         default:
           break;
       }

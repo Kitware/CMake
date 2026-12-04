@@ -46,7 +46,7 @@ bool needToQuoteTestName(cmMakefile const& mf, std::string const& name)
                    "CMP0110 is not set or set to OLD:\n  `"_s,
                    name, "´\n"_s));
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // OLD behavior is to not quote the test's name.
       return false;
@@ -419,7 +419,7 @@ void cmTestGenerator::GenerateDefaultFixtureRepeatMode(std::ostream& os)
         this->LG->GetGlobalGenerator()->AddCMP0224WarnTest(
           this->Test->GetName());
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       break;
     case cmPolicies::NEW:

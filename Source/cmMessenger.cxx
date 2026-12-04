@@ -210,7 +210,7 @@ void cmMessenger::IssueDiagnostic(cmDiagnosticCategory category,
   switch (action) {
     case cmDiagnostics::FatalError:
       cmSystemTools::SetFatalErrorOccurred();
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmDiagnostics::SendError:
       cmSystemTools::SetErrorOccurred();
       this->DisplayMessage(MessageType::FATAL_ERROR, category, text,

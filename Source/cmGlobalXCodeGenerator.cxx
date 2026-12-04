@@ -278,7 +278,7 @@ std::string ConvertToMakefilePath(std::string const& path)
       case ' ':
       case '#':
         result.push_back('\\');
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       default:
         result.push_back(c);
         break;

@@ -336,7 +336,7 @@ TLL::TLL(cmMakefile& mf, cmTarget* target)
     switch (this->Makefile.GetPolicyStatus(cmPolicies::CMP0079)) {
       case cmPolicies::WARN:
         this->WarnRemoteInterface = true;
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         this->RejectRemoteLinking = true;
         break;

@@ -2,11 +2,13 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmQtAutoGenInitializer.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <deque>
 #include <functional>
 #include <initializer_list>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <memory>
@@ -17,8 +19,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/algorithm>
-#include <cm/iterator>
 #include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
@@ -74,7 +74,7 @@ unsigned int GetParallelCPUCount()
     cmsys::SystemInformation info;
     info.RunCPUCheck();
     count =
-      cm::clamp(info.GetNumberOfPhysicalCPU(), 1u, cmQtAutoGen::ParallelMax);
+      std::clamp(info.GetNumberOfPhysicalCPU(), 1u, cmQtAutoGen::ParallelMax);
   }
   return count;
 }
@@ -240,7 +240,7 @@ template <typename CONT>
 bool InfoWriter::MakeArray(Json::Value& jval, CONT const& container)
 {
   jval = Json::arrayValue;
-  std::size_t const listSize = cm::size(container);
+  std::size_t const listSize = std::size(container);
   if (listSize == 0) {
     return false;
   }
@@ -430,7 +430,7 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
     case cmPolicies::WARN:
       // Ignore GENERATED files but warn
       this->CMP0071Warn = true;
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // Ignore GENERATED files
       break;
@@ -445,7 +445,7 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
     case cmPolicies::WARN:
       // Ignore but .hh files but warn
       this->CMP0100Warn = true;
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // Ignore .hh files
       break;

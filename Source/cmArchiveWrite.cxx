@@ -2,6 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmArchiveWrite.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
@@ -10,7 +11,6 @@
 #include <string>
 #include <thread>
 
-#include <cm/algorithm>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -124,7 +124,7 @@ cmArchiveWrite::cmArchiveWrite(std::ostream& os, Compress c,
                                        : std::abs(numThreads);
 
     numThreads =
-      cm::clamp<int>(std::thread::hardware_concurrency(), 1, upperLimit);
+      std::clamp<int>(std::thread::hardware_concurrency(), 1, upperLimit);
   }
 
   std::string sNumThreads = std::to_string(numThreads);

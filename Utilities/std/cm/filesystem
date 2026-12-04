@@ -11,10 +11,10 @@
 #include <cstring>
 #include <iterator>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include <cm/string_view>
-#include <cm/type_traits>
 #include <cmext/iterator>
 
 #if defined(CMake_HAVE_CXX_FILESYSTEM)
@@ -24,10 +24,9 @@
 #else
 
 #  include <cstddef>
+#  include <iomanip>
 #  include <iostream>
 #  include <memory>
-
-#  include <cm/iomanip>
 
 #  if defined(_WIN32) && !defined(__CYGWIN__)
 #    include <algorithm>
@@ -726,8 +725,8 @@ struct is_pathable_char_array<
   std::enable_if_t<std::is_same<char*, std::decay_t<T>>::value ||
                      std::is_same<wchar_t*, std::decay_t<T>>::value,
                    void>>
-  : bool_constant<std::is_same<char*, std::decay_t<T>>::value ||
-                  std::is_same<wchar_t*, std::decay_t<T>>::value>
+  : std::bool_constant<std::is_same<char*, std::decay_t<T>>::value ||
+                       std::is_same<wchar_t*, std::decay_t<T>>::value>
 {
 };
 
@@ -746,7 +745,7 @@ struct is_pathable_iterator<
                                    typename std::iterator_traits<
                                      std::decay_t<T>>::value_type>::value),
                    void>>
-  : bool_constant<
+  : std::bool_constant<
       std::is_same<
         char,
         typename std::iterator_traits<std::decay_t<T>>::value_type>::value ||
@@ -758,9 +757,9 @@ struct is_pathable_iterator<
 
 template <typename T>
 struct is_pathable
-  : bool_constant<is_pathable_string<T>::value ||
-                  is_pathable_char_array<T>::value ||
-                  is_pathable_iterator<T>::value>
+  : std::bool_constant<is_pathable_string<T>::value ||
+                       is_pathable_char_array<T>::value ||
+                       is_pathable_iterator<T>::value>
 {
 };
 
@@ -1897,7 +1896,7 @@ public:
     std::basic_ostream<Char, Traits>&>
   operator<<(std::basic_ostream<Char, Traits>& os, path const& p)
   {
-    os << cm::quoted(p.string<Char, Traits>());
+    os << std::quoted(p.string<Char, Traits>());
     return os;
   }
 
@@ -1912,7 +1911,7 @@ public:
   operator>>(std::basic_istream<Char, Traits>& is, path& p)
   {
     std::basic_string<Char, Traits> tmp;
-    is >> cm::quoted(tmp);
+    is >> std::quoted(tmp);
     p = tmp;
     return is;
   }

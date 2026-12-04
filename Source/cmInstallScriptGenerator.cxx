@@ -44,7 +44,7 @@ bool cmInstallScriptGenerator::Compute(cmLocalGenerator* lg)
     switch (this->LocalGenerator->GetPolicyStatus(cmPolicies::CMP0087)) {
       case cmPolicies::WARN:
         this->LocalGenerator->IssuePolicyWarning(cmPolicies::CMP0087);
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         break;
       case cmPolicies::NEW:

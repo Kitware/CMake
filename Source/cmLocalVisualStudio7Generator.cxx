@@ -645,7 +645,7 @@ void cmLocalVisualStudio7Generator::WriteConfiguration(
   switch (target->GetType()) {
     case cm::TargetType::OBJECT_LIBRARY:
       targetBuilds = false; // no manifest tool for object library
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cm::TargetType::STATIC_LIBRARY:
       projectType = "typeStaticLibrary";
       configType = "4";
@@ -662,7 +662,7 @@ void cmLocalVisualStudio7Generator::WriteConfiguration(
     case cm::TargetType::GLOBAL_TARGET:
     case cm::TargetType::INTERFACE_LIBRARY:
       configType = "10";
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cm::TargetType::UNKNOWN_LIBRARY:
       targetBuilds = false;
       break;

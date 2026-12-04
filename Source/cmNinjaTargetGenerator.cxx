@@ -74,7 +74,7 @@ std::unique_ptr<cmNinjaTargetGenerator> cmNinjaTargetGenerator::New(
       if (target->HaveCxx20ModuleSources()) {
         return std::make_unique<cmNinjaNormalTargetGenerator>(target);
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
 
     case cm::TargetType::UTILITY:
     case cm::TargetType::GLOBAL_TARGET:

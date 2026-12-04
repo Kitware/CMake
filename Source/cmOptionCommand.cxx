@@ -35,7 +35,7 @@ bool cmOptionCommand(std::vector<std::string> const& args,
     switch (policyStatus) {
       case cmPolicies::WARN:
         checkAndWarn = (existsBeforeSet != nullptr);
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         // OLD behavior does not warn.
         break;

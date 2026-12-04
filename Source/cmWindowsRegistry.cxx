@@ -590,7 +590,7 @@ std::vector<cmWindowsRegistry::View> cmWindowsRegistry::ComputeViews(View view)
         default:
           break;
       }
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case View::Host:
       return std::vector<View>{ Is64BitWindows() ? View::Reg64 : View::Reg32 };
       break;

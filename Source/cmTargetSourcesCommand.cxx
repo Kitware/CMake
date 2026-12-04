@@ -171,7 +171,7 @@ std::vector<std::string> TargetSourcesImpl::ConvertToAbsoluteContent(
                      "other than that of target \""_s,
                      tgt->GetName(), "\" has a relative path."_s));
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         return content;
       case cmPolicies::NEW:

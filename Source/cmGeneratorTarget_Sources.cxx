@@ -6,8 +6,6 @@
 #include <cmext/string_view>
 /* clang-format on */
 
-#include "cmConfigure.h"
-
 #include <algorithm>
 #include <cstddef>
 #include <functional>
@@ -194,7 +192,7 @@ bool processSources(cmGeneratorTarget const* tgt, std::string const& config,
                 cmStrCat("In target \""_s, tgt->GetName(), "\" the file\n  "_s,
                          src, "\nalready belongs to file set \""_s,
                          fileSet->GetName(), "\"."_s));
-              CM_FALLTHROUGH;
+              [[fallthrough]];
             case cmPolicies::OLD:
               break;
             default:

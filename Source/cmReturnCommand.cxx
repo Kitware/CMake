@@ -23,7 +23,7 @@ bool cmReturnCommand(std::vector<std::string> const& args,
           "return() checks its arguments when the policy is set to NEW. "
           "Since the policy is not set the OLD behavior will be used so "
           "the arguments will be ignored."_s);
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         return true;
       default:

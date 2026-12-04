@@ -1045,7 +1045,7 @@ void cmCTestRunTest::WriteLogOutputTop(size_t completed, size_t total)
       countThisRun = this->RunNumber == this->RunCount;
       break;
     case cmCTest::Repeat::UntilPass:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmCTest::Repeat::AfterTimeout:
       countThisRun = this->RunNumber == 1;
       break;

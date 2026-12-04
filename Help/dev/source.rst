@@ -73,64 +73,15 @@ Available features are:
 
 * From ``C++17``:
 
-  * ``<cm/algorithm>``:
-    ``cm::clamp``
-
-  * ``<cm/array>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/deque>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``cm/filesystem>``:
+  * ``<cm/filesystem>``:
     ``cm::filesystem::path``
-
-  * ``<cm/forward_list>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/iomanip>``:
-    ``cm::quoted`` for ``cm::string_view``
-
-  * ``<cm/iterator>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/list>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/map>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
 
   * ``<cm/optional>``:
     ``cm::nullopt_t``, ``cm::nullopt``, ``cm::optional``,
     ``cm::make_optional``, ``cm::bad_optional_access``
 
-  * ``<cm/set>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/shared_mutex>``:
-    ``cm::shared_mutex``
-
-  * ``<cm/string>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
   * ``<cm/string_view>``:
-    ``cm::string_view``, ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/type_traits>``:
-    ``cm::bool_constant``, ``cm::invoke_result_t``, ``cm::invoke_result``,
-    ``cm::is_same_v``, ``cm::void_t``
-
-  * ``<cm/unordered_map>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/unordered_set>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
-
-  * ``<cm/utility>``:
-    ``cm::in_place_t``, ``cm::in_place``
-
-  * ``<cm/vector>``:
-    ``cm::size``, ``cm::empty``, ``cm::data``
+    ``cm::string_view``
 
 * From ``C++20``:
 

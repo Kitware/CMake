@@ -2812,7 +2812,7 @@ void cmGeneratorTarget::AddExplicitLanguageFlags(
 
   switch (this->GetPolicyStatusCMP0119()) {
     case cmPolicies::WARN:
-      CM_FALLTHROUGH;
+      [[fallthrough]];
     case cmPolicies::OLD:
       // The OLD behavior is to not add explicit language flags.
       return;
@@ -2898,7 +2898,7 @@ void cmGeneratorTarget::AddCUDAArchitectureFlags(cmBuildStep compileOrLink,
             cmStrCat("CUDA_ARCHITECTURES is empty for target \""_s,
                      this->GetName(), "\"."_s));
         }
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case cmPolicies::OLD:
         break;
       default:
@@ -4773,13 +4773,13 @@ void cmGeneratorTarget::GetTargetVersion(std::string const& property,
                    &parsed_patch)) {
       case 3:
         patch = parsed_patch;
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case 2:
         minor = parsed_minor;
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       case 1:
         major = parsed_major;
-        CM_FALLTHROUGH;
+        [[fallthrough]];
       default:
         break;
     }
