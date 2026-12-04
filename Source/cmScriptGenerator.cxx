@@ -94,15 +94,15 @@ static void cmScriptGeneratorEncodeConfig(std::string const& config,
 {
   for (char const* c = config.c_str(); *c; ++c) {
     if (*c >= 'a' && *c <= 'z') {
-      result += "[";
+      result += '[';
       result += static_cast<char>(*c + 'A' - 'a');
       result += *c;
-      result += "]";
+      result += ']';
     } else if (*c >= 'A' && *c <= 'Z') {
-      result += "[";
+      result += '[';
       result += *c;
       result += static_cast<char>(*c + 'a' - 'A');
-      result += "]";
+      result += ']';
     } else {
       result += *c;
     }

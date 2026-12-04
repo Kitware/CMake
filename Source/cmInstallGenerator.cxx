@@ -190,7 +190,7 @@ std::string cmInstallGenerator::CreateComponentTest(
 
   std::string result = "CMAKE_INSTALL_COMPONENT STREQUAL \"";
   result += component;
-  result += "\"";
+  result += '\"';
   if (!excludeFromAll) {
     result += " OR NOT CMAKE_INSTALL_COMPONENT";
   }
@@ -388,7 +388,7 @@ std::string cmInstallGenerator::GetDestDirPath(std::string const& file)
   // which tweaks may be performed.
   std::string toDestDirPath = "$ENV{DESTDIR}";
   if (file[0] != '/' && file[0] != '$') {
-    toDestDirPath += "/";
+    toDestDirPath += '/';
   }
   toDestDirPath += file;
   return toDestDirPath;

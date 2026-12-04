@@ -55,7 +55,7 @@ std::string GeneratorExpressionContent::ProcessArbitraryContent(
       }
     }
     if ((pit + 1) != pend) {
-      result += ",";
+      result += ',';
     }
   }
   if (node->RequiresLiteralInput()) {

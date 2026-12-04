@@ -966,7 +966,7 @@ int cmCTest::ProcessSteps()
       std::string fullname = cmStrCat(notes_dir, '/', file);
       if (cmSystemTools::FileExists(fullname, true)) {
         if (!this->Impl->NotesFiles.empty()) {
-          this->Impl->NotesFiles += ";";
+          this->Impl->NotesFiles += ';';
         }
         this->Impl->NotesFiles += fullname;
         this->Impl->Parts[PartNotes].Enable();

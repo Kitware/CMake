@@ -533,7 +533,7 @@ std::string cmPkgConfigParser::ResolveValueImpl(
       if (cm::contains(resolving, item.Text)) {
         result += "${";
         result += item.Text;
-        result += "}";
+        result += '}';
         continue;
       }
       auto it = StoredVariables_.find(item.Text);

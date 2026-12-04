@@ -172,7 +172,7 @@ void cmSearchPath::AddPrefixPaths(std::vector<std::string> const& paths)
   for (std::string const& path : paths) {
     std::string dir = path;
     if (!subdir.empty() && !dir.empty() && dir.back() != '/') {
-      dir += "/";
+      dir += '/';
     }
     std::string prefix = dir;
     if (!prefix.empty() && prefix != "/") {

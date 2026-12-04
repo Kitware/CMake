@@ -1334,7 +1334,7 @@ void cmCTestMemCheckHandler::AppendMemTesterOutput(cmCTestTestResult& res,
     std::string line;
     while (cmSystemTools::GetLineFromStream(ifs, line)) {
       res.Output += line;
-      res.Output += "\n";
+      res.Output += '\n';
     }
   }
   if (this->LogWithPID) {

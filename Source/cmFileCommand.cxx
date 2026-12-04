@@ -251,7 +251,7 @@ bool HandleReadCommand(std::vector<std::string> const& args,
       }
       output += line;
       if (has_newline) {
-        output += "\n";
+        output += '\n';
       }
     }
   }
@@ -2009,7 +2009,7 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
         status.SetError("DOWNLOAD missing ALGO=value for EXPECTED_HASH.");
         return false;
       }
-      std::string::size_type pos = i->find("=");
+      std::string::size_type pos = i->find('=');
       if (pos == std::string::npos) {
         std::string err = cmStrCat(
           "DOWNLOAD EXPECTED_HASH expects ALGO=value but got: "_s, *i);
@@ -2748,14 +2748,14 @@ bool HandleUploadCommand(std::vector<std::string> const& args,
       chunkResponse.push_back(0);
       log += "Response:\n";
       log += chunkResponse.data();
-      log += "\n";
+      log += '\n';
     }
 
     if (!chunkDebug.empty()) {
       chunkDebug.push_back(0);
       log += "Debug:\n";
       log += chunkDebug.data();
-      log += "\n";
+      log += '\n';
     }
 
     status.GetMakefile().AddDefinition(logVar, log);

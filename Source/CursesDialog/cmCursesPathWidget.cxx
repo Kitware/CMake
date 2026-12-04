@@ -67,7 +67,7 @@ void cmCursesPathWidget::OnTab(cmCursesMainForm* fm, WINDOW* w)
   }
 
   if (cmSystemTools::FileIsDirectory(cstr)) {
-    cstr += "/";
+    cstr += '/';
   }
 
   this->SetString(cstr);

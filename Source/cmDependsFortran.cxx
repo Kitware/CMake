@@ -510,7 +510,7 @@ bool cmDependsFortran::CopyModule(std::vector<std::string> const& args)
   }
   std::string mod_dir = cmSystemTools::GetFilenamePath(mod);
   if (!mod_dir.empty()) {
-    mod_dir += "/";
+    mod_dir += '/';
   }
   std::string mod_upper = mod_dir;
   std::string mod_lower = mod_dir;

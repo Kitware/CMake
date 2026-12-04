@@ -420,7 +420,7 @@ void cmDependsC::SetupTransforms()
     // change when rules are changed.
     this->IncludeRegexTransformString += xform;
     for (auto const& tr : this->TransformRules) {
-      this->IncludeRegexTransformString += " ";
+      this->IncludeRegexTransformString += ' ';
       this->IncludeRegexTransformString += tr.first;
       this->IncludeRegexTransformString += "(%)=";
       this->IncludeRegexTransformString += tr.second;

@@ -61,7 +61,7 @@ void cmCTestLaunchReporter::ComputeFileNames()
   // generate build logs.
   this->LogDir = d;
   cmSystemTools::ConvertToUnixSlashes(this->LogDir);
-  this->LogDir += "/";
+  this->LogDir += '/';
 
   // We hash the input command working dir and command line to obtain
   // a repeatable and (probably) unique name for log files.

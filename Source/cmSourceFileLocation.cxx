@@ -131,7 +131,7 @@ void cmSourceFileLocation::UpdateExtension(std::string const& name)
     }
     if (!this->Directory.empty()) {
       tryPath += this->Directory;
-      tryPath += "/";
+      tryPath += '/';
     }
     tryPath += this->Name;
     if (gg->SourceFileExists(tryPath)) {

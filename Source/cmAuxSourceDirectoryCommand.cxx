@@ -66,7 +66,7 @@ bool cmAuxSourceDirectoryCommand(std::vector<std::string> const& args,
   }
   std::sort(files.begin(), files.end());
   if (!sourceListValue.empty()) {
-    sourceListValue += ";";
+    sourceListValue += ';';
   }
   sourceListValue += cmList::to_string(files);
   mf.AddDefinition(args[1], sourceListValue);

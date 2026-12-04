@@ -778,7 +778,7 @@ int cmCPackGenerator::InstallCMakeProject(
     tempInstallDirectory += installSubDirectory;
   }
   if (componentInstall) {
-    tempInstallDirectory += "/";
+    tempInstallDirectory += '/';
     // Some CPack generators would rather chose
     // the local installation directory suffix.
     // Some (e.g. RPM) use
@@ -788,7 +788,7 @@ int cmCPackGenerator::InstallCMakeProject(
     tempInstallDirectory += this->GetComponentInstallDirNameSuffix(component);
 
     if (this->IsOn("CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY")) {
-      tempInstallDirectory += "/";
+      tempInstallDirectory += '/';
       tempInstallDirectory += *this->GetOption("CPACK_PACKAGE_FILE_NAME");
     }
   }
@@ -981,7 +981,7 @@ int cmCPackGenerator::InstallCMakeProject(
 
   if (cmValue d = mf.GetDefinition("CPACK_ABSOLUTE_DESTINATION_FILES")) {
     if (!absoluteDestFiles.empty()) {
-      absoluteDestFiles += ";";
+      absoluteDestFiles += ';';
     }
     absoluteDestFiles += *d;
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
@@ -1435,9 +1435,9 @@ char const* cmCPackGenerator::GetInstallPath()
   } else {
     this->InstallPath = "c:/Program Files";
   }
-  this->InstallPath += "/";
+  this->InstallPath += '/';
   this->InstallPath += this->GetOption("CPACK_PACKAGE_NAME");
-  this->InstallPath += "-";
+  this->InstallPath += '-';
   this->InstallPath += this->GetOption("CPACK_PACKAGE_VERSION");
 #elif defined(__HAIKU__)
   char dir[B_PATH_NAME_LENGTH];

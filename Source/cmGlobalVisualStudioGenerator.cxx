@@ -1006,7 +1006,7 @@ cm::VS::Solution cmGlobalVisualStudioGenerator::CreateSolution(
       if (dir == "."_s) {
         dir.clear();
       } else if (!cmHasSuffix(dir, '/')) {
-        dir += "/";
+        dir += '/';
       }
 
       cm::string_view vcprojExt;
@@ -1156,7 +1156,7 @@ std::string cmGlobalVisualStudioGenerator::GetSLNFile(
   }
   slnFile = cmStrCat(std::move(slnFile), projectName, ".sln"_s);
   if (this->Version >= cm::VS::Version::VS18) {
-    slnFile += "x";
+    slnFile += 'x';
   }
   return slnFile;
 }

@@ -2166,7 +2166,7 @@ bool HandleDirectoryMode(std::vector<std::string> const& args,
 #endif
       cmSystemTools::ReplaceString(regex, "\\", "\\\\");
       literalArgs += regex;
-      literalArgs += "\"";
+      literalArgs += '\"';
       doing = DoingNone;
     } else if (doing == DoingComponent) {
       component = args[i];

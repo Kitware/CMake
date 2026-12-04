@@ -274,7 +274,7 @@ bool RunCommand(std::string command, std::string& output, int& retVal,
     if (dir) {
       msg = cmStrCat(std::move(msg), "\nin dir: "_s, dir);
     }
-    msg += "\n";
+    msg += '\n';
     if (verbose) {
       cmSystemTools::Stdout(msg);
     }

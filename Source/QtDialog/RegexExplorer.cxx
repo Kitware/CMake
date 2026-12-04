@@ -85,7 +85,7 @@ void RegexExplorer::inputTextChanged()
         return;
       }
       if (!matchingText.empty()) {
-        matchingText += ";";
+        matchingText += ';';
       }
       matchingText += std::string(p + l, r - l);
       p += r;

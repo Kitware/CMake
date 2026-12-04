@@ -235,7 +235,7 @@ bool cmInstallCommandArguments::CheckPermissions(
        *valid; ++valid) {
     if (onePermission == *valid) {
       // This is a valid permission.
-      permissions += " ";
+      permissions += ' ';
       permissions += onePermission;
       return true;
     }

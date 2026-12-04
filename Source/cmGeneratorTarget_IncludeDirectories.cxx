@@ -83,7 +83,7 @@ std::string AddLangSpecificInterfaceIncludeDirectories(
           }
 
           if (!directories.empty()) {
-            directories += ";";
+            directories += ';';
           }
           directories += value;
         }

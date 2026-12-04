@@ -315,7 +315,7 @@ bool cmFastbuildNormalTargetGenerator::DetectBaseLinkerCommand(
   LogMessage("RPath: " + rpath);
 
   if (!linkFlags.empty()) {
-    linkFlags += " ";
+    linkFlags += ' ';
   }
   linkFlags += cmJoin({ rpath, frameworkPath, linkPath }, " ");
 
@@ -552,7 +552,7 @@ void cmFastbuildNormalTargetGenerator::ComputePCH(
   std::string origCompileOptions = node.CompilerOptions;
   for (auto const& opt :
        cmList{ genexInterpreter.Evaluate(pchUseOption, COMPILE_OPTIONS) }) {
-    node.CompilerOptions += " ";
+    node.CompilerOptions += ' ';
     node.CompilerOptions += opt;
   }
 
@@ -1264,7 +1264,7 @@ void cmFastbuildNormalTargetGenerator::ComputeCompilerAndOptions(
 
     // Add compiler executable explicitly to the compile options.
     if (compilerIter != compilers.end()) {
-      outObjectList.CompilerOptions += " ";
+      outObjectList.CompilerOptions += ' ';
       // Wrap in quotes to account for potential spaces in the path.
       outObjectList.CompilerOptions +=
         cmGlobalFastbuildGenerator::QuoteIfHasSpaces(
@@ -1575,7 +1575,7 @@ void cmFastbuildNormalTargetGenerator::GenerateObjects(FastbuildTarget& target)
         auto const subdir = cmSystemTools::GetFilenamePath(
           this->GeneratorTarget->GetObjectName(source));
         if (!subdir.empty()) {
-          objOutDirWithPossibleSubdir += "/";
+          objOutDirWithPossibleSubdir += '/';
           objOutDirWithPossibleSubdir += subdir;
         }
       }

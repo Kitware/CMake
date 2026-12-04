@@ -122,7 +122,7 @@ bool cmFLTKWrapUICommand(std::vector<std::string> const& args,
   std::string sourceListValue;
   for (size_t classNum = 0; classNum < lastHeadersClass; classNum++) {
     if (classNum) {
-      sourceListValue += ";";
+      sourceListValue += ';';
     }
     sourceListValue += generatedSourcesClasses[classNum]->ResolveFullPath();
   }

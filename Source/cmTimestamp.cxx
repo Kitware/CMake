@@ -110,7 +110,7 @@ std::string cmTimestamp::CreateTimestampFromTimeT(time_t timeT,
   if (formatString.empty()) {
     formatString = "%Y-%m-%dT%H:%M:%S";
     if (utcFlag) {
-      formatString += "Z";
+      formatString += 'Z';
     }
   }
 

@@ -368,8 +368,8 @@ static std::string escapeForShellOldStyle(std::string const& str)
 #if defined(_WIN32) && !defined(__CYGWIN__)
   // if there are spaces
   std::string temp = str;
-  if (temp.find(" ") != std::string::npos &&
-      temp.find("\"") == std::string::npos) {
+  if (temp.find(' ') != std::string::npos &&
+      temp.find('"') == std::string::npos) {
     result = cmStrCat('"', str, '"');
     return result;
   }
@@ -392,7 +392,7 @@ void cmCustomCommandGenerator::AppendArguments(unsigned int c,
   std::vector<std::string> emulator = this->GetCrossCompilingEmulator(c);
   if (!emulator.empty()) {
     for (unsigned j = 1; j < emulator.size(); ++j) {
-      cmd += " ";
+      cmd += ' ';
       if (this->OldStyle) {
         cmd += escapeForShellOldStyle(emulator[j]);
       } else {
@@ -415,7 +415,7 @@ void cmCustomCommandGenerator::AppendArguments(unsigned int c,
     } else {
       arg = commandLine[j];
     }
-    cmd += " ";
+    cmd += ' ';
     if (this->OldStyle) {
       cmd += escapeForShellOldStyle(arg);
     } else {

@@ -45,7 +45,7 @@ cmFileInstaller::~cmFileInstaller()
 void cmFileInstaller::ManifestAppend(std::string const& file)
 {
   if (!this->Manifest.empty()) {
-    this->Manifest += ";";
+    this->Manifest += ';';
   }
   this->Manifest += file.substr(this->DestDirLength);
 }

@@ -1564,7 +1564,7 @@ std::string cmComputeLinkInformation::CreateExtensionRegex(
     sep = "|";
 
     // Store this extension choice with the "." escaped.
-    libext += "\\";
+    libext += '\\';
 #if defined(_WIN32) && !defined(__CYGWIN__)
     libext += this->NoCaseExpression(i);
 #else

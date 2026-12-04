@@ -271,7 +271,7 @@ static bool cmOSXInstall(std::string const& dir, std::string const& tool)
 static int cmOSXInstall(std::string dir)
 {
   if (!cmHasSuffix(dir, '/')) {
-    dir += "/";
+    dir += '/';
   }
   return (cmOSXInstall(dir, cmSystemTools::GetCMakeCommand()) &&
           cmOSXInstall(dir, cmSystemTools::GetCTestCommand()) &&

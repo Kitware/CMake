@@ -2441,7 +2441,7 @@ char const* cmMakefile::GetSONameFlag(std::string const& language) const
 {
   std::string name = "CMAKE_SHARED_LIBRARY_SONAME";
   if (!language.empty()) {
-    name += "_";
+    name += '_';
     name += language;
   }
   name += "_FLAG";
@@ -3645,7 +3645,7 @@ std::string cmMakefile::GetModulesFile(cm::string_view filename, bool& system,
     // Look through the possible module directories.
     for (std::string itempl : modulePath) {
       cmSystemTools::ConvertToUnixSlashes(itempl);
-      itempl += "/";
+      itempl += '/';
       itempl += filename;
       if (cmSystemTools::FileExists(itempl)) {
         moduleInCMakeModulePath = itempl;
