@@ -184,7 +184,7 @@ struct cmCTest::Private
 
   // Output directory as requested on the command line or by a script.  It
   // may be empty or relative; OutputDir holds the resolved absolute path.
-  std::string OutputDirArg;
+  std::string RequestedOutputDir;
 
   std::string OutputDir;
 
@@ -471,7 +471,7 @@ bool cmCTest::Initialize(std::string const& binary_dir,
   cmSystemTools::ConvertToUnixSlashes(this->Impl->BinaryDir);
 
   if (!output_dir.empty()) {
-    this->Impl->OutputDirArg = output_dir;
+    this->Impl->RequestedOutputDir = output_dir;
   }
   this->UpdateOutputDir();
   return this->EnsureOutputDir();
@@ -858,6 +858,19 @@ int cmCTest::ProcessSteps()
         }
       }
     }
+  }
+
+  // Reconcile --output-dir with CTEST_OUTPUT_DIRECTORY, which the
+  // ctest_start() synthesized below reads.  An explicit value, from -D or
+  // CTestCustom.cmake, wins over the option, matching CTEST_SOURCE_DIRECTORY
+  // and CTEST_BINARY_DIRECTORY; adopt it so that the steps below use it even
+  // when no ctest_start() runs.  Otherwise publish the option so that
+  // ctest_start() sees it.  This comes after the binary directory is settled
+  // so that a relative path resolves against the final one.
+  if (cmValue outputDir = mf.GetDefinition("CTEST_OUTPUT_DIRECTORY")) {
+    this->SetOutputDir(*outputDir);
+  } else if (!this->Impl->RequestedOutputDir.empty()) {
+    mf.AddDefinition("CTEST_OUTPUT_DIRECTORY", this->Impl->OutputDir);
   }
 
   // The binary directory is settled now that any configure preset has been
@@ -2377,7 +2390,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
                      } },
     CommandArgument{ "--output-dir", CommandArgument::Values::One,
                      [this](std::string const& od) -> bool {
-                       this->Impl->OutputDirArg = od;
+                       this->Impl->RequestedOutputDir = od;
                        return true;
                      } },
     CommandArgument{ "--test-output-size-passed", CommandArgument::Values::One,
@@ -2740,7 +2753,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
     warnIgnored("--test-dir/--build-dir"_s, "CTEST_BINARY_DIRECTORY"_s,
                 this->Impl->TestDir);
     warnIgnored("--output-dir"_s, "CTEST_OUTPUT_DIRECTORY"_s,
-                this->Impl->OutputDirArg);
+                this->Impl->RequestedOutputDir);
     return this->RunScripts(runScripts);
   }
 
@@ -3158,8 +3171,8 @@ std::string cmCTest::ComputeOutputDir(std::string const& binary_dir,
 
 void cmCTest::UpdateOutputDir()
 {
-  this->Impl->OutputDir =
-    cmCTest::ComputeOutputDir(this->Impl->BinaryDir, this->Impl->OutputDirArg);
+  this->Impl->OutputDir = cmCTest::ComputeOutputDir(
+    this->Impl->BinaryDir, this->Impl->RequestedOutputDir);
 }
 
 bool cmCTest::EnsureOutputDir()
@@ -3190,7 +3203,7 @@ std::string cmCTest::GetOutputDir()
 
 void cmCTest::SetOutputDir(std::string const& outdir)
 {
-  this->Impl->OutputDirArg = outdir;
+  this->Impl->RequestedOutputDir = outdir;
   this->UpdateOutputDir();
 }
 

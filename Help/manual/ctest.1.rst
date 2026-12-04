@@ -491,7 +491,9 @@ The options for running tests are:
  This makes it possible to run more than one :program:`ctest` process
  against the same build tree, for example to run different subsets of the
  tests with :ctest-option:`--tests-from-file`, without the processes
- overwriting each other's output.
+ overwriting each other's output. This option also applies in
+ :ref:`Dashboard Client` mode (:option:`ctest -T`, :option:`ctest -D`, and
+ :option:`ctest -M`).
 
  When running a dashboard script with :option:`ctest -S`, this option is
  ignored; use the :variable:`CTEST_OUTPUT_DIRECTORY` variable instead.

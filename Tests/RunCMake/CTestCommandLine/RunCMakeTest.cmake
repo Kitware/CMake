@@ -1447,3 +1447,98 @@ block()
   run_cmake_command(SetOutputDirConfigured-ctest
     ${CMAKE_CTEST_COMMAND} -C Debug --output-dir ${OUTPUT_DIR})
 endblock()
+
+# Test --output-dir in dashboard mode (-T/-M), which writes its output via a
+# synthesized ctest_start() call.  Each case configures a project that calls
+# include(CTest) which creates an empty Testing/Temporary at configure time, so
+# the checks require Testing/ to contain no files rather than be absent.
+# Each case sets the DASHBOARD_* variables documented in
+# DashboardOutputDir-common-check.cmake.
+function(dashboard_output_dir_setup bin src)
+  file(REMOVE_RECURSE "${bin}" "${src}")
+  file(WRITE "${src}/CMakeLists.txt"
+    "cmake_minimum_required(VERSION 3.23)\n"
+    "project(DashboardOutputDir NONE)\n"
+    "include(CTest)\n"
+    "add_test(NAME test1 COMMAND \"${CMAKE_COMMAND}\" -E true)\n")
+  execute_process(
+    COMMAND ${CMAKE_COMMAND} -G "${RunCMake_GENERATOR}" -S "${src}" -B "${bin}"
+    OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE res)
+  if(NOT res EQUAL 0)
+    message(FATAL_ERROR "Failed to configure ${src}")
+  endif()
+endfunction()
+
+# A relative --output-dir resolves against the build directory, not the
+# working directory.  A second run with -T Test and no -T Start must find
+# the TAG written by the first.
+block()
+  set(bin "${RunCMake_BINARY_DIR}/DashboardOutputDir-build")
+  dashboard_output_dir_setup("${bin}" "${RunCMake_BINARY_DIR}/DashboardOutputDir-src")
+  set(RunCMake_TEST_BINARY_DIR "${bin}")
+  set(RunCMake_TEST_NO_CLEAN 1)
+  set(RunCMake_TEST_COMMAND_WORKING_DIRECTORY "${RunCMake_BINARY_DIR}")
+  set(DASHBOARD_OUTPUT_DIR "${bin}/myout")
+  set(DASHBOARD_ABSENT_DIRS "${RunCMake_BINARY_DIR}/myout")
+  set(DASHBOARD_EMPTY_DIRS "${bin}/Testing")
+  set(DASHBOARD_EXPECT TAG Temporary/LastStart.log)
+  run_cmake_command(DashboardOutputDir-start
+    ${CMAKE_CTEST_COMMAND} -C Debug --test-dir "${bin}" -M Experimental -T Start
+                           --output-dir myout)
+  set(DASHBOARD_EXPECT TAG */Test.xml)
+  run_cmake_command(DashboardOutputDir-test
+    ${CMAKE_CTEST_COMMAND} -C Debug --test-dir "${bin}" -T Test
+                           --output-dir myout)
+endblock()
+
+# Without --output-dir, -D CTEST_OUTPUT_DIRECTORY still takes effect.
+block()
+  set(bin "${RunCMake_BINARY_DIR}/DashboardOutputDirDefine-build")
+  dashboard_output_dir_setup("${bin}" "${RunCMake_BINARY_DIR}/DashboardOutputDirDefine-src")
+  set(RunCMake_TEST_BINARY_DIR "${bin}")
+  set(RunCMake_TEST_NO_CLEAN 1)
+  set(DASHBOARD_OUTPUT_DIR "${bin}/defout")
+  set(DASHBOARD_EMPTY_DIRS "${bin}/Testing")
+  set(DASHBOARD_EXPECT TAG */Test.xml)
+  run_cmake_command(DashboardOutputDirDefine
+    ${CMAKE_CTEST_COMMAND} -C Debug -M Experimental -T Start -T Test
+                           -D CTEST_OUTPUT_DIRECTORY=defout)
+endblock()
+
+# -D CTEST_OUTPUT_DIRECTORY must take effect even when no ctest_start() runs.
+# With -T Test alone there is no Start step, so the output directory comes
+# from the define rather than from the synthesized ctest_start().
+block()
+  set(bin "${RunCMake_BINARY_DIR}/DashboardOutputDirDefineNoStart-build")
+  dashboard_output_dir_setup("${bin}" "${RunCMake_BINARY_DIR}/DashboardOutputDirDefineNoStart-src")
+  set(RunCMake_TEST_BINARY_DIR "${bin}")
+  set(RunCMake_TEST_NO_CLEAN 1)
+  set(DASHBOARD_OUTPUT_DIR "${bin}/defout")
+  set(DASHBOARD_EMPTY_DIRS "${bin}/Testing")
+  set(DASHBOARD_EXPECT TAG */Test.xml)
+  run_cmake_command(DashboardOutputDirDefineNoStart
+    ${CMAKE_CTEST_COMMAND} -C Debug -T Test -D CTEST_OUTPUT_DIRECTORY=defout)
+endblock()
+
+# With a configure preset, the build directory comes from the preset's
+# binaryDir, and a relative --output-dir resolves against that rather than
+# the working directory.
+block()
+  set(src "${RunCMake_BINARY_DIR}/DashboardOutputDirPreset")
+  set(bin "${src}/build")
+  dashboard_output_dir_setup("${bin}" "${src}")
+  configure_file("${RunCMake_SOURCE_DIR}/CMakePresets.json.in"
+                 "${src}/CMakePresets.json" @ONLY)
+  set(RunCMake_TEST_BINARY_DIR "${bin}")
+  set(RunCMake_TEST_NO_CLEAN 1)
+  set(RunCMake_TEST_COMMAND_WORKING_DIRECTORY "${src}")
+  set(DASHBOARD_OUTPUT_DIR "${bin}/myout")
+  set(DASHBOARD_ABSENT_DIRS "${src}/myout")
+  set(DASHBOARD_EMPTY_DIRS "${bin}/Testing" "${src}/Testing")
+  set(DASHBOARD_EXPECT TAG */Test.xml)
+  run_cmake_command(DashboardOutputDirPreset
+    ${CMAKE_CTEST_COMMAND} -C Debug --source-dir "${src}"
+                           -D CTEST_CONFIGURE_PRESET=my-preset
+                           -M Experimental -T Start -T Test
+                           --output-dir myout)
+endblock()

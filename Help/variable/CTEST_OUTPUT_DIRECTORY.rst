@@ -4,7 +4,8 @@ CTEST_OUTPUT_DIRECTORY
 .. versionadded:: 4.6
 
 Specify the directory in which :manual:`ctest(1)` writes its output files
-in a :ref:`Dashboard Client` script.
+in a :ref:`Dashboard Client` script,
+or on the :program:`ctest` command line via the :ctest-dashboard-option:`-D` option.
 
 CTest writes the files it produces during a run, such as the ``TAG`` file,
 the logs under ``Temporary``, and the XML files submitted to a dashboard,
