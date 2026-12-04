@@ -1799,9 +1799,7 @@ FastbuildUnityNode cmFastbuildNormalTargetGenerator::GenerateGroupedUnityNode(
   int& groupId)
 {
   std::vector<FastbuildUnityNode> result;
-  for (auto const& item : sourcesWithGroups) {
-    auto const& group = item.first;
-    auto const& sources = item.second;
+  for (auto const& [group, sources] : sourcesWithGroups) {
     FastbuildUnityNode node;
     // Check if any of the sources belong to this group.
     for (auto const& source : sources) {

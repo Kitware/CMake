@@ -46,7 +46,6 @@ Checks: >
   -modernize-use-ranges,
   -modernize-use-starts-ends-with,
   -modernize-use-string-view,
-  -modernize-use-structured-binding,
   -modernize-use-trailing-return-type,
   -modernize-use-transparent-functors,
   performance-*,

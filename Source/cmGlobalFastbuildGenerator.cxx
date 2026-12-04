@@ -773,9 +773,7 @@ void cmGlobalFastbuildGenerator::WriteStruct(
   WriteVariable(name, "", "=", indent);
   Indent(indent);
   *this->BuildFileStream << "[\n";
-  for (auto const& val : variables) {
-    auto const& key = val.first;
-    auto const& value = val.second;
+  for (auto const& [key, value] : variables) {
     WriteVariable(key, value, "=", indent + 1);
   }
   Indent(indent);
@@ -986,9 +984,7 @@ void cmGlobalFastbuildGenerator::WriteCompilers()
     // Write out the compiler that has been configured
     WriteCommand("Compiler", Quote(compilerDef.Name));
     *this->BuildFileStream << "{\n";
-    for (auto const& extra : compilerDef.ExtraVariables) {
-      auto const& extraKey = extra.first;
-      auto const& extraVal = extra.second;
+    for (auto const& [extraKey, extraVal] : compilerDef.ExtraVariables) {
       WriteVariable(extraKey, Quote(extraVal), 1);
     }
     WriteVariable("Executable", Quote(compilerPath), 1);
@@ -1483,9 +1479,7 @@ void cmGlobalFastbuildGenerator::WriteCopy(FastbuildCopyNode const& Copy)
 
 void cmGlobalFastbuildGenerator::WriteTarget(FastbuildTarget const& target)
 {
-  for (auto const& val : target.Variables) {
-    auto const& key = val.first;
-    auto const& value = val.second;
+  for (auto const& [key, value] : target.Variables) {
     WriteVariable(key, cmGlobalFastbuildGenerator::Quote(value), 1);
   }
   // add_custom_commands(...)
@@ -1931,9 +1925,7 @@ void cmGlobalFastbuildGenerator::WriteSolution()
 
   int depNumber = 0;
   std::vector<std::string> dependencies;
-  for (auto const& dep : VSProjectDeps) {
-    std::string const& projectName = dep.first;
-    std::vector<std::string> const& projectDeps = dep.second;
+  for (auto const& [projectName, projectDeps] : VSProjectDeps) {
     // This project has some deps.
     if (!projectDeps.empty()) {
       std::string depName = cmStrCat("Deps_"_s, ++depNumber);

@@ -1484,10 +1484,7 @@ void cmGlobalNinjaGenerator::WritePerConfigPhonyAliases(
 
   cmNinjaBuild build("phony");
   build.Outputs.emplace_back();
-  for (auto const& entry : configsByName) {
-    std::string const& name = entry.first;
-    std::set<std::string> const& configs = entry.second;
-
+  for (auto const& [name, configs] : configsByName) {
     // Add shortcut target in each config's build file
     build.Outputs.front() = name;
     for (std::string const& config : configs) {

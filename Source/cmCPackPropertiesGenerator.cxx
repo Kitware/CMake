@@ -26,10 +26,7 @@ void cmCPackPropertiesGenerator::GenerateScriptForConfig(
   cmInstalledFile::PropertyMapType const& properties =
     this->InstalledFile.GetProperties();
 
-  for (cmInstalledFile::PropertyMapType::value_type const& i : properties) {
-    std::string const& name = i.first;
-    cmInstalledFile::Property const& property = i.second;
-
+  for (auto const& [name, property] : properties) {
     os << indent << "set_property(INSTALL "
        << cmScriptGenerator::Quote(expandedFileName) << " PROPERTY "
        << cmScriptGenerator::Quote(name);
