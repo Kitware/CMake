@@ -23,6 +23,25 @@ run_cmake_toolchain(CMP0210-WARN)
 run_cmake_toolchain(SetCompilerLoaded)
 run_cmake_toolchain(SetCrossCompiling)
 
+function(run_DarwinInstallNameTool name)
+  set(RunCMake_TEST_SOURCE_DIR "${RunCMake_SOURCE_DIR}/DarwinInstallNameTool")
+  set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/${name}-build")
+  run_cmake_with_options(${name}
+    "-DCMAKE_TOOLCHAIN_FILE=${RunCMake_TEST_SOURCE_DIR}/toolchain.cmake"
+    ${ARGN})
+  set(RunCMake_TEST_NO_CLEAN 1)
+  # Clear the cached tool to exercise the platform fallback on reconfigure.
+  run_cmake_with_options(${name}-CachedTool
+    -U CMAKE_INSTALL_NAME_TOOL -DTestPlatformFallback=ON ${ARGN})
+endfunction()
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
+  run_DarwinInstallNameTool(DarwinInstallNameToolProject)
+  run_DarwinInstallNameTool(DarwinInstallNameToolEnableLanguage
+    -DTestUseEnableLanguage=ON)
+  run_DarwinInstallNameTool(DarwinInstallNameToolNoLanguages
+    -DTestNoLanguages=ON -DTestPlatformFallback=ON)
+endif()
+
 function(run_IncludeDirectories)
   run_cmake_toolchain(IncludeDirectories)
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/IncludeDirectories-build)
