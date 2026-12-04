@@ -39,7 +39,6 @@ Checks: >
   -modernize-macro-to-enum,
   -modernize-return-braced-init-list,
   -modernize-type-traits,
-  -modernize-unary-static-assert,
   -modernize-use-constraints,
   -modernize-use-designated-initializers,
   -modernize-use-emplace,

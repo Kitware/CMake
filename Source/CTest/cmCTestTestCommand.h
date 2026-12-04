@@ -72,7 +72,8 @@ protected:
   template <typename Args>
   static auto MakeTestParser() -> cmArgumentParser<Args>
   {
-    static_assert(std::is_base_of<TestArguments, Args>::value, "");
+    static_assert(std::is_base_of<TestArguments, Args>::value,
+                  "Args must derive from TestArguments");
     return cmArgumentParser<Args>{ MakeHandlerParser<Args>() }
       .Bind("START"_s, &TestArguments::Start)
       .Bind("END"_s, &TestArguments::End)
