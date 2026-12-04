@@ -9,8 +9,7 @@
 #include "cmLocalGenerator.h"
 #include "cmPolicies.h"
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 
 Context::Context(cmLocalGenerator const* lg, std::string config,
                  std::string language)
@@ -33,5 +32,4 @@ cmPolicies::PolicyStatus Context::GetCMP0189() const
   return this->LG->GetPolicyStatus(cmPolicies::CMP0189);
 }
 
-}
 }

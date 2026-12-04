@@ -10,8 +10,7 @@
 #include <cm/string_view>
 #include <cmext/enum_set>
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 class OStream;
 
@@ -52,5 +51,4 @@ using TermAttrSet = cm::enum_set<TermAttr, kTermAttrCount>;
  */
 void Print(OStream& os, TermAttrSet const& attrs, cm::string_view text);
 
-}
 }

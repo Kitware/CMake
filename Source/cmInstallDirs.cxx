@@ -20,8 +20,7 @@ std::string GetDirectory(cmMakefile const* makefile,
 }
 } // namespace
 
-namespace cm {
-namespace InstallDirs {
+namespace cm::InstallDirs {
 std::string GetRuntimeDirectory(cmMakefile const* makefile)
 {
   return GetDirectory(makefile, "CMAKE_INSTALL_BINDIR", "bin");
@@ -156,5 +155,4 @@ std::string GetDirectoryForType(cmMakefile const* makefile,
   return std::string{};
 }
 
-} // namespace InstallDirs
-} // namespace cm
+} // namespace cm::InstallDirs

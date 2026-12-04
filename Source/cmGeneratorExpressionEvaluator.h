@@ -10,10 +10,8 @@
 #include <utility>
 #include <vector>
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 struct Evaluation;
-}
 }
 
 struct cmGeneratorExpressionDAGChecker;

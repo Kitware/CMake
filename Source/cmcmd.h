@@ -9,10 +9,8 @@
 
 #include <cm/optional>
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 class Console;
-}
 }
 
 namespace cmcmd {

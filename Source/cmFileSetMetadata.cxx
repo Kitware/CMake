@@ -16,8 +16,7 @@
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 
-namespace cm {
-namespace FileSetMetadata {
+namespace cm::FileSetMetadata {
 cm::string_view VisibilityToName(Visibility vis)
 {
   switch (vis) {
@@ -182,6 +181,5 @@ bool IsValidName(cm::string_view name)
 {
   cmsys::RegularExpressionMatch match;
   return ValidNameRegex.find(name.data(), name.size(), match);
-}
 }
 }

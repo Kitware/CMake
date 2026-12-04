@@ -15,8 +15,7 @@
 
 #include "cmVSVersion.h"
 
-namespace cm {
-namespace VS {
+namespace cm::VS {
 
 /** Represent a Visual Studio Solution.
     In VS terminology, a "project" corresponds to a CMake "target".  */
@@ -179,5 +178,4 @@ void WriteSln(std::ostream& sln, Solution const& solution);
 /** Write the .slnx-format representation.  */
 void WriteSlnx(std::ostream& slnx, Solution const& solution);
 
-}
 }

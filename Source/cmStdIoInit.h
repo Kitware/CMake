@@ -4,8 +4,7 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 /**
  * Initialize process-wide `stdin`, `stdout`, and `stderr` streams.
@@ -23,5 +22,4 @@ public:
   Init& operator=(Init const&) = delete;
 };
 
-}
 }

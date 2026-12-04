@@ -21,8 +21,7 @@
 #include "cmStdIoStream.h"
 #include "cmSystemTools.h"
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 namespace {
 
@@ -178,5 +177,4 @@ void Print(OStream& os, TermAttrSet const& attrs, cm::string_view s)
   Print(os, attrs, [s](std::ostream& o) { o << s; });
 }
 
-}
 }

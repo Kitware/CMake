@@ -25,8 +25,7 @@
 
 #include "cmStdIoStream.h"
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 namespace {
 
@@ -161,5 +160,4 @@ OStream& Err()
   return Globals::Get().StdErr;
 }
 
-}
 }

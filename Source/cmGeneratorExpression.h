@@ -17,10 +17,8 @@
 #include "cmListFileCache.h"
 #include "cmLocalGenerator.h"
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 struct Context;
-}
 }
 
 class cmake;
