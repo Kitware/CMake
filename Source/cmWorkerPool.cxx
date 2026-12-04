@@ -443,7 +443,7 @@ bool cmWorkerPoolWorker::RunProcess(cmWorkerPool::ProcessResultT& result,
   }
   // Create process instance
   {
-    std::lock_guard<std::mutex> lock(this->Proc_.Mutex);
+    std::scoped_lock lock(this->Proc_.Mutex);
     this->Proc_.ROP = std::make_unique<cmUVReadOnlyProcess>();
     this->Proc_.ROP->setup(&result, mergedOutput, std::move(command),
                            workingDirectory);
@@ -466,7 +466,7 @@ void cmWorkerPoolWorker::UVProcessStart(uv_async_t* handle)
   bool startFailed = false;
   {
     auto& Proc = worker->Proc_;
-    std::lock_guard<std::mutex> lock(Proc.Mutex);
+    std::scoped_lock lock(Proc.Mutex);
     if (Proc.ROP && !Proc.ROP->IsStarted()) {
       startFailed = !Proc.ROP->start(
         handle->loop, [worker] { worker->UVProcessFinished(); });
@@ -480,7 +480,7 @@ void cmWorkerPoolWorker::UVProcessStart(uv_async_t* handle)
 
 void cmWorkerPoolWorker::UVProcessFinished()
 {
-  std::lock_guard<std::mutex> lock(this->Proc_.Mutex);
+  std::scoped_lock lock(this->Proc_.Mutex);
   if (this->Proc_.ROP &&
       (this->Proc_.ROP->IsFinished() || !this->Proc_.ROP->IsStarted())) {
     this->Proc_.ROP.reset();
@@ -600,7 +600,7 @@ bool cmWorkerPoolInternal::Process()
 void cmWorkerPoolInternal::Abort()
 {
   // Clear all jobs and set abort flag
-  std::lock_guard<std::mutex> guard(this->Mutex);
+  std::scoped_lock guard(this->Mutex);
   if (!this->Aborting) {
     // Register abort and clear queue
     this->Aborting = true;
@@ -611,7 +611,7 @@ void cmWorkerPoolInternal::Abort()
 
 inline bool cmWorkerPoolInternal::PushJob(cmWorkerPool::JobHandleT&& jobHandle)
 {
-  std::lock_guard<std::mutex> guard(this->Mutex);
+  std::scoped_lock guard(this->Mutex);
   if (this->Aborting) {
     return false;
   }

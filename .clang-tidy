@@ -44,7 +44,6 @@ Checks: >
   -modernize-use-integer-sign-comparison,
   -modernize-use-nodiscard,
   -modernize-use-ranges,
-  -modernize-use-scoped-lock,
   -modernize-use-starts-ends-with,
   -modernize-use-string-view,
   -modernize-use-structured-binding,
