@@ -37,12 +37,18 @@ else()
     # prefer the environment variable OBJCXX or CXX
     foreach(var OBJCXX CXX)
       if($ENV{${var}} MATCHES ".+")
-        get_filename_component(CMAKE_OBJCXX_COMPILER_INIT $ENV{${var}} PROGRAM PROGRAM_ARGS CMAKE_OBJCXX_FLAGS_ENV_INIT)
+        block(SCOPE_FOR POLICIES)
+          cmake_policy(SET CMP0236 NEW)
+          get_filename_component(CMAKE_OBJCXX_COMPILER_INIT "$ENV{${var}}" PROGRAM PROGRAM_ARGS CMAKE_OBJCXX_FLAGS_ENV_INIT)
+        endblock()
         if(CMAKE_OBJCXX_FLAGS_ENV_INIT)
           set(CMAKE_OBJCXX_COMPILER_ARG1 "${CMAKE_OBJCXX_FLAGS_ENV_INIT}" CACHE STRING "Arguments to Objective-C++ compiler")
         endif()
         if(NOT EXISTS ${CMAKE_OBJCXX_COMPILER_INIT})
-          message(FATAL_ERROR "Could not find the compiler specified in the environment variable ${var}:\n  $ENV{${var}}")
+          message(FATAL_ERROR
+            "Could not find the compiler specified in the environment variable ${var}:\n"
+            "  $ENV{${var}}\n"
+            "  ${CMAKE_OBJCXX_COMPILER_INIT}")
         endif()
         break()
       endif()

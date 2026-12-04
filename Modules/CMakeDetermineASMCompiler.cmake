@@ -11,12 +11,18 @@ cmake_policy(GET CMP0194 _CMAKE_ASM_CMP0194)
 if(NOT CMAKE_ASM${ASM_DIALECT}_COMPILER)
   # prefer the environment variable ASM
   if(NOT $ENV{ASM${ASM_DIALECT}} STREQUAL "")
-    get_filename_component(CMAKE_ASM${ASM_DIALECT}_COMPILER_INIT $ENV{ASM${ASM_DIALECT}} PROGRAM PROGRAM_ARGS CMAKE_ASM${ASM_DIALECT}_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_ASM${ASM_DIALECT}_COMPILER_INIT "$ENV{ASM${ASM_DIALECT}}" PROGRAM PROGRAM_ARGS CMAKE_ASM${ASM_DIALECT}_FLAGS_ENV_INIT)
+    endblock()
     if(CMAKE_ASM${ASM_DIALECT}_FLAGS_ENV_INIT)
       set(CMAKE_ASM${ASM_DIALECT}_COMPILER_ARG1 "${CMAKE_ASM${ASM_DIALECT}_FLAGS_ENV_INIT}" CACHE STRING "Arguments to ASM${ASM_DIALECT} compiler")
     endif()
     if(NOT EXISTS ${CMAKE_ASM${ASM_DIALECT}_COMPILER_INIT})
-      message(FATAL_ERROR "Could not find the compiler specified in the environment variable ASM${ASM_DIALECT}:\n$ENV{ASM${ASM_DIALECT}}.")
+      message(FATAL_ERROR
+        "Could not find the compiler specified in the environment variable ASM${ASM_DIALECT}:\n"
+        "  $ENV{ASM${ASM_DIALECT}}\n"
+        "  ${CMAKE_ASM${ASM_DIALECT}_COMPILER_INIT}")
     endif()
   endif()
 

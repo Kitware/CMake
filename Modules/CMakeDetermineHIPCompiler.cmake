@@ -43,12 +43,18 @@ if(NOT CMAKE_HIP_COMPILER)
         "This is not supported.  Use Clang directly, or let CMake pick a default."
         )
     endif()
-    get_filename_component(CMAKE_HIP_COMPILER_INIT $ENV{HIPCXX} PROGRAM PROGRAM_ARGS CMAKE_HIP_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_HIP_COMPILER_INIT "$ENV{HIPCXX}" PROGRAM PROGRAM_ARGS CMAKE_HIP_FLAGS_ENV_INIT)
+    endblock()
     if(CMAKE_HIP_FLAGS_ENV_INIT)
       set(CMAKE_HIP_COMPILER_ARG1 "${CMAKE_HIP_FLAGS_ENV_INIT}" CACHE STRING "Arguments to CXX compiler")
     endif()
     if(NOT EXISTS ${CMAKE_HIP_COMPILER_INIT})
-      message(FATAL_ERROR "Could not find the compiler specified in the environment variable HIPCXX:\n$ENV{HIPCXX}.\n${CMAKE_HIP_COMPILER_INIT}")
+      message(FATAL_ERROR
+        "Could not find the compiler specified in the environment variable HIPCXX:\n"
+        "  $ENV{HIPCXX}\n"
+        "  ${CMAKE_HIP_COMPILER_INIT}")
     endif()
   endif()
 

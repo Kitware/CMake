@@ -27,12 +27,18 @@ if(NOT "${CMAKE_GENERATOR}" MATCHES "Green Hills MULTI")
     set(CMAKE_SYCL_COMPILER_INIT NOTFOUND)
 
     if(NOT $ENV{SYCLCXX} STREQUAL "")
-      get_filename_component(CMAKE_SYCL_COMPILER_INIT $ENV{SYCLCXX} PROGRAM PROGRAM_ARGS CMAKE_SYCL_FLAGS_ENV_INIT)
+      block(SCOPE_FOR POLICIES)
+        cmake_policy(SET CMP0236 NEW)
+        get_filename_component(CMAKE_SYCL_COMPILER_INIT "$ENV{SYCLCXX}" PROGRAM PROGRAM_ARGS CMAKE_SYCL_FLAGS_ENV_INIT)
+      endblock()
       if(CMAKE_SYCL_FLAGS_ENV_INIT)
         set(CMAKE_SYCL_COMPILER_ARG1 "${CMAKE_SYCL_FLAGS_ENV_INIT}" CACHE STRING "Arguments to SYCL compiler")
       endif()
       if(NOT EXISTS ${CMAKE_SYCL_COMPILER_INIT})
-        message(FATAL_ERROR "Could not find the compiler specified in the environment variable SYCLCXX:\n$ENV{SYCLCXX}.\n${CMAKE_SYCL_COMPILER_INIT}")
+        message(FATAL_ERROR
+          "Could not find the compiler specified in the environment variable SYCLCXX:\n"
+          "  $ENV{SYCLCXX}\n"
+          "  ${CMAKE_SYCL_COMPILER_INIT}")
       endif()
     endif()
 

@@ -690,6 +690,8 @@ if(CMAKE_CUDA_COMPILER_TOOLKIT_ROOT)
   endif()
 else()
   function(_CUDAToolkit_find_root_dir )
+    cmake_policy(SET CMP0236 NEW)
+
     cmake_parse_arguments(arg "COMPILER_PATHS" "" "SEARCH_PATHS;FIND_FLAGS" ${ARGN})
 
     if(NOT CUDAToolkit_BIN_DIR)
@@ -735,7 +737,7 @@ else()
 
         #Allow the user to specify a host compiler except for Visual Studio
         if(NOT $ENV{CUDAHOSTCXX} STREQUAL "")
-          get_filename_component(CUDAToolkit_CUDA_HOST_COMPILER $ENV{CUDAHOSTCXX} PROGRAM)
+          get_filename_component(CUDAToolkit_CUDA_HOST_COMPILER "$ENV{CUDAHOSTCXX}" PROGRAM)
           if(NOT EXISTS ${CUDAToolkit_CUDA_HOST_COMPILER})
             message(FATAL_ERROR "Could not find the compiler specified in the environment variable CUDAHOSTCXX:\n$ENV{CUDAHOSTCXX}.\n${CUDAToolkit_CUDA_HOST_COMPILER}")
           endif()

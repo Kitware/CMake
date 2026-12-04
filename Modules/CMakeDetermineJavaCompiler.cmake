@@ -9,26 +9,44 @@
 if(NOT CMAKE_Java_COMPILER)
   # prefer the environment variable CC
   if(NOT $ENV{JAVA_COMPILER} STREQUAL "")
-    get_filename_component(CMAKE_Java_COMPILER_INIT $ENV{JAVA_COMPILER} PROGRAM PROGRAM_ARGS CMAKE_Java_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_Java_COMPILER_INIT "$ENV{JAVA_COMPILER}" PROGRAM PROGRAM_ARGS CMAKE_Java_FLAGS_ENV_INIT)
+    endblock()
     if(CMAKE_Java_FLAGS_ENV_INIT)
       set(CMAKE_Java_COMPILER_ARG1 "${CMAKE_Java_FLAGS_ENV_INIT}" CACHE STRING "Arguments to Java compiler")
     endif()
     if(NOT EXISTS ${CMAKE_Java_COMPILER_INIT})
-      message(SEND_ERROR "Could not find the compiler specified in the environment variable JAVA_COMPILER:\n$ENV{JAVA_COMPILER}.")
+      message(SEND_ERROR
+        "Could not find the compiler specified in the environment variable JAVA_COMPILER:\n"
+        "  $ENV{JAVA_COMPILER}\n"
+        "  ${CMAKE_Java_COMPILER_INIT}")
     endif()
   endif()
 
   if(NOT $ENV{JAVA_RUNTIME} STREQUAL "")
-    get_filename_component(CMAKE_Java_RUNTIME_INIT $ENV{JAVA_RUNTIME} PROGRAM PROGRAM_ARGS CMAKE_Java_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_Java_RUNTIME_INIT "$ENV{JAVA_RUNTIME}" PROGRAM PROGRAM_ARGS CMAKE_Java_FLAGS_ENV_INIT)
+    endblock()
     if(NOT EXISTS ${CMAKE_Java_RUNTIME_INIT})
-      message(SEND_ERROR "Could not find the compiler specified in the environment variable JAVA_RUNTIME:\n$ENV{JAVA_RUNTIME}.")
+      message(SEND_ERROR
+        "Could not find the compiler specified in the environment variable JAVA_RUNTIME:\n"
+        "  $ENV{JAVA_RUNTIME}\n"
+        "  ${CMAKE_Java_RUNTIME_INIT}")
     endif()
   endif()
 
   if(NOT $ENV{JAVA_ARCHIVE} STREQUAL "")
-    get_filename_component(CMAKE_Java_ARCHIVE_INIT $ENV{JAVA_ARCHIVE} PROGRAM PROGRAM_ARGS CMAKE_Java_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_Java_ARCHIVE_INIT "$ENV{JAVA_ARCHIVE}" PROGRAM PROGRAM_ARGS CMAKE_Java_FLAGS_ENV_INIT)
+    endblock()
     if(NOT EXISTS ${CMAKE_Java_ARCHIVE_INIT})
-      message(SEND_ERROR "Could not find the compiler specified in the environment variable JAVA_ARCHIVE:\n$ENV{JAVA_ARCHIVE}.")
+      message(SEND_ERROR
+        "Could not find the compiler specified in the environment variable JAVA_ARCHIVE:\n"
+        "  $ENV{JAVA_ARCHIVE}\n"
+        "  ${CMAKE_Java_ARCHIVE_INIT}")
     endif()
   endif()
 

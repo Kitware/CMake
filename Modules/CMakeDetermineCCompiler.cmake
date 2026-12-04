@@ -40,12 +40,18 @@ else()
 
     # prefer the environment variable CC
     if(NOT $ENV{CC} STREQUAL "")
-      get_filename_component(CMAKE_C_COMPILER_INIT $ENV{CC} PROGRAM PROGRAM_ARGS CMAKE_C_FLAGS_ENV_INIT)
+      block(SCOPE_FOR POLICIES)
+        cmake_policy(SET CMP0236 NEW)
+        get_filename_component(CMAKE_C_COMPILER_INIT "$ENV{CC}" PROGRAM PROGRAM_ARGS CMAKE_C_FLAGS_ENV_INIT)
+      endblock()
       if(CMAKE_C_FLAGS_ENV_INIT)
         set(CMAKE_C_COMPILER_ARG1 "${CMAKE_C_FLAGS_ENV_INIT}" CACHE STRING "Arguments to C compiler")
       endif()
       if(NOT EXISTS ${CMAKE_C_COMPILER_INIT})
-        message(FATAL_ERROR "Could not find the compiler specified in the environment variable CC:\n$ENV{CC}.")
+        message(FATAL_ERROR
+          "Could not find the compiler specified in the environment variable CC:\n"
+          "  $ENV{CC}\n"
+          "  ${CMAKE_C_COMPILER_INIT}")
       endif()
     endif()
 

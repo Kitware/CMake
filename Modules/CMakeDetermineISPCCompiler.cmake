@@ -24,12 +24,18 @@ if(NOT CMAKE_ISPC_COMPILER)
 
   # prefer the environment variable CC
   if(NOT $ENV{ISPC} STREQUAL "")
-    get_filename_component(CMAKE_ISPC_COMPILER_INIT $ENV{ISPC} PROGRAM PROGRAM_ARGS CMAKE_ISPC_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_ISPC_COMPILER_INIT "$ENV{ISPC}" PROGRAM PROGRAM_ARGS CMAKE_ISPC_FLAGS_ENV_INIT)
+    endblock()
     if(CMAKE_ISPC_FLAGS_ENV_INIT)
       set(CMAKE_ISPC_COMPILER_ARG1 "${CMAKE_ISPC_FLAGS_ENV_INIT}" CACHE STRING "First argument to ISPC compiler")
     endif()
     if(NOT EXISTS ${CMAKE_ISPC_COMPILER_INIT})
-      message(FATAL_ERROR "Could not find the compiler specified in the environment variable ISPC:\n$ENV{ISPC}.")
+      message(FATAL_ERROR
+        "Could not find the compiler specified in the environment variable ISPC:\n"
+        "  $ENV{ISPC}\n"
+        "  ${CMAKE_ISPC_COMPILER_INIT}")
     endif()
   endif()
 

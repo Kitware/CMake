@@ -24,13 +24,18 @@ else()
   if(NOT CMAKE_Fortran_COMPILER)
     # prefer the environment variable FC
     if(NOT $ENV{FC} STREQUAL "")
-      get_filename_component(CMAKE_Fortran_COMPILER_INIT $ENV{FC} PROGRAM PROGRAM_ARGS CMAKE_Fortran_FLAGS_ENV_INIT)
+      block(SCOPE_FOR POLICIES)
+        cmake_policy(SET CMP0236 NEW)
+        get_filename_component(CMAKE_Fortran_COMPILER_INIT "$ENV{FC}" PROGRAM PROGRAM_ARGS CMAKE_Fortran_FLAGS_ENV_INIT)
+      endblock()
       if(CMAKE_Fortran_FLAGS_ENV_INIT)
         set(CMAKE_Fortran_COMPILER_ARG1 "${CMAKE_Fortran_FLAGS_ENV_INIT}" CACHE STRING "Arguments to Fortran compiler")
       endif()
-      if(EXISTS ${CMAKE_Fortran_COMPILER_INIT})
-      else()
-        message(FATAL_ERROR "Could not find the compiler specified in the environment variable FC:\n$ENV{FC}.")
+      if(NOT EXISTS ${CMAKE_Fortran_COMPILER_INIT})
+        message(FATAL_ERROR
+          "Could not find the compiler specified in the environment variable FC:\n"
+          "  $ENV{FC}\n"
+          "  ${CMAKE_Fortran_COMPILER_INIT}")
       endif()
     endif()
 

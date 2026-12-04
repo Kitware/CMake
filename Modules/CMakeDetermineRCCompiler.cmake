@@ -11,13 +11,19 @@
 if(NOT CMAKE_RC_COMPILER)
   # prefer the environment variable RC
   if(NOT $ENV{RC} STREQUAL "")
-    get_filename_component(CMAKE_RC_COMPILER_INIT $ENV{RC} PROGRAM PROGRAM_ARGS CMAKE_RC_FLAGS_ENV_INIT)
+    block(SCOPE_FOR POLICIES)
+      cmake_policy(SET CMP0236 NEW)
+      get_filename_component(CMAKE_RC_COMPILER_INIT "$ENV{RC}" PROGRAM PROGRAM_ARGS CMAKE_RC_FLAGS_ENV_INIT)
+    endblock()
     if(CMAKE_RC_FLAGS_ENV_INIT)
       set(CMAKE_RC_COMPILER_ARG1 "${CMAKE_RC_FLAGS_ENV_INIT}" CACHE STRING "Arguments to RC compiler")
     endif()
     if(EXISTS ${CMAKE_RC_COMPILER_INIT})
     else()
-      message(FATAL_ERROR "Could not find the compiler specified in the environment variable RC:\n$ENV{RC}.")
+      message(FATAL_ERROR
+        "Could not find the compiler specified in the environment variable RC:\n"
+        "  $ENV{RC}\n"
+        "  ${CMAKE_RC_COMPILER_INIT}")
     endif()
   endif()
 

@@ -39,12 +39,18 @@ else()
 
     # prefer the environment variable CXX
     if(NOT $ENV{CXX} STREQUAL "")
-      get_filename_component(CMAKE_CXX_COMPILER_INIT $ENV{CXX} PROGRAM PROGRAM_ARGS CMAKE_CXX_FLAGS_ENV_INIT)
+      block(SCOPE_FOR POLICIES)
+        cmake_policy(SET CMP0236 NEW)
+        get_filename_component(CMAKE_CXX_COMPILER_INIT "$ENV{CXX}" PROGRAM PROGRAM_ARGS CMAKE_CXX_FLAGS_ENV_INIT)
+      endblock()
       if(CMAKE_CXX_FLAGS_ENV_INIT)
         set(CMAKE_CXX_COMPILER_ARG1 "${CMAKE_CXX_FLAGS_ENV_INIT}" CACHE STRING "Arguments to CXX compiler")
       endif()
       if(NOT EXISTS ${CMAKE_CXX_COMPILER_INIT})
-        message(FATAL_ERROR "Could not find the compiler specified in the environment variable CXX:\n$ENV{CXX}.\n${CMAKE_CXX_COMPILER_INIT}")
+        message(FATAL_ERROR
+          "Could not find the compiler specified in the environment variable CXX:\n"
+          "  $ENV{CXX}\n"
+          "  ${CMAKE_CXX_COMPILER_INIT}")
       endif()
     endif()
 
