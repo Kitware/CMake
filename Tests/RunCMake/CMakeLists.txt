@@ -483,6 +483,7 @@ if(CMAKE_GENERATOR MATCHES "Make|Ninja|FASTBuild")
   endfunction()
   add_RunCMake_Instrumentation_test("")
   add_RunCMake_Instrumentation_test(MakeProgram)
+  add_RunCMake_Instrumentation_test(CMakeCommand)
   # The real-signal/console-event interrupt case runs in its own suite so it
   # can be excluded from MemCheck (the interrupted cmake is killed by a real
   # signal).
