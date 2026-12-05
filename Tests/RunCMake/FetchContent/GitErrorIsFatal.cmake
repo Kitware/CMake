@@ -73,9 +73,9 @@ populateAt(pinned ${secondCommit} ${secondCommit})
 
 # A shallow clone at a commit hash has only that commit. An update to a tag
 # then fetches the branches too, and looks for the remote's default branch,
-# which this remote doesn't have. Fetching a commit by its hash needs git
-# 2.5 or later.
-if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.5)
+# which this remote doesn't have. Cloning only a commit needs git 2.6 or
+# later.
+if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.6)
   execGitCommand(config uploadpack.allowReachableSHA1InWant "true")
   execGitCommand(tag second_tag ${secondCommit})
   execGitCommand(symbolic-ref HEAD refs/heads/missing)
