@@ -11,7 +11,7 @@ be one of several values:
 
 ``link``
   This is the default if the property is not set. The crate will be compiled
-  into an `rlib` file, e.g.: ``libfile.rs.rlib``
+  into an ``rlib`` file, e.g.: ``libfile.rs.rlib``
 
   .. note::
      CMake will automatically prefix the generated ``rlib`` file
