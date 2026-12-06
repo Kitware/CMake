@@ -952,7 +952,7 @@ bool cmCTestBuildHandler::RunMakeCommand(std::string const& command,
               }
               if (!launcherXMLFound) {
                 cmCTestLaunchReporter reporter;
-                reporter.RealArgs = args;
+                reporter.RealArgs = std::move(args);
                 reporter.ComputeFileNames();
                 reporter.ExitCode = *retVal;
                 reporter.Status = status;

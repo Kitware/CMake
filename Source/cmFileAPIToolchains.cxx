@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <cmext/string_view>
@@ -140,7 +141,7 @@ void Toolchains::DumpToolchainVariable(cmMakefile const* mf,
         for (auto const& value : values) {
           jsonArray.append(value);
         }
-        object[variable.ObjectKey] = jsonArray;
+        object[variable.ObjectKey] = std::move(jsonArray);
       }
     }
   } else {

@@ -540,7 +540,7 @@ void cmInstrumentation::InsertStaticSystemInformation(Json::Value& root)
       infoRoot[field] = Json::nullValue;
     }
   }
-  root["staticSystemInformation"] = infoRoot;
+  root["staticSystemInformation"] = std::move(infoRoot);
 }
 
 void cmInstrumentation::InsertTimingData(

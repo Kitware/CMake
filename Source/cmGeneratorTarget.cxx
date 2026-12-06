@@ -5059,7 +5059,7 @@ cmGeneratorTarget::OutputInfo const* cmGeneratorTarget::GetOutputInfo(
     }
 
     // Now update the previously-prepared map entry.
-    i->second = info;
+    i->second = std::move(info);
   } else if (i->second.empty()) {
     // An empty map entry indicates we have been called recursively
     // from the above block.

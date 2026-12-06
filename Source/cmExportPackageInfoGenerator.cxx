@@ -353,7 +353,7 @@ void cmExportPackageInfoGenerator::GenerateTargetFileSet(
   for (auto const& f : files) {
     filesOut.append(f);
   }
-  fileSetOut["files"] = filesOut;
+  fileSetOut["files"] = std::move(filesOut);
 
   fileSetOut["extensions"]["cmake"]["name@v1"] = fileSet->GetName();
 

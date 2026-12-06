@@ -583,7 +583,7 @@ void cmGeneratorTarget::ComputeAllConfigCompileLanguages() const
       }
     }
   }
-  this->AllConfigCompileLanguages = languages;
+  this->AllConfigCompileLanguages = std::move(languages);
   this->AllConfigCompileLanguagesComputed = true;
 }
 

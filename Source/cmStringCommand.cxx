@@ -1149,12 +1149,12 @@ bool HandleJSONCommand(std::vector<std::string> const& arguments,
 
         Json::Value newValue = ReadJson(newValueStr);
         if (value.isObject()) {
-          value[toAdd] = newValue;
+          value[toAdd] = std::move(newValue);
         } else if (value.isArray()) {
           auto const index =
             ParseIndex(toAdd, Args{ args.begin(), args.end() + 1 });
           if (value.isValidIndex(index)) {
-            value[static_cast<int>(index)] = newValue;
+            value[static_cast<int>(index)] = std::move(newValue);
           } else {
             value.append(newValue);
           }

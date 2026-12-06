@@ -52,7 +52,6 @@ Checks: >
   -performance-avoid-endl,
   -performance-enum-size,
   -performance-unnecessary-value-param,
-  -performance-use-std-move,
   readability-*,
   -readability-avoid-nested-conditional-operator,
   -readability-convert-member-functions-to-static,

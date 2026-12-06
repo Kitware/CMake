@@ -415,7 +415,7 @@ void QCMakeCacheModel::breakProperties(
   if (reorgProps.count()) {
     tmp[QString()] += reorgProps;
   }
-  result = tmp;
+  result = std::move(tmp);
 }
 
 QCMakePropertyList QCMakeCacheModel::properties() const

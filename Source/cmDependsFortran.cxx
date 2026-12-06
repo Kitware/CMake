@@ -322,7 +322,7 @@ void cmDependsFortran::ConsiderModule(std::string const& name,
       required->second.empty()) {
     // The module is provided by a CMake target.  It will have a stamp file.
     std::string stampFile = cmStrCat(stampDir, '/', name, ".stamp"_s);
-    required->second = stampFile;
+    required->second = std::move(stampFile);
   }
 }
 
