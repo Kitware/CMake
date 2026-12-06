@@ -160,7 +160,7 @@ void cmCTestMemCheckHandler::GenerateTestCommand(
   bool nextArgIsDir = false;
 
   for (std::string arg : this->MemoryTesterDynamicOptions) {
-    std::string::size_type pos = arg.find("??");
+    std::string::size_type pos = arg.rfind("??");
     if (pos != std::string::npos) {
       arg.replace(pos, 2, index);
     }
@@ -1354,7 +1354,7 @@ void cmCTestMemCheckHandler::TestOutputFileNames(
 {
   std::string index = std::to_string(test);
   std::string ofile = this->MemoryTesterOutputFile;
-  std::string::size_type pos = ofile.find("??");
+  std::string::size_type pos = ofile.rfind("??");
   ofile.replace(pos, 2, index);
   if (this->LogWithPID) {
     ofile += ".*";
