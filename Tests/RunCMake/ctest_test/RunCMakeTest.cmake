@@ -306,6 +306,16 @@ set(CASE_CMAKELISTS_SUFFIX_CODE [[
 run_TestRepeat(NotRun RETURN_VALUE:1 REPEAT UNTIL_PASS:3)
 unset(CASE_CMAKELISTS_SUFFIX_CODE)
 
+block()
+  set(CASE_CMAKELISTS_SUFFIX_CODE [[
+set(required_file "${CMAKE_CURRENT_BINARY_DIR}/required.txt")
+file(WRITE "${required_file}" "")
+add_test(NAME testRepeat COMMAND "${CMAKE_COMMAND}" -E rm "${required_file}")
+set_property(TEST testRepeat PROPERTY REQUIRED_FILES "${required_file}")
+]])
+  run_ctest_test(TestRepeatStartFailure EXCLUDE RunCMakeVersion REPEAT UNTIL_FAIL:2)
+endblock()
+
 # test --stop-on-failure
 function(run_stop_on_failure)
   set(CASE_CTEST_TEST_ARGS EXCLUDE RunCMakeVersion)

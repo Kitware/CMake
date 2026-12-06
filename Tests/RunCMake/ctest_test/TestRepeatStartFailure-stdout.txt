@@ -1,0 +1,4 @@
+Start 1: testRepeat \(run 1/2\)
+ *Test #1: testRepeat .*Passed +[0-9.]+ sec
+ *Start 1: testRepeat \(run 2/2\)
+1/1 Test #1: testRepeat .*\*\*\*Not Run +[0-9.]+ sec

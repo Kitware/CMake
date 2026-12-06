@@ -1025,13 +1025,14 @@ void cmCTestMultiProcessHandler::FinishTestProcess(
   if (testResult.StopTimePassed) {
     this->SetStopTimePassed();
   }
-  if (started) {
-    if (!this->StopTimePassed &&
-        cmInstrumentationInterrupt::PendingInterruptSignal() == 0 &&
-        cmCTestRunTest::StartAgain(std::move(runner), this->Completed)) {
-      this->Completed--; // remove the completed test because run again
+  if (started && !this->StopTimePassed &&
+      cmInstrumentationInterrupt::PendingInterruptSignal() == 0) {
+    // Remove the completion count before a repeat can fail to start.
+    size_t const completed = this->Completed--;
+    if (cmCTestRunTest::StartAgain(std::move(runner), completed)) {
       return;
     }
+    this->Completed++;
   }
 
   if (testResult.Passed) {
