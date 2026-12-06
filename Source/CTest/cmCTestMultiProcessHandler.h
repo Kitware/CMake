@@ -36,6 +36,12 @@ class cmCTestMultiProcessHandler
   friend class cmCTestRunTest;
 
 public:
+  enum class TestStartStatus
+  {
+    Started,
+    NotStarted,
+  };
+
   struct TestSet : public std::set<int>
   {
   };
@@ -122,7 +128,8 @@ protected:
 
   // Removes the checkpoint file
   void MarkFinished();
-  void FinishTestProcess(std::unique_ptr<cmCTestRunTest> runner, bool started);
+  void FinishTestProcess(std::unique_ptr<cmCTestRunTest> runner,
+                         TestStartStatus startStatus);
 
   void StartNextTestsOnIdle();
   void StartNextTestsOnTimer();

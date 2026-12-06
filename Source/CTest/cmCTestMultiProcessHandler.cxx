@@ -1010,7 +1010,7 @@ void cmCTestMultiProcessHandler::StartNextTestsOnTimer()
 }
 
 void cmCTestMultiProcessHandler::FinishTestProcess(
-  std::unique_ptr<cmCTestRunTest> runner, bool started)
+  std::unique_ptr<cmCTestRunTest> runner, TestStartStatus startStatus)
 {
   this->Completed++;
 
@@ -1018,11 +1018,11 @@ void cmCTestMultiProcessHandler::FinishTestProcess(
   auto* properties = runner->GetTestProperties();
 
   cmCTestRunTest::EndTestResult testResult =
-    runner->EndTest(this->Completed, this->Total, started);
+    runner->EndTest(this->Completed, this->Total, startStatus);
   if (testResult.StopTimePassed) {
     this->SetStopTimePassed();
   }
-  if (started && !this->StopTimePassed &&
+  if (startStatus == TestStartStatus::Started && !this->StopTimePassed &&
       cmInstrumentationInterrupt::PendingInterruptSignal() == 0) {
     // Remove the completion count before a repeat can fail to start.
     size_t const completed = this->Completed--;
