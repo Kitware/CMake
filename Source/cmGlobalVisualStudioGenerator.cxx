@@ -9,7 +9,6 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
-#include <sstream>
 #include <system_error>
 #include <utility>
 
@@ -548,16 +547,17 @@ void RegisterVisualStudioMacros(std::string const& macrosFile,
     // instances...
     //
     if (0 != count) {
-      std::ostringstream oss;
-      oss << "Could not register CMake's Visual Studio macros file '"
-          << CMAKE_VSMACROS_FILENAME "' while Visual Studio is running."
-          << " Please exit all running instances of Visual Studio before"
-          << " continuing." << std::endl
-          << std::endl
-          << "CMake needs to register Visual Studio macros when its macros"
-          << " file is updated or when it detects that its current macros file"
-          << " is no longer registered with Visual Studio." << std::endl;
-      cmSystemTools::Message(oss.str(), "Warning");
+      cmSystemTools::Message(
+        cmStrCat(
+          "Could not register CMake's Visual Studio macros file '"_s,
+          CMAKE_VSMACROS_FILENAME,
+          "' while Visual Studio is running."
+          " Please exit all running instances of Visual Studio before"
+          " continuing.\n\n"
+          "CMake needs to register Visual Studio macros when its macros"
+          " file is updated or when it detects that its current macros file"
+          " is no longer registered with Visual Studio.\n"_s),
+        "Warning");
 
       // Count them again now that the warning is over. In the case of a GUI
       // warning, the user may have gone to close Visual Studio and then come

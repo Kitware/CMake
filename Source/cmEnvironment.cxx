@@ -3,7 +3,6 @@
 #include "cmEnvironment.h"
 
 #include <set>
-#include <sstream>
 #include <utility>
 
 #include <cm/string_view>
@@ -75,11 +74,11 @@ std::string cmEnvironment::RecordDifference(
   cmEnvironment const& original) const
 {
   cm::string_view nl;
-  std::ostringstream os;
+  std::string difference;
   for (auto const& elem : this->Map) {
     if (!elem.second) {
       // Signify that this variable is being actively unset
-      os << nl << '#' << elem.first << '=';
+      difference = cmStrCat(std::move(difference), nl, '#', elem.first, '=');
       nl = "\n";
       continue;
     }
@@ -88,10 +87,11 @@ std::string cmEnvironment::RecordDifference(
       // Skip variables that are unchanged
       continue;
     }
-    os << nl << elem.first << '=' << *elem.second;
+    difference =
+      cmStrCat(std::move(difference), nl, elem.first, '=', *elem.second);
     nl = "\n";
   }
-  return os.str();
+  return difference;
 }
 
 namespace {

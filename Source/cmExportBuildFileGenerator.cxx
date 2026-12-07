@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <memory>
 #include <set>
-#include <sstream>
 #include <utility>
 
 #include <cmext/string_view>
@@ -219,28 +218,29 @@ void cmExportBuildFileGenerator::ComplainAboutMissingTarget(
   cmGeneratorTarget const* depender, cmGeneratorTarget const* dependee,
   ExportInfo const& exportInfo) const
 {
-  std::ostringstream e;
-  e << "export called with target \"" << depender->GetName()
-    << "\" which requires target \"" << dependee->GetName() << "\" ";
+  std::string e =
+    cmStrCat("export called with target \""_s, depender->GetName(),
+             "\" which requires target \""_s, dependee->GetName(), "\" "_s);
   if (exportInfo.Sets.empty()) {
-    e << "that is not in any export set.";
+    e += "that is not in any export set.";
   } else {
     if (exportInfo.Sets.size() == 1) {
-      e << "that is not in this export set, but in another export set which "
-           "is "
-           "exported multiple times with different namespaces: ";
+      e += "that is not in this export set, but in another export set which "
+           "is exported multiple times with different namespaces: ";
     } else {
-      e << "that is not in this export set, but in multiple other export "
+      e += "that is not in this export set, but in multiple other export "
            "sets: ";
     }
-    e << cmJoin(exportInfo.Files, ", ") << ".\n"
-      << "An exported target cannot depend upon another target which is "
-         "exported in more than one export set or with more than one "
-         "namespace. Consider consolidating the exports of the \""
-      << dependee->GetName() << "\" target to a single export.";
+    e =
+      cmStrCat(std::move(e), cmJoin(exportInfo.Files, ", "),
+               ".\n"
+               "An exported target cannot depend upon another target which is "
+               "exported in more than one export set or with more than one "
+               "namespace. Consider consolidating the exports of the \""_s,
+               dependee->GetName(), "\" target to a single export."_s);
   }
 
-  this->ReportError(e.str());
+  this->ReportError(e);
 }
 
 void cmExportBuildFileGenerator::ComplainAboutDuplicateTarget(

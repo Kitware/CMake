@@ -3,10 +3,10 @@
 #include "cmExtraCodeLiteGenerator.h"
 
 #include <cstring>
+#include <ios>
 #include <map>
 #include <memory>
 #include <set>
-#include <sstream>
 #include <utility>
 
 #include <cmext/string_view>
@@ -627,20 +627,19 @@ std::string cmExtraCodeLiteGenerator::GetBuildCommand(
 {
   std::string const& generator = mf->GetSafeDefinition("CMAKE_GENERATOR");
   std::string const& make = mf->GetRequiredDefinition("CMAKE_MAKE_PROGRAM");
-  std::string buildCommand = make; // Default
-  std::ostringstream ss;
+  std::string buildCommand;
   if (generator == "NMake Makefiles" || generator == "Ninja") {
-    ss << make;
+    buildCommand = make;
   } else if (generator == "MinGW Makefiles" || generator == "Unix Makefiles") {
-    ss << make << " -f$(ProjectPath)/Makefile";
+    buildCommand = cmStrCat(make, " -f$(ProjectPath)/Makefile"_s);
     if (this->CpuCount > 0) {
-      ss << " -j " << this->CpuCount;
+      buildCommand =
+        cmStrCat(std::move(buildCommand), " -j "_s, this->CpuCount);
     }
   }
   if (!targetName.empty()) {
-    ss << " " << targetName;
+    buildCommand = cmStrCat(std::move(buildCommand), ' ', targetName);
   }
-  buildCommand = ss.str();
   return buildCommand;
 }
 

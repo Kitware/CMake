@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <cstdio>
 #include <memory>
-#include <sstream>
 #include <utility>
 
 #include <cmext/algorithm>
@@ -632,9 +631,8 @@ void cmComputeTargetDepends::ComplainAboutBadComponent(
   cmComputeComponentGraph const& ccg, size_t c, bool strong)
 {
   // Construct the error message.
-  std::ostringstream e;
-  e << "The inter-target dependency graph contains the following "
-    << "strongly connected component (cycle):\n";
+  std::string e = "The inter-target dependency graph contains the following "
+                  "strongly connected component (cycle):\n";
   std::vector<NodeList> const& components = ccg.GetComponents();
   std::vector<size_t> const& cmap = ccg.GetComponentMap();
   NodeList const& cl = components[c];
@@ -643,8 +641,8 @@ void cmComputeTargetDepends::ComplainAboutBadComponent(
     cmGeneratorTarget const* depender = this->Targets[i];
 
     // Describe the depender.
-    e << "  \"" << depender->GetName() << "\" of type "
-      << cmState::GetTargetTypeName(depender->GetType()) << "\n";
+    e = cmStrCat(std::move(e), "  \""_s, depender->GetName(), "\" of type "_s,
+                 cmState::GetTargetTypeName(depender->GetType()), '\n');
 
     // List its dependencies that are inside the component.
     EdgeList const& nl = this->InitialGraph[i];
@@ -652,8 +650,8 @@ void cmComputeTargetDepends::ComplainAboutBadComponent(
       size_t j = ni;
       if (cmap[j] == c) {
         cmGeneratorTarget const* dependee = this->Targets[j];
-        e << "    depends on \"" << dependee->GetName() << "\""
-          << " (" << (ni.IsStrong() ? "strong" : "weak") << ")\n";
+        e = cmStrCat(std::move(e), "    depends on \""_s, dependee->GetName(),
+                     "\" ("_s, ni.IsStrong() ? "strong"_s : "weak"_s, ")\n"_s);
       }
     }
   }
@@ -661,16 +659,16 @@ void cmComputeTargetDepends::ComplainAboutBadComponent(
     // Custom command executable dependencies cannot occur within a
     // component of static libraries.  The cycle must appear in calls
     // to add_dependencies.
-    e << "The component contains at least one cycle consisting of strong "
-      << "dependencies (created by add_dependencies) that cannot be broken.";
+    e += "The component contains at least one cycle consisting of strong "
+         "dependencies (created by add_dependencies) that cannot be broken.";
   } else if (this->NoCycles) {
-    e << "The GLOBAL_DEPENDS_NO_CYCLES global property is enabled, so "
-      << "cyclic dependencies are not allowed even among static libraries.";
+    e += "The GLOBAL_DEPENDS_NO_CYCLES global property is enabled, so "
+         "cyclic dependencies are not allowed even among static libraries.";
   } else {
-    e << "At least one of these targets is not a STATIC_LIBRARY.  "
-      << "Cyclic dependencies are allowed only among static libraries.";
+    e += "At least one of these targets is not a STATIC_LIBRARY.  "
+         "Cyclic dependencies are allowed only among static libraries.";
   }
-  cmSystemTools::Error(e.str());
+  cmSystemTools::Error(e);
 }
 
 bool cmComputeTargetDepends::IntraComponent(std::vector<size_t> const& cmap,

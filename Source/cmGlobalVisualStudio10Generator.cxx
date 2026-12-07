@@ -6,7 +6,6 @@
 #include <cstring>
 #include <map>
 #include <memory>
-#include <sstream>
 #include <utility>
 
 #include <cmext/string_view>
@@ -644,25 +643,15 @@ void cmGlobalVisualStudio10Generator::Generate()
   this->cmGlobalVisualStudio8Generator::Generate();
   if (!this->AndroidExecutableWarnings.empty() &&
       !this->CMakeInstance->GetIsInTryCompile()) {
-    std::ostringstream e;
-    /* clang-format off */
-    e <<
-      "You are using Visual Studio tools for Android, which does not support "
-      "standalone executables. However, the following executable targets do "
-      "not have the ANDROID_GUI property set, and thus will not be built as "
-      "expected. They will be built as shared libraries with executable "
-      "filenames:\n"
-      "  ";
-    /* clang-format on */
-    bool first = true;
-    for (auto const& name : this->AndroidExecutableWarnings) {
-      if (!first) {
-        e << ", ";
-      }
-      first = false;
-      e << name;
-    }
-    this->CMakeInstance->IssueMessage(MessageType::WARNING, e.str());
+    this->CMakeInstance->IssueMessage(
+      MessageType::WARNING,
+      cmStrCat(
+        "You are using Visual Studio tools for Android, which does not "
+        "support standalone executables. However, the following executable "_s
+        "targets do not have the ANDROID_GUI property set, and thus will not "
+        "be built as expected. They will be built as shared libraries with "
+        "executable filenames:\n  "_s,
+        cmJoinStrings(this->AndroidExecutableWarnings, ", ", {})));
   }
   if (this->LongestSource.Length > 0) {
     cmLocalGenerator* lg = this->LongestSource.Target->GetLocalGenerator();
@@ -1048,19 +1037,13 @@ bool cmGlobalVisualStudio10Generator::FindVCTargetsPath(cmMakefile* mf)
                                        cmSystemTools::OUTPUT_NONE) ||
       ret != 0 || !regex.find(out)) {
     cmSystemTools::ReplaceString(out, "\n", "\n  ");
-    std::ostringstream e;
-    /* clang-format off */
-    e <<
-      "Failed to run MSBuild command:\n"
-      "  " << cmd[0] << "\n"
-      "to get the value of VCTargetsPath:\n"
-      "  " << out << '\n'
-      ;
-    /* clang-format on */
+    std::string e =
+      cmStrCat("Failed to run MSBuild command:\n  "_s, cmd[0],
+               "\nto get the value of VCTargetsPath:\n  "_s, out, '\n');
     if (ret != 0) {
-      e << "Exit code: " << ret << '\n';
+      e = cmStrCat(std::move(e), "Exit code: "_s, ret, '\n');
     }
-    mf->IssueMessage(MessageType::FATAL_ERROR, e.str());
+    mf->IssueMessage(MessageType::FATAL_ERROR, e);
     cmSystemTools::SetFatalErrorOccurred();
     return false;
   }

@@ -8,7 +8,6 @@
 #include <cstdio>
 #include <iterator>
 #include <memory>
-#include <sstream>
 #include <unordered_map>
 #include <utility>
 
@@ -1447,18 +1446,17 @@ bool cmComputeLinkDepends::CheckCircularDependencies() const
       return cmStrCat('"', entry.Item.Value, '"');
     };
 
-    std::ostringstream e;
-    e << "The inter-target dependency graph, for the target \""
-      << this->Target->GetName()
-      << "\", contains the following strongly connected component "
-         "(cycle):\n";
+    std::string e = cmStrCat(
+      "The inter-target dependency graph, for the target \""_s,
+      this->Target->GetName(),
+      "\", contains the following strongly connected component (cycle):\n"_s);
     std::vector<size_t> const& cmap = this->CCG->GetComponentMap();
     for (size_t i : nl) {
       // Get the depender.
       LinkEntry const& depender = this->EntryList[i];
 
       // Describe the depender.
-      e << "  " << formatItem(depender) << "\n";
+      e = cmStrCat(std::move(e), "  "_s, formatItem(depender), '\n');
 
       // List its dependencies that are inside the component.
       EdgeList const& el = this->EntryConstraintGraph[i];
@@ -1466,11 +1464,12 @@ bool cmComputeLinkDepends::CheckCircularDependencies() const
         size_t j = ni;
         if (cmap[j] == c) {
           LinkEntry const& dependee = this->EntryList[j];
-          e << "    depends on " << formatItem(dependee) << "\n";
+          e = cmStrCat(std::move(e), "    depends on "_s, formatItem(dependee),
+                       '\n');
         }
       }
     }
-    this->CMakeInstance->IssueMessage(MessageType::FATAL_ERROR, e.str(),
+    this->CMakeInstance->IssueMessage(MessageType::FATAL_ERROR, e,
                                       this->Target->GetBacktrace());
 
     return false;
@@ -1482,13 +1481,14 @@ bool cmComputeLinkDepends::CheckCircularDependencies() const
 void cmComputeLinkDepends::DisplayConstraintGraph()
 {
   // Display the graph nodes and their edges.
-  std::ostringstream e;
+  std::string e;
   for (size_t i = 0; i < this->EntryConstraintGraph.size(); ++i) {
     EdgeList const& nl = this->EntryConstraintGraph[i];
-    e << "item " << i << " is [" << this->EntryList[i].Item << "]\n";
-    e << cmWrap("  item ", nl, " must follow it", "\n") << "\n";
+    e = cmStrCat(std::move(e), "item "_s, i, " is ["_s,
+                 this->EntryList[i].Item.Value, "]\n"_s,
+                 cmWrap("  item ", nl, " must follow it", "\n"), '\n');
   }
-  fprintf(stderr, "%s\n", e.str().c_str());
+  fprintf(stderr, "%s\n", e.c_str());
 }
 
 void cmComputeLinkDepends::OrderLinkEntries()

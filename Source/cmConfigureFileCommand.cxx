@@ -3,7 +3,6 @@
 #include "cmConfigureFileCommand.h"
 
 #include <set>
-#include <sstream>
 #include <utility>
 
 #include <cm/string_view>
@@ -182,17 +181,8 @@ bool cmConfigureFileCommand(std::vector<std::string> const& args,
     }
 
     if (!invalidOptions.empty()) {
-      std::ostringstream oss;
-      oss << " given invalid permission ";
-      for (auto i = 0u; i < invalidOptions.size(); i++) {
-        if (i == 0u) {
-          oss << "\"" << invalidOptions[i] << "\"";
-        } else {
-          oss << ",\"" << invalidOptions[i] << "\"";
-        }
-      }
-      oss << ".";
-      status.SetError(oss.str());
+      status.SetError(cmStrCat(" given invalid permission "_s,
+                               cmWrap('"', invalidOptions, '"', ","), '.'));
       return false;
     }
   }
