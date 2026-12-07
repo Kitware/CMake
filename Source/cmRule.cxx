@@ -396,37 +396,30 @@ void cmRule::AppendProperty(std::string const& prop, std::string const& value,
 
 cmValue cmRule::GetProperty(std::string const& prop) const
 {
-  static std::string value;
-
   if (prop == NAME) {
     return cmValue::Borrow(this->GetName());
   }
   if (prop == OUTPUT) {
-    value = cmList::to_string(this->GetOutputs());
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->GetOutputs()));
   }
   if (prop == COMMAND) {
-    value = cmList::to_string(this->GetCommands()[0]);
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->GetCommands()[0]));
   }
   if (prop == COMMAND_COUNT) {
-    value = std::to_string(this->GetCommands().size());
-    return cmValue::Borrow(value);
+    return cmValue::Own(std::to_string(this->GetCommands().size()));
   }
   if (commandIndex.find(prop)) {
     auto index = std::stoul(prop.substr(8));
-    value = index >= this->GetCommands().size()
-      ? "NOTFOUND"
+    std::string value = index >= this->GetCommands().size()
+      ? std::string("NOTFOUND"_s)
       : cmList::to_string(this->GetCommands()[index]);
-    return cmValue::Borrow(value);
+    return cmValue::Own(std::move(value));
   }
   if (prop == DEPENDS) {
-    value = cmList::to_string(this->GetDepends());
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->GetDepends()));
   }
   if (prop == BYPRODUCTS) {
-    value = cmList::to_string(this->GetByproducts());
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->GetByproducts()));
   }
   if (prop == DEPFILE) {
     return cmValue::Borrow(this->GetDepfile());
@@ -453,8 +446,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
                        return *cfg.second;
                      });
 
-      value = cmList::to_string(cfgs);
-      return cmValue::Borrow(value);
+      return cmValue::Own(cmList::to_string(cfgs));
     }
 
     return nullptr;
@@ -466,8 +458,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    value = cmList::to_string(this->IncludeDirectories);
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->IncludeDirectories));
   }
 
   if (prop == COMPILE_OPTIONS) {
@@ -475,8 +466,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    value = cmList::to_string(this->CompileOptions);
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->CompileOptions));
   }
 
   if (prop == COMPILE_DEFINITIONS) {
@@ -484,8 +474,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    value = cmList::to_string(this->CompileDefinitions);
-    return cmValue::Borrow(value);
+    return cmValue::Own(cmList::to_string(this->CompileDefinitions));
   }
 
   return this->Properties.GetPropertyValue(prop);

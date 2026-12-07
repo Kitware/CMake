@@ -391,27 +391,21 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
   // Check for the properties with backtraces.
   if (prop == BASE_DIRS) {
 
-    static std::string output;
-    output = cmList::to_string(this->GetDirectoryEntries());
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->GetDirectoryEntries()));
   }
   if (prop == SOURCES) {
     if (!this->IsForSelf() || this->GetFileEntries().empty()) {
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->GetFileEntries());
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->GetFileEntries()));
   }
   if (prop == INTERFACE_SOURCES) {
     if (!this->IsForInterface() || this->GetFileEntries().empty()) {
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->GetFileEntries());
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->GetFileEntries()));
   }
 
   if (prop == INCLUDE_DIRECTORIES) {
@@ -419,9 +413,7 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->IncludeDirectories);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->IncludeDirectories));
   }
 
   if (prop == INTERFACE_INCLUDE_DIRECTORIES) {
@@ -429,9 +421,7 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->InterfaceIncludeDirectories);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->InterfaceIncludeDirectories));
   }
 
   if (prop == COMPILE_OPTIONS) {
@@ -439,9 +429,7 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->CompileOptions);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->CompileOptions));
   }
 
   if (prop == INTERFACE_COMPILE_OPTIONS) {
@@ -449,9 +437,7 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->InterfaceCompileOptions);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->InterfaceCompileOptions));
   }
 
   if (prop == COMPILE_DEFINITIONS) {
@@ -459,9 +445,7 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->CompileDefinitions);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->CompileDefinitions));
   }
 
   if (prop == INTERFACE_COMPILE_DEFINITIONS) {
@@ -469,18 +453,15 @@ cmValue cmFileSet::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->InterfaceCompileDefinitions);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->InterfaceCompileDefinitions));
   }
 
   if (prop == "TYPE"_s) {
     return cmValue::Borrow(this->GetType());
   }
   if (prop == "SCOPE"_s) {
-    static std::string scope;
-    scope = std::string{ Metadata::VisibilityToName(this->GetVisibility()) };
-    return cmValue::Borrow(scope);
+    return cmValue::Own(
+      std::string(Metadata::VisibilityToName(this->GetVisibility())));
   }
 
   return this->Properties.GetPropertyValue(prop);

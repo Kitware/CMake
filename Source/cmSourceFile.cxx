@@ -410,9 +410,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->IncludeDirectories);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->IncludeDirectories));
   }
 
   if (prop == propCOMPILE_OPTIONS) {
@@ -420,9 +418,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->CompileOptions);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->CompileOptions));
   }
 
   if (prop == propCOMPILE_DEFINITIONS) {
@@ -430,9 +426,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->CompileDefinitions);
-    return cmValue::Borrow(output);
+    return cmValue::Own(cmList::to_string(this->CompileDefinitions));
   }
 
   cmValue retVal = this->Properties.GetPropertyValue(prop);

@@ -29,11 +29,12 @@
  *   Constructed by cmValue::Borrow.
  *
  * - Shared: References an immutable std::string held by a shared_ptr.
- *   Constructed by cmValue::Share.
+ *   Constructed by cmValue::Share or cmValue::Own.
  */
 class cmValue
 {
   struct CannotBorrowRValue;
+  struct CannotOwnLValue;
 
 public:
   static cmValue True;
@@ -59,6 +60,13 @@ public:
     return cmValue(value);
   }
   static CannotBorrowRValue Borrow(std::string&&) = delete;
+
+  /** Construct an instance that takes ownership of the given string.  */
+  static cmValue Own(std::string&& value) noexcept
+  {
+    return cmValue(std::move(value));
+  }
+  static CannotOwnLValue Own(std::string const&) = delete;
 
   /** Construct an instance that shares a string with the caller.  */
   static cmValue Share(std::shared_ptr<std::string const> value) noexcept
@@ -206,6 +214,13 @@ private:
   // Private constructor for Borrow.  Do not make public.
   explicit cmValue(std::string const& value) noexcept
     : Value(&value)
+  {
+  }
+
+  // Private constructor for Own.  Do not make public.
+  explicit cmValue(std::string&& value)
+    : Owned(std::make_shared<std::string const>(std::move(value)))
+    , Value(Owned.get())
   {
   }
 

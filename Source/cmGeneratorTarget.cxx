@@ -75,9 +75,7 @@ template <>
 cmValue cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
   cmGeneratorTarget const* tgt, std::string const& config)
 {
-  static std::string loc;
-  loc = tgt->GetLocation(config);
-  return cmValue::Borrow(loc);
+  return cmValue::Own(tgt->GetLocation(config));
 }
 
 static void CreatePropertyGeneratorExpressions(
@@ -171,9 +169,7 @@ cmValue cmGeneratorTarget::GetSourcesProperty() const
   for (auto const& se : this->SourceEntries) {
     values.push_back(se->GetInput());
   }
-  static std::string value;
-  value = cmList::to_string(values);
-  return cmValue::Borrow(value);
+  return cmValue::Own(cmList::to_string(values));
 }
 
 cmGlobalGenerator* cmGeneratorTarget::GetGlobalGenerator() const
@@ -782,9 +778,7 @@ std::string cmGeneratorTarget::GetLinkerTypeProperty(
 
 cmValue cmGeneratorTarget::GetLinkPIEProperty(std::string const& config) const
 {
-  static std::string picValue;
-
-  picValue = this->GetLinkInterfaceDependentStringAsBoolProperty(
+  std::string picValue = this->GetLinkInterfaceDependentStringAsBoolProperty(
     "POSITION_INDEPENDENT_CODE", config);
 
   if (picValue == "(unset)") {
@@ -794,7 +788,7 @@ cmValue cmGeneratorTarget::GetLinkPIEProperty(std::string const& config) const
 
   auto status = this->GetPolicyStatusCMP0083();
   return (status != cmPolicies::WARN && status != cmPolicies::OLD)
-    ? cmValue::Borrow(picValue)
+    ? cmValue::Own(std::move(picValue))
     : nullptr;
 }
 

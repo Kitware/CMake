@@ -56,10 +56,9 @@ template <>
 cmValue cmTargetPropertyComputer::ImportedLocation<cmTarget>(
   cmTarget const* tgt, std::string const& config)
 {
-  static std::string loc;
   assert(tgt->IsImported());
-  loc = tgt->ImportedGetFullPath(config, cmStateEnums::RuntimeBinaryArtifact);
-  return cmValue::Borrow(loc);
+  return cmValue::Own(
+    tgt->ImportedGetFullPath(config, cmStateEnums::RuntimeBinaryArtifact));
 }
 
 template <>
@@ -94,9 +93,7 @@ cmValue cmTargetPropertyComputer::GetSources<cmTarget>(cmTarget const* tgt)
       sep = ";"_s;
     }
   }
-  static std::string srcs;
-  srcs = std::move(sources);
-  return cmValue::Borrow(srcs);
+  return cmValue::Own(std::move(sources));
 }
 
 namespace {
@@ -885,14 +882,10 @@ std::pair<bool, cmValue> FileSetType::ReadProperties(
       impl->GetFileSetPaths(tgt, std::string(this->TypeName), this->TypeName);
     did_read = true;
   } else if (prop == this->SelfEntries.PropertyName) {
-    static std::string output;
-    output = cmList::to_string(this->SelfEntries.Entries);
-    value = cmValue::Borrow(output);
+    value = cmValue::Own(cmList::to_string(this->SelfEntries.Entries));
     did_read = true;
   } else if (prop == this->InterfaceEntries.PropertyName) {
-    static std::string output;
-    output = cmList::to_string(this->InterfaceEntries.Entries);
-    value = cmValue::Borrow(output);
+    value = cmValue::Own(cmList::to_string(this->InterfaceEntries.Entries));
     did_read = true;
   } else if (cmHasPrefix(prop, this->DirectoryPrefix)) {
     std::string fileSetName = prop.substr(this->DirectoryPrefix.size());
@@ -1022,10 +1015,7 @@ std::pair<bool, cmValue> UsageRequirementProperty::Read(
   cmValue value = nullptr;
   if (prop == this->Name) {
     if (!this->Entries.empty()) {
-      // Storage to back the returned `cmValue`.
-      static std::string output;
-      output = cmList::to_string(this->Entries);
-      value = cmValue::Borrow(output);
+      value = cmValue::Own(cmList::to_string(this->Entries));
     }
     did_read = true;
   }
@@ -2607,9 +2597,7 @@ cmValue cmTargetInternals::GetFileSetDirectories(
                                           fileSetType, "\"."_s));
     return nullptr;
   }
-  static std::string output;
-  output = cmList::to_string(fileSet->GetDirectoryEntries());
-  return cmValue::Borrow(output);
+  return cmValue::Own(cmList::to_string(fileSet->GetDirectoryEntries()));
 }
 
 cmValue cmTargetInternals::GetFileSetPaths(cmTarget const* self,
@@ -2627,9 +2615,7 @@ cmValue cmTargetInternals::GetFileSetPaths(cmTarget const* self,
                                           fileSetType, "\"."_s));
     return nullptr;
   }
-  static std::string output;
-  output = cmList::to_string(fileSet->GetFileEntries());
-  return cmValue::Borrow(output);
+  return cmValue::Own(cmList::to_string(fileSet->GetFileEntries()));
 }
 
 void cmTarget::AppendBuildInterfaceIncludes()
@@ -2965,8 +2951,7 @@ cmValue cmTarget::GetProperty(std::string const& prop) const
         return nullptr;
       }
 
-      static std::string output;
-      static std::vector<std::string> utilities;
+      std::vector<std::string> utilities;
       utilities.resize(this->impl->Utilities.size());
       std::transform(
         this->impl->Utilities.cbegin(), this->impl->Utilities.cend(),
@@ -2974,8 +2959,7 @@ cmValue cmTarget::GetProperty(std::string const& prop) const
         [](const BT<std::pair<std::string, bool>>& item) -> std::string {
           return item.Value.first;
         });
-      output = cmList::to_string(utilities);
-      return cmValue::Borrow(output);
+      return cmValue::Own(cmList::to_string(utilities));
     }
     if (prop == propIMPORTED) {
       return this->IsImported() ? cmValue::Borrow(propTRUE)
@@ -3002,7 +2986,6 @@ cmValue cmTarget::GetProperty(std::string const& prop) const
 
   // Check fileset properties.
   if (prop == "FILE_SET_TYPES"_s) {
-    static std::string fsTypes;
     cmList types;
     for (auto const& fileSetType : this->impl->FileSetTypes) {
       if (!fileSetType.second.SelfEntries.Entries.empty() ||
@@ -3017,20 +3000,16 @@ cmValue cmTarget::GetProperty(std::string const& prop) const
       }
     }
     std::sort(types.begin(), types.end());
-    fsTypes = types.to_string();
-    return cmValue::Borrow(fsTypes);
+    return cmValue::Own(types.to_string());
   }
   if (cmHasPrefix(prop, "FILE_SETS_"_s)) {
-    static std::string fileSets;
     std::string type = prop.substr(10);
-    fileSets = cmList::to_string(this->GetFileSetsEntries(type));
-    return cmValue::Borrow(fileSets);
+    return cmValue::Own(cmList::to_string(this->GetFileSetsEntries(type)));
   }
   if (cmHasPrefix(prop, "INTERFACE_FILE_SETS_"_s)) {
-    static std::string fileSets;
     std::string type = prop.substr(20);
-    fileSets = cmList::to_string(this->GetInterfaceFileSetsEntries(type));
-    return cmValue::Borrow(fileSets);
+    return cmValue::Own(
+      cmList::to_string(this->GetInterfaceFileSetsEntries(type)));
   }
 
   {
