@@ -997,7 +997,8 @@ bool EmitAllPropertiesBlock(std::string& out, std::string const& headerName,
       if (valueRegex && !valueRegex->find(kv.second)) {
         continue;
       }
-      WritePropertyLine(groupBuf, rowName, kv.first, cmValue(kv.second));
+      WritePropertyLine(groupBuf, rowName, kv.first,
+                        cmValue::Borrow(kv.second));
       groupEmitted = true;
     }
   }

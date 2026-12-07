@@ -80,7 +80,7 @@ public:
   }
   void SetProperty(std::string const& prop, std::string const& value)
   {
-    this->SetProperty(prop, cmValue(value));
+    this->SetProperty(prop, cmValue::Borrow(value));
   }
   void AppendProperty(std::string const& prop, std::string const& value,
                       bool asString = false);

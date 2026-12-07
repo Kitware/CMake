@@ -270,7 +270,8 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestTestCommand::InitializeHandler(
     handler->Repeat = args.Repeat;
   }
   if (!args.ScheduleRandom.empty()) {
-    handler->TestOptions.ScheduleRandom = cmValue(args.ScheduleRandom).IsOn();
+    handler->TestOptions.ScheduleRandom =
+      cmValue::Borrow(args.ScheduleRandom).IsOn();
   }
   if (!args.ResourceSpecFile.empty()) {
     handler->TestOptions.ResourceSpecFile = args.ResourceSpecFile;

@@ -296,7 +296,7 @@ void cmGlobalGenerator::ResolveLanguageCompiler(std::string const& lang,
   cmList cnameArgList;
   if (cname && !cname->empty()) {
     cnameArgList.assign(*cname);
-    cname = cmValue(cnameArgList.front());
+    cname = cmValue::Borrow(cnameArgList.front());
   }
 
   if (cname && !optional) {

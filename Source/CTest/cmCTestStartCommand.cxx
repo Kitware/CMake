@@ -53,10 +53,10 @@ bool cmCTestStartCommand::InitialPass(std::vector<std::string> const& args,
       smodel = args[cnt].c_str();
       cnt++;
     } else if (!src_dir) {
-      src_dir = cmValue(args[cnt]);
+      src_dir = cmValue::Borrow(args[cnt]);
       cnt++;
     } else if (!bld_dir) {
-      bld_dir = cmValue(args[cnt]);
+      bld_dir = cmValue::Borrow(args[cnt]);
       cnt++;
     } else {
       status.SetError("Too many arguments");

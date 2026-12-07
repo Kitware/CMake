@@ -517,7 +517,7 @@ cmValue cmCacheManager::GetInitializedCacheValue(std::string const& key) const
 {
   if (auto const* entry = this->GetCacheEntry(key)) {
     if (entry->Initialized) {
-      return cmValue(entry->GetValue());
+      return cmValue::Borrow(entry->GetValue());
     }
   }
   return nullptr;
@@ -589,10 +589,10 @@ std::vector<std::string> cmCacheManager::CacheEntry::GetPropertyList() const
 cmValue cmCacheManager::CacheEntry::GetProperty(std::string const& prop) const
 {
   if (prop == "TYPE") {
-    return cmValue(cmState::CacheEntryTypeToString(this->Type));
+    return cmValue::Borrow(cmState::CacheEntryTypeToString(this->Type));
   }
   if (prop == "VALUE") {
-    return cmValue(this->GetValue());
+    return cmValue::Borrow(this->GetValue());
   }
   return this->Properties.GetPropertyValue(prop);
 }

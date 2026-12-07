@@ -63,7 +63,7 @@ cmValue cmPropertyMap::GetPropertyValue(cm::string_view name) const
 {
   auto it = this->Map.find(name);
   if (it != this->Map.end()) {
-    return cmValue(it->second.Value.get());
+    return cmValue::Borrow(it->second.Value.get());
   }
   return nullptr;
 }

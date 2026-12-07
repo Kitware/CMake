@@ -399,43 +399,43 @@ cmValue cmRule::GetProperty(std::string const& prop) const
   static std::string value;
 
   if (prop == NAME) {
-    return cmValue{ this->GetName() };
+    return cmValue::Borrow(this->GetName());
   }
   if (prop == OUTPUT) {
     value = cmList::to_string(this->GetOutputs());
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
   if (prop == COMMAND) {
     value = cmList::to_string(this->GetCommands()[0]);
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
   if (prop == COMMAND_COUNT) {
     value = std::to_string(this->GetCommands().size());
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
   if (commandIndex.find(prop)) {
     auto index = std::stoul(prop.substr(8));
     value = index >= this->GetCommands().size()
       ? "NOTFOUND"
       : cmList::to_string(this->GetCommands()[index]);
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
   if (prop == DEPENDS) {
     value = cmList::to_string(this->GetDepends());
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
   if (prop == BYPRODUCTS) {
     value = cmList::to_string(this->GetByproducts());
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
   if (prop == DEPFILE) {
-    return cmValue{ this->GetDepfile() };
+    return cmValue::Borrow(this->GetDepfile());
   }
   if (prop == GLOBAL) {
     return this->IsGloballyVisible() ? cmValue::True : cmValue::False;
   }
   if (prop == PARENT_RULE) {
-    return cmValue{ this->GetParentName() };
+    return cmValue::Borrow(this->GetParentName());
   }
   if (prop == FILE_SET_CONFIGURATORS || prop == SOURCE_CONFIGURATORS) {
     ConfiguratorType type = prop == FILE_SET_CONFIGURATORS
@@ -454,7 +454,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
                      });
 
       value = cmList::to_string(cfgs);
-      return cmValue{ value };
+      return cmValue::Borrow(value);
     }
 
     return nullptr;
@@ -467,7 +467,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
     }
 
     value = cmList::to_string(this->IncludeDirectories);
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
 
   if (prop == COMPILE_OPTIONS) {
@@ -476,7 +476,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
     }
 
     value = cmList::to_string(this->CompileOptions);
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
 
   if (prop == COMPILE_DEFINITIONS) {
@@ -485,7 +485,7 @@ cmValue cmRule::GetProperty(std::string const& prop) const
     }
 
     value = cmList::to_string(this->CompileDefinitions);
-    return cmValue{ value };
+    return cmValue::Borrow(value);
   }
 
   return this->Properties.GetPropertyValue(prop);

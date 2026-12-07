@@ -445,7 +445,7 @@ bool cmSbomBuilder::GenerateTarget(
 
   cmValue license = target->GetProperty("SPDX_LICENSE");
   if (!license && !this->DefaultLicense.empty()) {
-    license = cmValue(this->DefaultLicense);
+    license = cmValue::Borrow(this->DefaultLicense);
   }
   if (!license && !this->NoProjectDefaults) {
     cmMakefile const* mf = target->Target->GetMakefile();

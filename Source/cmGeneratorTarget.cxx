@@ -77,7 +77,7 @@ cmValue cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
 {
   static std::string loc;
   loc = tgt->GetLocation(config);
-  return cmValue(loc);
+  return cmValue::Borrow(loc);
 }
 
 static void CreatePropertyGeneratorExpressions(
@@ -173,7 +173,7 @@ cmValue cmGeneratorTarget::GetSourcesProperty() const
   }
   static std::string value;
   value = cmList::to_string(values);
-  return cmValue(value);
+  return cmValue::Borrow(value);
 }
 
 cmGlobalGenerator* cmGeneratorTarget::GetGlobalGenerator() const
@@ -409,7 +409,7 @@ std::string cmGeneratorTarget::GetFilePostfix(std::string const& config) const
     // framework postfix.
     frameworkPostfix = this->GetFrameworkMultiConfigPostfix(config);
     if (!frameworkPostfix.empty()) {
-      postfix = cmValue(frameworkPostfix);
+      postfix = cmValue::Borrow(frameworkPostfix);
     }
   }
   return postfix ? *postfix : std::string();
@@ -794,7 +794,7 @@ cmValue cmGeneratorTarget::GetLinkPIEProperty(std::string const& config) const
 
   auto status = this->GetPolicyStatusCMP0083();
   return (status != cmPolicies::WARN && status != cmPolicies::OLD)
-    ? cmValue(picValue)
+    ? cmValue::Borrow(picValue)
     : nullptr;
 }
 
@@ -954,7 +954,7 @@ cmValue cmGeneratorTarget::GetLanguageStandard(std::string const& lang,
     this->GetLanguageStandardProperty(lang, config);
 
   if (languageStandard) {
-    return cmValue(languageStandard->Value);
+    return cmValue::Borrow(languageStandard->Value);
   }
 
   return nullptr;
@@ -4335,7 +4335,7 @@ cmGeneratorTarget::GetFullNameInternalComponents(
   if (this->IsFrameworkOnApple()) {
     fw_prefix =
       cmStrCat(this->GetFrameworkDirectory(config, ContentLevel), '/');
-    targetPrefix = cmValue(fw_prefix);
+    targetPrefix = cmValue::Borrow(fw_prefix);
     if (!isImportedLibraryArtifact) {
       // no suffix
       targetSuffix = nullptr;
@@ -4344,7 +4344,7 @@ cmGeneratorTarget::GetFullNameInternalComponents(
 
   if (this->IsCFBundleOnApple()) {
     fw_prefix = cmStrCat(this->GetCFBundleDirectory(config, FullLevel), '/');
-    targetPrefix = cmValue(fw_prefix);
+    targetPrefix = cmValue::Borrow(fw_prefix);
     targetSuffix = nullptr;
   }
 
@@ -4360,7 +4360,7 @@ cmGeneratorTarget::GetFullNameInternalComponents(
   // EXECUTABLE_SUFFIX attribute.
   if (this->IsFrameworkOnApple() && this->GetGlobalGenerator()->IsXcode()) {
     configPostfix += *targetSuffix;
-    targetSuffix = cmValue(configPostfix);
+    targetSuffix = cmValue::Borrow(configPostfix);
   } else {
     outBase += configPostfix;
   }

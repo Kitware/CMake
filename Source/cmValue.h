@@ -24,24 +24,18 @@
  *   Dereferences to an empty std::string.
  *
  * - Borrowed: References a std::string that outlives the instance.
- *   Constructed by explicit constructors.
+ *   Constructed by cmValue::Borrow.
  */
 class cmValue
 {
+  struct CannotBorrowRValue;
+
 public:
   static cmValue True;
   static cmValue False;
 
   cmValue() noexcept = default;
   cmValue(std::nullptr_t) noexcept {}
-  explicit cmValue(std::string const* value) noexcept
-    : Value(value)
-  {
-  }
-  explicit cmValue(std::string const& value) noexcept
-    : Value(&value)
-  {
-  }
   cmValue(cmValue&& other) noexcept = default;
   cmValue(cmValue const& other) noexcept = default;
 
@@ -51,6 +45,18 @@ public:
   {
     this->Value = nullptr;
     return *this;
+  }
+
+  /** Construct an instance that borrows the given string.
+      The string must outlive the instance and all copies.  */
+  static cmValue Borrow(std::string const& value) noexcept
+  {
+    return cmValue(value);
+  }
+  static CannotBorrowRValue Borrow(std::string&&) = delete;
+  static cmValue Borrow(std::string const* value) noexcept
+  {
+    return cmValue(value);
   }
 
   constexpr std::string const* Get() const noexcept { return this->Value; }
@@ -178,6 +184,16 @@ public:
   static bool IsInternallyOn(cm::string_view) noexcept;
 
 private:
+  // Private constructor for Borrow.  Do not make public.
+  explicit cmValue(std::string const& value) noexcept
+    : Value(&value)
+  {
+  }
+  explicit cmValue(std::string const* value) noexcept
+    : Value(value)
+  {
+  }
+
   static std::string const Empty;
   std::string const* Value = nullptr;
 };

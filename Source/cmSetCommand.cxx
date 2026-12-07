@@ -239,7 +239,7 @@ bool cmSetCommand(std::vector<std::string> const& args,
       // ensure that the type is actually converting to a string.
       type = cmStateEnums::STRING;
     }
-    docstring = cmValue{ args[cacheStart + 2] };
+    docstring = cmValue::Borrow(args[cacheStart + 2]);
   }
 
   // see if this is already in the cache
@@ -258,7 +258,7 @@ bool cmSetCommand(std::vector<std::string> const& args,
 
   // if it is meant to be in the cache then define it in the cache
   if (cache) {
-    status.GetMakefile().AddCacheDefinition(variable, cmValue{ value },
+    status.GetMakefile().AddCacheDefinition(variable, cmValue::Borrow(value),
                                             docstring, type, force);
   } else {
     // add the definition

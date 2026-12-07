@@ -326,7 +326,7 @@ cmValue cmConditionEvaluator::GetVariableOrString(
   cmValue def = this->GetDefinitionIfUnquoted(argument);
 
   if (!def) {
-    def = cmValue(argument.GetValue());
+    def = cmValue::Borrow(argument.GetValue());
   }
 
   return def;
@@ -583,13 +583,13 @@ bool cmConditionEvaluator::HandleLevel2(cmArgumentList& newArgs,
 
       std::string def_buf;
       if (!def) {
-        def = cmValue(args.current->GetValue());
+        def = cmValue::Borrow(args.current->GetValue());
       } else if (cmHasLiteralPrefix(args.current->GetValue(),
                                     "CMAKE_MATCH_")) {
         // The string to match is owned by our match result variables.
         // Move it to our own buffer before clearing them.
         def_buf = *def;
-        def = cmValue(def_buf);
+        def = cmValue::Borrow(def_buf);
       }
 
       this->Makefile.ClearMatches();

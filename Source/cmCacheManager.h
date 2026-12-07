@@ -31,7 +31,10 @@ class cmCacheManager
     friend class cmCacheManager;
 
   public:
-    std::string const& GetValue() const { return *cmValue(this->Value.get()); }
+    std::string const& GetValue() const
+    {
+      return *cmValue::Borrow(this->Value.get());
+    }
     void SetValue(cmValue);
 
     cmStateEnums::CacheEntryType GetType() const { return this->Type; }
@@ -80,7 +83,7 @@ public:
   cmValue GetCacheEntryValue(std::string const& key) const
   {
     if (auto const* entry = this->GetCacheEntry(key)) {
-      return cmValue(entry->GetValue());
+      return cmValue::Borrow(entry->GetValue());
     }
     return nullptr;
   }
@@ -88,7 +91,7 @@ public:
   void SetCacheEntryValue(std::string const& key, std::string const& value)
   {
     if (auto* entry = this->GetCacheEntry(key)) {
-      entry->SetValue(cmValue(value));
+      entry->SetValue(cmValue::Borrow(value));
     }
   }
 
@@ -181,13 +184,14 @@ public:
                      std::string const& helpString,
                      cmStateEnums::CacheEntryType type)
   {
-    this->AddCacheEntry(key, cmValue{ value }, cmValue{ helpString }, type);
+    this->AddCacheEntry(key, cmValue::Borrow(value),
+                        cmValue::Borrow(helpString), type);
   }
   void AddCacheEntry(std::string const& key, cmValue value,
                      std::string const& helpString,
                      cmStateEnums::CacheEntryType type)
   {
-    this->AddCacheEntry(key, value, cmValue{ helpString }, type);
+    this->AddCacheEntry(key, value, cmValue::Borrow(helpString), type);
   }
   void AddCacheEntry(std::string const& key, cmValue value, cmValue helpString,
                      cmStateEnums::CacheEntryType type);

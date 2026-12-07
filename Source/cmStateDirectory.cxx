@@ -355,17 +355,15 @@ cmValue cmStateDirectory::GetProperty(std::string const& prop,
   if (prop == "PARENT_DIRECTORY") {
     cmStateSnapshot parent = this->Snapshot_.GetBuildsystemDirectoryParent();
     if (parent.IsValid()) {
-      return cmValue(parent.GetDirectory().GetCurrentSource());
+      return cmValue::Borrow(parent.GetDirectory().GetCurrentSource());
     }
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == kBINARY_DIR) {
-    output = this->GetCurrentBinary();
-    return cmValue(output);
+    return cmValue::Borrow(this->GetCurrentBinary());
   }
   if (prop == kSOURCE_DIR) {
-    output = this->GetCurrentSource();
-    return cmValue(output);
+    return cmValue::Borrow(this->GetCurrentSource());
   }
   if (prop == kSUBDIRECTORIES) {
     std::vector<std::string> child_dirs;
@@ -376,19 +374,19 @@ cmValue cmStateDirectory::GetProperty(std::string const& prop,
       child_dirs.push_back(ci.GetDirectory().GetCurrentSource());
     }
     output = cmList::to_string(child_dirs);
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == kBUILDSYSTEM_TARGETS) {
     output = cmList::to_string(this->DirectoryState->NormalTargetNames);
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "IMPORTED_TARGETS"_s) {
     output = cmList::to_string(this->DirectoryState->ImportedTargetNames);
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "RULES"_s) {
     output = cmList::to_string(this->DirectoryState->RuleNames);
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
 
   if (prop == "LISTFILE_STACK") {
@@ -400,38 +398,38 @@ cmValue cmStateDirectory::GetProperty(std::string const& prop,
     }
     std::reverse(listFiles.begin(), listFiles.end());
     output = cmList::to_string(listFiles);
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "CACHE_VARIABLES") {
     output = cmList::to_string(this->Snapshot_.State->GetCacheEntryKeys());
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "VARIABLES") {
     std::vector<std::string> res = this->Snapshot_.ClosureKeys();
     cm::append(res, this->Snapshot_.State->GetCacheEntryKeys());
     std::sort(res.begin(), res.end());
     output = cmList::to_string(res);
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "INCLUDE_DIRECTORIES") {
     output = cmList::to_string(this->GetIncludeDirectoriesEntries());
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "COMPILE_OPTIONS") {
     output = cmList::to_string(this->GetCompileOptionsEntries());
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "COMPILE_DEFINITIONS") {
     output = cmList::to_string(this->GetCompileDefinitionsEntries());
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "LINK_OPTIONS") {
     output = cmList::to_string(this->GetLinkOptionsEntries());
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
   if (prop == "LINK_DIRECTORIES") {
     output = cmList::to_string(this->GetLinkDirectoriesEntries());
-    return cmValue(output);
+    return cmValue::Borrow(output);
   }
 
   cmValue retVal = this->DirectoryState->Properties.GetPropertyValue(prop);
