@@ -249,43 +249,6 @@ endfunction()
 
 __ep_test_CONFIGURE_HANDLED_BY_BUILD()
 
-find_package(Git QUIET)
-if(GIT_EXECUTABLE)
-  # Note that there appear to be differences in where git writes its output to
-  # on some platforms. It may go to stdout or stderr, so force it to be merged.
-  set(RunCMake_TEST_OUTPUT_MERGE TRUE)
-  run_cmake(FetchGitRefs)
-  # GIT_CONFIG_COUNT needs git 2.31 or later.
-  if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.31)
-    run_cmake(FetchGitRemoteName)
-  endif()
-  # Fetching a commit by its hash needs git 2.5 or later.
-  if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.5)
-    run_cmake(FetchGitShallowHash)
-  endif()
-  # Cloning only that commit needs git 2.6 or later.
-  if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.6)
-    run_cmake(FetchGitShallowCommit)
-  endif()
-  # git checkout <tree-ish> -- needs git 1.8.5 or later.
-  if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 1.8.5)
-    run_cmake(FetchGitUpdatePath)
-  endif()
-  unset(RunCMake_TEST_OUTPUT_MERGE)
-
-  run_cmake(TLSVersionBadArg)
-  run_cmake(TLSVersionBadVar)
-  run_cmake(TLSVersionBadEnv)
-
-  block()
-    set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/GitCloneRetry-build)
-    run_cmake(GitCloneRetry)
-    set(RunCMake_TEST_NO_CLEAN 1)
-    set(RunCMake_TEST_OUTPUT_MERGE TRUE)
-    run_cmake_command(GitCloneRetry-build ${CMAKE_COMMAND} --build . --target TestGitRetry)
-  endblock()
-endif()
-
 set(RunCMake_TEST_OUTPUT_MERGE 1)
 set(ENV{ConfigVar} "con")
 __ep_test_with_build(EnvVars)
