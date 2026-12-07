@@ -1,0 +1,8 @@
+foreach(v IN ITEMS 1 2 3)
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rewritten.cmake" "set(x ${v})\n")
+  if(v EQUAL 1)
+    execute_process(COMMAND ${CMAKE_COMMAND} -E sleep 3.125)
+  endif()
+  include("${CMAKE_CURRENT_BINARY_DIR}/rewritten.cmake")
+  message(STATUS "x=${x}")
+endforeach()

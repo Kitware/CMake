@@ -1,0 +1,17 @@
+^CMake Warning \(author\) at IncludeWarnTwice-warn\.cmake:1:
+  Syntax Warning in cmake code at column 19
+
+  Argument not separated from preceding token by whitespace\.
+Call Stack \(most recent call first\):
+  IncludeWarnTwice\.cmake:1 \(include\)
+  CMakeLists\.txt:[0-9]+ \(include\)
+This warning is for project developers\.  Use -Wno-author to suppress it\.
++
+CMake Warning \(author\) at IncludeWarnTwice-warn\.cmake:1:
+  Syntax Warning in cmake code at column 19
+
+  Argument not separated from preceding token by whitespace\.
+Call Stack \(most recent call first\):
+  IncludeWarnTwice\.cmake:2 \(include\)
+  CMakeLists\.txt:[0-9]+ \(include\)
+This warning is for project developers\.  Use -Wno-author to suppress it\.$
