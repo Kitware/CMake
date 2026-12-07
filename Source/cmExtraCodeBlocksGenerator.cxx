@@ -436,10 +436,7 @@ void cmExtraCodeBlocksGenerator::CreateNewProjectFile(
   }
 
   // insert all source files in the CodeBlocks project
-  for (auto const& s : allFiles) {
-    std::string const& unitFilename = s.first;
-    CbpUnit const& unit = s.second;
-
+  for (auto const& [unitFilename, unit] : allFiles) {
     xml.StartElement("Unit");
     xml.Attribute("filename", unitFilename);
 

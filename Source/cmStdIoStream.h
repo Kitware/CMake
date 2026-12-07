@@ -7,8 +7,7 @@
 #include <cstdio>
 #include <iosfwd>
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 /**
  * Identify the kind of terminal to which a stream is attached, if any.
@@ -106,5 +105,4 @@ OStream& Out();
 /** Metadata for stderr.  */
 OStream& Err();
 
-}
 }

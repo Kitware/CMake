@@ -424,9 +424,7 @@ Json::Value cmFileAPI::BuildReplyIndex()
 
   // Reply to all queries that we loaded.
   Json::Value& reply = index["reply"] = this->BuildReply(this->TopQuery);
-  for (auto const& client : this->ClientQueries) {
-    std::string const& clientName = client.first;
-    ClientQuery const& clientQuery = client.second;
+  for (auto const& [clientName, clientQuery] : this->ClientQueries) {
     reply[clientName] = this->BuildClientReply(clientQuery);
   }
 

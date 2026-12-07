@@ -6,8 +6,7 @@
 
 #include "cmGenExContext.h"
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 
 Evaluation::Evaluation(GenEx::Context context, bool quiet,
                        cmGeneratorTarget const* headTarget,
@@ -23,5 +22,4 @@ Evaluation::Evaluation(GenEx::Context context, bool quiet,
 {
 }
 
-}
 }

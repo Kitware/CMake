@@ -28,8 +28,7 @@
 #  include "cmSystemTools.h"
 #endif
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 namespace {
 
@@ -183,5 +182,4 @@ std::ostream& OStream::IOS() const
   return dynamic_cast<std::ostream&>(this->Stream::IOS());
 }
 
-}
 }

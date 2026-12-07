@@ -41,7 +41,8 @@ protected:
   template <typename Args>
   static auto MakeBasicParser() -> cmArgumentParser<Args>
   {
-    static_assert(std::is_base_of<BasicArguments, Args>::value, "");
+    static_assert(std::is_base_of<BasicArguments, Args>::value,
+                  "Args must derive from BasicArguments");
     return cmArgumentParser<Args>{}
       .Bind("CAPTURE_CMAKE_ERROR"_s, &BasicArguments::CaptureCMakeError)
       .BindParsedKeywords(&BasicArguments::ParsedKeywords);
@@ -60,7 +61,8 @@ protected:
   template <typename Args>
   static auto MakeHandlerParser() -> cmArgumentParser<Args>
   {
-    static_assert(std::is_base_of<HandlerArguments, Args>::value, "");
+    static_assert(std::is_base_of<HandlerArguments, Args>::value,
+                  "Args must derive from HandlerArguments");
     return cmArgumentParser<Args>{ MakeBasicParser<Args>() }
       .Bind("APPEND"_s, &HandlerArguments::Append)
       .Bind("QUIET"_s, &HandlerArguments::Quiet)

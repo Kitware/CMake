@@ -20,8 +20,7 @@
 
 #define MAX_SYMBOLIC_LINKS 32
 
-namespace cm {
-namespace PathResolver {
+namespace cm::PathResolver {
 
 namespace {
 
@@ -539,5 +538,4 @@ template class Resolver<Policies::RealPath>;
 template class Resolver<Policies::CasePath>;
 template class Resolver<Policies::NaivePath>;
 
-}
 }

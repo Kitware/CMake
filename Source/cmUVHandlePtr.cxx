@@ -160,7 +160,7 @@ struct uv_handle_deleter<uv_async_t>
 
   void operator()(uv_async_t* handle)
   {
-    std::lock_guard<std::mutex> lock(*this->handleMutex);
+    std::scoped_lock lock(*this->handleMutex);
     handle_default_delete(handle);
   }
 };
@@ -171,7 +171,7 @@ void uv_async_ptr::send()
     std::get_deleter<uv_handle_deleter<uv_async_t>>(this->handle);
   assert(deleter);
 
-  std::lock_guard<std::mutex> lock(*deleter->handleMutex);
+  std::scoped_lock lock(*deleter->handleMutex);
   if (this->handle) {
     uv_async_send(*this);
   }

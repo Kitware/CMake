@@ -1337,10 +1337,8 @@ void cmNinjaTargetGenerator::WriteObjectBuildStatements(
     this->WriteCompileRule("Fortran", config, WithScanning::Yes);
   }
 
-  for (auto const& langScanningFiles : this->Configs[config].ScanningInfo) {
-    std::string const& language = langScanningFiles.first;
-    std::vector<ScanningFiles> const& scanningFiles = langScanningFiles.second;
-
+  for (auto const& [language, scanningFiles] :
+       this->Configs[config].ScanningInfo) {
     cmNinjaBuild build(this->LanguageDyndepRule(language, config));
     build.Outputs.push_back(this->GetDyndepFilePath(language, config));
     build.ImplicitOuts.emplace_back(cmStrCat(this->GetObjectFileDir(config),

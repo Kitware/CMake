@@ -10,8 +10,7 @@
 #  include <memory>
 #endif
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 /**
  * On Windows, enables I/O with `cin`, `cout`, and `cerr` in UTF-8 encoding.
@@ -45,5 +44,4 @@ public:
   Console& operator=(Console const&) = delete;
 };
 
-}
 }

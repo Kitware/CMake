@@ -13,8 +13,7 @@
 
 class cmMakefile;
 
-namespace cm {
-namespace FileSetMetadata {
+namespace cm::FileSetMetadata {
 enum class FileSetDomain : std::uint16_t
 {
   // NATIVE: File set type is defined by CMake
@@ -117,7 +116,6 @@ bool IsKnownType(cm::string_view type);
 
 // check validity of a user's file set name
 bool IsValidName(cm::string_view name);
-}
 }
 
 CM_ENUM_SET_TRAITS(cm::FileSetMetadata::AttributeSet)

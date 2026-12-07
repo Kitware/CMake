@@ -13,8 +13,7 @@
 
 class cmLocalGenerator;
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 
 struct Context final
 {
@@ -58,6 +57,5 @@ inline bool Context::HasBoundOperand(std::size_t index) const
 inline std::string const& Context::GetBoundOperand(std::size_t index) const
 {
   return this->BoundOperands[index];
-}
 }
 }

@@ -4,8 +4,7 @@
 
 #include <cstdint>
 
-namespace cm {
-namespace VS {
+namespace cm::VS {
 /** Known versions of Visual Studio.  */
 enum class Version : std::uint16_t
 {
@@ -14,5 +13,4 @@ enum class Version : std::uint16_t
   VS17 = 170,
   VS18 = 180,
 };
-}
 }

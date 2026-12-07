@@ -45,9 +45,7 @@ void cmLinkItemGraphVisitor::VisitLinks(cmLinkItem const& item,
   cmLinkItemGraphVisitor::GetDependencies(target, config, dependencies);
 
   for (auto const& d : dependencies) {
-    auto const& dependency = d.second;
-    auto const& dependencyType = dependency.first;
-    auto const& dependee = dependency.second;
+    auto const& [dependencyType, dependee] = d.second;
     this->VisitItem(dependee);
 
     if (this->LinkVisited(item, dependee)) {

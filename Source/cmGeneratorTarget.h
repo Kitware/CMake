@@ -34,11 +34,9 @@
 #include "cmTargetTypes.h"
 #include "cmValue.h"
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 struct Context;
 struct Evaluation;
-}
 }
 
 enum class cmBuildStep;

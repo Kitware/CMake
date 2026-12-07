@@ -8,8 +8,7 @@
 
 #include "cmsys/Status.hxx"
 
-namespace cm {
-namespace PathResolver {
+namespace cm::PathResolver {
 
 class System;
 
@@ -102,5 +101,4 @@ extern template class Resolver<Policies::RealPath>;
 extern template class Resolver<Policies::CasePath>;
 extern template class Resolver<Policies::NaivePath>;
 
-}
 }

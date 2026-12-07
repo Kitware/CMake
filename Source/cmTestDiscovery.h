@@ -21,7 +21,8 @@ struct cmTestDiscoveryArgs : ArgumentParser::ParseResult
 template <typename Args>
 auto cmTestDiscoveryParser() -> cmArgumentParser<Args>
 {
-  static_assert(std::is_base_of<cmTestDiscoveryArgs, Args>::value, "");
+  static_assert(std::is_base_of<cmTestDiscoveryArgs, Args>::value,
+                "Args must derive from cmTestDiscoveryArgs");
   return cmArgumentParser<Args>{}
     .Bind("COMMAND"_s, &Args::Command)
     .Bind("DISCOVERY_ARGS"_s, &Args::DiscoveryArgs)

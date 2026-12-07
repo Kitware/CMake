@@ -15,8 +15,7 @@
 #include "cmSystemTools.h"
 #include "cmXMLWriter.h"
 
-namespace cm {
-namespace VS {
+namespace cm::VS {
 
 cm::string_view const Solution::Project::TypeIdAspNetCore =
   "8BB2217D-0F2D-49D1-97BC-3654ED321F3B"_s;
@@ -408,5 +407,4 @@ void WriteSlnx(std::ostream& slnx, Solution const& solution)
   }
 }
 
-}
 }

@@ -65,7 +65,7 @@ void cmQtAutoGenerator::Logger::Info(GenT genType,
   std::string msg = cmStrCat(GeneratorName(genType), ": "_s, message,
                              cmHasSuffix(message, '\n') ? "" : "\n");
   {
-    std::lock_guard<std::mutex> lock(this->Mutex_);
+    std::scoped_lock lock(this->Mutex_);
     cmSystemTools::Stdout(msg);
   }
 }
@@ -84,7 +84,7 @@ void cmQtAutoGenerator::Logger::Warning(GenT genType,
                    message, cmHasSuffix(message, '\n') ? "\n" : "\n\n");
   }
   {
-    std::lock_guard<std::mutex> lock(this->Mutex_);
+    std::scoped_lock lock(this->Mutex_);
     cmSystemTools::Stdout(msg);
   }
 }
@@ -96,7 +96,7 @@ void cmQtAutoGenerator::Logger::Error(GenT genType,
     cmStrCat('\n', HeadLine(cmStrCat(GeneratorName(genType), " error"_s)),
              message, cmHasSuffix(message, '\n') ? "\n" : "\n\n");
   {
-    std::lock_guard<std::mutex> lock(this->Mutex_);
+    std::scoped_lock lock(this->Mutex_);
     cmSystemTools::Stderr(msg);
   }
 }
@@ -113,7 +113,7 @@ void cmQtAutoGenerator::Logger::ErrorCommand(
   msg = cmStrCat(std::move(msg), HeadLine("Output"), output,
                  cmHasSuffix(output, '\n') ? "\n" : "\n\n");
   {
-    std::lock_guard<std::mutex> lock(this->Mutex_);
+    std::scoped_lock lock(this->Mutex_);
     cmSystemTools::Stderr(msg);
   }
 }

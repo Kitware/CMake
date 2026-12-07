@@ -9,9 +9,7 @@
 
 class cmMakefile;
 
-namespace cm {
-
-namespace InstallDirs {
+namespace cm::InstallDirs {
 std::string GetRuntimeDirectory(cmMakefile const*);
 std::string GetSbinDirectory(cmMakefile const*);
 std::string GetArchiveDirectory(cmMakefile const*);
@@ -30,5 +28,4 @@ std::string GetDocDirectory(cmMakefile const*);
 std::string GetLibExecDirectory(cmMakefile const*);
 
 std::string GetDirectoryForType(cmMakefile const*, cm::string_view type);
-}
 }

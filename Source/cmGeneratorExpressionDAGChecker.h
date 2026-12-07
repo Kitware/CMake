@@ -10,11 +10,9 @@
 
 #include "cmListFileCache.h"
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 struct Context;
 struct Evaluation;
-}
 }
 
 struct GeneratorExpressionContent;

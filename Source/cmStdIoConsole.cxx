@@ -21,8 +21,7 @@
 #  include "cmStdIoStream.h"
 #endif
 
-namespace cm {
-namespace StdIo {
+namespace cm::StdIo {
 
 namespace {
 
@@ -355,5 +354,4 @@ Console::~Console() = default;
 Console::Console(Console&&) noexcept = default;
 Console& Console::operator=(Console&&) noexcept = default;
 
-}
 }

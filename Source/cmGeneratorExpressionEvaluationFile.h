@@ -14,10 +14,8 @@
 #include "cmGeneratorExpression.h"
 #include "cmPolicies.h"
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 struct Context;
-}
 }
 
 class cmGeneratorTarget;

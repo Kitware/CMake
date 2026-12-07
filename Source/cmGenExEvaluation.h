@@ -11,8 +11,7 @@
 
 class cmGeneratorTarget;
 
-namespace cm {
-namespace GenEx {
+namespace cm::GenEx {
 
 struct Evaluation final
 {
@@ -42,5 +41,4 @@ struct Evaluation final
   bool EvaluateForBuildsystem;
 };
 
-}
 }
