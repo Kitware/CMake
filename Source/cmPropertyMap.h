@@ -4,10 +4,13 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+#include <cm/string_view>
 
 #include "cmValue.h"
 
@@ -25,21 +28,21 @@ public:
   // -- Properties
 
   //! Set the property value
-  void SetProperty(std::string const& name, cmValue value);
-  void SetProperty(std::string const& name, std::string const& value)
+  void SetProperty(cm::string_view name, cmValue value);
+  void SetProperty(cm::string_view name, std::string const& value)
   {
     this->SetProperty(name, cmValue(value));
   }
 
   //! Append to the property value
-  void AppendProperty(std::string const& name, std::string const& value,
+  void AppendProperty(cm::string_view name, std::string const& value,
                       bool asString = false);
 
   //! Get the property value
-  cmValue GetPropertyValue(std::string const& name) const;
+  cmValue GetPropertyValue(cm::string_view name) const;
 
   //! Remove the property @a name from the map
-  void RemoveProperty(std::string const& name);
+  void RemoveProperty(cm::string_view name);
 
   // -- Lists
 
@@ -50,5 +53,12 @@ public:
   std::vector<std::pair<std::string, std::string>> GetList() const;
 
 private:
-  std::unordered_map<std::string, std::string> Map_;
+  struct Entry
+  {
+    std::shared_ptr<std::string const> Name;
+    std::shared_ptr<std::string const> Value;
+  };
+
+  // Index the entries by views into their own key allocation.
+  std::unordered_map<cm::string_view, Entry> Map;
 };
