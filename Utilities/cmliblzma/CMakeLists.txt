@@ -75,9 +75,7 @@ SET(LZMA_SRCS
   common/tuklib_integer.h
   liblzma/check/check.c
   liblzma/check/crc32_fast.c
-  liblzma/check/crc32_table.c
   liblzma/check/crc64_fast.c
-  liblzma/check/crc64_table.c
   liblzma/check/sha256.c
   liblzma/common/alone_decoder.c
   liblzma/common/alone_encoder.c
@@ -145,6 +143,12 @@ SET(LZMA_SRCS
   liblzma/simple/sparc.c
   liblzma/simple/x86.c
   )
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  list(APPEND LZMA_SRCS
+    common/tuklib_cgroup.c
+    common/tuklib_cgroup.h
+  )
+endif()
 
 CONFIGURE_FILE(config.h.in config.h @ONLY)
 
