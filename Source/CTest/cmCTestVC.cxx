@@ -96,7 +96,7 @@ bool cmCTestVC::RunUpdateCommand(std::vector<std::string> const& cmd,
                                  Encoding encoding)
 {
   // Report the command line.
-  this->UpdateCommandLine = this->ComputeCommandLine(cmd);
+  this->UpdateCommandLine = cmCTestVC::ComputeCommandLine(cmd);
   if (this->CTest->GetShowOnly()) {
     this->Log << this->UpdateCommandLine << "\n";
     return true;

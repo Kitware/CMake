@@ -265,7 +265,8 @@ bool cmExportInstallPackageInfoGenerator::GenerateFileSetProperties(
     }
 
     cm::optional<std::string> const& fileSetDirectory =
-      this->GetFileSetDirectory(gte, te, fileSet, config);
+      cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
+        gte, te, fileSet, config);
 
     if (fileSet->GetType() == cm::FileSetMetadata::HEADERS) {
       if (!fileSetDirectory) {
@@ -299,7 +300,8 @@ void cmExportInstallPackageInfoGenerator::GenerateTargetFileSets(
   std::string const& type) const
 {
   cm::optional<std::string> dest =
-    this->GetFileSetDirectory(target, targetExport, fileSet);
+    cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
+      target, targetExport, fileSet);
   if (!dest) {
     this->IssueDiagnostic(
       cmDiagnostics::CMD_AUTHOR,
@@ -330,5 +332,6 @@ void cmExportInstallPackageInfoGenerator::GenerateTargetFileSets(
     return;
   }
 
-  this->GenerateTargetFileSet(fileSets, fileSet, type, *dest, files);
+  cmExportInstallPackageInfoGenerator::GenerateTargetFileSet(
+    fileSets, fileSet, type, *dest, files);
 }

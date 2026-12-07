@@ -73,7 +73,6 @@ Checks: >
   -readability-redundant-qualified-alias,
   -readability-redundant-typename,
   -readability-simplify-boolean-expr,
-  -readability-static-accessed-through-instance,
   -readability-suspicious-call-argument,
   -readability-trailing-comma,
   -readability-trivial-switch,

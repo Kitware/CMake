@@ -978,8 +978,9 @@ cm::VS::Solution cmGlobalVisualStudioGenerator::CreateSolution(
       if (!projectType.IsEmpty()) {
         project->TypeId = *projectType;
       } else {
-        project->TypeId =
-          std::string{ this->ExternalProjectTypeId(project->Path) };
+        project->TypeId = std::string{
+          cmGlobalVisualStudioGenerator::ExternalProjectTypeId(project->Path)
+        };
       }
       for (std::string const& config : solution.Configs) {
         cmList mapConfig{ gt->GetProperty(cmStrCat(

@@ -772,11 +772,11 @@ protected:
           break;
       }
 
-      return this->EvaluateDependentExpression(
+      return GenexEvaluator::EvaluateDependentExpression(
         expression, eval, eval->HeadTarget, &dagChecker, eval->CurrentTarget);
     }
 
-    return this->EvaluateDependentExpression(
+    return GenexEvaluator::EvaluateDependentExpression(
       expression, eval, eval->HeadTarget, dagCheckerParent,
       eval->CurrentTarget);
   }
@@ -4357,8 +4357,8 @@ static const struct FileSetPropertyNode : public cmGeneratorExpressionNode
       }
 
       return cmGeneratorExpression::StripEmptyListElements(
-        this->EvaluateDependentExpression(result, eval, target, &dagChecker,
-                                          target));
+        FileSetPropertyNode::EvaluateDependentExpression(result, eval, target,
+                                                         &dagChecker, target));
     }
 
     return result;
@@ -4550,14 +4550,14 @@ static const struct SourcePropertyNode : public cmGeneratorExpressionNode
         }
 
         return cmGeneratorExpression::StripEmptyListElements(
-          this->EvaluateDependentExpression(result, eval, eval->HeadTarget,
-                                            &dagChecker, eval->CurrentTarget));
+          SourcePropertyNode::EvaluateDependentExpression(
+            result, eval, eval->HeadTarget, &dagChecker, eval->CurrentTarget));
       }
 
       return cmGeneratorExpression::StripEmptyListElements(
-        this->EvaluateDependentExpression(result, eval, eval->HeadTarget,
-                                          dagCheckerParent,
-                                          eval->CurrentTarget));
+        SourcePropertyNode::EvaluateDependentExpression(
+          result, eval, eval->HeadTarget, dagCheckerParent,
+          eval->CurrentTarget));
     }
 
     return result;
@@ -4654,8 +4654,8 @@ static const struct RulePropertyNode : public cmGeneratorExpressionNode
       }
 
       return cmGeneratorExpression::StripEmptyListElements(
-        this->EvaluateDependentExpression(propertyValue, eval, target,
-                                          &dagChecker, target));
+        RulePropertyNode::EvaluateDependentExpression(
+          propertyValue, eval, target, &dagChecker, target));
     }
     return propertyValue;
   }
@@ -4958,8 +4958,8 @@ static const struct TargetPropertyNode : public cmGeneratorExpressionNode
     // transitive link closure as an ordered list.
     if (!interfacePropertyName.empty()) {
       result = cmGeneratorExpression::StripEmptyListElements(
-        this->EvaluateDependentExpression(result, eval, target, &dagChecker,
-                                          target));
+        TargetPropertyNode::EvaluateDependentExpression(result, eval, target,
+                                                        &dagChecker, target));
       std::string linkedTargetsContent = getLinkedTargetsContent(
         target, interfacePropertyName, eval, &dagChecker, usage);
       if (!linkedTargetsContent.empty()) {

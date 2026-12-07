@@ -156,7 +156,8 @@ void cmExportBuildPackageInfoGenerator::GenerateTargetFileSets(
   }
 
   for (auto const& i : files) {
-    this->GenerateTargetFileSet(fileSets, fileSet, type, i.first, i.second);
+    cmExportBuildPackageInfoGenerator::GenerateTargetFileSet(
+      fileSets, fileSet, type, i.first, i.second);
   }
 }
 

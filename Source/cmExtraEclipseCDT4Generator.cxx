@@ -868,7 +868,8 @@ void cmExtraEclipseCDT4Generator::CreateCProjectFile() const
       std::vector<std::string> includeDirs;
       std::string config = mf->GetSafeDefinition("CMAKE_BUILD_TYPE");
       lgen->GetIncludeDirectories(includeDirs, target.get(), "C", config);
-      this->AppendIncludeDirectories(xml, includeDirs, emitted);
+      cmExtraEclipseCDT4Generator::AppendIncludeDirectories(xml, includeDirs,
+                                                            emitted);
     }
   }
   // now also the system include directories, in case we found them in
@@ -879,14 +880,14 @@ void cmExtraEclipseCDT4Generator::CreateCProjectFile() const
     std::string systemIncludeDirs =
       mf->GetSafeDefinition("CMAKE_EXTRA_GENERATOR_C_SYSTEM_INCLUDE_DIRS");
     cmList dirs{ systemIncludeDirs };
-    this->AppendIncludeDirectories(xml, dirs, emitted);
+    cmExtraEclipseCDT4Generator::AppendIncludeDirectories(xml, dirs, emitted);
   }
   compiler = mf->GetSafeDefinition("CMAKE_CXX_COMPILER");
   if (this->CXXEnabled && !compiler.empty()) {
     std::string systemIncludeDirs =
       mf->GetSafeDefinition("CMAKE_EXTRA_GENERATOR_CXX_SYSTEM_INCLUDE_DIRS");
     cmList dirs{ systemIncludeDirs };
-    this->AppendIncludeDirectories(xml, dirs, emitted);
+    cmExtraEclipseCDT4Generator::AppendIncludeDirectories(xml, dirs, emitted);
   }
 
   xml.EndElement(); // storageModule

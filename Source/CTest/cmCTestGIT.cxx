@@ -399,13 +399,13 @@ protected:
       } else {
         this->CurChange.Path = this->Line;
         this->Changes.push_back(this->CurChange);
-        this->DiffField = this->DiffFieldNone;
+        this->DiffField = DiffFieldNone;
       }
     } else if (this->DiffField == DiffFieldDst) {
       // dst-path
       this->CurChange.Path = this->Line;
       this->Changes.push_back(this->CurChange);
-      this->DiffField = this->DiffFieldNone;
+      this->DiffField = DiffFieldNone;
     }
     return true;
   }
