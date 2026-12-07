@@ -581,15 +581,8 @@ bool cmConditionEvaluator::HandleLevel2(cmArgumentList& newArgs,
     else if (this->IsKeyword(keyMATCHES, *args.next)) {
       cmValue def = this->GetDefinitionIfUnquoted(*args.current);
 
-      std::string def_buf;
       if (!def) {
         def = cmValue::Borrow(args.current->GetValue());
-      } else if (cmHasLiteralPrefix(args.current->GetValue(),
-                                    "CMAKE_MATCH_")) {
-        // The string to match is owned by our match result variables.
-        // Move it to our own buffer before clearing them.
-        def_buf = *def;
-        def = cmValue::Borrow(def_buf);
       }
 
       this->Makefile.ClearMatches();

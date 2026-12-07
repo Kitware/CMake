@@ -6,7 +6,9 @@
 
 #include <cstddef>
 #include <iosfwd>
+#include <memory>
 #include <string>
+#include <utility>
 
 #include <cm/bits/constexpr.hxx>
 #include <cm/string_view>
@@ -25,6 +27,9 @@
  *
  * - Borrowed: References a std::string that outlives the instance.
  *   Constructed by cmValue::Borrow.
+ *
+ * - Shared: References an immutable std::string held by a shared_ptr.
+ *   Constructed by cmValue::Share.
  */
 class cmValue
 {
@@ -54,9 +59,23 @@ public:
     return cmValue(value);
   }
   static CannotBorrowRValue Borrow(std::string&&) = delete;
-  static cmValue Borrow(std::string const* value) noexcept
+
+  /** Construct an instance that shares a string with the caller.  */
+  static cmValue Share(std::shared_ptr<std::string const> value) noexcept
   {
-    return cmValue(value);
+    return cmValue(std::move(value));
+  }
+
+  /** Return the value's string, if any.  */
+  std::shared_ptr<std::string const> Share() const
+  {
+    if (this->Owned) {
+      return this->Owned;
+    }
+    if (this->Value) {
+      return std::make_shared<std::string const>(*this->Value);
+    }
+    return {};
   }
 
   constexpr std::string const* Get() const noexcept { return this->Value; }
@@ -189,12 +208,16 @@ private:
     : Value(&value)
   {
   }
-  explicit cmValue(std::string const* value) noexcept
-    : Value(value)
+
+  // Private constructor for Share.  Do not make public.
+  explicit cmValue(std::shared_ptr<std::string const> value) noexcept
+    : Owned(std::move(value))
+    , Value(Owned.get())
   {
   }
 
   static std::string const Empty;
+  std::shared_ptr<std::string const> Owned;
   std::string const* Value = nullptr;
 };
 

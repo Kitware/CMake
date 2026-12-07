@@ -517,7 +517,7 @@ cmValue cmCacheManager::GetInitializedCacheValue(std::string const& key) const
 {
   if (auto const* entry = this->GetCacheEntry(key)) {
     if (entry->Initialized) {
-      return cmValue::Borrow(entry->GetValue());
+      return entry->GetValue();
     }
   }
   return nullptr;
@@ -566,13 +566,20 @@ void cmCacheManager::AddCacheEntry(std::string const& key, cmValue value,
                    "(This variable does not exist and should not be used)" });
 }
 
+cmValue cmCacheManager::CacheEntry::GetValue() const
+{
+  if (this->Value) {
+    return cmValue::Share(this->Value);
+  }
+  static std::string const empty;
+  return cmValue::Borrow(empty);
+}
+
 void cmCacheManager::CacheEntry::SetValue(cmValue value)
 {
-  if (value) {
-    this->SetValueString(*value);
+  this->Value = value.Share();
+  if (this->Value) {
     this->Initialized = true;
-  } else {
-    this->Value.reset();
   }
 }
 
@@ -592,7 +599,7 @@ cmValue cmCacheManager::CacheEntry::GetProperty(std::string const& prop) const
     return cmValue::Borrow(cmState::CacheEntryTypeToString(this->Type));
   }
   if (prop == "VALUE") {
-    return cmValue::Borrow(this->GetValue());
+    return this->GetValue();
   }
   return this->Properties.GetPropertyValue(prop);
 }

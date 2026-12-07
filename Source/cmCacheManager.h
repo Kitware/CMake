@@ -31,10 +31,7 @@ class cmCacheManager
     friend class cmCacheManager;
 
   public:
-    std::string const& GetValue() const
-    {
-      return *cmValue::Borrow(this->Value.get());
-    }
+    cmValue GetValue() const;
     void SetValue(cmValue);
 
     cmStateEnums::CacheEntryType GetType() const { return this->Type; }
@@ -83,7 +80,7 @@ public:
   cmValue GetCacheEntryValue(std::string const& key) const
   {
     if (auto const* entry = this->GetCacheEntry(key)) {
-      return cmValue::Borrow(entry->GetValue());
+      return entry->GetValue();
     }
     return nullptr;
   }

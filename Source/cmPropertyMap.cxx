@@ -21,12 +21,11 @@ void cmPropertyMap::SetProperty(cm::string_view name, cmValue value)
 
   auto i = this->Map.find(name);
   if (i != this->Map.end()) {
-    i->second.Value = std::make_shared<std::string const>(*value);
+    i->second.Value = value.Share();
     return;
   }
 
-  Entry entry{ std::make_shared<std::string const>(name),
-               std::make_shared<std::string const>(*value) };
+  Entry entry{ std::make_shared<std::string const>(name), value.Share() };
   this->Map.emplace(*entry.Name, std::move(entry));
 }
 
@@ -63,7 +62,7 @@ cmValue cmPropertyMap::GetPropertyValue(cm::string_view name) const
 {
   auto it = this->Map.find(name);
   if (it != this->Map.end()) {
-    return cmValue::Borrow(it->second.Value.get());
+    return cmValue::Share(it->second.Value);
   }
   return nullptr;
 }

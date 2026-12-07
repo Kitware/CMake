@@ -4791,7 +4791,7 @@ std::string cmGeneratorTarget::GetRuntimeLinkLibrary(
   cmValue runtimeLibraryValue =
     this->Target->GetProperty(cmStrCat(lang, "_RUNTIME_LIBRARY"_s));
   if (!runtimeLibraryValue) {
-    runtimeLibraryValue = runtimeLibraryDefault;
+    runtimeLibraryValue = std::move(runtimeLibraryDefault);
   }
   return cmSystemTools::UpperCase(cmGeneratorExpression::Evaluate(
     *runtimeLibraryValue, this->LocalGenerator, config, this));

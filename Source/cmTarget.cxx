@@ -3038,7 +3038,7 @@ cmValue cmTarget::GetProperty(std::string const& prop) const
       auto value =
         fileSetType.second.ReadProperties(this, this->impl.get(), prop);
       if (value.first) {
-        return value.second;
+        return std::move(value.second);
       }
     }
   }

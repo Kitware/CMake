@@ -3426,7 +3426,8 @@ cm::optional<std::string> cmLocalGenerator::GetMSVCDebugFormatName(
     cmValue msvcDebugInformationFormatValue =
       target->GetProperty("MSVC_DEBUG_INFORMATION_FORMAT");
     if (!msvcDebugInformationFormatValue) {
-      msvcDebugInformationFormatValue = msvcDebugInformationFormatDefault;
+      msvcDebugInformationFormatValue =
+        std::move(msvcDebugInformationFormatDefault);
     }
     msvcDebugInformationFormat = cmGeneratorExpression::Evaluate(
       *msvcDebugInformationFormatValue, this, config, target);
