@@ -1894,7 +1894,7 @@ bool cmSystemTools::SimpleGlob(std::string const& glob,
       if (sfname != "." && sfname != "..") {
         std::string fname = path;
         if (path.back() != '/') {
-          fname += "/";
+          fname += '/';
         }
         fname += sfname;
         if (type > 0 && cmSystemTools::FileIsDirectory(fname)) {
@@ -2047,7 +2047,7 @@ std::string cmSystemTools::ForceToRelativePath(std::string const& local_path,
   for (unsigned int i = common; i < local.size(); ++i) {
     relative += "..";
     if (i < local.size() - 1) {
-      relative += "/";
+      relative += '/';
     }
   }
 
@@ -2059,7 +2059,7 @@ std::string cmSystemTools::ForceToRelativePath(std::string const& local_path,
   // the trailing slash in the output.
 
   if (!relative.empty() && !remote.empty()) {
-    relative += "/";
+    relative += '/';
   }
   relative += cmJoin(cmMakeRange(remote).advance(common), "/");
 

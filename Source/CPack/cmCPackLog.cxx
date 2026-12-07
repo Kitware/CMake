@@ -64,7 +64,7 @@ void cmCPackLog::Log(int tag, char const* file, int line, char const* msg,
     display = true;
     if (needTagString) {
       if (!tagString.empty()) {
-        tagString += ",";
+        tagString += ',';
       }
       tagString += "VERBOSE";
     }
@@ -74,7 +74,7 @@ void cmCPackLog::Log(int tag, char const* file, int line, char const* msg,
     display = true;
     if (needTagString) {
       if (!tagString.empty()) {
-        tagString += ",";
+        tagString += ',';
       }
       tagString += "WARNING";
     }
@@ -84,7 +84,7 @@ void cmCPackLog::Log(int tag, char const* file, int line, char const* msg,
     display = true;
     if (needTagString) {
       if (!tagString.empty()) {
-        tagString += ",";
+        tagString += ',';
       }
       tagString += "ERROR";
     }
@@ -94,7 +94,7 @@ void cmCPackLog::Log(int tag, char const* file, int line, char const* msg,
     display = true;
     if (needTagString) {
       if (!tagString.empty()) {
-        tagString += ",";
+        tagString += ',';
       }
       tagString += "DEBUG";
     }
@@ -105,7 +105,7 @@ void cmCPackLog::Log(int tag, char const* file, int line, char const* msg,
     display = true;
     if (needTagString) {
       if (!tagString.empty()) {
-        tagString += ",";
+        tagString += ',';
       }
       tagString += "VERBOSE";
     }

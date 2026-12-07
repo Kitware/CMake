@@ -341,7 +341,7 @@ std::string cmOutputConverter::EscapeForCMake(cm::string_view str,
     }
   }
   if (wrapQuotes == WrapQuotes::Wrap) {
-    result += "\"";
+    result += '\"';
   }
   return result;
 }

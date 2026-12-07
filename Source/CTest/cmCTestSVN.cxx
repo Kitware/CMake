@@ -182,7 +182,7 @@ void cmCTestSVN::GuessBase(SVNInfo& svninfo,
   // base lie under its path.  If no base was found then the working
   // tree must be a checkout of the entire repo and this will match
   // the leading slash in all paths.
-  svninfo.Base += "/";
+  svninfo.Base += '/';
 
   this->Log << "Guessed Base = " << svninfo.Base << "\n";
 }
@@ -547,7 +547,7 @@ std::string cmCTestSVN::SVNInfo::BuildLocalPath(std::string const& path) const
   // Add local path prefix if not empty
   if (!this->LocalPath.empty()) {
     local_path += this->LocalPath;
-    local_path += "/";
+    local_path += '/';
   }
 
   // Add path with base prefix removed

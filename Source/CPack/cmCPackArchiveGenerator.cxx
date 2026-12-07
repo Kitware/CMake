@@ -349,7 +349,7 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
       (*installPrefix)[0] == '/') {
     // add to file prefix and remove the leading '/'
     filePrefix += installPrefix->substr(1);
-    filePrefix += "/";
+    filePrefix += '/';
   }
   for (std::string const& file : component->Files) {
     std::string rp = filePrefix + file;

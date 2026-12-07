@@ -272,7 +272,7 @@ private:
     if (this->Line[0] == '\t') {
       this->Rev.Log += this->Line.substr(1);
     }
-    this->Rev.Log += "\n";
+    this->Rev.Log += '\n';
   }
 
   void DoDiffLine()

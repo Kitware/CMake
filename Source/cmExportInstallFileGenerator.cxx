@@ -162,7 +162,7 @@ void cmExportInstallFileGenerator::SetImportLocationProperty(
     value = std::string{ this->GetImportPrefixWithSlash() };
   }
   value += dest;
-  value += "/";
+  value += '/';
 
   if (itgen->IsImportLibrary()) {
     // Construct the property name.

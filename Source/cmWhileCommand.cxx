@@ -133,10 +133,10 @@ bool cmWhileFunctionBlocker::Replay(std::vector<cmListFileFunction> functions,
   if (!errorString.empty() && enforceError) {
     std::string err = "while() given incorrect arguments:\n ";
     for (auto const& i : expandedArguments) {
-      err += " ";
+      err += ' ';
       err += cmOutputConverter::EscapeForCMake(i.GetValue());
     }
-    err += "\n";
+    err += '\n';
     err += errorString;
     if (mf.GetPolicyStatus(cmPolicies::CMP0130) == cmPolicies::WARN) {
       mf.IssuePolicyWarning(cmPolicies::CMP0130, {}, err, whileBT);

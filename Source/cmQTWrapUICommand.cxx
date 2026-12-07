@@ -62,22 +62,22 @@ bool cmQTWrapUICommand(std::vector<std::string> const& args,
         } else {
           uiName = mf.GetCurrentSourceDirectory();
         }
-        uiName += "/";
+        uiName += '/';
         uiName += arg;
       }
 
       // create the list of headers
       if (!headerListValue.empty()) {
-        headerListValue += ";";
+        headerListValue += ';';
       }
       headerListValue += hName;
 
       // create the list of sources
       if (!sourceListValue.empty()) {
-        sourceListValue += ";";
+        sourceListValue += ';';
       }
       sourceListValue += cxxName;
-      sourceListValue += ";";
+      sourceListValue += ';';
       sourceListValue += mocName;
 
       // set up .ui to .h and .cxx command

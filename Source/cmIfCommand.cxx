@@ -31,10 +31,10 @@ static std::string cmIfCommandError(
 {
   std::string err = "given arguments:\n ";
   for (cmExpandedCommandArgument const& i : args) {
-    err += " ";
+    err += ' ';
     err += cmOutputConverter::EscapeForCMake(i.GetValue());
   }
-  err += "\n";
+  err += '\n';
   return err;
 }
 

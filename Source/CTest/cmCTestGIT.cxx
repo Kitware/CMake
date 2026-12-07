@@ -144,7 +144,7 @@ std::string cmCTestGIT::FindTopDir()
   if (this->RunChild(git_rev_parse, &rev_parse_out, &rev_parse_err, "",
                      cmProcessOutput::UTF8) &&
       !cdup.empty()) {
-    top_dir += "/";
+    top_dir += '/';
     top_dir += cdup;
     top_dir = cmSystemTools::ToNormalizedPathOnDisk(top_dir);
   }
@@ -568,7 +568,7 @@ private:
     if (this->Line.size() >= 4) {
       this->Rev.Log += this->Line.substr(4);
     }
-    this->Rev.Log += "\n";
+    this->Rev.Log += '\n';
   }
 
   std::string FormatDateTime(Person const& person)

@@ -123,7 +123,7 @@ void cmFastbuildTargetGenerator::MacOSXContentGeneratorType::operator()(
     this->Generator->OSXBundleGenerator->InitMacOSXContentDirectory(
       pkgloc, configName);
 
-  output += "/";
+  output += '/';
   output += cmSystemTools::GetFilenameName(input);
   output =
     this->Generator->GetGlobalGenerator()->ConvertToFastbuildPath(output);
@@ -844,7 +844,7 @@ std::string cmFastbuildTargetGenerator::MakeCustomLauncher(
   rulePlaceholderExpander->ExpandRuleVariables(this->LocalGenerator, launcher,
                                                vars);
   if (!launcher.empty()) {
-    launcher += " ";
+    launcher += ' ';
   }
 
   LogMessage("CC Launcher: " + launcher);

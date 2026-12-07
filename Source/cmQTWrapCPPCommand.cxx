@@ -62,13 +62,13 @@ bool cmQTWrapCPPCommand(std::vector<std::string> const& args,
         } else {
           hname = mf.GetCurrentSourceDirectory();
         }
-        hname += "/";
+        hname += '/';
         hname += arg;
       }
 
       // Append the generated source file to the list.
       if (!sourceListValue.empty()) {
-        sourceListValue += ";";
+        sourceListValue += ';';
       }
       sourceListValue += newName;
 

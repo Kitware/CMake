@@ -642,7 +642,7 @@ void cmCacheManager::CacheEntry::AppendProperty(std::string const& prop,
     if (!value.empty()) {
       std::string newValue = this->GetValue();
       if (!newValue.empty() && !asString) {
-        newValue += ";";
+        newValue += ';';
       }
       newValue += value;
       this->SetValueString(std::move(newValue));

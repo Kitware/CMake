@@ -182,7 +182,7 @@ bool ReadSubdirectory(std::string fname, cmExecutionStatus& status)
       // No CTestTestfile? Who cares...
       return true;
     }
-    fname += "/";
+    fname += '/';
     fname += testFilename;
     readit = status.GetMakefile().ReadDependentFile(fname);
   }
@@ -1768,7 +1768,7 @@ void cmCTestTestHandler::AddConfigurations(
   std::string tempPath;
 
   if (!filepath.empty() && filepath[filepath.size() - 1] != '/') {
-    filepath += "/";
+    filepath += '/';
   }
   tempPath = filepath + filename;
   attempted.push_back(tempPath);

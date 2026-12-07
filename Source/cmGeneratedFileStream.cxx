@@ -163,9 +163,9 @@ void cmGeneratedFileStreamBase::Open(std::string const& name)
   // Create the name of the temporary file.
   this->TempName = this->Name;
 #if defined(__VMS)
-  this->TempName += "_";
+  this->TempName += '_';
 #else
-  this->TempName += ".";
+  this->TempName += '.';
 #endif
   if (!this->TempExt.empty()) {
     this->TempName += this->TempExt;

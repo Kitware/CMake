@@ -50,7 +50,7 @@ bool cmRemoveCommand(std::vector<std::string> const& args,
     }
     if (!found) {
       if (!value.empty()) {
-        value += ";";
+        value += ';';
       }
       value += varArgExpanded;
     }

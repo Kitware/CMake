@@ -1104,7 +1104,7 @@ void cmExtraEclipseCDT4Generator::AppendStorageScanners(
   std::string compilerArgs =
     "-E -P -v -dD ${plugin_state_location}/${specs_file}";
   if (!arg1.empty()) {
-    arg1 += " ";
+    arg1 += ' ';
     compilerArgs = arg1 + compilerArgs;
   }
 

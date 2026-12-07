@@ -4689,7 +4689,7 @@ static std::string getLinkedTargetsContent(
             result = std::move(libResult);
           } else {
             result.reserve(result.size() + 1 + libResult.size());
-            result += ";";
+            result += ';';
             result += libResult;
           }
         }

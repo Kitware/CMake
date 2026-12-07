@@ -156,7 +156,7 @@ static void outputDepFile(std::string const& dfile, std::string const& objfile,
     return;
   std::string cwd = cmsys::SystemTools::GetCurrentWorkingDirectory();
   replaceAll(cwd, "/", "\\");
-  cwd += "\\";
+  cwd += '\\';
 
   std::string tmp = objfile;
   escapePath(tmp);

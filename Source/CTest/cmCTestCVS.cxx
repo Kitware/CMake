@@ -201,7 +201,7 @@ std::string cmCTestCVS::ComputeBranchFlag(std::string const& dir)
   // Compute the tag file location for this directory.
   std::string tagFile = this->SourceDirectory;
   if (!dir.empty()) {
-    tagFile += "/";
+    tagFile += '/';
     tagFile += dir;
   }
   tagFile += "/CVS/Tag";

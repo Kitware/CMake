@@ -213,7 +213,7 @@ std::string cmNinjaTargetGenerator::ComputeFlagsForObject(
   this->GeneratorTarget->AddExplicitLanguageFlags(flags, *source, config);
 
   if (!flags.empty()) {
-    flags += " ";
+    flags += ' ';
   }
   flags += this->GetFlags(language, config, filterArch);
 

@@ -159,7 +159,7 @@ void cmFindLibraryCommand::AddArchitecturePath(
     }
 
     if (use_dirX) {
-      dirX += "/";
+      dirX += '/';
       if (this->DebugModeEnabled()) {
         std::string msg = cmStrCat(
           "find_library("_s, this->VariableName, ") added replacement path "_s,
@@ -348,7 +348,7 @@ void cmFindLibraryHelper::RegexFromLiteral(std::string& out,
     if (ch == '[' || ch == ']' || ch == '(' || ch == ')' || ch == '\\' ||
         ch == '.' || ch == '*' || ch == '+' || ch == '?' || ch == '-' ||
         ch == '^' || ch == '$') {
-      out += "\\";
+      out += '\\';
     }
     if (dirCase == cmSystemTools::DirCase::Insensitive) {
       out += static_cast<char>(cmsysString_tolower(ch));
@@ -363,7 +363,7 @@ void cmFindLibraryHelper::RegexFromList(std::string& out, cmList const& in,
 {
   // Surround the list in parens so the '|' does not apply to anything
   // else and the result can be checked after matching.
-  out += "(";
+  out += '(';
   char const* sep = "";
   for (auto const& s : in) {
     // Separate from previous item.
@@ -373,7 +373,7 @@ void cmFindLibraryHelper::RegexFromList(std::string& out, cmList const& in,
     // Append this item.
     this->RegexFromLiteral(out, s, dirCase);
   }
-  out += ")";
+  out += ')';
 }
 
 bool cmFindLibraryHelper::HasValidSuffix(std::string const& name)
@@ -388,7 +388,7 @@ bool cmFindLibraryHelper::HasValidSuffix(std::string const& name)
     }
     // Check if a valid library suffix is somewhere in the name,
     // this may happen e.g. for versioned shared libraries: libfoo.so.2
-    suffix += ".";
+    suffix += '.';
     if (name.find(suffix) != std::string::npos) {
       return true;
     }
@@ -412,7 +412,7 @@ void cmFindLibraryHelper::AddName(std::string const& name)
     if (this->IsOpenBSD) {
       regex += "(\\.[0-9]+\\.[0-9]+)?";
     }
-    regex += "$";
+    regex += '$';
     entry.Regex.compile(regex);
   }
 
@@ -424,7 +424,7 @@ void cmFindLibraryHelper::AddName(std::string const& name)
     if (this->IsOpenBSD) {
       regex += "(\\.[0-9]+\\.[0-9]+)?";
     }
-    regex += "$";
+    regex += '$';
     entry.ICaseRegex.compile(regex);
   }
 

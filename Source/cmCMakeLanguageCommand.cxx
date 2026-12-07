@@ -855,7 +855,7 @@ void WritePropertyLine(std::string& out, std::string const& entityName,
   } else {
     out += " = <NOTFOUND>";
   }
-  out += "\n";
+  out += '\n';
 }
 
 enum class BlockKind

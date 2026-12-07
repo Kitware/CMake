@@ -447,7 +447,7 @@ bool testEveryPatternReachable()
       if (ph == "<NNNN>") {
         instance += "0000";
       } else if (ph == "<n>") {
-        instance += "0";
+        instance += '0';
       } else {
         // Identifier-class placeholder (Ident or IdentHyphen).  ``Aa``
         // satisfies both lexical classes and is short enough not to

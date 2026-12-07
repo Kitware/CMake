@@ -240,7 +240,7 @@ std::string cmFileAPI::WriteJsonFile(
   // Create the destination.
   std::string file = this->APIv1 + "/reply";
   cmSystemTools::MakeDirectory(file);
-  file += "/";
+  file += '/';
   file += fileName;
 
   // If the final name already exists then assume it has proper content.

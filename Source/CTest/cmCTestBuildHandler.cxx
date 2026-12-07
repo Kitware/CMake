@@ -1106,7 +1106,7 @@ void cmCTestBuildHandler::ProcessBuffer(char const* data, size_t length,
           this->PostContextCount++;
           this->LastErrorOrWarning->PostContext += line;
           if (this->PostContextCount < this->MaxPostContext) {
-            this->LastErrorOrWarning->PostContext += "\n";
+            this->LastErrorOrWarning->PostContext += '\n';
           }
         } else {
           // Otherwise store pre-context for the next error

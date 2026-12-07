@@ -223,7 +223,7 @@ void cmLocalUnixMakefileGenerator3::ComputeHomeRelativeOutputPath()
     this->HomeRelativeOutputPath.clear();
   }
   if (!this->HomeRelativeOutputPath.empty()) {
-    this->HomeRelativeOutputPath += "/";
+    this->HomeRelativeOutputPath += '/';
   }
 }
 
@@ -347,7 +347,7 @@ void cmLocalUnixMakefileGenerator3::WriteLocalMakefile()
 
     // Add convenience rules for preprocessed and assembly files.
     if (lang_has_preprocessor && do_preprocess_rules) {
-      std::string::size_type dot_pos = localObjectFile.first.rfind(".");
+      std::string::size_type dot_pos = localObjectFile.first.rfind('.');
       std::string base = localObjectFile.first.substr(0, dot_pos);
       this->WriteObjectConvenienceRule(ruleFileStream,
                                        "target to preprocess a source file",
@@ -356,7 +356,7 @@ void cmLocalUnixMakefileGenerator3::WriteLocalMakefile()
     }
 
     if (lang_has_assembly && do_assembly_rules) {
-      std::string::size_type dot_pos = localObjectFile.first.rfind(".");
+      std::string::size_type dot_pos = localObjectFile.first.rfind('.');
       std::string base = localObjectFile.first.substr(0, dot_pos);
       this->WriteObjectConvenienceRule(
         ruleFileStream, "target to generate assembly for a file",
@@ -409,7 +409,7 @@ void cmLocalUnixMakefileGenerator3::WriteObjectConvenienceRule(
     std::string tgtMakefileName = this->GetRelativeTargetDirectory(t.Target);
     std::string targetName = tgtMakefileName;
     tgtMakefileName += "/build.make";
-    targetName += "/";
+    targetName += '/';
     targetName += output;
     commands.push_back(
       this->GetRecursiveMakeCall(tgtMakefileName, targetName));
@@ -1111,7 +1111,7 @@ void cmLocalUnixMakefileGenerator3::AppendCustomCommand(
         launcher = val;
         rulePlaceholderExpander->ExpandRuleVariables(this, launcher, vars);
         if (!launcher.empty()) {
-          launcher += " ";
+          launcher += ' ';
         }
       }
 
@@ -1177,7 +1177,7 @@ void cmLocalUnixMakefileGenerator3::AppendCleanCommand(
   std::string cleanfile =
     cmStrCat(target->GetSupportDirectory(), "/cmake_clean"_s);
   if (filename) {
-    cleanfile += "_";
+    cleanfile += '_';
     cleanfile += filename;
   }
   cleanfile += ".cmake";
@@ -2234,7 +2234,7 @@ std::string cmLocalUnixMakefileGenerator3::GetRecursiveMakeCall(
   // Pass down verbosity level.
   if (!gg->MakeSilentFlag.empty()) {
     cmd += gg->MakeSilentFlag;
-    cmd += " ";
+    cmd += ' ';
   }
 
   // Most unix makes will pass the command line flags to make down to
@@ -2342,12 +2342,12 @@ std::string cmLocalUnixMakefileGenerator3::ConvertToQuotedOutputPath(
   // Close the quoted result.
   if (useWatcomQuote) {
 #if defined(_WIN32) && !defined(__CYGWIN__)
-    result += "'";
+    result += '\'';
 #else
     result += "'\"";
 #endif
   } else {
-    result += "\"";
+    result += '\"';
   }
 
   return result;

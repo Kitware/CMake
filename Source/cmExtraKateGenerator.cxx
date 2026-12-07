@@ -318,7 +318,7 @@ std::string cmExtraKateGenerator::GenerateFilesString(
     tmp += sep;
     tmp += " \"";
     tmp += f;
-    tmp += "\"";
+    tmp += '\"';
     sep = ",";
   }
   tmp += "] ";

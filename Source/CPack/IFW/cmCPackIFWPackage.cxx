@@ -91,12 +91,12 @@ std::string cmCPackIFWPackage::DependenceStruct::NameWithCompare() const
     // prevent the hyphen from being parsed by QtIFW as the separator between
     // the name and the version. Note that a colon is only supported with
     // QtIFW 3.1 or later.
-    result += ":";
+    result += ':';
   } else if (this->Compare.Type != cmCPackIFWPackage::CompareNone ||
              !this->Compare.Value.empty()) {
     // No hyphen in the name and we know a version part will follow. Use a
     // hyphen as a separator since this works for all QtIFW versions.
-    result += "-";
+    result += '-';
   }
 
   if (this->Compare.Type == cmCPackIFWPackage::CompareLessOrEqual) {
@@ -104,11 +104,11 @@ std::string cmCPackIFWPackage::DependenceStruct::NameWithCompare() const
   } else if (this->Compare.Type == cmCPackIFWPackage::CompareGreaterOrEqual) {
     result += ">=";
   } else if (this->Compare.Type == cmCPackIFWPackage::CompareLess) {
-    result += "<";
+    result += '<';
   } else if (this->Compare.Type == cmCPackIFWPackage::CompareEqual) {
-    result += "=";
+    result += '=';
   } else if (this->Compare.Type == cmCPackIFWPackage::CompareGreater) {
-    result += ">";
+    result += '>';
   }
 
   result += this->Compare.Value;

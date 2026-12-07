@@ -173,7 +173,7 @@ void cmLinkLineDeviceComputer::ComputeLinkLibraries(
     }
 
     if (!linkLib.Value.empty() && emitted.insert(linkLib.Value).second) {
-      linkLib.Value += " ";
+      linkLib.Value += ' ';
 
       cmLinkImplementation const* linkImpl =
         cli.GetTarget()->GetLinkImplementation(cli.GetConfig(),

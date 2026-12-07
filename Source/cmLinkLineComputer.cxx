@@ -79,7 +79,7 @@ void cmLinkLineComputer::ComputeLinkLibs(
     } else {
       linkLib = item.Value;
     }
-    linkLib.Value += " ";
+    linkLib.Value += ' ';
 
     linkLibraries.emplace_back(linkLib);
   }
@@ -184,7 +184,7 @@ std::string cmLinkLineComputer::ComputeRPath(cmComputeLinkInformation& cli)
     for (std::string const& rd : runtimeDirs) {
       rpath += cli.GetRuntimeFlag();
       rpath += this->ConvertToOutputFormat(rd);
-      rpath += " ";
+      rpath += ' ';
     }
   } else {
     // All rpath entries are combined ("-Wl,-rpath,a:b:c").
@@ -195,7 +195,7 @@ std::string cmLinkLineComputer::ComputeRPath(cmComputeLinkInformation& cli)
       rpath += cli.GetRuntimeFlag();
       rpath +=
         this->OutputConverter->EscapeForShell(rpathString, !this->ForResponse);
-      rpath += " ";
+      rpath += ' ';
     }
   }
   return rpath;

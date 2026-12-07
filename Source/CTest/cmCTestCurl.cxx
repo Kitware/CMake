@@ -269,7 +269,7 @@ void cmCTestCurl::SetProxyType()
   if (cmSystemTools::GetEnv("HTTP_PROXY", this->HTTPProxy)) {
     std::string port;
     if (cmSystemTools::GetEnv("HTTP_PROXY_PORT", port)) {
-      this->HTTPProxy += ":";
+      this->HTTPProxy += ':';
       this->HTTPProxy += port;
     }
     std::string type;
@@ -286,7 +286,7 @@ void cmCTestCurl::SetProxyType()
     cmSystemTools::GetEnv("HTTP_PROXY_USER", this->HTTPProxyAuth);
     std::string passwd;
     if (cmSystemTools::GetEnv("HTTP_PROXY_PASSWD", passwd)) {
-      this->HTTPProxyAuth += ":";
+      this->HTTPProxyAuth += ':';
       this->HTTPProxyAuth += passwd;
     }
   }

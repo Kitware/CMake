@@ -1786,7 +1786,7 @@ void cmLocalGenerator::GetTargetFlags(
       if (target->IsExecutableWithExports()) {
         exeFlags += this->Makefile->GetSafeDefinition(
           cmStrCat("CMAKE_EXE_EXPORTS_"_s, linkLanguage, "_FLAG"_s));
-        exeFlags += " ";
+        exeFlags += ' ';
       }
 
       this->AddLanguageFlagsForLinking(flags, target, linkLanguage, config);
@@ -1799,14 +1799,14 @@ void cmLocalGenerator::GetTargetFlags(
         std::string sFlagVar =
           cmStrCat("CMAKE_SHARED_BUILD_"_s, linkLanguage, "_FLAGS"_s);
         exeFlags += this->Makefile->GetSafeDefinition(sFlagVar);
-        exeFlags += " ";
+        exeFlags += ' ';
       }
 
       std::string exeExportFlags =
         this->GetExeExportFlags(linkLanguage, *target);
       if (!exeExportFlags.empty()) {
         exeFlags += exeExportFlags;
-        exeFlags += " ";
+        exeFlags += ' ';
       }
 
       this->AddTargetPropertyLinkFlags(exeFlags, target, config);
@@ -1976,7 +1976,7 @@ std::string cmLocalGenerator::GetFrameworkFlags(std::string const& lang,
         }
         flags +=
           lg->ConvertToOutputFormat(framework, cmOutputConverter::SHELL);
-        flags += " ";
+        flags += ' ';
       }
     }
   }
@@ -2014,7 +2014,7 @@ std::string cmLocalGenerator::GetXcFrameworkFlags(std::string const& lang,
         flags += *includeSearchFlag;
       }
       flags += lg->ConvertToOutputFormat(path, cmOutputConverter::SHELL);
-      flags += " ";
+      flags += ' ';
     }
   }
   return flags;
@@ -2205,9 +2205,9 @@ void cmLocalGenerator::AddArchitectureFlags(std::string& flags,
           }
         }
       } else if (cmNonempty(sysroot)) {
-        flags += " ";
+        flags += ' ';
         flags += *sysrootFlag;
-        flags += " ";
+        flags += ' ';
         flags += this->ConvertToOutputFormat(*sysroot, SHELL);
       }
     }
@@ -2254,7 +2254,7 @@ void cmLocalGenerator::AddArchitectureFlags(std::string& flags,
           flag = cmStrCat(std::move(flag), *deploymentTarget);
         }
 
-        flags += " ";
+        flags += ' ';
         flags += flag;
       }
     }
@@ -4481,7 +4481,7 @@ void cmLocalGenerator::JoinDefines(std::set<std::string> const& defines,
       std::string::size_type eq = define.find('=');
       def += define.substr(0, eq);
       if (eq != std::string::npos) {
-        def += "=";
+        def += '=';
         def += this->EscapeForShell(define.substr(eq + 1), true);
       }
     }
@@ -4512,7 +4512,7 @@ cmValue cmLocalGenerator::GetFeature(std::string const& feature,
   // TODO: Define accumulation policy for features (prepend, append,
   // replace). Currently we always replace.
   if (!config.empty()) {
-    featureName += "_";
+    featureName += '_';
     featureName += cmSystemTools::UpperCase(config);
   }
   cmStateSnapshot snp = this->StateSnapshot;

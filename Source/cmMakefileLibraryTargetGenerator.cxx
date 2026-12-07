@@ -563,7 +563,7 @@ void cmMakefileLibraryTargetGenerator::WriteLibraryRules(
   std::string pdbOutputPath =
     this->GeneratorTarget->GetPDBDirectory(this->GetConfigName());
   cmSystemTools::MakeDirectory(pdbOutputPath);
-  pdbOutputPath += "/";
+  pdbOutputPath += '/';
 
   std::string targetFullPath = outpath + this->TargetNames.Output;
   std::string targetFullPathPDB = pdbOutputPath + this->TargetNames.PDB;

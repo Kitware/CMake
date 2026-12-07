@@ -54,7 +54,7 @@ std::string TargetLinkDirectoriesImpl::Join(
     if (!cmSystemTools::FileIsFullPath(unixPath) &&
         !cmGeneratorExpression::StartsWithGeneratorExpression(unixPath)) {
       auto tmp = this->Makefile->GetCurrentSourceDirectory();
-      tmp += "/";
+      tmp += '/';
       tmp += unixPath;
       unixPath = tmp;
     }

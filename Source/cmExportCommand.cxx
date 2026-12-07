@@ -711,7 +711,7 @@ static void StorePackageRegistry(cmMakefile& mf, std::string const& package,
   fname += package;
 #  endif
   cmSystemTools::MakeDirectory(fname);
-  fname += "/";
+  fname += '/';
   fname += hash;
   if (!cmSystemTools::FileExists(fname)) {
     cmGeneratedFileStream entry(fname, true);

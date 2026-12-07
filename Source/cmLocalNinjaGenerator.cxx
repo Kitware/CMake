@@ -541,7 +541,7 @@ std::string cmLocalNinjaGenerator::BuildCommandLine(
 
       // Add an unused argument based on script content so that Ninja
       // knows when the command lines change.
-      cmd += " ";
+      cmd += ' ';
       cmCryptoHash hash(cmCryptoHash::AlgoSHA256);
       cmd += hash.HashFile(scriptPath).substr(0, 16);
       return cmd;
@@ -959,7 +959,7 @@ std::string cmLocalNinjaGenerator::MakeCustomLauncher(
   std::string launcher = *property_value;
   rulePlaceholderExpander->ExpandRuleVariables(this, launcher, vars);
   if (!launcher.empty()) {
-    launcher += " ";
+    launcher += ' ';
   }
 
   return launcher;

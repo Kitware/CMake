@@ -86,7 +86,7 @@ cmValue cmTargetPropertyComputer::GetSources<cmTarget>(cmTarget const* tgt)
         cmSourceFileLocation const& location = sf->GetLocation();
         std::string sname = location.GetDirectory();
         if (!sname.empty()) {
-          sname += "/";
+          sname += '/';
         }
         sname += location.GetName();
 
@@ -1797,9 +1797,9 @@ void cmTarget::AddLinkLibrary(cmMakefile& mf, std::string const& lib,
         dependencies += "optimized";
         break;
     }
-    dependencies += ";";
+    dependencies += ';';
     dependencies += lib;
-    dependencies += ";";
+    dependencies += ';';
     mf.AddCacheDefinition(targetEntry, dependencies,
                           "Dependencies for the target", cmStateEnums::STATIC);
   }
