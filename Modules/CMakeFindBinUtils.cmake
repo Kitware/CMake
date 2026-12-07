@@ -270,7 +270,30 @@ endif()
 
 
 if(CMAKE_PLATFORM_HAS_INSTALLNAME)
-  find_program(CMAKE_INSTALL_NAME_TOOL NAMES ${_CMAKE_TOOLCHAIN_PREFIX}install_name_tool llvm-install-name-tool HINTS ${_CMAKE_TOOLCHAIN_LOCATION} NO_CMAKE_PATH NO_CMAKE_ENVIRONMENT_PATH)
+  # Extract the version suffixes used by LLVM packages.
+  if(CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER_ID MATCHES "^(Clang|DPClang|LLVMFlang)$")
+    string(REGEX MATCH "^-[0-9]+" _cmake_install_name_tool_major_suffix
+      "-${CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER_VERSION}")
+    string(REGEX MATCH "^-[0-9]+\\.[0-9]+" _cmake_install_name_tool_minor_suffix
+      "-${CMAKE_${_CMAKE_PROCESSING_LANGUAGE}_COMPILER_VERSION}")
+    string(REPLACE "-" "" _cmake_install_name_tool_major "${_cmake_install_name_tool_major_suffix}")
+  endif()
+
+  find_program(CMAKE_INSTALL_NAME_TOOL
+    NAMES
+      "${_CMAKE_TOOLCHAIN_PREFIX}install_name_tool"
+      "llvm-install-name-tool${_CMAKE_TOOLCHAIN_SUFFIX}"
+      "llvm-install-name-tool"
+      "llvm-install-name-tool${_cmake_install_name_tool_minor_suffix}"
+      "llvm-install-name-tool${_cmake_install_name_tool_major_suffix}"
+      "llvm-install-name-tool${_cmake_install_name_tool_major}"
+    HINTS ${_CMAKE_TOOLCHAIN_LOCATION}
+    NO_CMAKE_PATH NO_CMAKE_ENVIRONMENT_PATH
+  )
+  unset(_cmake_install_name_tool_major_suffix)
+  unset(_cmake_install_name_tool_minor_suffix)
+  unset(_cmake_install_name_tool_major)
+
   if(NOT CMAKE_INSTALL_NAME_TOOL)
     message(FATAL_ERROR "Could not find install_name_tool, please check your installation.")
   endif()
