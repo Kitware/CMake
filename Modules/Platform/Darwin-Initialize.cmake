@@ -1,42 +1,20 @@
 set(APPLE 1)
 set(UNIX 1)
 
-# Ask xcode-select where to find /Developer or fall back to ancient location.
-execute_process(COMMAND xcode-select -print-path
-  OUTPUT_VARIABLE _stdout
-  OUTPUT_STRIP_TRAILING_WHITESPACE
-  ERROR_VARIABLE _stderr
-  RESULT_VARIABLE _failed)
-if(NOT _failed AND IS_DIRECTORY ${_stdout})
-  set(OSX_DEVELOPER_ROOT ${_stdout})
-elseif(IS_DIRECTORY "/Developer")
-  set(OSX_DEVELOPER_ROOT "/Developer")
-else()
-  set(OSX_DEVELOPER_ROOT "")
-endif()
+# Platform/Darwin-Determine ran xcode-select.
+set(OSX_DEVELOPER_ROOT "${_CMAKE_OSX_DEVELOPER_ROOT}")
 
 # Save CMAKE_OSX_ARCHITECTURES from the environment.
 set(CMAKE_OSX_ARCHITECTURES "$ENV{CMAKE_OSX_ARCHITECTURES}" CACHE STRING
   "Build architectures for OSX")
 
-if(NOT CMAKE_CROSSCOMPILING AND
-   CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND
-   CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(arm64|x86_64)$")
-  execute_process(COMMAND sysctl -q hw.optional.arm64
-    OUTPUT_VARIABLE _sysctl_stdout
-    ERROR_VARIABLE _sysctl_stderr
-    RESULT_VARIABLE _sysctl_result
-    )
+# Platform/Darwin-Determine ran sysctl if this is a native macOS build.
+if(_CMAKE_APPLE_SILICON_HOST)
   # When building on an Apple Silicon host, we need to explicitly specify
   # the architecture to the toolchain since it will otherwise guess the
   # architecture based on that of the build system tool.
   # Set an *internal variable* to tell the generators to do this.
-  if(_sysctl_result EQUAL 0 AND _sysctl_stdout MATCHES "hw.optional.arm64: 1")
-    set(_CMAKE_APPLE_ARCHS_DEFAULT "${CMAKE_HOST_SYSTEM_PROCESSOR}")
-  endif()
-  unset(_sysctl_result)
-  unset(_sysctl_stderr)
-  unset(_sysctl_stdout)
+  set(_CMAKE_APPLE_ARCHS_DEFAULT "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 
 # macOS, iOS, tvOS, visionOS, and watchOS should lookup compilers from
@@ -269,13 +247,19 @@ if(NOT CMAKE_OSX_SYSROOT)
   else()
     set(_sdk_macosx)
   endif()
-  execute_process(
-    COMMAND xcrun ${_sdk_macosx} --show-sdk-path
-    OUTPUT_VARIABLE _CMAKE_OSX_SYSROOT_PATH
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-    ERROR_VARIABLE _stderr
-    RESULT_VARIABLE _result
-  )
+  # Platform/Darwin-Determine ran the query if the first configure
+  # had no explicit SDK.
+  if(DEFINED _CMAKE_OSX_SYSROOT_PATH_DEFAULT)
+    set(_CMAKE_OSX_SYSROOT_PATH "${_CMAKE_OSX_SYSROOT_PATH_DEFAULT}")
+  else()
+    execute_process(
+      COMMAND xcrun ${_sdk_macosx} --show-sdk-path
+      OUTPUT_VARIABLE _CMAKE_OSX_SYSROOT_PATH
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_VARIABLE _stderr
+      RESULT_VARIABLE _result
+    )
+  endif()
   unset(_sdk_macosx)
 
   list(APPEND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES_EXCLUDE
