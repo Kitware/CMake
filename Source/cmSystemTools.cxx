@@ -2514,9 +2514,7 @@ void list_item_verbose(FILE* out, struct archive_entry* entry)
     p = tmp;
   }
   w = strlen(p);
-  if (w > u_width) {
-    u_width = w;
-  }
+  u_width = std::max(w, u_width);
   fprintf(out, "%-*s ", static_cast<int>(u_width), p);
   /* Use gname if it's present, else gid. */
   p = archive_entry_gname(entry);

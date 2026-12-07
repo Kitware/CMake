@@ -2,6 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "CMakeSetupDialog.h"
 
+#include <algorithm>
 #include <memory>
 
 #include <QCloseEvent>
@@ -1161,10 +1162,7 @@ void CMakeSetupDialog::saveBuildPaths(QStringList const& paths)
   QSettings settings;
   settings.beginGroup("Settings/StartPath");
 
-  qsizetype num = paths.count();
-  if (num > 10) {
-    num = 10;
-  }
+  qsizetype num = std::min<qsizetype>(paths.count(), 10);
 
   for (qsizetype i = 0; i < num; i++) {
     settings.setValue(QString("WhereBuild%1").arg(i), paths[i]);

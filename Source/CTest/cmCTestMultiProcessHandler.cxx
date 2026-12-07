@@ -11,6 +11,7 @@
 #include <functional>
 #include <initializer_list>
 #include <iostream>
+#include <iterator>
 #include <list>
 #include <map>
 #include <memory>
@@ -766,9 +767,7 @@ inline size_t cmCTestMultiProcessHandler::GetProcessorsUsed(int test)
   size_t const parallelLevel = this->GetParallelLevel();
   // If processors setting is set higher than the -j
   // setting, we default to using all of the process slots.
-  if (processors > parallelLevel) {
-    processors = parallelLevel;
-  }
+  processors = std::min(processors, parallelLevel);
   // Cap tests that want affinity to the maximum affinity available.
   if (this->HaveAffinity && processors > this->HaveAffinity &&
       this->Properties[test]->WantAffinity) {
@@ -878,9 +877,7 @@ void cmCTestMultiProcessHandler::StartNextTests()
       (this->TestLoad > systemLoad ? this->TestLoad - systemLoad : 0);
 
     // Don't start more tests than the spare load can support.
-    if (numToStart > spareLoad) {
-      numToStart = spareLoad;
-    }
+    numToStart = std::min(numToStart, spareLoad);
   }
 
   // Start tests in the preferred order, each subject to readiness checks.
@@ -1972,13 +1969,10 @@ void cmCTestMultiProcessHandler::RemoveTest(int index)
 
 int cmCTestMultiProcessHandler::FindMaxIndex()
 {
-  int max = 0;
-  for (auto const& i : this->PendingTests) {
-    if (i.first > max) {
-      max = i.first;
-    }
+  if (this->PendingTests.empty()) {
+    return 0;
   }
-  return max;
+  return this->PendingTests.rbegin()->first;
 }
 
 // Returns true if no cycles exist in the dependency graph

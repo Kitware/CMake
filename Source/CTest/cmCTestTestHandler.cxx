@@ -811,9 +811,7 @@ void cmCTestTestHandler::PrintLabelOrSubprojectSummary(bool doSubProject)
       // if we are doing sub projects and this label is one, then use it
       // if we are not doing sub projects and the label is not one use it
       if (doSubProject == isSubprojectLabel) {
-        if (l.size() > maxlen) {
-          maxlen = l.size();
-        }
+        maxlen = std::max(maxlen, l.size());
         labels.insert(l);
         labelTimes[l] = 0;
         labelCounts[l] = 0;
@@ -1329,16 +1327,12 @@ void cmCTestTestHandler::UpdateForFixtures(ListOfTests& tests) const
 
 void cmCTestTestHandler::UpdateMaxTestNameWidth()
 {
-  std::string::size_type max = this->CTest->GetLongestTestNameWidth();
-  for (cmCTestTestProperties& p : this->TestList) {
-    if (max < p.Name.size()) {
-      max = p.Name.size();
-    }
+  auto width = static_cast<std::string::size_type>(
+    this->CTest->GetLongestTestNameWidth());
+  for (auto const& test : this->TestList) {
+    width = std::max(width, test.Name.size());
   }
-  if (static_cast<std::string::size_type>(
-        this->CTest->GetLongestTestNameWidth()) != max) {
-    this->CTest->SetLongestTestNameWidth(static_cast<int>(max));
-  }
+  this->CTest->SetLongestTestNameWidth(static_cast<int>(width));
 }
 
 bool cmCTestTestHandler::GetValue(char const* tag, int& value,
@@ -2512,10 +2506,7 @@ bool cmCTestTestHandler::SetTestsProperties(
             }
           } else if (key == "PROCESSORS"_s) {
             rt.RawProperties[key] = val;
-            rt.Processors = atoi(val.c_str());
-            if (rt.Processors < 1) {
-              rt.Processors = 1;
-            }
+            rt.Processors = std::max(atoi(val.c_str()), 1);
           } else if (key == "PROCESSOR_AFFINITY"_s) {
             rt.RawProperties[key] = val;
             rt.WantAffinity = cmIsOn(val);

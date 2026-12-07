@@ -79,7 +79,6 @@ Checks: >
   -readability-trivial-switch,
   -readability-uppercase-literal-suffix,
   -readability-use-concise-preprocessor-directives,
-  -readability-use-std-min-max,
   cmake-*,
   -cmake-ostringstream-use-cmstrcat,
   -cmake-use-bespoke-enum-class,

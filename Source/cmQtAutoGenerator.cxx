@@ -2,6 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmQtAutoGenerator.h"
 
+#include <algorithm>
 #include <iterator>
 #include <utility>
 
@@ -44,9 +45,7 @@ cmQtAutoGenerator::Logger::Logger()
 
 void cmQtAutoGenerator::Logger::RaiseVerbosity(unsigned int value)
 {
-  if (this->Verbosity_ < value) {
-    this->Verbosity_ = value;
-  }
+  this->Verbosity_ = std::max(this->Verbosity_, value);
 }
 
 void cmQtAutoGenerator::Logger::SetColorOutput(bool value)
