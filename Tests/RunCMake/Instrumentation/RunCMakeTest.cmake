@@ -44,10 +44,19 @@ function(instrument test)
     if(ARGS_BUILD_MAKE_PROGRAM OR ARGS_INTERRUPT OR ARGS_INSTALL_INTERRUPT OR ARGS_CTEST_INTERRUPT)
       return()
     endif()
+    if(test MATCHES "^cmake-command-")
+      return()
+    endif()
   endif()
 
   if(CMake_TEST_INSTRUMENTATION_VARIANT STREQUAL "MakeProgram")
     if(NOT ARGS_BUILD_MAKE_PROGRAM)
+      return()
+    endif()
+  endif()
+
+  if(CMake_TEST_INSTRUMENTATION_VARIANT STREQUAL "CMakeCommand")
+    if(NOT test MATCHES "^cmake-command-")
       return()
     endif()
   endif()
@@ -626,19 +635,20 @@ instrument(cmake-command-custom-content
   CONFIGURE_ARGS "-DN=2"
   CHECK_SCRIPT check-custom-content.cmake
 )
-if(NOT CMake_TEST_INSTRUMENTATION_VARIANT)
+if(CMake_TEST_INSTRUMENTATION_VARIANT STREQUAL "CMakeCommand")
   set(indexDir ${v1}/data/index)
   set(fakeIndex ${indexDir}/index-0.json)
   file(MAKE_DIRECTORY ${indexDir})
   file(TOUCH ${fakeIndex})
 endif()
 # fakeIndex newer than all content files prevents their deletion
+message("fakeIndex: ${fakeIndex}")
 set(EXPECTED_CONTENT_FILES 2)
 instrument(cmake-command-custom-content
   NO_CONFIGURE MANUAL_HOOK PRESERVE_DATA
   CHECK_SCRIPT check-custom-content-removed.cmake
 )
-if(NOT CMake_TEST_INSTRUMENTATION_VARIANT)
+if(CMake_TEST_INSTRUMENTATION_VARIANT STREQUAL "CMakeCommand")
   file(REMOVE ${fakeIndex})
 endif()
 # old content files will be removed if no index file exists
