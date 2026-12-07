@@ -2725,6 +2725,22 @@ int cmCTest::Run(std::vector<std::string> const& args)
 
   // -S, -SP, and/or -SP was specified
   if (!runScripts.empty()) {
+    // A dashboard script states these itself, so the options never reach
+    // ctest_start().  Warn rather than let them be dropped silently.
+    auto const warnIgnored = [this](cm::string_view opt, cm::string_view var,
+                                    std::string const& value) {
+      if (!value.empty()) {
+        cmCTestLog(this, WARNING, opt,
+                   " is ignored when running a dashboard script.  Set "_s, var,
+                   " in the script instead.\n"_s);
+      }
+    };
+    warnIgnored("--source-dir"_s, "CTEST_SOURCE_DIRECTORY"_s,
+                this->Impl->SourceDir);
+    warnIgnored("--test-dir/--build-dir"_s, "CTEST_BINARY_DIRECTORY"_s,
+                this->Impl->TestDir);
+    warnIgnored("--output-dir"_s, "CTEST_OUTPUT_DIRECTORY"_s,
+                this->Impl->OutputDirArg);
     return this->RunScripts(runScripts);
   }
 
