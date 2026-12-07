@@ -1648,7 +1648,7 @@ bool cmCTest::AddVariableDefinition(std::string const& arg)
 
 bool cmCTest::SetArgsFromPreset(cmCMakePresetsArgs const& args)
 {
-  auto const workingDirectory = cmSystemTools::GetLogicalWorkingDirectory();
+  auto const& workingDirectory = cmSystemTools::GetLogicalWorkingDirectory();
 
   cmCMakePresetsGraph settingsFile;
   auto result =
@@ -2731,8 +2731,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
   }
 
   // Establish the working directory.
-  std::string const currDir = cmSystemTools::GetLogicalWorkingDirectory();
-  std::string workDir = currDir;
+  std::string workDir = cmSystemTools::GetLogicalWorkingDirectory();
   if (!this->Impl->TestDir.empty()) {
     workDir = cmSystemTools::ToNormalizedPathOnDisk(this->Impl->TestDir);
   }

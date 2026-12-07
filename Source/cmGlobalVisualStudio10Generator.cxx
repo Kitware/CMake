@@ -1334,7 +1334,7 @@ std::string cmGlobalVisualStudio10Generator::GetApplicationTypeRevision() const
 static std::string cmLoadFlagTableString(Json::Value entry, char const* field)
 {
   if (entry.isMember(field)) {
-    auto string = entry[field];
+    auto const& string = entry[field];
     if (string.isConvertibleTo(Json::ValueType::stringValue)) {
       return string.asString();
     }

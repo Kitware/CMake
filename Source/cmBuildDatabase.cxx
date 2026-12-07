@@ -464,7 +464,7 @@ cmBuildDatabase cmBuildDatabase::ForTarget(cmGeneratorTarget* gt,
       auto* gg = gt->GetGlobalGenerator();
       std::string const objectDir = gg->ConvertToOutputPath(
         cmStrCat(gt->GetSupportDirectory(), gg->GetConfigDirectory(config)));
-      std::string const objectFileName = gt->GetObjectName(sf);
+      std::string const& objectFileName = gt->GetObjectName(sf);
       tu.Object = cmStrCat(objectDir, '/', objectFileName);
     }
     if (isCXXModule) {

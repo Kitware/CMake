@@ -318,9 +318,9 @@ bool cmVisualStudioSlnParser::State::Process(
           return false;
         }
 
-        std::string guid = tagElements[0];
-        std::string solutionConfiguration = tagElements[1];
-        std::string activeBuild = tagElements[2];
+        std::string const& guid = tagElements[0];
+        std::string const& solutionConfiguration = tagElements[1];
+        std::string const& activeBuild = tagElements[2];
         cmSlnProjectEntry* projectEntry = output.GetProjectByGUID(guid);
 
         if (!projectEntry) {

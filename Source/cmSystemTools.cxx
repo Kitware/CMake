@@ -2400,7 +2400,7 @@ bool cmSystemTools::CreateTar(
     workdir.SetDirectory(workingDirectory);
   }
 
-  std::string const cwd = cmSystemTools::GetLogicalWorkingDirectory();
+  std::string const& cwd = cmSystemTools::GetLogicalWorkingDirectory();
   cmsys::ofstream fout(arFileName.c_str(), std::ios::out | std::ios::binary);
   if (!fout) {
     std::string e = cmStrCat("Cannot open output file \""_s, arFileName,

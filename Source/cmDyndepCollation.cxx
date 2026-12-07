@@ -71,7 +71,7 @@ TdiSourceInfo CollationInformationSources(cmGeneratorTarget const* gt,
   {
     auto fill_sf_map = [gt, tgt, &sf_map](cmSourceFile const* sf,
                                           CompileType type) {
-      auto full_path = sf->GetFullPath();
+      auto const& full_path = sf->GetFullPath();
       if (full_path.empty()) {
         gt->Makefile->IssueMessage(
           MessageType::INTERNAL_ERROR,

@@ -286,7 +286,7 @@ int main(int argc, char const* const* argv)
 
   // Set up presets
   if (presetsArgs.HasPresetsArg()) {
-    auto const workingDirectory = cmSystemTools::GetLogicalWorkingDirectory();
+    auto const& workingDirectory = cmSystemTools::GetLogicalWorkingDirectory();
 
     auto const presetGeneratorsPresent =
       [&generators](cmCMakePresetsGraph::PackagePreset const& p) {

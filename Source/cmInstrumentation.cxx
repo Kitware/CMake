@@ -304,7 +304,7 @@ std::string cmInstrumentation::GetFileByTimestamp(
     cmsys::Directory d;
     if (d.Load(fullDir)) {
       for (unsigned int i = 0; i < d.GetNumberOfFiles(); i++) {
-        std::string fname = d.GetFileName(i);
+        std::string const& fname = d.GetFileName(i);
         if (fname != "." && fname != ".." && fname != exclude &&
             (result.empty() ||
              (order == LatestOrOldest::Latest && fname > result) ||
@@ -331,7 +331,7 @@ void cmInstrumentation::RemoveOldFiles(std::string const& dataSubdir)
     cmsys::Directory d;
     if (d.Load(dataSubdirPath)) {
       for (unsigned int i = 0; i < d.GetNumberOfFiles(); i++) {
-        std::string fname = d.GetFileName(i);
+        std::string const& fname = d.GetFileName(i);
         std::string fpath = d.GetFilePath(i);
         if (fname != "." && fname != ".." && fname < latestFile) {
           if (!oldIndex.empty()) {
