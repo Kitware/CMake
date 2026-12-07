@@ -9,7 +9,9 @@ ExternalProject_Add(fetcher
     GIT_REPOSITORY ${repoDir}
     GIT_TAG ${gitTag}
     GIT_REMOTE_UPDATE_STRATEGY CHECKOUT
+    GIT_SUBMODULES ""
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ""
+    STEP_TARGETS update
 )
