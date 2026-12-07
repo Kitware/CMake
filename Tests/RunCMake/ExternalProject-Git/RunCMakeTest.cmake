@@ -30,6 +30,7 @@ block()
   if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 2.6)
     run_cmake(FetchGitShallowCommit)
   endif()
+  run_cmake(FetchGitSubmodules)
   run_cmake(FetchGitTagHash)
   # git checkout <tree-ish> -- needs git 1.8.5 or later.
   if(GIT_VERSION_STRING VERSION_GREATER_EQUAL 1.8.5)
