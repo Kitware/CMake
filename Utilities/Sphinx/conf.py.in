@@ -112,6 +112,7 @@ linkcheck_ignore = [
     r'https://gitlab\.kitware\.com/cmake/community/-/wikis/doc/cpack',
     r'https://web\.archive\.org/',
     r'https://en\.cppreference\.com/',
+    r'https://www\.embarcadero\.com($|/)',
     r'https://www\.freedesktop\.org/',
     r'https://www\.gnu\.org/',
     r'https://www\.intel\.com/',
