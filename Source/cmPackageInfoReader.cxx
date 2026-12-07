@@ -32,6 +32,23 @@
 #include "cmTargetTypes.h"
 #include "cmValue.h"
 
+#define CPS_SUPPORTED_VERSION_LOWER_MAJOR 0
+#define CPS_SUPPORTED_VERSION_LOWER_MINOR 13
+#define CPS_SUPPORTED_VERSION_UPPER_MAJOR 0
+#define CPS_SUPPORTED_VERSION_UPPER_MINOR 16
+
+#define CPS_STRINGIFY(x) #x
+#define CPS_STRINGIFY_EXPANDED(x) CPS_STRINGIFY(x)
+
+// clang-format off
+#define CPS_SUPPORTED_VERSION_STR_LOWER                                       \
+  CPS_STRINGIFY_EXPANDED(CPS_SUPPORTED_VERSION_LOWER_MAJOR) "."               \
+  CPS_STRINGIFY_EXPANDED(CPS_SUPPORTED_VERSION_LOWER_MINOR)
+#define CPS_SUPPORTED_VERSION_STR_UPPER                                       \
+  CPS_STRINGIFY_EXPANDED(CPS_SUPPORTED_VERSION_UPPER_MAJOR) "."               \
+  CPS_STRINGIFY_EXPANDED(CPS_SUPPORTED_VERSION_UPPER_MINOR)
+// clang-format on
+
 // When adding or changing CPS schema versions, component types, languages, or
 // branch-selecting attributes, review Tests/Fuzzing/cmPackageInfoReader.dict.
 // Add tokens including keys that help mutations reach the new paths; keep the
@@ -126,8 +143,10 @@ bool CheckSchemaVersion(Json::Value const& data)
 
   // Check that we understand this version.
   return cmSystemTools::VersionCompare(cmSystemTools::OP_GREATER_EQUAL,
-                                       version, "0.13") &&
-    cmSystemTools::VersionCompare(cmSystemTools::OP_LESS, version, "0.16");
+                                       version,
+                                       CPS_SUPPORTED_VERSION_STR_LOWER) &&
+    cmSystemTools::VersionCompare(cmSystemTools::OP_LESS, version,
+                                  CPS_SUPPORTED_VERSION_STR_UPPER);
 
   // TODO Eventually this probably needs to return the version tuple, and
   // should share code with cmPackageInfoReader::ParseVersion.
@@ -474,6 +493,18 @@ cm::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
 }
 
 } // namespace
+
+Json::Value cmPackageInfoReader::ReportCapabilities()
+{
+  Json::Value out = Json::objectValue;
+  out["schemaVersion"]["lower"]["major"] = CPS_SUPPORTED_VERSION_LOWER_MAJOR;
+  out["schemaVersion"]["lower"]["minor"] = CPS_SUPPORTED_VERSION_LOWER_MINOR;
+  out["schemaVersion"]["upper"]["major"] = CPS_SUPPORTED_VERSION_UPPER_MAJOR;
+  out["schemaVersion"]["upper"]["minor"] = CPS_SUPPORTED_VERSION_UPPER_MINOR;
+  out["schemaVersion"]["lower"]["inclusive"] = true;
+  out["schemaVersion"]["upper"]["inclusive"] = false;
+  return out;
+}
 
 std::unique_ptr<cmPackageInfoReader> cmPackageInfoReader::Read(
   cmMakefile* makefile, std::string const& path,

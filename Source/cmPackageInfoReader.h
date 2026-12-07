@@ -47,6 +47,8 @@ public:
     cmMakefile* makefile, std::string const& path,
     cmPackageInfoReader const* parent = nullptr);
 
+  static Json::Value ReportCapabilities();
+
   std::string GetName() const;
   cm::optional<std::string> GetVersion() const;
   cm::optional<std::string> GetCompatVersion() const;
