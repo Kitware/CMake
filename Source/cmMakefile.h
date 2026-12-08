@@ -608,8 +608,8 @@ public:
    * cache is then queried.
    */
   cmValue GetDefinition(std::string const&) const;
-  std::string const& GetSafeDefinition(std::string const&) const;
-  std::string const& GetRequiredDefinition(std::string const& name) const;
+  std::string GetSafeDefinition(std::string const&) const;
+  std::string GetRequiredDefinition(std::string const& name) const;
   bool IsDefinitionSet(std::string const&) const;
   bool IsNormalDefinitionSet(std::string const&) const;
   /**

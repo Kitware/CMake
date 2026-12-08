@@ -213,8 +213,7 @@ cmRuntimeDependencyArchive::GetSearchDirectories() const
   return this->SearchDirectories;
 }
 
-std::string const& cmRuntimeDependencyArchive::GetGetRuntimeDependenciesTool()
-  const
+std::string cmRuntimeDependencyArchive::GetGetRuntimeDependenciesTool() const
 {
   return this->GetMakefile()->GetSafeDefinition(
     "CMAKE_GET_RUNTIME_DEPENDENCIES_TOOL");

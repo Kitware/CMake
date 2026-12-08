@@ -2464,19 +2464,16 @@ bool cmMakefile::CanIWriteThisFile(std::string const& fileName) const
     cmSystemTools::SameFile(fileName, this->GetHomeOutputDirectory());
 }
 
-std::string const& cmMakefile::GetRequiredDefinition(
-  std::string const& name) const
+std::string cmMakefile::GetRequiredDefinition(std::string const& name) const
 {
-  static std::string const empty;
-  cmValue def = this->GetDefinition(name);
-  if (!def) {
-    cmSystemTools::Error("Error required internal CMake variable not "
-                         "set, cmake may not be built correctly.\n"
-                         "Missing variable is:\n" +
-                         name);
-    return empty;
+  if (cmValue def = this->GetDefinition(name)) {
+    return *def;
   }
-  return *def;
+  cmSystemTools::Error("Error required internal CMake variable not "
+                       "set, cmake may not be built correctly.\n"
+                       "Missing variable is:\n" +
+                       name);
+  return {};
 }
 
 bool cmMakefile::IsDefinitionSet(std::string const& name) const
@@ -2539,7 +2536,7 @@ cmValue cmMakefile::GetDefinition(std::string const& name) const
   return def;
 }
 
-std::string const& cmMakefile::GetSafeDefinition(std::string const& name) const
+std::string cmMakefile::GetSafeDefinition(std::string const& name) const
 {
   return this->GetDefinition(name);
 }
