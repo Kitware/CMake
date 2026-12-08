@@ -85,7 +85,7 @@ Json::Value GetJson(Location const& location)
     for (auto const& loc : location.Logical) {
       logical.append(cmSarif::GetJson(loc));
     }
-    obj["logicalLocations"] = logical;
+    obj["logicalLocations"] = std::move(logical);
   }
   if (location.Message) {
     obj["message"] = cmSarif::GetJson(*location.Message);
@@ -110,7 +110,7 @@ Json::Value GetJson(Stack const& stack)
   for (auto const& frame : stack.Frames) {
     frames.append(cmSarif::GetJson(frame));
   }
-  stackJson["frames"] = frames;
+  stackJson["frames"] = std::move(frames);
   return stackJson;
 }
 
@@ -152,7 +152,7 @@ Json::Value GetJson(Result const& result)
     for (auto const& stack : result.Stacks) {
       stacks.append(cmSarif::GetJson(stack));
     }
-    resultJson["stacks"] = stacks;
+    resultJson["stacks"] = std::move(stacks);
   }
 
   return resultJson;
@@ -167,7 +167,7 @@ Json::Value GetJson(ToolComponent const& toolComponent)
   for (auto const& rule : toolComponent.Rules) {
     rules.append(cmSarif::GetJson(rule));
   }
-  component["rules"] = rules;
+  component["rules"] = std::move(rules);
   return component;
 }
 
@@ -185,7 +185,7 @@ Json::Value GetJson(Invocation const& invocation)
   for (auto const& argument : invocation.Arguments) {
     arguments.append(argument);
   }
-  obj["arguments"] = arguments;
+  obj["arguments"] = std::move(arguments);
   obj["executableLocation"] = cmSarif::GetJson(invocation.ExecutableLocation);
   obj["startTimeUtc"] = invocation.StartTimeUtc;
   obj["endTimeUtc"] = invocation.EndTimeUtc;
@@ -224,7 +224,7 @@ Json::Value GetJson(Run const& run)
   for (auto const& result : run.Results) {
     results.append(cmSarif::GetJson(result));
   }
-  runJson["results"] = results;
+  runJson["results"] = std::move(results);
 
   return runJson;
 }
@@ -241,7 +241,7 @@ bool WriteLog(std::string const& path, cmSarif::Run const& run)
   root["$schema"] = SpecSchema;
   Json::Value runs(Json::arrayValue);
   runs.append(cmSarif::GetJson(run));
-  root["runs"] = runs;
+  root["runs"] = std::move(runs);
 
   Json::StreamWriterBuilder builder;
   std::unique_ptr<Json::StreamWriter> writer(builder.newStreamWriter());

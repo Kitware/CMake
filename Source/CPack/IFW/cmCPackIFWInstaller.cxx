@@ -668,7 +668,7 @@ void cmCPackIFWInstaller::GenerateInstallerFile()
                          "\". Resource will be skipped.\n"_s);
       }
     }
-    this->Resources = resources;
+    this->Resources = std::move(resources);
   }
 
   xout.EndElement();

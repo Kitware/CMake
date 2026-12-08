@@ -1329,7 +1329,7 @@ Json::Value Target::Dump()
   if (!this->GT->IsImported()) {
     Json::Value dependencies = this->DumpDependencies();
     if (!dependencies.empty()) {
-      target["dependencies"] = dependencies;
+      target["dependencies"] = std::move(dependencies);
     }
   }
 
@@ -1871,7 +1871,7 @@ Json::Value Target::DumpFileSet(cmGeneratorFileSet const* fs,
   for (auto const& directory : directories) {
     baseDirs.append(RelativeIfUnder(this->TopSource, directory));
   }
-  fileSet["baseDirectories"] = baseDirs;
+  fileSet["baseDirectories"] = std::move(baseDirs);
 
   return fileSet;
 }
@@ -2217,7 +2217,7 @@ Json::Value Target::DumpLanguageStandard(JBTs<std::string> const& standard)
     for (JBTIndex backtrace : standard.Backtraces) {
       backtraces.append(backtrace.Index);
     }
-    languageStandard["backtraces"] = backtraces;
+    languageStandard["backtraces"] = std::move(backtraces);
   }
   return languageStandard;
 }
@@ -2536,7 +2536,7 @@ Json::Value Target::DumpLinkItem(cmLinkItem const& linkItem)
     Json::Value jsonDirectFrom = Json::objectValue;
     jsonDirectFrom["id"] =
       TargetId(linkItem.InterfaceDirectFrom, this->TopBuild);
-    itemJson["fromDependency"] = jsonDirectFrom;
+    itemJson["fromDependency"] = std::move(jsonDirectFrom);
   }
   this->AddBacktrace(itemJson, linkItem.Backtrace);
   return itemJson;

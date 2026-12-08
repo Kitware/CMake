@@ -451,7 +451,7 @@ Json::Value cmake::ReportCapabilitiesJson() const
   for (auto const& i : generatorMap) {
     generators.append(i.second);
   }
-  obj["generators"] = generators;
+  obj["generators"] = std::move(generators);
   obj["fileApi"] = cmFileAPI::ReportCapabilities();
   cmInstrumentationQuery::Version const dataVersion =
     cmInstrumentationQuery::LatestDataVersion();
@@ -1758,7 +1758,7 @@ void cmake::PrintTraceFormatVersion()
       builder["indentation"] = "";
       version["major"] = 1;
       version["minor"] = 2;
-      val["version"] = version;
+      val["version"] = std::move(version);
       msg = Json::writeString(builder, val);
 #endif
       break;

@@ -529,7 +529,7 @@ cm::optional<cmPkgConfigResolver> ReadPackage(std::string const& package,
           return result;
         }
       } else {
-        path = uninstalled;
+        path = std::move(uninstalled);
       }
     } else {
       path = cmSystemTools::FindFile(path.concat(".pc").string(), pcEnv.search,

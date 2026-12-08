@@ -2041,7 +2041,7 @@ void cmGlobalFastbuildGenerator::WriteTargetRebuildBFF()
              QuoteIfHasSpaces(cmake->GetHomeOutputDirectory()));
 
   rebuildBFF.ExecArguments = std::move(args);
-  rebuildBFF.ExecInput = implicitDeps;
+  rebuildBFF.ExecInput = std::move(implicitDeps);
   rebuildBFF.ExecExecutable = cmSystemTools::GetCMakeCommand();
   rebuildBFF.ExecWorkingDir = outDir;
   rebuildBFF.ExecOutput = outDir + FASTBUILD_BUILD_FILE;

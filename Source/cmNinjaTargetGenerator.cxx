@@ -1451,7 +1451,7 @@ void cmNinjaTargetGenerator::GenerateSwiftOutputFileMap(
   // https://github.com/apple/swift/blob/master/docs/Driver.md#output-file-maps
   Json::Value deps(Json::objectValue);
   deps["swift-dependencies"] = targetSwiftDepsPath;
-  this->Configs[config].SwiftOutputMap[""] = deps;
+  this->Configs[config].SwiftOutputMap[""] = std::move(deps);
 
   cmGeneratedFileStream output(mapFilePath);
   output.SetCopyIfDifferent(true);
@@ -2571,8 +2571,8 @@ void cmNinjaTargetGenerator::WriteTargetDependInfo(std::string const& lang,
           cmStrCat(this->GeneratorTarget->GetSupportDirectory(), configDir,
                    "/CXXInterfaceObjects.rsp"_s);
         interfaceObjects["rsp-file"] = rspPath;
-        interfaceObjects["module-objects"] = moduleObjects;
-        tdi["cxx-interface-objects"] = interfaceObjects;
+        interfaceObjects["module-objects"] = std::move(moduleObjects);
+        tdi["cxx-interface-objects"] = std::move(interfaceObjects);
       }
     }
   }
@@ -2627,7 +2627,7 @@ void cmNinjaTargetGenerator::EmitSwiftDependencyInfo(
   entry["dependencies"] = makeDepsPath;
   entry["swift-dependencies"] = swiftDepsPath;
   entry["diagnostics"] = swiftDiaPath;
-  this->Configs[config].SwiftOutputMap[sourceFilePath] = entry;
+  this->Configs[config].SwiftOutputMap[sourceFilePath] = std::move(entry);
 }
 
 void cmNinjaTargetGenerator::ExportObjectCompileCommand(

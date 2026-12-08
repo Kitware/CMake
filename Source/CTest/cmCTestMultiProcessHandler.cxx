@@ -1798,7 +1798,7 @@ static Json::Value DumpCTestInfo(
   Json::Value properties = DumpCTestProperties(
     testProperties, testRun.GetCTest()->GetOutputAsJsonRaw());
   if (!properties.empty()) {
-    testInfo["properties"] = properties;
+    testInfo["properties"] = std::move(properties);
   }
   if (!testProperties.Backtrace.Empty()) {
     AddBacktrace(backtraceGraph, testInfo, testProperties.Backtrace);
