@@ -2,6 +2,7 @@
 Version=1.0
 Name=CMake
 Comment=Cross-platform buildsystem
+Comment[ru]=Кроссплатформенная система сборки
 Exec=cmake-gui %f
 Icon=CMakeSetup
 Terminal=false
