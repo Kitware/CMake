@@ -47,7 +47,6 @@ Checks: >
   -modernize-use-starts-ends-with,
   -modernize-use-string-view,
   -modernize-use-trailing-return-type,
-  -modernize-use-transparent-functors,
   performance-*,
   -performance-avoid-endl,
   -performance-enum-size,

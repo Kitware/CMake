@@ -689,7 +689,7 @@ bool cmGlobalGhsMultiGenerator::AddCheckTarget()
     }
 
     // Sort the list of input files and remove duplicates.
-    std::sort(listFiles.begin(), listFiles.end(), std::less<std::string>());
+    std::sort(listFiles.begin(), listFiles.end(), std::less<>());
     auto newEnd = std::unique(listFiles.begin(), listFiles.end());
     listFiles.erase(newEnd, listFiles.end());
 

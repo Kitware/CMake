@@ -1037,7 +1037,7 @@ private:
   std::map<std::string, std::string> OutputExtensions;
   std::map<std::string, std::string> LanguageToOutputExtension;
   std::map<std::string, std::string> RustEmitToOutputExtension;
-  std::map<std::string, std::string, std::less<void>> ExtensionToLanguage;
+  std::map<std::string, std::string, std::less<>> ExtensionToLanguage;
   std::map<std::string, int> LanguageToLinkerPreference;
 
 #if !defined(CMAKE_BOOTSTRAP)

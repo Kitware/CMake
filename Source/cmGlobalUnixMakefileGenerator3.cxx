@@ -319,7 +319,7 @@ void cmGlobalUnixMakefileGenerator3::WriteMainCMakefile()
   }
 
   // Sort the list and remove duplicates.
-  std::sort(lfiles.begin(), lfiles.end(), std::less<std::string>());
+  std::sort(lfiles.begin(), lfiles.end(), std::less<>());
 #if !defined(__VMS) // The Compaq STL on VMS crashes, so accept duplicates.
   auto new_end = std::unique(lfiles.begin(), lfiles.end());
   lfiles.erase(new_end, lfiles.end());
