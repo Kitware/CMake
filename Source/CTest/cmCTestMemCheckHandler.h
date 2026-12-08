@@ -106,7 +106,12 @@ private:
   std::vector<std::string> ResultStrings;
   std::vector<std::string> ResultStringsLong;
   std::vector<int> GlobalResults;
-  bool LogWithPID = false; // does log file add pid
+  // Sanitizers append a .<pid> suffix to the configured log path, which CTest
+  // removes after reading the log.
+  // N.B. This is not used for Valgrind, even though CTest does "log with PID"
+  // there, because Valgrind itself expands a `%p` placeholder within the
+  // filename.
+  bool LogWithPID = false;
   int DefectCount = 0;
 
   std::vector<int>::size_type FindOrAddWarning(std::string const& warning);
@@ -147,6 +152,8 @@ private:
   std::string ValgrindLogDirectory(cm::string_view test) const;
   bool PrepareValgrindLogDirectory(int test);
   void PostProcessTest(cmCTestTestResult& res, int test);
+  void PostProcessValgrindTest(cmCTestTestResult& res,
+                               std::string const& logDirectory);
   void PostProcessBoundsCheckerTest(cmCTestTestResult& res, int test);
   void PostProcessDrMemoryTest(cmCTestTestResult& res, int test);
 

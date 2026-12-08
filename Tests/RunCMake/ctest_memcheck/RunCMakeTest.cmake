@@ -137,6 +137,37 @@ run_mc_test(DummyValgrindTwoTargets "${PSEUDO_VALGRIND}" "-VV")
 unset(CMAKELISTS_EXTRA_CODE)
 
 #-----------------------------------------------------------------------------
+block()
+  set(CTEST_EXTRA_CONFIG [[
+set(CTEST_MEMORYCHECK_COMMAND_OPTIONS "--trace-children=yes")
+]])
+  set(CTEST_EXTRA_CODE [[
+set(log_dir "${CTEST_BINARY_DIRECTORY}/Testing/Temporary")
+file(WRITE "${log_dir}/MemoryChecker.1/MemoryChecker.999.log" "==999== Invalid read of size 8\n")
+file(WRITE "${log_dir}/MemoryChecker.10/MemoryChecker.999.log" "Log from another test\n")
+file(WRITE "${log_dir}/MemoryChecker.1/MemoryChecker.999-backup.log" "Unrelated file\n")
+]])
+  set(CTEST_MEMCHECK_ARGS "DEFECT_COUNT defect_count")
+  set(CTEST_SUFFIX_CODE [[
+message("Defect count: ${defect_count}")
+set(CTEST_MEMORYCHECK_COMMAND_OPTIONS "")
+ctest_memcheck(DEFECT_COUNT defect_count)
+message("Defect count on next run: ${defect_count}")
+]])
+  run_mc_test(DummyValgrindTraceChildren "${PSEUDO_VALGRIND}")
+endblock()
+
+#-----------------------------------------------------------------------------
+block()
+  set(CTEST_EXTRA_CONFIG [[
+set(CTEST_MEMORYCHECK_COMMAND_OPTIONS "--move-log-directory")
+]])
+  set(CTEST_MEMCHECK_ARGS "CAPTURE_CMAKE_ERROR scan_error")
+  set(CTEST_SUFFIX_CODE [[message("Capture error: ${scan_error}")]])
+  run_mc_test(DummyValgrindMissingLogDirectory "${PSEUDO_VALGRIND}")
+endblock()
+
+#-----------------------------------------------------------------------------
 set(CTEST_EXTRA_CONFIG "set(CTEST_MEMORYCHECK_SUPPRESSIONS_FILE \"\${CMAKE_CURRENT_BINARY_DIR}/does-not-exist\")")
 run_mc_test(DummyValgrindInvalidSupFile "${PSEUDO_VALGRIND}")
 unset(CTEST_EXTRA_CONFIG)

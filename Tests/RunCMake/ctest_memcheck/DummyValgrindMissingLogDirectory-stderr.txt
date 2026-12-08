@@ -1,0 +1,2 @@
+^Cannot read Valgrind log directory: .*/Testing/Temporary/MemoryChecker\.1: .+
+Capture error: -1$

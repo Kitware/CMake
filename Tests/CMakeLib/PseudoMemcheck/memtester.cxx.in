@@ -2,6 +2,7 @@
 #include <vector>
 
 #include "cmsys/Encoding.hxx"
+#include "cmsys/FStream.hxx"
 
 #include <cmSystemTools.h>
 
@@ -43,8 +44,16 @@ int main(int ac, char** av)
 
   if (!logarg.empty()) {
     std::string logfile;
+    bool traceChildren = false;
+    bool moveLogDirectory = false;
     for (int i = 1; i < argc; i++) {
       std::string arg = argv[i];
+      if (arg == "--trace-children=yes") {
+        traceChildren = true;
+      }
+      if (arg == "--move-log-directory") {
+        moveLogDirectory = true;
+      }
       if (arg.find(logarg) == 0) {
         if (nextarg) {
           if (i == argc - 1) {
@@ -67,7 +76,26 @@ int main(int ac, char** av)
       }
     }
 
-    if (!logfile.empty()) {
+    std::string::size_type const pid = logfile.rfind("%p");
+    if (logarg == "--log-file=" && pid != std::string::npos) {
+      if (moveLogDirectory) {
+        std::string const dir = cmSystemTools::GetFilenamePath(logfile);
+        return cmSystemTools::RenameFile(dir, dir + "-moved") ? 0 : 1;
+      }
+      std::string parentLog = logfile;
+      parentLog.replace(pid, 2, "111");
+      if (traceChildren) {
+        logfile.replace(pid, 2, "222");
+        cmsys::ofstream parent(parentLog.c_str());
+        cmsys::ofstream child(logfile.c_str());
+        parent << "==111== Invalid read of size 4\n";
+        child << "==222== Invalid write of size 4\n";
+      }
+      else {
+        cmSystemTools::Touch(parentLog, true);
+      }
+    }
+    else if (!logfile.empty()) {
       cmSystemTools::Touch(logfile, true);
       // execute everything after the last argument with additional environment
       int callarg_pos = lastarg_pos + (nextarg ? 2 : 1);
