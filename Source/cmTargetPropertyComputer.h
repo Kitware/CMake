@@ -79,8 +79,8 @@ private:
                                          cmMakefile const& mf);
 
   template <typename Target>
-  static std::string const& ImportedLocation(Target const* tgt,
-                                             std::string const& config);
+  static cmValue ImportedLocation(Target const* tgt,
+                                  std::string const& config);
 
   template <typename Target>
   static cmValue GetLocation(Target const* tgt, std::string const& prop,
@@ -96,7 +96,7 @@ private:
       IssueLocationPropertyError(tgt->GetName(), mf);
       return nullptr;
     }
-    return cmValue(ImportedLocation(tgt, config));
+    return ImportedLocation(tgt, config);
   }
 
   template <typename Target>

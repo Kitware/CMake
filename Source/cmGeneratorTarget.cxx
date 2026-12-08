@@ -72,13 +72,12 @@ cmValue cmTargetPropertyComputer::GetSources<cmGeneratorTarget>(
 }
 
 template <>
-std::string const&
-cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
+cmValue cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
   cmGeneratorTarget const* tgt, std::string const& config)
 {
   static std::string loc;
   loc = tgt->GetLocation(config);
-  return loc;
+  return cmValue(loc);
 }
 
 static void CreatePropertyGeneratorExpressions(

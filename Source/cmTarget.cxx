@@ -53,13 +53,13 @@
 #include "cmake.h"
 
 template <>
-std::string const& cmTargetPropertyComputer::ImportedLocation<cmTarget>(
+cmValue cmTargetPropertyComputer::ImportedLocation<cmTarget>(
   cmTarget const* tgt, std::string const& config)
 {
   static std::string loc;
   assert(tgt->IsImported());
   loc = tgt->ImportedGetFullPath(config, cmStateEnums::RuntimeBinaryArtifact);
-  return loc;
+  return cmValue(loc);
 }
 
 template <>
