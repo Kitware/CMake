@@ -278,6 +278,15 @@ installers.  The most commonly-used variables are:
   installed executable :program:`ccmake`. Not all CPack generators use it (at least
   NSIS, Inno Setup and WIX do).
 
+.. variable:: CPACK_OMIT_START_MENU_UNINSTALL_SHORTCUT
+
+  .. versionadded:: 4.6
+
+  If ``ON``, do not create an uninstaller shortcut in the Start Menu.
+  If ``OFF`` or not set, the generator's default behavior is preserved.
+
+  This variable is supported only by the :cpack_gen:`CPack WIX Generator`.
+
 .. variable:: CPACK_STRIP_FILES
 
   List of files to be stripped.  Starting with CMake 2.6.0,
