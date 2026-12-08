@@ -139,6 +139,12 @@ if(GIT_EXECUTABLE)
     # execute_process() may be made fatal.
     run_cmake_with_options(GitErrorIsFatal -D CMP0168=NEW)
   endblock()
+  block(SCOPE_FOR VARIABLES)
+    set(RunCMake_TEST_OUTPUT_MERGE TRUE)
+    run_cmake_with_options(GitTagHash -D CMP0168=OLD)
+    set(RunCMake_TEST_VARIANT_DESCRIPTION "-direct")
+    run_cmake_with_options(GitTagHash -D CMP0168=NEW)
+  endblock()
 endif()
 
 # Cloning only a commit needs git 2.6 or later.

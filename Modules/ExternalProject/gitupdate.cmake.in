@@ -148,6 +148,31 @@ function(fetch_missing_shallow_commit)
   endif()
 endfunction()
 
+# git takes a full hash for an object only at the length of the repository's
+# own hashes. At another length it is a ref of that name, or else the start
+# of a longer hash. Don't check out, or report as checked out, what such a
+# ref points at. A name that git does not find is left for the checkout to
+# report.
+function(verify_hash_is_object_id)
+  execute_process(
+    COMMAND "@git_EXECUTABLE@" --git-dir=.git rev-parse --verify --quiet "@git_tag@"
+    WORKING_DIRECTORY "@work_dir@"
+    RESULT_VARIABLE error_code
+    OUTPUT_VARIABLE object_hash
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+  )
+
+  string(TOLOWER "@git_tag@" git_tag_lower)
+  string(FIND "${object_hash}" "${git_tag_lower}" position)
+  if(NOT error_code AND NOT position EQUAL 0)
+    message(FATAL_ERROR
+      "GIT_TAG '@git_tag@' is not a commit hash in this repository, "
+      "where it names a ref at '${object_hash}'"
+    )
+  endif()
+endfunction()
+
 get_hash_for_ref(HEAD head_sha error_msg)
 if(head_sha STREQUAL "")
   message(FATAL_ERROR "Failed to get the hash for HEAD:\n${error_msg}")
@@ -167,12 +192,19 @@ if(can_fetch AND NOT git_hash_algorithm)
   endif()
 endif()
 
-execute_process(
-  COMMAND "@git_EXECUTABLE@" --git-dir=.git show-ref "@git_tag@"
-  WORKING_DIRECTORY "@work_dir@"
-  RESULT_VARIABLE show_ref_result # Fails if no ref matches, as for a hash.
-  OUTPUT_VARIABLE show_ref_output
-)
+# A full commit hash is only ever a commit, whatever refs have its name, so
+# it is not looked up as one.
+set(show_ref_output "")
+if(git_hash_algorithm)
+  verify_hash_is_object_id()
+else()
+  execute_process(
+    COMMAND "@git_EXECUTABLE@" --git-dir=.git show-ref "@git_tag@"
+    WORKING_DIRECTORY "@work_dir@"
+    RESULT_VARIABLE show_ref_result # Fails if no ref matches.
+    OUTPUT_VARIABLE show_ref_output
+  )
+endif()
 if(show_ref_output MATCHES "^[a-z0-9]+[ \\t]+refs/remotes/")
   # Given a full remote/branch-name and we know about it already. Since
   # branches can move around, we should always fetch, if permitted.
@@ -249,6 +281,11 @@ else()
     endif()
     set(checkout_name "@git_tag@")
 
+    # The fetch may have brought a ref that has the name of the hash.
+    if(git_hash_algorithm)
+      verify_hash_is_object_id()
+    endif()
+
   else()
     # We have the commit, so we know we were asked to find a commit hash
     # (otherwise it would have been handled further above), but we don't
@@ -261,13 +298,27 @@ else()
   endif()
 endif()
 
+set(checkout_rev "${checkout_name}")
+if(git_hash_algorithm)
+  # git checkout prefers a local branch named after its argument to the
+  # commit with that hash, and git clone makes such a branch of the remote's
+  # default branch. With ~0 the argument can only be a commit. It is not ^0
+  # because cmd.exe, which runs a git.cmd, removes the caret.
+  set(checkout_rev "@git_tag@~0")
+endif()
+
 set(git_update_strategy "@git_update_strategy@")
 if(git_update_strategy STREQUAL "")
   # Backward compatibility requires REBASE as the default behavior
   set(git_update_strategy REBASE)
 endif()
 
-if(git_update_strategy MATCHES "^REBASE(_CHECKOUT)?$")
+if(git_hash_algorithm AND git_update_strategy MATCHES "^REBASE(_CHECKOUT)?$")
+  # A commit is not a branch that the current one could track. Don't rebase
+  # onto it for a branch that tracks a local branch named after the hash.
+  set(git_update_strategy CHECKOUT)
+
+elseif(git_update_strategy MATCHES "^REBASE(_CHECKOUT)?$")
   # Asked to potentially try to rebase first, maybe with fallback to checkout.
   # We can't if we aren't already on a branch and we shouldn't if that local
   # branch isn't tracking the one we want to checkout.
@@ -335,7 +386,7 @@ endif()
 
 if(git_update_strategy STREQUAL "CHECKOUT")
   execute_process(
-    COMMAND "@git_EXECUTABLE@" --git-dir=.git checkout "${checkout_name}" @git_checkout_explicit--@
+    COMMAND "@git_EXECUTABLE@" --git-dir=.git checkout "${checkout_rev}" @git_checkout_explicit--@
     WORKING_DIRECTORY "@work_dir@"
     RESULT_VARIABLE error_code
     ${maybe_show_command}
