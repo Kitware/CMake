@@ -701,6 +701,18 @@ bool cmCTestRunTest::StartTest(size_t completed, size_t total)
       return false;
     }
   }
+  if (this->TestHandler->MemCheck) {
+    auto* handler = static_cast<cmCTestMemCheckHandler*>(this->TestHandler);
+    if (!handler->PrepareValgrindLogDirectory(this->Index)) {
+      this->TestResult.CompletionStatus =
+        "Failed to prepare Valgrind log directory";
+      this->TestResult.Status = cmCTestTestHandler::NOT_RUN;
+      this->TestResult.Output.clear();
+      this->TestResult.FullCommandLine.clear();
+      this->TestResult.Environment.clear();
+      return false;
+    }
+  }
   this->StartTime = this->CTest->CurrentTime();
   if (this->CTest->GetInstrumentation().HasQuery()) {
     this->CTest->GetInstrumentation().GetPreTestStats();

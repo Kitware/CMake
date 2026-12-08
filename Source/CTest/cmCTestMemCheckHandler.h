@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include <cm/string_view>
+
 #include "cmCTestTestHandler.h"
 
 class cmCTest;
@@ -142,6 +144,8 @@ private:
                                           std::string& log,
                                           std::vector<int>& results);
 
+  std::string ValgrindLogDirectory(cm::string_view test) const;
+  bool PrepareValgrindLogDirectory(int test);
   void PostProcessTest(cmCTestTestResult& res, int test);
   void PostProcessBoundsCheckerTest(cmCTestTestResult& res, int test);
   void PostProcessDrMemoryTest(cmCTestTestResult& res, int test);

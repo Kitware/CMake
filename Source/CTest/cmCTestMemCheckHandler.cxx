@@ -24,6 +24,10 @@
 #include "cmXMLParser.h"
 #include "cmXMLWriter.h"
 
+namespace {
+constexpr cm::string_view ValgrindLogFile = "MemoryChecker.log"_s;
+}
+
 struct CatToErrorType
 {
   char const* ErrorCategory;
@@ -147,6 +151,32 @@ int cmCTestMemCheckHandler::PostProcessHandler()
     return 0;
   }
   return 1;
+}
+
+std::string cmCTestMemCheckHandler::ValgrindLogDirectory(
+  cm::string_view test) const
+{
+  return cmStrCat(this->CTest->GetOutputDir(), "/Temporary/MemoryChecker."_s,
+                  test);
+}
+
+bool cmCTestMemCheckHandler::PrepareValgrindLogDirectory(int test)
+{
+  if (this->MemoryTesterStyle != cmCTestMemCheckHandler::VALGRIND) {
+    return true;
+  }
+
+  std::string const logDirectory =
+    this->ValgrindLogDirectory(std::to_string(test));
+  cmsys::Status const status = cmSystemTools::MakeDirectory(logDirectory);
+  if (!status) {
+    cmCTestLog(this->CTest, ERROR_MESSAGE,
+               "Cannot create Valgrind log directory: "_s, logDirectory,
+               ": "_s, cmTrimWhitespace(status.GetString()), '\n');
+    return false;
+  }
+
+  return true;
 }
 
 void cmCTestMemCheckHandler::GenerateTestCommand(
@@ -578,6 +608,8 @@ bool cmCTestMemCheckHandler::InitializeMemoryChecking()
           "--suppressions=" +
           this->CTest->GetCTestConfiguration("MemoryCheckSuppressionFile"));
       }
+      this->MemoryTesterOutputFile =
+        cmStrCat(this->ValgrindLogDirectory("??"_s), '/', ValgrindLogFile);
       this->MemoryTesterDynamicOptions.push_back("--log-file=" +
                                                  this->MemoryTesterOutputFile);
       break;
