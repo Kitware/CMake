@@ -5,7 +5,7 @@ COMMAND_<INDEX>
 
 Read-only property giving a
 :ref:`semicolon-separated list <CMake Language Lists>` of the arguments of the
-rule  as specified by the ``<INDEX>``th ``COMMAND`` option of the
+rule  as specified by the ``<INDEX>``:superscript:`th` ``COMMAND`` option of the
 :command:`add_custom_rule` command. The index range is starting at ``0``. If
 the index specified is out of the range of commands, ``NOTFOUND`` is returned.
 

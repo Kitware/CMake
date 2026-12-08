@@ -179,7 +179,7 @@ Commands
   on FreeBSD.
 
 * The :command:`find_package` command now supports importing |CPS|_
-  `executable` components.
+  ``executable`` components.
 
 * The :command:`function` command now sets the ``ARGNC`` variable, which
   holds the number of arguments past the last expected argument.

@@ -34,11 +34,16 @@ repos:
       - id: check-case-conflict
       - id: check-json
         # NOTE Some tests have intentionally broken JSONs.
+        # NOTE The `devcontainer.json` has `//` comments that are not allowed in JSON files.
         exclude: >-
-            (?x)Tests/(
-                CMakeLib/testCTestResourceSpec_data/spec13
-              | RunCMake/CTestResourceAllocation/invalid
-              )\.json
+            (?x)(
+                \.devcontainer/devcontainer\.json
+              |  Tests/(
+                    CMakeLib/testCTestResourceSpec_data/spec13
+                  | Fuzzing/corpus/json/(array|(double-)?bom)
+                  | RunCMake/CTestResourceAllocation/invalid
+                  )\.json
+              )
       - id: check-toml
       - id: check-yaml
       - id: end-of-file-fixer
@@ -51,6 +56,10 @@ repos:
             (?x)Tests/(
                 DelphiCoverage/src/UTCovTest\.pas
               | FortranModules/in_interface/module\.f90
+              | Fuzzing/corpus/(
+                    genex_eval/(compiled_(files|sources)|inject_includes|interp_defs)\.bin
+                  | json/(array|(double-)?bom)\.json
+                  )
               | JavascriptCoverage/output\.json\.in
               | Module/ExternalData/Alt/(
                     MyAlgoMap1-md5/dded55e43cd6529ee35d24113dfc87a3
@@ -76,6 +85,10 @@ repos:
               )
       - id: mixed-line-ending
       - id: trailing-whitespace
+        # TODO The `bindexplib::WriteFile()` method, defined in the `Source/bindexplib.cxx`,
+        # writes `EXPORT ` (with a trailing space).
+        exclude: Tests/RunCMake/CommandLine/E___create_def-nm-.*\.def
+
 
   - repo: https://github.com/jumanjihouse/pre-commit-hooks
     rev: 3.0.0
@@ -95,10 +108,12 @@ repos:
     hooks:
       - id: rst-backticks
         # NOTE The `productionlist` directive can give false-positives
+        # NOTE The `code-block` example in the `cmake-buildsystem.7.rst`
+        # gives false-positives in comments.
         exclude: >-
             (?x)Help/(
                     dev/maint\.rst
-                  | manual/cmake-(developer|language)\.7\.rst
+                  | manual/cmake-(buildsystem|developer|language)\.7\.rst
                   | variable/CMAKE_MESSAGE_CONTEXT\.rst
                   )
               | Tests/CMakeLib/testRST\.rst
@@ -106,14 +121,14 @@ repos:
       - id: rst-inline-touching-normal
 
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.1
+    rev: v2.4.3
     hooks:
       - id: codespell
         stages: [commit-msg, pre-commit]
 
     # NOTE See BUG https://github.com/crate-ci/typos/issues/390
   - repo: https://github.com/adhtruong/mirrors-typos
-    rev: v1.50.0
+    rev: v1.53.0
     hooks:
       - id: typos
         # NOTE Override hook's default args to prevent automatic
@@ -142,8 +157,12 @@ repos:
                   | CompileFeatures/cxx_right_angle_brackets\.cpp
                   | PositionIndependentTargets/pic_test\.h
                   | RunCMake/(
-                        CommandLine/cmake_depends/test_UTF-16LE\.h
-                      | CXXModules/examples/circular/circular-[ab]\.cppm
+                        Autogen_7/cxx_modules/mod(-(empty|internal|part))?\.cppm
+                      | CommandLine/cmake_depends/test_UTF-16LE\.h
+                      | CXXModulesCompile/(
+                            circular/circular-[ab]\.cppm
+                          | shared-library-symbol-visibility/importable.ixx
+                          )
                       | GenerateExportHeader/reference
                       )
                   | VSWinStorePhone/Direct3DApp1/Direct3DApp1\.cpp
