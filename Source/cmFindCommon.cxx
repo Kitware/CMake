@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <utility>
 
 #include <cmext/algorithm>
@@ -299,21 +300,37 @@ void cmFindCommon::RerootPaths(std::vector<std::string>& paths,
   auto unrootedPaths = paths;
   paths.clear();
 
-  auto isSameDirectoryOrSubDirectory = [](std::string const& l,
-                                          std::string const& r) {
-    std::string const lReal = cmSystemTools::GetRealPath(l);
-    std::string const rReal = cmSystemTools::GetRealPath(r);
+  // Resolve each path once instead of once for every (root, path) pair.
+  std::vector<std::string> realRoots;
+  realRoots.reserve(roots.size());
+  for (auto const& r : roots) {
+    realRoots.push_back(cmSystemTools::GetRealPath(r));
+  }
+  std::vector<std::string> realUnrootedPaths;
+  realUnrootedPaths.reserve(unrootedPaths.size());
+  for (auto const& up : unrootedPaths) {
+    realUnrootedPaths.push_back(cmSystemTools::GetRealPath(up));
+  }
+  std::string const realStagePrefix =
+    stagePrefix ? cmSystemTools::GetRealPath(*stagePrefix) : std::string();
+
+  auto isSameDirectoryOrSubDirectory = [](std::string const& lReal,
+                                          std::string const& rReal) {
     return (lReal == rReal) || cmSystemTools::IsSubDirectory(lReal, rReal);
   };
 
-  for (auto const& r : roots) {
-    for (auto const& up : unrootedPaths) {
+  for (std::size_t ri = 0; ri < roots.size(); ++ri) {
+    std::string const& r = roots[ri];
+    for (std::size_t ui = 0; ui < unrootedPaths.size(); ++ui) {
+      std::string const& up = unrootedPaths[ui];
+      std::string const& upReal = realUnrootedPaths[ui];
       // Place the unrooted path under the current root if it is not
       // already inside.  Skip the unrooted path if it is relative to
       // a user home directory or is empty.
       std::string rootedDir;
-      if (isSameDirectoryOrSubDirectory(up, r) ||
-          (stagePrefix && isSameDirectoryOrSubDirectory(up, *stagePrefix))) {
+      if (isSameDirectoryOrSubDirectory(upReal, realRoots[ri]) ||
+          (stagePrefix &&
+           isSameDirectoryOrSubDirectory(upReal, realStagePrefix))) {
         rootedDir = up;
       } else if (!up.empty() && up[0] != '~') {
         auto const* split = cmSystemTools::SplitPathRootComponent(up);
