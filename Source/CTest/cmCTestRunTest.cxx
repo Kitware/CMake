@@ -388,7 +388,7 @@ cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(size_t completed,
   }
   // If the test does not need to rerun push the current TestResult onto the
   // TestHandler vector
-  if (!this->NeedsToRepeat()) {
+  if (!started || !this->NeedsToRepeat()) {
     this->TestHandler->TestResults.push_back(this->TestResult);
   }
   cmCTestRunTest::EndTestResult testResult;
@@ -418,10 +418,11 @@ bool cmCTestRunTest::StartAgain(std::unique_ptr<cmCTestRunTest> runner,
   if (workdir.Failed()) {
     testRun->StartFailure(testRun->TotalNumberOfTests, workdir.GetError(),
                           "Failed to change working directory");
+  } else if (testRun->StartTest(completed, testRun->TotalNumberOfTests)) {
     return true;
   }
 
-  testRun->StartTest(completed, testRun->TotalNumberOfTests);
+  testRun->FinalizeTest(false);
   return true;
 }
 
