@@ -779,22 +779,21 @@ std::string cmGeneratorTarget::GetLinkerTypeProperty(
   return std::string{};
 }
 
-char const* cmGeneratorTarget::GetLinkPIEProperty(
-  std::string const& config) const
+cmValue cmGeneratorTarget::GetLinkPIEProperty(std::string const& config) const
 {
-  static std::string PICValue;
+  static std::string picValue;
 
-  PICValue = this->GetLinkInterfaceDependentStringAsBoolProperty(
+  picValue = this->GetLinkInterfaceDependentStringAsBoolProperty(
     "POSITION_INDEPENDENT_CODE", config);
 
-  if (PICValue == "(unset)") {
+  if (picValue == "(unset)") {
     // POSITION_INDEPENDENT_CODE is not set
     return nullptr;
   }
 
   auto status = this->GetPolicyStatusCMP0083();
   return (status != cmPolicies::WARN && status != cmPolicies::OLD)
-    ? PICValue.c_str()
+    ? cmValue(picValue)
     : nullptr;
 }
 

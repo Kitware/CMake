@@ -252,7 +252,7 @@ public:
   std::string GetLinkerTypeProperty(std::string const& lang,
                                     std::string const& config) const;
 
-  char const* GetLinkPIEProperty(std::string const& config) const;
+  cmValue GetLinkPIEProperty(std::string const& config) const;
 
   bool IsIPOEnabled(std::string const& lang, std::string const& config) const;
 

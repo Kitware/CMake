@@ -4101,8 +4101,8 @@ void cmLocalGenerator::AppendPositionIndependentLinkerFlags(
     return;
   }
 
-  char const* PICValue = target->GetLinkPIEProperty(config);
-  if (!PICValue && lang != "Rust") {
+  cmValue picValue = target->GetLinkPIEProperty(config);
+  if (!picValue && lang != "Rust") {
     // POSITION_INDEPENDENT_CODE is not set, note that for Rust we do not
     // return as the compiler tends to enable PIE all the time, which is the
     // opposite of what C & C++ compilers do. So instead of letting the rust
@@ -4111,7 +4111,7 @@ void cmLocalGenerator::AppendPositionIndependentLinkerFlags(
     return;
   }
 
-  std::string const mode = cmIsOn(PICValue) ? "PIE" : "NO_PIE";
+  std::string const mode = picValue.IsOn() ? "PIE" : "NO_PIE";
 
   std::string supported =
     cmStrCat("CMAKE_"_s, lang, "_LINK_"_s, mode, "_SUPPORTED"_s);

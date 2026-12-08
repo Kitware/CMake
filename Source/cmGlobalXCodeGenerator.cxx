@@ -2804,14 +2804,14 @@ void cmGlobalXCodeGenerator::AddPositionIndependentLinkAttribute(
     return;
   }
 
-  char const* PICValue = target->GetLinkPIEProperty(configName);
-  if (PICValue == nullptr) {
+  cmValue picValue = target->GetLinkPIEProperty(configName);
+  if (!picValue) {
     // POSITION_INDEPENDENT_CODE is not set
     return;
   }
 
   buildSettings->AddAttribute(
-    "LD_NO_PIE", this->CreateString(cmIsOn(PICValue) ? "NO" : "YES"));
+    "LD_NO_PIE", this->CreateString(picValue.IsOn() ? "NO" : "YES"));
 }
 
 void cmGlobalXCodeGenerator::CreateBuildSettings(cmGeneratorTarget* gtgt,
