@@ -183,8 +183,7 @@ cmRule::cmRule(cmRule const& parent, cmMakefile& makefile, std::string name,
 }
 std::string const& cmRule::GetParentName() const
 {
-  static std::string empty;
-
+  static std::string const empty;
   return empty;
 }
 

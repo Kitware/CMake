@@ -161,7 +161,7 @@ public:
   static bool IsInternallyOn(cm::string_view) noexcept;
 
 private:
-  static std::string Empty;
+  static std::string const Empty;
   std::string const* Value = nullptr;
 };
 

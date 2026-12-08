@@ -56,7 +56,7 @@ std::string const& CxxBmiLocation::Location() const
   if (auto const& loc = this->BmiLocation) {
     return *loc;
   }
-  static std::string empty;
+  static std::string const empty;
   return empty;
 }
 
