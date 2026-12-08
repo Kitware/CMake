@@ -94,7 +94,8 @@ std::vector<std::string> GetLocations(cmMakefile& mf, char const* cachevar,
   }
 
   auto pkgcfg = GetPkgConfigBin(mf);
-  if (!pkgcfg || (need_pkgconf && (pkgcfg->find("pkgconf") == pkgcfg->npos))) {
+  if (!pkgcfg ||
+      (need_pkgconf && (pkgcfg->find("pkgconf") == std::string::npos))) {
     mf.AddCacheDefinition(cachevar, cmList::to_string(default_locs), desc,
                           cmStateEnums::STRING);
     return default_locs;

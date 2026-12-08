@@ -643,7 +643,7 @@ bool cmGlobalVisualStudioVersionedGenerator::ParseGeneratorInstance(
 
   auto fi = fields.begin();
   // The first field may be the VS instance.
-  if (fi->find('=') == fi->npos) {
+  if (fi->find('=') == std::string::npos) {
     this->GeneratorInstance = *fi;
     ++fi;
   }
@@ -653,7 +653,7 @@ bool cmGlobalVisualStudioVersionedGenerator::ParseGeneratorInstance(
   // The rest of the fields must be key=value pairs.
   for (; fi != fields.end(); ++fi) {
     std::string::size_type pos = fi->find('=');
-    if (pos == fi->npos) {
+    if (pos == std::string::npos) {
       mf->IssueMessage(
         MessageType::FATAL_ERROR,
         cmStrCat("Generator\n"

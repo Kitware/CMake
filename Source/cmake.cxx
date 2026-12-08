@@ -1473,7 +1473,8 @@ void cmake::SetArgs(std::vector<std::string> const& args)
     "--list-presets", CommandArgument::Values::ZeroOrOne,
     [&](std::string const& value, cmake*) -> bool {
       std::string type = value;
-      auto const mode = presetsArgs.ParseListPresetsMode(type);
+      auto const mode =
+        cmCMakePresetsConfigureArgs::ParseListPresetsMode(type);
 
       if (type.empty() || type == "configure") {
         presetsArgs.ListPresets = ListPresets::Configure;

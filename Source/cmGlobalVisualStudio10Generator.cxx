@@ -44,7 +44,7 @@ public:
   void StartElement(std::string const& name, char const** atts) override
   {
     if (name == "Project"_s) {
-      if (char const* rawPath = this->FindAttribute(atts, "Path")) {
+      if (char const* rawPath = cmSlnxParser::FindAttribute(atts, "Path")) {
         std::string path = rawPath;
         cmSystemTools::ConvertToUnixSlashes(path);
         std::string nameOnly =
@@ -371,7 +371,7 @@ bool cmGlobalVisualStudio10Generator::ParseGeneratorToolset(
 
   auto fi = fields.begin();
   // The first field may be the VS platform toolset.
-  if (fi->find('=') == fi->npos) {
+  if (fi->find('=') == std::string::npos) {
     this->GeneratorToolset = *fi;
     ++fi;
   }
@@ -381,7 +381,7 @@ bool cmGlobalVisualStudio10Generator::ParseGeneratorToolset(
   // The rest of the fields must be key=value pairs.
   for (; fi != fields.end(); ++fi) {
     std::string::size_type pos = fi->find('=');
-    if (pos == fi->npos) {
+    if (pos == std::string::npos) {
       mf->IssueMessage(
         MessageType::FATAL_ERROR,
         cmStrCat("Generator\n"

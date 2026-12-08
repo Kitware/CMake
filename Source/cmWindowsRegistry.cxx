@@ -281,14 +281,14 @@ std::string KeyHandler::ReadValue(cm::string_view name,
   if ((status = RegQueryInfoKeyW(this->Handler, nullptr, nullptr, nullptr,
                                  nullptr, nullptr, nullptr, nullptr, nullptr,
                                  &size, nullptr, nullptr)) != ERROR_SUCCESS) {
-    throw registry_error(this->FormatSystemError(status));
+    throw registry_error(KeyHandler::FormatSystemError(status));
   }
   auto data = std::make_unique<BYTE[]>(size);
   DWORD type;
-  auto valueName = this->ToWide(name);
+  auto valueName = KeyHandler::ToWide(name);
   if ((status = RegQueryValueExW(this->Handler, valueName.c_str(), nullptr,
                                  &type, data.get(), &size)) != ERROR_SUCCESS) {
-    throw registry_error(this->FormatSystemError(status));
+    throw registry_error(KeyHandler::FormatSystemError(status));
   }
 
   auto valueType = ToValueType(type);
@@ -298,7 +298,7 @@ std::string KeyHandler::ReadValue(cm::string_view name,
 
   switch (type) {
     case REG_SZ:
-      return this->ToNarrow(reinterpret_cast<wchar_t*>(data.get()));
+      return KeyHandler::ToNarrow(reinterpret_cast<wchar_t*>(data.get()));
       break;
     case REG_EXPAND_SZ: {
       auto expandSize = ExpandEnvironmentStringsW(
@@ -306,9 +306,9 @@ std::string KeyHandler::ReadValue(cm::string_view name,
       auto expandData = std::make_unique<wchar_t[]>(expandSize + 1);
       if (ExpandEnvironmentStringsW(reinterpret_cast<wchar_t*>(data.get()),
                                     expandData.get(), expandSize + 1) == 0) {
-        throw registry_error(this->FormatSystemError(GetLastError()));
+        throw registry_error(KeyHandler::FormatSystemError(GetLastError()));
       } else {
-        return this->ToNarrow(expandData.get());
+        return KeyHandler::ToNarrow(expandData.get());
       }
     } break;
     case REG_DWORD:
@@ -319,12 +319,12 @@ std::string KeyHandler::ReadValue(cm::string_view name,
       break;
     case REG_MULTI_SZ: {
       // replace separator with semicolon
-      auto sep = this->ToWide(separator)[0];
+      auto sep = KeyHandler::ToWide(separator)[0];
       std::replace(reinterpret_cast<wchar_t*>(data.get()),
                    reinterpret_cast<wchar_t*>(data.get()) +
                      (size / sizeof(wchar_t)) - 1,
                    sep, L';');
-      return this->ToNarrow(reinterpret_cast<wchar_t*>(data.get()));
+      return KeyHandler::ToNarrow(reinterpret_cast<wchar_t*>(data.get()));
     } break;
     default:
       throw registry_error(cmStrCat(type, ": unsupported type."_s));
@@ -339,7 +339,7 @@ std::vector<std::string> KeyHandler::GetValueNames()
   if ((status = RegQueryInfoKeyW(
          this->Handler, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
          nullptr, &maxSize, nullptr, nullptr, nullptr)) != ERROR_SUCCESS) {
-    throw registry_error(this->FormatSystemError(status));
+    throw registry_error(KeyHandler::FormatSystemError(status));
   }
   // increment size for final null
   auto data = std::make_unique<wchar_t[]>(++maxSize);
@@ -351,14 +351,14 @@ std::vector<std::string> KeyHandler::GetValueNames()
   while ((status = RegEnumValueW(this->Handler, index, data.get(), &size,
                                  nullptr, nullptr, nullptr, nullptr)) ==
          ERROR_SUCCESS) {
-    auto name = this->ToNarrow(data.get());
+    auto name = KeyHandler::ToNarrow(data.get());
     valueNames.push_back(name.empty() ? "(default)" : name);
     size = maxSize;
     ++index;
   }
 
   if (status != ERROR_NO_MORE_ITEMS) {
-    throw registry_error(this->FormatSystemError(status));
+    throw registry_error(KeyHandler::FormatSystemError(status));
   }
 
   return valueNames;
@@ -372,7 +372,7 @@ std::vector<std::string> KeyHandler::GetSubKeys()
   if ((status = RegQueryInfoKeyW(
          this->Handler, nullptr, nullptr, nullptr, nullptr, &size, nullptr,
          nullptr, nullptr, nullptr, nullptr, nullptr)) != ERROR_SUCCESS) {
-    throw registry_error(this->FormatSystemError(status));
+    throw registry_error(KeyHandler::FormatSystemError(status));
   }
   // increment size for final null
   auto data = std::make_unique<wchar_t[]>(++size);
@@ -381,11 +381,11 @@ std::vector<std::string> KeyHandler::GetSubKeys()
 
   while ((status = RegEnumKeyW(this->Handler, index, data.get(), size)) ==
          ERROR_SUCCESS) {
-    subKeys.push_back(this->ToNarrow(data.get()));
+    subKeys.push_back(KeyHandler::ToNarrow(data.get()));
     ++index;
   }
   if (status != ERROR_NO_MORE_ITEMS) {
-    throw registry_error(this->FormatSystemError(status));
+    throw registry_error(KeyHandler::FormatSystemError(status));
   }
 
   return subKeys;

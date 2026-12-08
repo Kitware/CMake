@@ -2218,7 +2218,7 @@ void cmGlobalNinjaGenerator::WriteTargetRebuildManifest(std::ostream& os)
       rule.Description = "Re-checking globbed directories...";
       rule.Comment = "Rule for re-checking globbed directories.";
       rule.Generator = true;
-      this->WriteRule(*this->RulesFileStream, rule);
+      cmGlobalNinjaGenerator::WriteRule(*this->RulesFileStream, rule);
     }
 
     cmNinjaBuild phonyBuild("phony");

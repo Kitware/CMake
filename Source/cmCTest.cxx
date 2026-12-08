@@ -2710,7 +2710,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
   // TestProgressOutput only supported if console supports it and not
   // logging to a file
   this->Impl->TestProgressOutput = this->Impl->TestProgressOutput &&
-    !this->Impl->OutputLogFile && this->ProgressOutputSupportedByConsole();
+    !this->Impl->OutputLogFile && cmCTest::ProgressOutputSupportedByConsole();
 #ifdef _WIN32
   if (this->Impl->TestProgressOutput) {
     // Disable output line buffering so we can print content without

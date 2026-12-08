@@ -268,8 +268,8 @@ CMakeString& CMakeString::Random(unsigned int seed, std::size_t length,
     throw std::out_of_range("Invoked with bad length.");
   }
 
-  if (!this->Seeded) {
-    this->Seeded = true;
+  if (!CMakeString::Seeded) {
+    CMakeString::Seeded = true;
     std::srand(seed);
   }
 

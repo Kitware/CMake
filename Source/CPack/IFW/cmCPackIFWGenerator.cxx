@@ -458,7 +458,7 @@ std::string cmCPackIFWGenerator::GetComponentInstallSuffix(
   std::string const prefix = "packages/";
   std::string const suffix = "/data";
 
-  if (this->componentPackageMethod == this->ONE_PACKAGE) {
+  if (this->componentPackageMethod == cmCPackIFWGenerator::ONE_PACKAGE) {
     return cmStrCat(prefix, this->GetRootPackageName(), suffix);
   }
 
@@ -473,7 +473,7 @@ std::string cmCPackIFWGenerator::GetComponentInstallDirNameSuffix(
   std::string const prefix = "packages/";
   std::string const suffix = "/data";
 
-  if (this->componentPackageMethod == this->ONE_PACKAGE) {
+  if (this->componentPackageMethod == cmCPackIFWGenerator::ONE_PACKAGE) {
     return cmStrCat(prefix, this->GetRootPackageName(), suffix);
   }
 

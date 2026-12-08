@@ -159,7 +159,7 @@ std::int64_t cmExprParserHelper::ShR(std::int64_t l, std::int64_t r)
 std::int64_t cmExprParserHelper::Add(std::int64_t l, std::int64_t r)
 {
   std::int64_t sum;
-  if (this->AddOverflow(l, r, &sum)) {
+  if (cmExprParserHelper::AddOverflow(l, r, &sum)) {
     this->Warning(
       cmStrCat("signed integer overflow in:\n  "_s, l, " + "_s, r));
   }
@@ -169,7 +169,7 @@ std::int64_t cmExprParserHelper::Add(std::int64_t l, std::int64_t r)
 std::int64_t cmExprParserHelper::Sub(std::int64_t l, std::int64_t r)
 {
   std::int64_t diff;
-  if (this->SubOverflow(l, r, &diff)) {
+  if (cmExprParserHelper::SubOverflow(l, r, &diff)) {
     this->Warning(
       cmStrCat("signed integer overflow in:\n  "_s, l, " - "_s, r));
   }
@@ -179,7 +179,7 @@ std::int64_t cmExprParserHelper::Sub(std::int64_t l, std::int64_t r)
 std::int64_t cmExprParserHelper::Mul(std::int64_t l, std::int64_t r)
 {
   std::int64_t prod;
-  if (this->MulOverflow(l, r, &prod)) {
+  if (cmExprParserHelper::MulOverflow(l, r, &prod)) {
     this->Warning(
       cmStrCat("signed integer overflow in:\n  "_s, l, " * "_s, r));
   }

@@ -630,7 +630,8 @@ void cmInstallTargetGenerator::AddInstallNamePatchRule(
       if (for_build != for_install) {
         // The directory portions differ.  Append the filename to
         // create the mapping.
-        std::string fname = this->GetInstallFilename(tgt, config, NameSO);
+        std::string fname =
+          cmInstallTargetGenerator::GetInstallFilename(tgt, config, NameSO);
 
         // Map from the build-tree install_name.
         for_build += fname;
@@ -663,8 +664,9 @@ void cmInstallTargetGenerator::AddInstallNamePatchRule(
     // on the installed file.
     if (for_build != for_install) {
       // Prepare to refer to the install-tree install_name.
-      new_id = cmStrCat(
-        for_install, this->GetInstallFilename(this->Target, config, NameSO));
+      new_id = cmStrCat(for_install,
+                        cmInstallTargetGenerator::GetInstallFilename(
+                          this->Target, config, NameSO));
     }
   }
 

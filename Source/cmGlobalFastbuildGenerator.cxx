@@ -510,7 +510,8 @@ void cmGlobalFastbuildGenerator::Generate()
       MessageType::FATAL_ERROR,
       cmStrCat("The detected version of Fastbuild ("_s, this->FastbuildVersion,
                ") is less than the version of Fastbuild required by CMake ("_s,
-               this->RequiredFastbuildVersion(), ")."_s));
+               cmGlobalFastbuildGenerator::RequiredFastbuildVersion(),
+               ")."_s));
     return;
   }
   this->ProcessEnvironment();

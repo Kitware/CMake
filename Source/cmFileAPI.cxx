@@ -157,7 +157,7 @@ std::vector<std::string> cmFileAPI::LoadDir(std::string const& dir)
 void cmFileAPI::RemoveOldReplyFiles()
 {
   std::string const reply_dir = this->APIv1 + "/reply";
-  std::vector<std::string> const files = this->LoadDir(reply_dir);
+  std::vector<std::string> const files = cmFileAPI::LoadDir(reply_dir);
 
   // Reply names embed the configuration verbatim, so on a case-insensitive
   // filesystem a "debug" reply can alias a just-written "Debug" one; deleting
@@ -379,7 +379,7 @@ void cmFileAPI::ReadClient(std::string const& client)
 {
   // Load queries for the client.
   std::string clientDir = cmStrCat(this->APIv1, "/query/"_s, client);
-  std::vector<std::string> queries = this->LoadDir(clientDir);
+  std::vector<std::string> queries = cmFileAPI::LoadDir(clientDir);
 
   // Read the queries and save for later.
   ClientQuery& clientQuery = this->ClientQueries[client];
@@ -387,7 +387,7 @@ void cmFileAPI::ReadClient(std::string const& client)
     if (query == "query.json") {
       clientQuery.HaveQueryJson = true;
       this->ReadClientQuery(client, clientQuery.QueryJson);
-    } else if (!this->ReadQuery(query, clientQuery.DirQuery.Known)) {
+    } else if (!cmFileAPI::ReadQuery(query, clientQuery.DirQuery.Known)) {
       clientQuery.DirQuery.Unknown.push_back(std::move(query));
     }
   }
@@ -482,7 +482,7 @@ Json::Value cmFileAPI::BuildReplyEntry(Object object)
       case ObjectKind::CMakeFiles:
       case ObjectKind::Toolchains:
       case ObjectKind::InternalTest:
-        return this->BuildReplyError("no buildsystem generated");
+        return cmFileAPI::BuildReplyError("no buildsystem generated");
     }
   }
   return this->AddReplyIndexObject(object);
@@ -613,17 +613,17 @@ cmFileAPI::ClientRequest cmFileAPI::BuildClientRequest(
   }
   std::string const& kindName = kind.asString();
 
-  if (kindName == this->ObjectKindName(ObjectKind::CodeModel)) {
+  if (kindName == cmFileAPI::ObjectKindName(ObjectKind::CodeModel)) {
     r.Kind = ObjectKind::CodeModel;
-  } else if (kindName == this->ObjectKindName(ObjectKind::ConfigureLog)) {
+  } else if (kindName == cmFileAPI::ObjectKindName(ObjectKind::ConfigureLog)) {
     r.Kind = ObjectKind::ConfigureLog;
-  } else if (kindName == this->ObjectKindName(ObjectKind::Cache)) {
+  } else if (kindName == cmFileAPI::ObjectKindName(ObjectKind::Cache)) {
     r.Kind = ObjectKind::Cache;
-  } else if (kindName == this->ObjectKindName(ObjectKind::CMakeFiles)) {
+  } else if (kindName == cmFileAPI::ObjectKindName(ObjectKind::CMakeFiles)) {
     r.Kind = ObjectKind::CMakeFiles;
-  } else if (kindName == this->ObjectKindName(ObjectKind::Toolchains)) {
+  } else if (kindName == cmFileAPI::ObjectKindName(ObjectKind::Toolchains)) {
     r.Kind = ObjectKind::Toolchains;
-  } else if (kindName == this->ObjectKindName(ObjectKind::InternalTest)) {
+  } else if (kindName == cmFileAPI::ObjectKindName(ObjectKind::InternalTest)) {
     r.Kind = ObjectKind::InternalTest;
   } else {
     r.Error = cmStrCat("unknown request kind '"_s, kindName, '\'');
@@ -676,7 +676,7 @@ Json::Value cmFileAPI::BuildClientReply(ClientQuery const& q)
   ClientQueryJson const& qj = q.QueryJson;
 
   if (!qj.Error.empty()) {
-    reply_query_json = this->BuildReplyError(qj.Error);
+    reply_query_json = cmFileAPI::BuildReplyError(qj.Error);
     return reply;
   }
 
@@ -699,7 +699,7 @@ Json::Value cmFileAPI::BuildClientReplyResponses(
   Json::Value responses;
 
   if (!requests.Error.empty()) {
-    responses = this->BuildReplyError(requests.Error);
+    responses = cmFileAPI::BuildReplyError(requests.Error);
     return responses;
   }
 
@@ -715,10 +715,10 @@ Json::Value cmFileAPI::BuildClientReplyResponse(ClientRequest const& request)
 {
   Json::Value response;
   if (!request.Error.empty()) {
-    response = this->BuildReplyError(request.Error);
+    response = cmFileAPI::BuildReplyError(request.Error);
     return response;
   }
-  response = this->BuildReplyEntry(request);
+  response = cmFileAPI::BuildReplyEntry(request);
   return response;
 }
 
@@ -827,7 +827,7 @@ Json::Value cmFileAPI::BuildCodeModel(Object object)
   assert(object.Version == 2);
   Json::Value codemodel =
     cmFileAPICodemodelDump(*this, object.Version, CodeModelV2Minor);
-  codemodel["kind"] = this->ObjectKindName(object.Kind);
+  codemodel["kind"] = cmFileAPI::ObjectKindName(object.Kind);
 
   Json::Value& version = codemodel["version"];
   if (object.Version == 2) {
@@ -862,7 +862,7 @@ void cmFileAPI::BuildClientRequestConfigureLog(
 Json::Value cmFileAPI::BuildConfigureLog(Object object)
 {
   Json::Value configureLog = cmFileAPIConfigureLogDump(*this, object.Version);
-  configureLog["kind"] = this->ObjectKindName(object.Kind);
+  configureLog["kind"] = cmFileAPI::ObjectKindName(object.Kind);
 
   Json::Value& version = configureLog["version"];
   if (object.Version == 1) {
@@ -896,7 +896,7 @@ void cmFileAPI::BuildClientRequestCache(
 Json::Value cmFileAPI::BuildCache(Object object)
 {
   Json::Value cache = cmFileAPICacheDump(*this, object.Version);
-  cache["kind"] = this->ObjectKindName(object.Kind);
+  cache["kind"] = cmFileAPI::ObjectKindName(object.Kind);
 
   Json::Value& version = cache["version"];
   if (object.Version == 2) {
@@ -930,7 +930,7 @@ void cmFileAPI::BuildClientRequestCMakeFiles(
 Json::Value cmFileAPI::BuildCMakeFiles(Object object)
 {
   Json::Value cmakeFiles = cmFileAPICMakeFilesDump(*this, object.Version);
-  cmakeFiles["kind"] = this->ObjectKindName(object.Kind);
+  cmakeFiles["kind"] = cmFileAPI::ObjectKindName(object.Kind);
 
   Json::Value& version = cmakeFiles["version"];
   if (object.Version == 1) {
@@ -964,7 +964,7 @@ void cmFileAPI::BuildClientRequestToolchains(
 Json::Value cmFileAPI::BuildToolchains(Object object)
 {
   Json::Value toolchains = cmFileAPIToolchainsDump(*this, object.Version);
-  toolchains["kind"] = this->ObjectKindName(object.Kind);
+  toolchains["kind"] = cmFileAPI::ObjectKindName(object.Kind);
 
   Json::Value& version = toolchains["version"];
   if (object.Version == 1) {
@@ -1000,7 +1000,7 @@ void cmFileAPI::BuildClientRequestInternalTest(
 Json::Value cmFileAPI::BuildInternalTest(Object object)
 {
   Json::Value test = Json::objectValue;
-  test["kind"] = this->ObjectKindName(object.Kind);
+  test["kind"] = cmFileAPI::ObjectKindName(object.Kind);
   Json::Value& version = test["version"];
   if (object.Version == 2) {
     version = BuildVersion(2, InternalTestV2Minor);
