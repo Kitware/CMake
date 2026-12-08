@@ -1,5 +1,6 @@
 #include "cmParsePHPCoverage.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -72,9 +73,7 @@ bool cmParsePHPCoverage::ReadCoverageArray(std::istream& in,
     // it seems to be 1 based but often times
     // seems to have a 0'th line.
     line--;
-    if (line < 0) {
-      line = 0;
-    }
+    line = std::max(line, 0);
     this->ReadUntil(in, ':');
     int value = 0;
     this->ReadInt(in, value);
@@ -90,9 +89,7 @@ bool cmParsePHPCoverage::ReadCoverageArray(std::istream& in,
     // CDash expects -1 for non executable code (like comments)
     // and 0 for uncovered code, and a positive value
     // for number of times a line was executed
-    if (value < 0) {
-      value = 0;
-    }
+    value = std::max(value, 0);
     // if unset then set it to value
     if (coverageVector[line] == -1) {
       coverageVector[line] = value;

@@ -2478,10 +2478,8 @@ int cmCTest::Run(std::vector<std::string> const& args)
                      } },
     CommandArgument{ "--submit-index", CommandArgument::Values::One,
                      [this](std::string const& index) -> bool {
-                       this->Impl->SubmitIndex = atoi(index.c_str());
-                       if (this->Impl->SubmitIndex < 0) {
-                         this->Impl->SubmitIndex = 0;
-                       }
+                       this->Impl->SubmitIndex =
+                         std::max(atoi(index.c_str()), 0);
                        return true;
                      } },
     CommandArgument{ "--overwrite", CommandArgument::Values::One,

@@ -2,6 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmVariableWatch.h"
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <utility>
@@ -15,9 +16,7 @@ std::string const& cmVariableWatch::GetAccessAsString(AccessType accessType)
     { "READ_ACCESS", "UNKNOWN_READ_ACCESS", "UNKNOWN_DEFINED_ACCESS",
       "MODIFIED_ACCESS", "REMOVED_ACCESS", "NO_ACCESS" }
   };
-  if (accessType >= cmVariableWatch::NO_ACCESS) {
-    accessType = cmVariableWatch::NO_ACCESS;
-  }
+  accessType = std::min(accessType, cmVariableWatch::NO_ACCESS);
   return cmVariableWatchAccessStrings[accessType];
 }
 

@@ -2738,9 +2738,7 @@ int cmGlobalGenerator::TryCompile(int jobs, std::string const& bindir,
     // idea how long it will be.  So, just move 1/10th of the way
     // there each time, and don't go over 95%
     this->FirstTimeProgress += ((1.0f - this->FirstTimeProgress) / 30.0f);
-    if (this->FirstTimeProgress > 0.95f) {
-      this->FirstTimeProgress = 0.95f;
-    }
+    this->FirstTimeProgress = std::min(this->FirstTimeProgress, 0.95f);
     this->CMakeInstance->UpdateProgress("Configuring",
                                         this->FirstTimeProgress);
   }
@@ -2959,9 +2957,7 @@ void cmGlobalGenerator::AddMakefile(std::unique_ptr<cmMakefile> mf)
     // idea how long it will be.  So, just move half way
     // there each time, and don't go over 95%
     this->FirstTimeProgress += ((1.0f - this->FirstTimeProgress) / 30.0f);
-    if (this->FirstTimeProgress > 0.95f) {
-      this->FirstTimeProgress = 0.95f;
-    }
+    this->FirstTimeProgress = std::min(this->FirstTimeProgress, 0.95f);
     this->CMakeInstance->UpdateProgress("Configuring",
                                         this->FirstTimeProgress);
     return;
@@ -2970,9 +2966,7 @@ void cmGlobalGenerator::AddMakefile(std::unique_ptr<cmMakefile> mf)
   int numGen = atoi(numGenC->c_str());
   float prog =
     static_cast<float>(this->Makefiles.size()) / static_cast<float>(numGen);
-  if (prog > 1.0f) {
-    prog = 1.0f;
-  }
+  prog = std::min(prog, 1.0f);
   this->CMakeInstance->UpdateProgress("Configuring", prog);
 }
 

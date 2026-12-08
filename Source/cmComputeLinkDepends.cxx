@@ -1684,9 +1684,7 @@ size_t cmComputeLinkDepends::ComputeComponentCount(NodeList const& nl)
     if (cmGeneratorTarget const* target = this->EntryList[ni].Target) {
       if (cmLinkInterface const* iface =
             target->GetLinkInterface(this->Config, this->Target)) {
-        if (iface->Multiplicity > count) {
-          count = iface->Multiplicity;
-        }
+        count = std::max<size_t>(iface->Multiplicity, count);
       }
     }
   }

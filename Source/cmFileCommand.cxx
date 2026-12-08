@@ -1791,10 +1791,8 @@ public:
     if (total > 0) {
       this->CurrentPercentage = std::lround(
         static_cast<double>(value) / static_cast<double>(total) * 100.0);
-      if (this->CurrentPercentage > 100) {
-        // Avoid extra progress reports for unexpected data beyond total.
-        this->CurrentPercentage = 100;
-      }
+      // Avoid extra progress reports for unexpected data beyond total.
+      this->CurrentPercentage = std::min<long>(this->CurrentPercentage, 100);
     }
 
     bool updated = (OldPercentage != this->CurrentPercentage);

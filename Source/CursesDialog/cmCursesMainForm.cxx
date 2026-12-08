@@ -503,11 +503,8 @@ int cmCursesMainForm::Configure(int noconfigure)
   this->OkToGenerate = true;
   int retVal;
   if (noconfigure) {
-    retVal = this->CMakeInstance->DoPreConfigureChecks();
+    retVal = std::min(this->CMakeInstance->DoPreConfigureChecks(), 0);
     this->OkToGenerate = false;
-    if (retVal > 0) {
-      retVal = 0;
-    }
   } else {
     retVal = this->CMakeInstance->Configure();
   }
