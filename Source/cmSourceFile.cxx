@@ -492,9 +492,9 @@ void cmSourceFile::SetCustomCommand(std::unique_ptr<cmCustomCommand> cc)
 cmValue cmSourceFile::GetRustEmitProperty() const
 {
   static std::string const s_default = "link";
-  cmValue const value = this->GetProperty("Rust_EMIT");
+  cmValue value = this->GetProperty("Rust_EMIT");
   if (!value || value->empty()) {
-    return cmValue(s_default);
+    value = cmValue(s_default);
   }
   return value;
 }
