@@ -76,7 +76,9 @@ std::string const&
 cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
   cmGeneratorTarget const* tgt, std::string const& config)
 {
-  return tgt->GetLocation(config);
+  static std::string loc;
+  loc = tgt->GetLocation(config);
+  return loc;
 }
 
 static void CreatePropertyGeneratorExpressions(
@@ -1105,10 +1107,9 @@ std::set<cmLinkItem> const& cmGeneratorTarget::GetUtilityItems() const
   return this->UtilityItems;
 }
 
-std::string const& cmGeneratorTarget::GetLocation(
-  std::string const& config) const
+std::string cmGeneratorTarget::GetLocation(std::string const& config) const
 {
-  static std::string location;
+  std::string location;
   if (this->IsImported()) {
     location = this->Target->ImportedGetFullPath(
       config, cmStateEnums::RuntimeBinaryArtifact);
@@ -1263,9 +1264,9 @@ bool cmGeneratorTarget::HasKnownRuntimeArtifactLocation(
   return info && !info->Location.empty();
 }
 
-std::string const& cmGeneratorTarget::GetLocationForBuild() const
+std::string cmGeneratorTarget::GetLocationForBuild() const
 {
-  static std::string location;
+  std::string location;
   if (this->IsImported()) {
     location = this->Target->ImportedGetFullPath(
       "", cmStateEnums::RuntimeBinaryArtifact);
