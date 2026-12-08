@@ -72,7 +72,7 @@ private:
   std::string const PostRm;
   bool const GenTriggers;
   std::string const Triggers;
-  cmValue ControlExtra;
+  std::string const* ControlExtra = nullptr;
   bool const PermissionStrictPolicy;
   std::vector<std::string> const PackageFiles;
   cmArchiveWrite::Compress TarCompressionType;
@@ -104,7 +104,7 @@ DebGenerator::DebGenerator(
   , PostRm(std::move(postRm))
   , GenTriggers(genTriggers)
   , Triggers(std::move(triggers))
-  , ControlExtra(controlExtra)
+  , ControlExtra(controlExtra.Get())
   , PermissionStrictPolicy(permissionStrictPolicy)
   , PackageFiles(std::move(packageFiles))
 {
@@ -482,7 +482,7 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
     // default
     control_tar.ClearPermissions();
 
-    cmList controlExtraList{ this->ControlExtra };
+    cmList controlExtraList{ *this->ControlExtra };
     for (std::string const& i : controlExtraList) {
       std::string filenamename = cmsys::SystemTools::GetFilenameName(i);
       std::string localcopy = cmStrCat(this->WorkDir, '/', filenamename);

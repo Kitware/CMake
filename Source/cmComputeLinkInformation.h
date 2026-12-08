@@ -15,7 +15,6 @@
 
 #include "cmComputeLinkDepends.h"
 #include "cmListFileCache.h"
-#include "cmValue.h"
 
 class cmGeneratorTarget;
 class cmGlobalGenerator;
@@ -163,7 +162,7 @@ private:
     SharedDepModeLink    // List file on link line
   };
 
-  cmValue LoaderFlag;
+  std::string const* LoaderFlag = nullptr;
   std::string LibLinkFlag;
   std::string LibLinkFileFlag;
   std::string ObjLinkFileFlag;

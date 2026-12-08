@@ -289,7 +289,7 @@ cmComputeLinkInformation::cmComputeLinkInformation(
       this->Target->GetType() == cm::TargetType::MODULE_LIBRARY) {
     std::string loader_flag_var =
       cmStrCat("CMAKE_SHARED_MODULE_LOADER_"_s, this->LinkLanguage, "_FLAG"_s);
-    this->LoaderFlag = this->Makefile->GetDefinition(loader_flag_var);
+    this->LoaderFlag = this->Makefile->GetDefinition(loader_flag_var).Get();
   }
 
   // Get options needed to link libraries.
@@ -367,7 +367,7 @@ cmComputeLinkInformation::cmComputeLinkInformation(
         "__CMAKE_LINK_OBJECT",
         cmStrCat(this->GetObjLinkFileFlag(), "<LIBRARY>"_s) });
   }
-  if (!this->LoaderFlag->empty()) {
+  if (this->LoaderFlag && !this->LoaderFlag->empty()) {
     // Define a Feature descriptor for the link of an executable with exports
     this->LibraryFeatureDescriptors.emplace(
       "__CMAKE_LINK_EXECUTABLE",
