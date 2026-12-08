@@ -2094,6 +2094,16 @@ int cmCTestCoverageHandler::RunBullseyeCommand(
     cmsys::SystemTools::Fopen(stdoutFile, "w"), fclose);
   std::unique_ptr<FILE, int (*)(FILE*)> stderrHandle(
     cmsys::SystemTools::Fopen(stderrFile, "w"), fclose);
+  if (!stdoutHandle) {
+    cmCTestLog(this->CTest, ERROR_MESSAGE,
+               "Cannot open coverage output file: "_s, stdoutFile, '\n');
+    return 0;
+  }
+  if (!stderrHandle) {
+    cmCTestLog(this->CTest, ERROR_MESSAGE,
+               "Cannot open coverage output file: "_s, stderrFile, '\n');
+    return 0;
+  }
   builder.AddCommand(args)
     .SetExternalStream(cmUVProcessChainBuilder::Stream_OUTPUT,
                        stdoutHandle.get())

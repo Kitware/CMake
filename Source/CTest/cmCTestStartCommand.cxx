@@ -125,6 +125,14 @@ bool cmCTestStartCommand::InitialPass(std::vector<std::string> const& args,
                        group, '\n');
   }
 
+  // Create the output directory before anything writes into it.  This is the
+  // start of a dashboard run, so it is the one place script mode can create
+  // it once for everything that follows.
+  if (!this->CTest->EnsureOutputDir(outputDir)) {
+    status.SetError("could not create the output directory");
+    return false;
+  }
+
   // Log startup actions.
   std::string startLogFile = outputDir + "/Temporary/LastStart.log";
   cmGeneratedFileStream ofs(startLogFile);
@@ -190,7 +198,9 @@ bool cmCTestStartCommand::InitialPass(std::vector<std::string> const& args,
   this->CTest->SetCTestConfigurationFromCMakeVariable(
     &mf, "BuildName", "CTEST_BUILD_NAME", quiet);
 
-  this->CTest->Initialize(binaryDir, outputDir);
+  if (!this->CTest->Initialize(binaryDir, outputDir)) {
+    return false;
+  }
 
   cmCTestOptionalLog(
     this->CTest, OUTPUT, quiet, "   Site: "_s,

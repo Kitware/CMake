@@ -716,7 +716,10 @@ class cmMakefile;
   SELECT(POLICY, CMP0236,                                                     \
          "separate_arguments and get_filename_component PROGRAM splitting "   \
          "works on Windows.",                                                 \
-         4, 6, 0, WARN)
+         4, 6, 0, WARN)                                                       \
+  SELECT(POLICY, CMP0237,                                                     \
+         "include(CTest) does not create the Testing directory.", 4, 6, 0,    \
+         WARN)
 
 #define CM_SELECT_ID(F, A1, A2, A3, A4, A5, A6) F(A1)
 #define CM_FOR_EACH_POLICY_ID(POLICY)                                         \

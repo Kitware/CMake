@@ -69,8 +69,13 @@ public:
 
   /** Initialize a dashboard run in the given build tree, writing output
       files to the given output directory. */
-  void Initialize(std::string const& binary_dir,
+  bool Initialize(std::string const& binary_dir,
                   std::string const& output_dir);
+
+  /** Create the given output directory and its Temporary subdirectory.
+      Report a failure and return false.  Callers that run before the
+      directory is known to this instance pass it explicitly. */
+  bool EnsureOutputDir(std::string const& output_dir);
 
   bool CreateNewTag(bool quiet);
   bool ReadExistingTag(bool quiet);
@@ -490,6 +495,10 @@ private:
   /** recompute the output directory from the requested value and the
       binary directory, which may not be known until late in the run */
   void UpdateOutputDir();
+
+  /** Create this instance's output directory and its Temporary
+      subdirectory.  Report a failure and return false. */
+  bool EnsureOutputDir();
 
   /** set command line arguments read from a test preset */
   bool SetArgsFromPreset(cmCMakePresetsArgs const& args);

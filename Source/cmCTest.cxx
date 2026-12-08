@@ -453,7 +453,7 @@ cmCTest::Part cmCTest::GetPartFromName(std::string const& name)
   return PartCount;
 }
 
-void cmCTest::Initialize(std::string const& binary_dir,
+bool cmCTest::Initialize(std::string const& binary_dir,
                          std::string const& output_dir)
 {
   this->Impl->BuildID = "";
@@ -474,19 +474,13 @@ void cmCTest::Initialize(std::string const& binary_dir,
     this->Impl->OutputDirArg = output_dir;
   }
   this->UpdateOutputDir();
+  return this->EnsureOutputDir();
 }
 
 bool cmCTest::CreateNewTag(bool quiet)
 {
   std::string const testingDir = this->Impl->OutputDir;
   std::string const tagfile = testingDir + "/TAG";
-
-  auto const result = cmSystemTools::MakeDirectory(testingDir);
-  if (!result.IsSuccess()) {
-    cmCTestLog(this, ERROR_MESSAGE, "Cannot create directory \""_s, testingDir,
-               "\": "_s, result.GetString(), '\n');
-    return false;
-  }
 
   cmCTestOptionalLog(this, DEBUG, quiet, "TestModel: "_s,
                      this->GetTestGroupString(), '\n');
@@ -864,6 +858,12 @@ int cmCTest::ProcessSteps()
         }
       }
     }
+  }
+
+  // The binary directory is settled now that any configure preset has been
+  // applied, so the output directory can be created.
+  if (!this->EnsureOutputDir()) {
+    return 12;
   }
 
   // CTEST_TIME_LIMIT may come from CTestCustom.cmake (already in the makefile)
@@ -2795,6 +2795,9 @@ int cmCTest::ExecuteTests(std::vector<std::string> const& args)
   }
 
   this->UpdateCTestConfiguration();
+  if (!this->EnsureOutputDir()) {
+    return 1;
+  }
 
   cmCTestLog(this, DEBUG, "Here: "_s, __LINE__, '\n');
 
@@ -3141,6 +3144,27 @@ void cmCTest::UpdateOutputDir()
 {
   this->Impl->OutputDir =
     cmCTest::ComputeOutputDir(this->Impl->BinaryDir, this->Impl->OutputDirArg);
+}
+
+bool cmCTest::EnsureOutputDir()
+{
+  return this->EnsureOutputDir(this->Impl->OutputDir);
+}
+
+bool cmCTest::EnsureOutputDir(std::string const& output_dir)
+{
+  // Create the output directory up front so that writes which do not create
+  // their own parent directory find it.
+  auto const create = [this](std::string const& dir) -> bool {
+    auto const result = cmSystemTools::MakeDirectory(dir);
+    if (!result.IsSuccess()) {
+      cmCTestLog(this, ERROR_MESSAGE, "Cannot create directory \""_s, dir,
+                 "\": "_s, result.GetString(), '\n');
+      return false;
+    }
+    return true;
+  };
+  return create(output_dir) && create(cmStrCat(output_dir, "/Temporary"_s));
 }
 
 std::string cmCTest::GetOutputDir()

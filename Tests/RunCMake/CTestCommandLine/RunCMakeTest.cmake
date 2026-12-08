@@ -1391,6 +1391,51 @@ block()
     ${CMAKE_CTEST_COMMAND} -C Debug --output-dir ${OUTPUT_DIR})
 endblock()
 
+# Writes under the output directory that are not required for the run to
+# succeed.  Each is blocked on its own so that the rest of the run proceeds:
+# the tests still pass and the loss is reported once.
+block()
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/OutputDirOptionalWrites-build)
+  set(OUTPUT_DIR "${RunCMake_TEST_BINARY_DIR}/out")
+  run_cmake(OutputDirOptionalWrites-cmake)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  file(MAKE_DIRECTORY "${OUTPUT_DIR}/Temporary")
+
+  # A regular file where the stamp directory needs to be.
+  file(WRITE "${OUTPUT_DIR}/Temporary/LastTestRun" "")
+  # Directories where the cost data and checkpoint files need to be.  The
+  # cost data is written through a temporary file first.
+  file(MAKE_DIRECTORY "${OUTPUT_DIR}/Temporary/CTestCostData.txt.tmp")
+  file(MAKE_DIRECTORY "${OUTPUT_DIR}/Temporary/CTestCheckpoint.txt")
+
+  run_cmake_command(OutputDirOptionalWrites-ctest
+    ${CMAKE_CTEST_COMMAND} -C Debug --output-dir ${OUTPUT_DIR})
+endblock()
+
+# A regular file where the output directory needs to be.  CTest reports the
+# failure up front instead of running the tests.
+block()
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/OutputDirBlocked-build)
+  set(OUTPUT_DIR "${RunCMake_TEST_BINARY_DIR}/blocked")
+  run_cmake(OutputDirBlocked-cmake)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  file(WRITE "${OUTPUT_DIR}" "")
+  run_cmake_command(OutputDirBlocked-ctest
+    ${CMAKE_CTEST_COMMAND} -C Debug --output-dir ${OUTPUT_DIR})
+endblock()
+
+# The same failure in dashboard mode, which reports it before running any
+# step.
+block()
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/OutputDirBlockedDashboard-build)
+  set(OUTPUT_DIR "${RunCMake_TEST_BINARY_DIR}/blocked")
+  run_cmake(OutputDirBlockedDashboard-cmake)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  file(WRITE "${OUTPUT_DIR}" "")
+  run_cmake_command(OutputDirBlockedDashboard-ctest
+    ${CMAKE_CTEST_COMMAND} -C Debug -T Start --output-dir ${OUTPUT_DIR})
+endblock()
+
 # Test --output-dir.  This project calls include(CTest), which creates the
 # default "Testing" directory at configure time, so check that it is left
 # unused rather than absent.
