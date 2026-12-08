@@ -73,7 +73,7 @@ std::string AddLangSpecificInterfaceIncludeDirectories(
       if (cmGeneratorTarget const* dependency = library.Target) {
         if (cm::contains(dependency->GetAllConfigCompileLanguages(), lang)) {
           auto* lg = dependency->GetLocalGenerator();
-          std::string value = dependency->GetSafeProperty(propertyName);
+          std::string value = dependency->GetProperty(propertyName);
           if (value.empty()) {
             if (mode == IncludeDirectoryFallBack::BINARY) {
               value = lg->GetCurrentBinaryDirectory();

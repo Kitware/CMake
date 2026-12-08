@@ -224,8 +224,6 @@ public:
     bool asString = false);
   //! Might return a nullptr if the property is not set or invalid
   cmValue GetProperty(std::string const& prop) const;
-  //! Always returns a valid pointer
-  std::string const& GetSafeProperty(std::string const& prop) const;
   bool GetPropertyAsBool(std::string const& prop) const;
   void CheckProperty(std::string const& prop, cmMakefile* context) const;
   static std::unordered_set<std::string> const& GetSpecialPropertyNames();

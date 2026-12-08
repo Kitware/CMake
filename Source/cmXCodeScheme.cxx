@@ -494,11 +494,11 @@ void cmXCodeScheme::WriteCustomWorkingDirectory(
 void cmXCodeScheme::WriteCustomLLDBInitFile(cmXMLWriter& xout,
                                             std::string const& configuration)
 {
-  std::string const& propertyValue =
-    this->Target->GetTarget()->GetSafeProperty("XCODE_SCHEME_LLDB_INIT_FILE");
-  if (!propertyValue.empty()) {
+  cmValue propertyValue =
+    this->Target->GetTarget()->GetProperty("XCODE_SCHEME_LLDB_INIT_FILE");
+  if (!propertyValue.IsEmpty()) {
     auto customLLDBInitFile = cmGeneratorExpression::Evaluate(
-      propertyValue, this->LocalGenerator, configuration);
+      *propertyValue, this->LocalGenerator, configuration);
     xout.Attribute("customLLDBInitFile", customLLDBInitFile);
   }
 }

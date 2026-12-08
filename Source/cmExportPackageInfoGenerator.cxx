@@ -33,6 +33,7 @@
 #include "cmSystemTools.h"
 #include "cmTarget.h"
 #include "cmTargetTypes.h"
+#include "cmValue.h"
 
 static std::string const kCPS_VERSION_STR = "0.15.0";
 
@@ -400,14 +401,12 @@ bool cmExportPackageInfoGenerator::NoteLinkedTarget(
                               *pkgStack.Top().PackageInfo);
       }
 
-      cmPackageInformation package;
-      std::string const pkgName =
-        t->GetSafeProperty("EXPORT_FIND_PACKAGE_NAME");
+      std::string pkgName = t->GetProperty("EXPORT_FIND_PACKAGE_NAME");
       if (pkgName.empty()) {
         return cm::nullopt;
       }
 
-      return std::make_pair(pkgName, package);
+      return std::make_pair(std::move(pkgName), cmPackageInformation{});
     }(linkedTarget->Target);
 
     if (!pkgInfo) {

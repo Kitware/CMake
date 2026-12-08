@@ -86,8 +86,6 @@ public:
                       bool asString = false);
   //! Might return a nullptr if the property is not set or invalid
   cmValue GetProperty(std::string const& prop) const;
-  //! Always returns a valid pointer
-  std::string const& GetSafeProperty(std::string const& prop) const;
   bool GetPropertyAsBool(std::string const& prop) const;
 
   /** Implement getting a property when called from a CMake language

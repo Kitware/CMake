@@ -1620,10 +1620,10 @@ std::vector<BT<std::string>> cmLocalGenerator::GetStaticLibraryFlags(
   std::string staticLibFlags;
   std::string const configUpper = cmSystemTools::UpperCase(config);
   this->AppendFlags(staticLibFlags,
-                    target->GetSafeProperty("STATIC_LIBRARY_FLAGS"));
+                    target->GetProperty("STATIC_LIBRARY_FLAGS"));
   if (!configUpper.empty()) {
     std::string name = "STATIC_LIBRARY_FLAGS_" + configUpper;
-    this->AppendFlags(staticLibFlags, target->GetSafeProperty(name));
+    this->AppendFlags(staticLibFlags, target->GetProperty(name));
   }
 
   if (!staticLibFlags.empty()) {

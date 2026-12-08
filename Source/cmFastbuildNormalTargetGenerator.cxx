@@ -562,8 +562,8 @@ void cmFastbuildNormalTargetGenerator::ComputePCH(
   }
 
   // Short circuit if the PCH has already been created by another target.
-  if (!this->GeneratorTarget->GetSafeProperty("PRECOMPILE_HEADERS_REUSE_FROM")
-         .empty()) {
+  if (!this->GeneratorTarget->GetProperty("PRECOMPILE_HEADERS_REUSE_FROM")
+         .IsEmpty()) {
     LogMessage(cmStrCat("PCH: "_s, node.PCHOutputFile,
                         " already created by another target"_s));
     return;
@@ -1532,8 +1532,7 @@ void cmFastbuildNormalTargetGenerator::GenerateObjects(FastbuildTarget& target)
         fileUsesUnity = false;
         excludedFromUnity.emplace(pathToFile);
       }
-      std::string const perFileUnityGroup =
-        srcFile.GetSafeProperty(UNITY_GROUP);
+      std::string const perFileUnityGroup = srcFile.GetProperty(UNITY_GROUP);
       if (!perFileUnityGroup.empty()) {
         sourcesWithGroups[perFileUnityGroup].emplace_back(pathToFile);
       }
@@ -1709,10 +1708,10 @@ int cmFastbuildNormalTargetGenerator::GetUnityBatchSize() const
 {
   int unitySize = 8;
   try {
-    auto const perTargetSize =
-      GeneratorTarget->GetSafeProperty(UNITY_BUILD_BATCH_SIZE);
-    if (!perTargetSize.empty()) {
-      unitySize = std::stoi(perTargetSize);
+    cmValue perTargetSize =
+      this->GeneratorTarget->GetProperty(UNITY_BUILD_BATCH_SIZE);
+    if (!perTargetSize.IsEmpty()) {
+      unitySize = std::stoi(*perTargetSize);
     }
     // Per-directory level.
     else {

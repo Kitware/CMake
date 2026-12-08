@@ -904,7 +904,7 @@ void cmNinjaNormalTargetGenerator::WriteDeviceLinkStatement(
   if (this->DeviceLinkLanguage == "CUDA" &&
       this->Makefile->GetSafeDefinition("CMAKE_CUDA_COMPILER_ID") == "Clang") {
     std::string architecturesStr =
-      this->GeneratorTarget->GetSafeProperty("CUDA_ARCHITECTURES");
+      this->GeneratorTarget->GetProperty("CUDA_ARCHITECTURES");
 
     if (cmIsOff(architecturesStr)) {
       this->Makefile->IssueMessage(MessageType::FATAL_ERROR,

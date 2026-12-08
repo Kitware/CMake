@@ -117,12 +117,12 @@ cmQtAutoGenGlobalInitializer::cmQtAutoGenGlobalInitializer(
           continue;
         }
 
-        std::string const& mocExec =
-          target->GetSafeProperty(this->kw().AUTOMOC_EXECUTABLE);
-        std::string const& uicExec =
-          target->GetSafeProperty(this->kw().AUTOUIC_EXECUTABLE);
-        std::string const& rccExec =
-          target->GetSafeProperty(this->kw().AUTORCC_EXECUTABLE);
+        std::string const mocExec =
+          target->GetProperty(this->kw().AUTOMOC_EXECUTABLE);
+        std::string const uicExec =
+          target->GetProperty(this->kw().AUTOUIC_EXECUTABLE);
+        std::string const rccExec =
+          target->GetProperty(this->kw().AUTORCC_EXECUTABLE);
 
         // We support Qt4, Qt5 and Qt6
         auto const qtVersion =

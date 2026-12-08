@@ -711,7 +711,7 @@ void cmLocalVisualStudio7Generator::WriteConfiguration(
 
   if (this->FortranProject) {
     switch (cmOutputConverter::GetFortranFormat(
-      target->GetSafeProperty("Fortran_FORMAT"))) {
+      *target->GetProperty("Fortran_FORMAT"))) {
       case cmOutputConverter::FortranFormatFixed:
         flags += " -fixed";
         break;
@@ -723,7 +723,7 @@ void cmLocalVisualStudio7Generator::WriteConfiguration(
     }
 
     switch (cmOutputConverter::GetFortranPreprocess(
-      target->GetSafeProperty("Fortran_PREPROCESS"))) {
+      *target->GetProperty("Fortran_PREPROCESS"))) {
       case cmOutputConverter::FortranPreprocess::Needed:
         flags += " -fpp";
         break;
@@ -1556,7 +1556,7 @@ cmLocalVisualStudio7GeneratorFCInfo::cmLocalVisualStudio7GeneratorFCInfo(
 
     if (lg->FortranProject) {
       switch (cmOutputConverter::GetFortranPreprocess(
-        sf.GetSafeProperty("Fortran_PREPROCESS"))) {
+        *sf.GetProperty("Fortran_PREPROCESS"))) {
         case cmOutputConverter::FortranPreprocess::Needed:
           fc.CompileFlags = cmStrCat("-fpp "_s, fc.CompileFlags);
           needfc = true;
@@ -1570,7 +1570,7 @@ cmLocalVisualStudio7GeneratorFCInfo::cmLocalVisualStudio7GeneratorFCInfo(
       }
 
       switch (cmOutputConverter::GetFortranFormat(
-        sf.GetSafeProperty("Fortran_FORMAT"))) {
+        *sf.GetProperty("Fortran_FORMAT"))) {
         case cmOutputConverter::FortranFormatFixed:
           fc.CompileFlags = cmStrCat("-fixed "_s, fc.CompileFlags);
           needfc = true;

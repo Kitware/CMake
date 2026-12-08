@@ -282,7 +282,7 @@ Json::Value cmInstrumentation::DumpTargets(
   for (cmGeneratorTarget* gt : targetList) {
     if (cmInstrumentation::IsInstrumentableTargetType(gt->GetType())) {
       Json::Value target = Json::objectValue;
-      std::string labels = gt->GetSafeProperty("LABELS");
+      std::string labels = gt->GetProperty("LABELS");
       target["labels"] = Json::arrayValue;
       for (std::string const& item : cmList(labels)) {
         target["labels"].append(item);
