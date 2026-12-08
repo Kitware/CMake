@@ -11,6 +11,21 @@
 #include <cm/bits/constexpr.hxx>
 #include <cm/string_view>
 
+/** \class cmValue
+ * \brief Represent a string or null value.  Intended for use on the stack.
+ *
+ * This is intended for function return values, local variables, and function
+ * arguments.  Do not store this in a structure or in a heap-allocated object.
+ *
+ * An instance may have one of the following states:
+ *
+ * - Null: References no string.
+ *   Constructed by default and nullptr constructors.
+ *   Dereferences to an empty std::string.
+ *
+ * - Borrowed: References a std::string that outlives the instance.
+ *   Constructed by explicit constructors.
+ */
 class cmValue
 {
 public:
