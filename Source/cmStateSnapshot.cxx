@@ -551,6 +551,9 @@ void cmStateSnapshot::SetDefaultDefinitions()
 #if defined(__OpenBSD__)
   this->SetDefinition("BSD", "OpenBSD");
   this->SetDefinition("CMAKE_HOST_BSD", "OpenBSD");
+#elif defined(__MidnightBSD__)
+  this->SetDefinition("BSD", "MidnightBSD");
+  this->SetDefinition("CMAKE_HOST_BSD", "MidnightBSD");
 #elif defined(__FreeBSD__)
   this->SetDefinition("BSD", "FreeBSD");
   this->SetDefinition("CMAKE_HOST_BSD", "FreeBSD");

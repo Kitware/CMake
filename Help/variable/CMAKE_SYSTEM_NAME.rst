@@ -159,6 +159,11 @@ UNIX Platforms
 ``Linux``
   All Linux-based distributions
 
+``MidnightBSD``
+  .. versionadded:: 4.6
+
+  BSD-derived operating system
+
 ``MirBSD``
   MirOS BSD operating system
 
