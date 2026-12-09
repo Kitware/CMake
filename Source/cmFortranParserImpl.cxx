@@ -1,5 +1,6 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <set>
@@ -87,9 +88,12 @@ std::string cmFortranParser_s::SModName(std::string const& mod_name,
 
 bool cmFortranParser_FilePush(cmFortranParser* parser, std::string filePath)
 {
-  // Do not revisit already processed files; treat them as non-existing.
+  // Do not revisit currently open files; treat them as non-existing.
   // Avoids infinite recursion caused by misinterpreted include guards.
-  if (parser->VisitedFilePaths.insert(filePath).second) {
+  if (std::find_if(parser->FileStack.cbegin(), parser->FileStack.cend(),
+                   [&filePath](cmFortranFile const& openFile) {
+                     return filePath == openFile.FilePath;
+                   }) == parser->FileStack.cend()) {
     // Open the new file and push it onto the stack.  Save the old
     // buffer with it on the stack.
     if (FILE* file = cmsys::SystemTools::Fopen(filePath, "rb")) {

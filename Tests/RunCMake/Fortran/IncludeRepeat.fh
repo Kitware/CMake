@@ -1,0 +1,3 @@
+#ifdef USE_MOD_IR
+use mod_ir
+#endif
