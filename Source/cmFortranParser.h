@@ -167,7 +167,7 @@ struct cmFortranParser_s
   std::set<std::string> VisitedFilePaths;
 
   // Stack of open files in the translation unit.
-  std::stack<cmFortranFile> FileStack;
+  std::vector<cmFortranFile> FileStack;
 
   // Buffer for string literals.
   std::string TokenString;
