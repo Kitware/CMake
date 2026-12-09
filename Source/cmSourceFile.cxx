@@ -449,17 +449,6 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
   return retVal;
 }
 
-std::string const& cmSourceFile::GetSafeProperty(std::string const& prop) const
-{
-  cmValue ret = this->GetProperty(prop);
-  if (ret) {
-    return *ret;
-  }
-
-  static std::string const s_empty;
-  return s_empty;
-}
-
 bool cmSourceFile::GetPropertyAsBool(std::string const& prop) const
 {
   return this->GetProperty(prop).IsOn();

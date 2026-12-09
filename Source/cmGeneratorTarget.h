@@ -132,8 +132,6 @@ public:
   std::vector<std::string> GetPropertyKeys() const;
   //! Might return a nullptr if the property is not set or invalid
   cmValue GetProperty(std::string const& prop) const;
-  //! Always returns a valid pointer
-  std::string const& GetSafeProperty(std::string const& prop) const;
   bool GetPropertyAsBool(std::string const& prop) const;
   void GetSourceFiles(std::vector<cmSourceFile*>& files,
                       std::string const& config) const;

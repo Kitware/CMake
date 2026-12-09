@@ -91,13 +91,13 @@ cmValue cmCommonTargetGenerator::GetFeature(std::string const& feature,
 void cmCommonTargetGenerator::AppendFortranFormatFlags(
   std::string& flags, cmSourceFile const& source)
 {
-  std::string const srcfmt = source.GetSafeProperty("Fortran_FORMAT");
+  cmValue const srcfmt = source.GetProperty("Fortran_FORMAT");
   cmOutputConverter::FortranFormat format =
-    cmOutputConverter::GetFortranFormat(srcfmt);
+    cmOutputConverter::GetFortranFormat(*srcfmt);
   if (format == cmOutputConverter::FortranFormatNone) {
-    std::string const& tgtfmt =
-      this->GeneratorTarget->GetSafeProperty("Fortran_FORMAT");
-    format = cmOutputConverter::GetFortranFormat(tgtfmt);
+    cmValue const tgtfmt =
+      this->GeneratorTarget->GetProperty("Fortran_FORMAT");
+    format = cmOutputConverter::GetFortranFormat(*tgtfmt);
   }
   char const* var = nullptr;
   switch (format) {
@@ -120,13 +120,13 @@ void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
   std::string& flags, cmSourceFile const& source,
   PreprocessFlagsRequired requires_pp)
 {
-  std::string const srcpp = source.GetSafeProperty("Fortran_PREPROCESS");
+  cmValue const srcpp = source.GetProperty("Fortran_PREPROCESS");
   cmOutputConverter::FortranPreprocess preprocess =
-    cmOutputConverter::GetFortranPreprocess(srcpp);
+    cmOutputConverter::GetFortranPreprocess(*srcpp);
   if (preprocess == cmOutputConverter::FortranPreprocess::Unset) {
-    std::string const& tgtpp =
-      this->GeneratorTarget->GetSafeProperty("Fortran_PREPROCESS");
-    preprocess = cmOutputConverter::GetFortranPreprocess(tgtpp);
+    cmValue const tgtpp =
+      this->GeneratorTarget->GetProperty("Fortran_PREPROCESS");
+    preprocess = cmOutputConverter::GetFortranPreprocess(*tgtpp);
   }
   char const* var = nullptr;
   switch (preprocess) {

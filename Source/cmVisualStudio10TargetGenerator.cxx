@@ -690,9 +690,9 @@ void cmVisualStudio10TargetGenerator::WriteClassicMsBuildProjectFile(
             outputType = "Module";
             break;
           case cm::TargetType::EXECUTABLE: {
-            auto const win32 =
-              this->GeneratorTarget->GetSafeProperty("WIN32_EXECUTABLE");
-            if (win32.find("$<") != std::string::npos) {
+            cmValue const win32 =
+              this->GeneratorTarget->GetProperty("WIN32_EXECUTABLE");
+            if (win32->find("$<") != std::string::npos) {
               this->Makefile->IssueMessage(
                 MessageType::FATAL_ERROR,
                 cmStrCat(
@@ -701,7 +701,7 @@ void cmVisualStudio10TargetGenerator::WriteClassicMsBuildProjectFile(
                   "property. This is not supported on managed executables."_s));
               return;
             }
-            if (cmIsOn(win32)) {
+            if (win32.IsOn()) {
               outputType = "WinExe";
             } else {
               outputType = "Exe";
@@ -987,9 +987,9 @@ void cmVisualStudio10TargetGenerator::WriteSdkStyleProjectFile(
         outputType = "Library";
         break;
       case cm::TargetType::EXECUTABLE: {
-        auto const win32 =
-          this->GeneratorTarget->GetSafeProperty("WIN32_EXECUTABLE");
-        if (win32.find("$<") != std::string::npos) {
+        cmValue const win32 =
+          this->GeneratorTarget->GetProperty("WIN32_EXECUTABLE");
+        if (win32->find("$<") != std::string::npos) {
           this->Makefile->IssueMessage(
             MessageType::FATAL_ERROR,
             cmStrCat("Target \""_s, this->GeneratorTarget->GetName(),
@@ -998,7 +998,7 @@ void cmVisualStudio10TargetGenerator::WriteSdkStyleProjectFile(
                      "executables."_s));
           return;
         }
-        if (cmIsOn(win32)) {
+        if (win32.IsOn()) {
           outputType = "WinExe";
         } else {
           outputType = "Exe";
@@ -1263,14 +1263,14 @@ void cmVisualStudio10TargetGenerator::WriteDotNetReferenceCustomTags(
 
 void cmVisualStudio10TargetGenerator::WriteDotNetDocumentationFile(Elem& e0)
 {
-  std::string const& documentationFile =
-    this->GeneratorTarget->GetSafeProperty("VS_DOTNET_DOCUMENTATION_FILE");
+  cmValue documentationFile =
+    this->GeneratorTarget->GetProperty("VS_DOTNET_DOCUMENTATION_FILE");
 
   if (this->ProjectType == VsProjectType::csproj &&
-      !documentationFile.empty()) {
+      !documentationFile.IsEmpty()) {
     Elem e1(e0, "PropertyGroup");
     Elem e2(e1, "DocumentationFile");
-    e2.Content(documentationFile);
+    e2.Content(*documentationFile);
   }
 }
 

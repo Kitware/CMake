@@ -1635,7 +1635,7 @@ void cmMakefileTargetGenerator::WriteDeviceLinkRule(
   std::vector<std::string>& commands, std::string const& output)
 {
   std::string architecturesStr =
-    this->GeneratorTarget->GetSafeProperty("CUDA_ARCHITECTURES");
+    this->GeneratorTarget->GetProperty("CUDA_ARCHITECTURES");
 
   if (cmIsOff(architecturesStr)) {
     this->Makefile->IssueMessage(MessageType::FATAL_ERROR,

@@ -483,7 +483,7 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
     cmSystemTools::ConvertToUnixSlashes(this->Dir.Info);
 
     // Build directory
-    this->Dir.Build = this->GenTarget->GetSafeProperty("AUTOGEN_BUILD_DIR");
+    this->Dir.Build = this->GenTarget->GetProperty("AUTOGEN_BUILD_DIR");
     if (this->Dir.Build.empty()) {
       this->Dir.Build = buildDir;
     }
@@ -522,9 +522,8 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
     {
       using ParallelType = decltype(this->AutogenTarget.Parallel);
       unsigned long propInt = 0;
-      std::string const& prop =
-        this->GenTarget->GetSafeProperty("AUTOGEN_PARALLEL");
-      if (prop.empty() || (prop == "AUTO")) {
+      cmValue const prop = this->GenTarget->GetProperty("AUTOGEN_PARALLEL");
+      if (prop.IsEmpty() || (prop == "AUTO")) {
         // Autodetect number of CPUs
         this->AutogenTarget.Parallel = GetParallelCPUCount();
       } else if (cmStrToULong(prop, &propInt) && propInt > 0 &&
@@ -596,9 +595,9 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
       this->AutogenTarget.DependOrigin =
         this->GenTarget->GetPropertyAsBool("AUTOGEN_ORIGIN_DEPENDS");
 
-      std::string const& deps =
-        this->GenTarget->GetSafeProperty("AUTOGEN_TARGET_DEPENDS");
-      if (!deps.empty()) {
+      cmValue const deps =
+        this->GenTarget->GetProperty("AUTOGEN_TARGET_DEPENDS");
+      if (!deps.IsEmpty()) {
         for (auto const& depName : cmList{ deps }) {
           // Allow target and file dependencies
           auto* depTarget = this->Makefile->FindTargetToUse(depName);
@@ -629,15 +628,15 @@ bool cmQtAutoGenInitializer::InitCustomTargets()
       }
 
       // Options
-      cmExpandList(this->GenTarget->GetSafeProperty("AUTOMOC_MOC_OPTIONS"),
+      cmExpandList(this->GenTarget->GetProperty("AUTOMOC_MOC_OPTIONS"),
                    this->Moc.Options);
       // Filters
-      cmExpandList(this->GenTarget->GetSafeProperty("AUTOMOC_MACRO_NAMES"),
+      cmExpandList(this->GenTarget->GetProperty("AUTOMOC_MACRO_NAMES"),
                    this->Moc.MacroNames);
       this->Moc.MacroNames.erase(cmRemoveDuplicates(this->Moc.MacroNames),
                                  this->Moc.MacroNames.end());
       {
-        cmList const filterList = { this->GenTarget->GetSafeProperty(
+        cmList const filterList = { this->GenTarget->GetProperty(
           "AUTOMOC_DEPEND_FILTERS") };
         if ((filterList.size() % 2) != 0) {
           cmSystemTools::Error(
@@ -861,9 +860,8 @@ bool cmQtAutoGenInitializer::InitUic()
 {
   // Uic search paths
   {
-    std::string const& usp =
-      this->GenTarget->GetSafeProperty("AUTOUIC_SEARCH_PATHS");
-    if (!usp.empty()) {
+    cmValue const usp = this->GenTarget->GetProperty("AUTOUIC_SEARCH_PATHS");
+    if (!usp.IsEmpty()) {
       this->Uic.SearchPaths =
         SearchPathSanitizer(this->Makefile)(cmList{ usp });
     }
@@ -952,8 +950,8 @@ bool cmQtAutoGenInitializer::InitRcc()
         auto const zstdVal = cmValue(zstdDef);
         if (zstdVal.IsOff()) {
           auto const& kw = this->GlobalInitializer->kw();
-          auto rccOptions =
-            this->GenTarget->GetSafeProperty(kw.AUTORCC_OPTIONS);
+          std::string rccOptions =
+            this->GenTarget->GetProperty(kw.AUTORCC_OPTIONS);
           std::string const nozstd = "--no-zstd";
           if (rccOptions.find(nozstd) == std::string::npos) {
             rccOptions = cmStrCat(std::move(rccOptions), ';', nozstd, ';');
@@ -1067,9 +1065,8 @@ bool cmQtAutoGenInitializer::InitScanFiles()
           qrc.Generated = acs.Source->GetIsGenerated();
           // RCC options
           {
-            std::string const& opts =
-              acs.Source->GetSafeProperty(kw.AUTORCC_OPTIONS);
-            if (!opts.empty()) {
+            cmValue const opts = acs.Source->GetProperty(kw.AUTORCC_OPTIONS);
+            if (!opts.IsEmpty()) {
               cmExpandList(opts, qrc.Options);
             }
           }
@@ -1176,8 +1173,8 @@ bool cmQtAutoGenInitializer::InitScanFiles()
           (skipAutogen || sf->GetPropertyAsBool(kw.SKIP_AUTOUIC));
         if (!skipUic) {
           // Check if the .ui file has uic options
-          std::string const uicOpts = sf->GetSafeProperty(kw.AUTOUIC_OPTIONS);
-          if (uicOpts.empty()) {
+          cmValue const uicOpts = sf->GetProperty(kw.AUTOUIC_OPTIONS);
+          if (uicOpts.IsEmpty()) {
             this->Uic.UiFilesNoOptions.emplace_back(fullPath);
           } else {
             this->Uic.UiFilesWithOptions.emplace_back(
@@ -1297,7 +1294,7 @@ bool cmQtAutoGenInitializer::InitScanFiles()
   if (!this->Rcc.Qrcs.empty()) {
     bool const modernQt = (this->QtVersion.Major >= 5);
     // Target rcc options
-    cmList const optionsTarget{ this->GenTarget->GetSafeProperty(
+    cmList const optionsTarget{ this->GenTarget->GetProperty(
       kw.AUTORCC_OPTIONS) };
 
     // Check if file name is unique
@@ -2508,7 +2505,7 @@ static std::string FindMocExecutableFromMocTarget(cmMakefile const* makefile,
     cmStrCat("Qt"_s, qtMajorVersion, "::moc"_s);
   cmTarget const* mocTarget = makefile->FindTargetToUse(mocTargetName);
   if (mocTarget) {
-    result = mocTarget->GetSafeProperty("IMPORTED_LOCATION");
+    result = mocTarget->GetProperty("IMPORTED_LOCATION");
   }
   return result;
 }
@@ -2668,8 +2665,8 @@ bool cmQtAutoGenInitializer::GetQtExecutable(GenVarsT& genVars,
   // Custom executable
   {
     std::string const prop = cmStrCat(genVars.GenNameUpper, "_EXECUTABLE"_s);
-    std::string const& val = this->GenTarget->Target->GetSafeProperty(prop);
-    if (!val.empty()) {
+    cmValue const val = this->GenTarget->Target->GetProperty(prop);
+    if (!val.IsEmpty()) {
       // Evaluate generator expression
       {
         cmListFileBacktrace lfbt = this->Makefile->GetBacktrace();

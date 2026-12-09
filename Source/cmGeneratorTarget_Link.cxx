@@ -249,7 +249,7 @@ void cmGeneratorTarget::ComputeLinkClosure(std::string const& config,
     linkClosure.LinkerLanguage = this->LinkerLanguage;
 
     bool hasHardCodedLinkerLanguage = this->Target->GetProperty("HAS_CXX") ||
-      !this->Target->GetSafeProperty("LINKER_LANGUAGE").empty();
+      !this->Target->GetProperty("LINKER_LANGUAGE").IsEmpty();
 
     // Get languages built in this target.
     secondPass = this->ComputeLinkClosure(config, linkClosure, false) &&

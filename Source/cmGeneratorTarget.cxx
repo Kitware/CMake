@@ -144,7 +144,7 @@ cmGeneratorTarget::cmGeneratorTarget(cmTarget* t, cmLocalGenerator* lg)
   if (this->Target->GetProperty("HAS_CXX")) {
     this->LinkerLanguage = "CXX";
   } else {
-    this->LinkerLanguage = this->Target->GetSafeProperty("LINKER_LANGUAGE");
+    this->LinkerLanguage = this->Target->GetProperty("LINKER_LANGUAGE");
   }
 
   auto configs =
@@ -245,12 +245,6 @@ cmValue cmGeneratorTarget::GetProperty(std::string const& prop) const
     return nullptr;
   }
   return this->Target->GetProperty(prop);
-}
-
-std::string const& cmGeneratorTarget::GetSafeProperty(
-  std::string const& prop) const
-{
-  return this->GetProperty(prop);
 }
 
 char const* cmGeneratorTarget::GetOutputTargetType(
@@ -821,8 +815,8 @@ bool cmGeneratorTarget::IsIPOEnabled(std::string const& lang,
 
   if (lang == "CUDA") {
     // CUDA IPO requires both CUDA_ARCHITECTURES and CUDA_SEPARABLE_COMPILATION
-    if (cmIsOff(this->GetSafeProperty("CUDA_ARCHITECTURES")) ||
-        cmIsOff(this->GetSafeProperty("CUDA_SEPARABLE_COMPILATION"))) {
+    if (this->GetProperty("CUDA_ARCHITECTURES").IsOff() ||
+        this->GetProperty("CUDA_SEPARABLE_COMPILATION").IsOff()) {
       return false;
     }
   }
@@ -1860,7 +1854,7 @@ bool cmGeneratorTarget::IsBundleOnApple() const
 bool cmGeneratorTarget::IsWin32Executable(std::string const& config) const
 {
   return cmIsOn(cmGeneratorExpression::Evaluate(
-    this->GetSafeProperty("WIN32_EXECUTABLE"), this->LocalGenerator, config));
+    this->GetProperty("WIN32_EXECUTABLE"), this->LocalGenerator, config));
 }
 
 std::string cmGeneratorTarget::GetCFBundleDirectory(
@@ -2833,7 +2827,7 @@ void cmGeneratorTarget::AddSYCLDeviceTargetFlags(cmBuildStep compileOrLink,
       requireDeviceLinking(*this, *this->LocalGenerator, config, "SYCL")) {
     return;
   }
-  std::string targets = this->GetSafeProperty("SYCL_DEVICE_TARGETS");
+  std::string targets = this->GetProperty("SYCL_DEVICE_TARGETS");
   auto const& compiler =
     this->Makefile->GetSafeDefinition("CMAKE_SYCL_COMPILER_ID");
   bool const acpp = compiler == "AdaptiveCpp";
@@ -2887,7 +2881,7 @@ void cmGeneratorTarget::AddCUDAArchitectureFlags(cmBuildStep compileOrLink,
                                                  std::string const& config,
                                                  std::string& flags) const
 {
-  std::string arch = this->GetSafeProperty("CUDA_ARCHITECTURES");
+  std::string arch = this->GetProperty("CUDA_ARCHITECTURES");
 
   if (arch.empty()) {
     switch (this->GetPolicyStatusCMP0104()) {
@@ -3047,7 +3041,7 @@ void cmGeneratorTarget::AddCUDAArchitectureFlagsImpl(cmBuildStep compileOrLink,
             cmStrCat("CMAKE_"_s, lang, "_COMPILER_VERSION"_s)),
           "20.0")) {
       bool const separableCompilation =
-        cmIsOn(this->GetSafeProperty("CUDA_SEPARABLE_COMPILATION"));
+        this->GetProperty("CUDA_SEPARABLE_COMPILATION").IsOn();
       for (CudaArchitecture& architecture : architectures) {
         flags = cmStrCat(std::move(flags), " --offload-arch=sm_"_s,
                          architecture.name);
@@ -3090,7 +3084,7 @@ void cmGeneratorTarget::AddCUDAArchitectureFlagsImpl(cmBuildStep compileOrLink,
 
 void cmGeneratorTarget::AddISPCTargetFlags(std::string& flags) const
 {
-  std::string const& arch = this->GetSafeProperty("ISPC_INSTRUCTION_SETS");
+  std::string arch = this->GetProperty("ISPC_INSTRUCTION_SETS");
 
   // If ISPC_TARGET is false we don't add any architectures.
   if (cmIsOff(arch)) {
@@ -3113,7 +3107,7 @@ void cmGeneratorTarget::AddHIPArchitectureFlags(cmBuildStep compileOrLink,
                                                 std::string const& config,
                                                 std::string& flags) const
 {
-  std::string arch = this->GetSafeProperty("HIP_ARCHITECTURES");
+  std::string arch = this->GetProperty("HIP_ARCHITECTURES");
 
   if (arch.empty()) {
     this->Makefile->IssueMessage(
@@ -3731,14 +3725,13 @@ std::string cmGeneratorTarget::GetPchUseCompileOptions(
     std::string const useOptVar =
       cmStrCat(language, "_COMPILE_OPTIONS_USE_PCH"_s);
 
-    std::string const& useOptionListProperty =
-      this->GetSafeProperty(useOptVar);
+    cmValue const useOptionListProperty = this->GetProperty(useOptVar);
 
     useOptionList = cmStrCat(
       std::move(useOptionList), ';',
-      useOptionListProperty.empty()
+      useOptionListProperty.IsEmpty()
         ? this->Makefile->GetSafeDefinition(cmStrCat("CMAKE_"_s, useOptVar))
-        : useOptionListProperty);
+        : *useOptionListProperty);
 
     std::string const pchHeader = this->GetPchHeader(config, language, arch);
     std::string const pchFile = this->GetPchFile(config, language, arch);

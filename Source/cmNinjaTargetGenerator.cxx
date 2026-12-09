@@ -486,7 +486,7 @@ std::string cmNinjaTargetGenerator::GetBmiFilePath(
   if (!importedConfigInfo.Initialized()) {
     std::string configUpper = cmSystemTools::UpperCase(config);
     std::string propName = cmStrCat("IMPORTED_CXX_MODULES_"_s, configUpper);
-    auto value = this->GeneratorTarget->GetSafeProperty(propName);
+    cmValue value = this->GeneratorTarget->GetProperty(propName);
     importedConfigInfo.Initialize(value);
   }
 
@@ -1745,13 +1745,13 @@ void cmNinjaTargetGenerator::WriteObjectBuildStatement(
   if (needDyndep) {
     // If source/target has preprocessing turned off, we still need to
     // generate an explicit dependency step
-    auto const srcpp = source->GetSafeProperty("Fortran_PREPROCESS");
+    cmValue const srcpp = source->GetProperty("Fortran_PREPROCESS");
     cmOutputConverter::FortranPreprocess preprocess =
-      cmOutputConverter::GetFortranPreprocess(srcpp);
+      cmOutputConverter::GetFortranPreprocess(*srcpp);
     if (preprocess == cmOutputConverter::FortranPreprocess::Unset) {
-      auto const& tgtpp =
-        this->GeneratorTarget->GetSafeProperty("Fortran_PREPROCESS");
-      preprocess = cmOutputConverter::GetFortranPreprocess(tgtpp);
+      cmValue const tgtpp =
+        this->GeneratorTarget->GetProperty("Fortran_PREPROCESS");
+      preprocess = cmOutputConverter::GetFortranPreprocess(*tgtpp);
     }
 
     bool const compilePP = !compilationPreprocesses &&

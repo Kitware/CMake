@@ -27,6 +27,7 @@
 #include "cmMessageType.h"
 #include "cmStringAlgorithms.h"
 #include "cmTarget.h"
+#include "cmValue.h"
 
 cmInstallFileSetGenerator::cmInstallFileSetGenerator(
   std::string targetName, std::string fileSetName, std::string destination,
@@ -66,7 +67,7 @@ bool cmInstallFileSetGenerator::Compute(cmLocalGenerator* lg)
   }
 
   auto const& target = *this->Target->Target;
-  cmList interfaceFileSetEntries{ target.GetSafeProperty(
+  cmList interfaceFileSetEntries{ target.GetProperty(
     target.GetInterfaceFileSetsPropertyName(this->FileSet->GetType())) };
 
   if (std::find(interfaceFileSetEntries.begin(), interfaceFileSetEntries.end(),

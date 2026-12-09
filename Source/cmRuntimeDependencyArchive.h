@@ -38,7 +38,7 @@ public:
 
   std::string const& GetBundleExecutable() const;
   std::vector<std::string> const& GetSearchDirectories() const;
-  std::string const& GetGetRuntimeDependenciesTool() const;
+  std::string GetGetRuntimeDependenciesTool() const;
   bool GetGetRuntimeDependenciesCommand(
     std::string const& search, std::vector<std::string>& command) const;
   bool IsPreExcluded(std::string const& name) const;

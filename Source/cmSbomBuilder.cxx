@@ -321,8 +321,8 @@ cmSpdxPackage const* cmSbomBuilder::GetOrCreateLinkedPackage(
   auto const* result = insert_back(this->Project.Elements, std::move(package));
   this->LinkedPackages.emplace(std::move(key), result);
   if (item.Target) {
-    this->GenerateDeclaredLicense(
-      result, item.Target->GetSafeProperty("SPDX_LICENSE"));
+    this->GenerateDeclaredLicense(result,
+                                  item.Target->GetProperty("SPDX_LICENSE"));
   }
   return result;
 }
@@ -495,7 +495,7 @@ cmSbomBuilder::LinkInfo cmSbomBuilder::NoteLinkedTarget(
         return std::make_pair(pkgStack.Top().Name,
                               *pkgStack.Top().PackageInfo);
       }
-      std::string pkgName = t->GetSafeProperty("EXPORT_FIND_PACKAGE_NAME");
+      std::string pkgName = t->GetProperty("EXPORT_FIND_PACKAGE_NAME");
       if (pkgName.empty()) {
         return cm::nullopt;
       }

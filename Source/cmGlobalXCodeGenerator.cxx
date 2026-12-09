@@ -1293,8 +1293,8 @@ cmXCodeObject* cmGlobalXCodeGenerator::CreateXCodeSourceFile(
 
   // Add flags from target and source file properties.
   std::string flags;
-  std::string const& srcfmt = sf->GetSafeProperty("Fortran_FORMAT");
-  switch (cmOutputConverter::GetFortranFormat(srcfmt)) {
+  cmValue const srcfmt = sf->GetProperty("Fortran_FORMAT");
+  switch (cmOutputConverter::GetFortranFormat(*srcfmt)) {
     case cmOutputConverter::FortranFormatFixed:
       flags = cmStrCat("-fixed "_s, std::move(flags));
       break;
@@ -1576,7 +1576,7 @@ template <class T>
 std::string GetTargetObjectDirArch(T const& target,
                                    std::string const& defaultVal)
 {
-  cmList archs{ target.GetSafeProperty("OSX_ARCHITECTURES") };
+  cmList archs{ target.GetProperty("OSX_ARCHITECTURES") };
   if (archs.size() > 1) {
     return "$(CURRENT_ARCH)";
   }
@@ -3419,8 +3419,8 @@ void cmGlobalXCodeGenerator::CreateBuildSettings(cmGeneratorTarget* gtgt,
 
   // Add Fortran source format attribute if property is set.
   char const* format = nullptr;
-  std::string const& tgtfmt = gtgt->GetSafeProperty("Fortran_FORMAT");
-  switch (cmOutputConverter::GetFortranFormat(tgtfmt)) {
+  cmValue const tgtfmt = gtgt->GetProperty("Fortran_FORMAT");
+  switch (cmOutputConverter::GetFortranFormat(*tgtfmt)) {
     case cmOutputConverter::FortranFormatFixed:
       format = "fixed";
       break;
@@ -3547,7 +3547,7 @@ void cmGlobalXCodeGenerator::CreateBuildSettings(cmGeneratorTarget* gtgt,
         std::string attribute = prop.substr(16);
         this->FilterConfigurationAttribute(configName, attribute);
         if (!attribute.empty()) {
-          std::string const& pr = gtgt->GetSafeProperty(prop);
+          cmValue const pr = gtgt->GetProperty(prop);
           std::string processed = cmGeneratorExpression::Evaluate(
             pr, this->CurrentLocalGenerator, configName);
           buildSettings->AddAttribute(attribute,
@@ -3708,7 +3708,7 @@ void cmGlobalXCodeGenerator::CreateTargetXCConfigSettings(
   std::string const& configName)
 {
   auto xcconfig =
-    cmGeneratorExpression::Evaluate(target->GetSafeProperty("XCODE_XCCONFIG"),
+    cmGeneratorExpression::Evaluate(target->GetProperty("XCODE_XCCONFIG"),
                                     this->CurrentLocalGenerator, configName);
   if (xcconfig.empty()) {
     return;
