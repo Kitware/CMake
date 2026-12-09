@@ -3,6 +3,7 @@
 
 #include "cmLocalFastbuildGenerator.h"
 
+#include <cassert>
 #include <map>
 #include <memory>
 #include <utility>
@@ -27,6 +28,13 @@ cmLocalFastbuildGenerator::cmLocalFastbuildGenerator(cmGlobalGenerator* gg,
                                                      cmMakefile* makefile)
   : cmLocalCommonGenerator(gg, makefile)
 {
+}
+
+std::string const& cmLocalFastbuildGenerator::GetConfigName() const
+{
+  auto const& configNames = this->GetConfigNames();
+  assert(configNames.size() == 1);
+  return configNames.front();
 }
 
 void cmLocalFastbuildGenerator::Generate()
