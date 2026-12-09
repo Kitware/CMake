@@ -199,10 +199,13 @@ if(CPACK_GENERATOR MATCHES "IFW")
 endif()
 
 if("${CPACK_GENERATOR}" STREQUAL "DragNDrop")
+  if(CMAKE_VERSION VERSION_LESS 4.5.20261212)
+    message(FATAL_ERROR "Use the CPack from this build to generate CMake's DMG.")
+  endif()
   set(CPACK_DMG_BACKGROUND_IMAGE
       "@CMake_SOURCE_DIR@/Packaging/CMakeDMGBackground.tif")
-  set(CPACK_DMG_DS_STORE_SETUP_SCRIPT
-      "@CMake_SOURCE_DIR@/Packaging/CMakeDMGSetup.scpt")
+  set(CPACK_DMG_DS_STORE_SETUP_CMAKE_SCRIPT
+      "@CMake_BINARY_DIR@/Packaging/CMakeDMGSetup.cmake")
 endif()
 
 if("${CPACK_GENERATOR}" STREQUAL "WIX")

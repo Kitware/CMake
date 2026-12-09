@@ -1,0 +1,41 @@
+# Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
+# file LICENSE.rst or https://cmake.org/licensing for details.
+cmake_minimum_required(VERSION 3.19...4.5)
+
+if(NOT DEFINED CPACK_DMG_MOUNT_POINT OR CPACK_DMG_MOUNT_POINT STREQUAL "")
+  message(FATAL_ERROR "CPACK_DMG_MOUNT_POINT must name the mounted CMake DMG.")
+endif()
+
+# Keep the environment outside CPack's staging directory, which is recreated
+# for each package.
+set(venv "${CMAKE_CURRENT_LIST_DIR}/venv")
+set(python "${venv}/bin/python3")
+set(requirements "@CMake_SOURCE_DIR@/Packaging/CMakeDMGSetup-requirements.txt")
+set(stamp "${venv}/requirements.sha256")
+
+file(LOCK "${venv}.lock" GUARD PROCESS TIMEOUT 300)
+file(SHA256 "${requirements}" requirements_hash)
+set(installed_hash "")
+if(EXISTS "${stamp}")
+  file(READ "${stamp}" installed_hash)
+endif()
+
+if(NOT EXISTS "${python}" OR NOT installed_hash STREQUAL requirements_hash)
+  file(REMOVE "${stamp}")
+  execute_process(
+    COMMAND /usr/bin/xcrun python3 -I -m venv --clear "${venv}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  execute_process(
+    COMMAND "${python}" -I -m pip --disable-pip-version-check install
+      --only-binary=:all: --require-hashes -r "${requirements}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  file(WRITE "${stamp}" "${requirements_hash}")
+endif()
+
+execute_process(
+  COMMAND "${python}" -I "@CMake_SOURCE_DIR@/Packaging/CMakeDMGSetup.py"
+    "${CPACK_DMG_MOUNT_POINT}"
+  COMMAND_ERROR_IS_FATAL ANY
+)
