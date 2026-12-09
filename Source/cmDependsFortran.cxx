@@ -130,7 +130,7 @@ bool cmDependsFortran::WriteDependencies(std::set<std::string> const& sources,
     cmFortranParser parser(fc, this->IncludePath, this->PPDefinitions, info);
 
     // Push on the starting file.
-    cmFortranParser_FilePush(&parser, src.c_str());
+    cmFortranParser_FilePush(&parser, src);
 
     // Parse the translation unit.
     if (cmFortran_yyparse(parser.Scanner) != 0) {
