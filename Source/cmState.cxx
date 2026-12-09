@@ -1069,7 +1069,7 @@ cmStateSnapshot cmState::CreateIncludeFileSnapshot(
   cmStateDetail::PositionType pos =
     this->SnapshotData.Push(originSnapshot.Position, *originSnapshot.Position);
   pos->SnapshotType = cmStateEnums::IncludeFileType;
-  pos->Keep = true;
+  pos->Keep = false;
   pos->ExecutionListFile = this->ExecutionListFiles.Push(
     originSnapshot.Position->ExecutionListFile, fileName);
   assert(originSnapshot.Position->Vars.IsValid());
@@ -1105,7 +1105,7 @@ cmStateSnapshot cmState::CreateInlineListFileSnapshot(
   cmStateDetail::PositionType pos =
     this->SnapshotData.Push(originSnapshot.Position, *originSnapshot.Position);
   pos->SnapshotType = cmStateEnums::InlineListFileType;
-  pos->Keep = true;
+  pos->Keep = false;
   pos->ExecutionListFile = this->ExecutionListFiles.Push(
     originSnapshot.Position->ExecutionListFile, fileName);
   pos->BuildSystemDirectory->CurrentScope = pos;
