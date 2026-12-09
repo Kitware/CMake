@@ -695,7 +695,7 @@ void handleSystemIncludesDep(cmLocalGenerator const* lg,
   do {                                                                        \
     KindedSources const& kinded = this->GetKindedSources(config);             \
     for (SourceAndKind const& s : kinded.Sources) {                           \
-      if (s.Kind == KIND) {                                                   \
+      if (s.Kind == (KIND)) {                                                 \
         data.push_back(s.Source.Value);                                       \
       }                                                                       \
     }                                                                         \

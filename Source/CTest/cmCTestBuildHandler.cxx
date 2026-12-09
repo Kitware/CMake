@@ -326,7 +326,7 @@ int cmCTestBuildHandler::ProcessHandler()
 
 #define cmCTestBuildHandlerPopulateRegexVector(strings, regexes)              \
   do {                                                                        \
-    regexes.clear();                                                          \
+    (regexes).clear();                                                        \
     char cmCTestBuildHandlerAddr[sizeof(void*) * 2 + 4];                      \
     std::snprintf(cmCTestBuildHandlerAddr, sizeof(cmCTestBuildHandlerAddr),   \
                   "%p", static_cast<void*>(this));                            \

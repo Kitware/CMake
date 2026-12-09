@@ -10,7 +10,6 @@ Checks: >
   -bugprone-empty-catch,
   -bugprone-implicit-widening-of-multiplication-result,
   -bugprone-inc-dec-in-conditions,
-  -bugprone-macro-parentheses,
   -bugprone-multi-level-implicit-pointer-conversion,
   -bugprone-narrowing-conversions,
   -bugprone-return-const-ref-from-parameter,

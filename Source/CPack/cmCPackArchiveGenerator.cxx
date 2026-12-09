@@ -401,10 +401,10 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
                          this->GetEncoding(), this->GetCompressionLevel(),    \
                          this->GetThreadCount());                             \
   if (this->UID >= 0 && this->GID >= 0) {                                     \
-    archive.SetUIDAndGID(this->UID, this->GID);                               \
+    (archive).SetUIDAndGID(this->UID, this->GID);                             \
   }                                                                           \
   do {                                                                        \
-    if (!archive.Open()) {                                                    \
+    if (!(archive).Open()) {                                                  \
       cmCPackLogger(cmCPackLog::LOG_ERROR,                                    \
                     "Problem to open archive <"                               \
                       << (filename) << ">, ERROR = " << (archive).GetError()  \

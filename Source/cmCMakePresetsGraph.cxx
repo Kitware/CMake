@@ -29,7 +29,7 @@
       case ExpandMacroResult::Error:                                          \
         return false;                                                         \
       case ExpandMacroResult::Ignore:                                         \
-        out.reset();                                                          \
+        (out).reset();                                                        \
         return true;                                                          \
       case ExpandMacroResult::Defer:                                          \
         [[fallthrough]];                                                      \

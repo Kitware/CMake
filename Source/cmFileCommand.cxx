@@ -1877,7 +1877,7 @@ private:
 
 #define check_curl_result(result, errstr)                                     \
   do {                                                                        \
-    if (result != CURLE_OK) {                                                 \
+    if ((result) != CURLE_OK) {                                               \
       std::string e(errstr);                                                  \
       e += ::curl_easy_strerror(result);                                      \
       status.SetError(e);                                                     \

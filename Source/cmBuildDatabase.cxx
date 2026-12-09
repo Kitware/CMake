@@ -169,9 +169,9 @@ static bool ParseFilename(Json::Value const& val, std::string& result)
       return {};                                                              \
     }                                                                         \
                                                                               \
-    if (make_full && work_directory && !work_directory->empty() &&            \
+    if ((make_full) && work_directory && !work_directory->empty() &&          \
         !cmSystemTools::FileIsFullPath(res)) {                                \
-      res = cmStrCat(*work_directory, '/', res);                              \
+      (res) = cmStrCat(*work_directory, '/', res);                            \
     }                                                                         \
   } while (0)
 
