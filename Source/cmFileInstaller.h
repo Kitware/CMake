@@ -31,6 +31,7 @@ protected:
   void ManifestAppend(std::string const& file);
 
   std::string const& ToName(std::string const& fromName) override;
+  std::string const& ToName(std::string&&) = delete;
 
   void ReportCopy(std::string const& toFile, Type type, bool copy) override;
   bool ReportMissing(std::string const& fromFile) override;

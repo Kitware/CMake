@@ -75,6 +75,7 @@ protected:
                         MatchProperties match_properties);
   virtual bool Install(std::string const& fromFile, std::string const& toFile);
   virtual std::string const& ToName(std::string const& fromName);
+  std::string const& ToName(std::string&&) = delete;
 
   enum Type
   {

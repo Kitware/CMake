@@ -12,7 +12,6 @@ Checks: >
   -bugprone-inc-dec-in-conditions,
   -bugprone-multi-level-implicit-pointer-conversion,
   -bugprone-narrowing-conversions,
-  -bugprone-return-const-ref-from-parameter,
   -bugprone-signed-bitwise,
   -bugprone-throwing-static-initialization,
   -bugprone-unchecked-optional-access,
