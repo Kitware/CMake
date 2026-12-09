@@ -42,7 +42,7 @@
 /* first byte is command.
    second byte is for flags. */
 #define MQTT_MSG_CONNECT    0x10
-/* #define MQTT_MSG_CONNACK    0x20 */
+#define MQTT_MSG_CONNACK    0x20
 #define MQTT_MSG_PUBLISH    0x30
 #define MQTT_MSG_SUBSCRIBE  0x82
 #define MQTT_MSG_SUBACK     0x90
@@ -182,9 +182,10 @@ static CURLcode mqtt_pollset(struct Curl_easy *data,
                              struct easy_pollset *ps)
 {
   struct MQTT *mq = Curl_meta_get(data, CURL_META_MQTT_EASY);
+  struct Curl_cfchain *chain = &data->conn->chain;
   if(mq && curlx_dyn_len(&mq->sendbuf))
-    return Curl_pollset_add_out(data, ps, data->conn->sock[FIRSTSOCKET]);
-  return Curl_pollset_add_in(data, ps, data->conn->sock[FIRSTSOCKET]);
+    return Curl_pollset_add_out(data, ps, chain->sock);
+  return Curl_pollset_add_in(data, ps, chain->sock);
 }
 
 static int mqtt_encode_len(char *buf, size_t len)
@@ -427,6 +428,10 @@ static CURLcode mqtt_verify_connack(struct Curl_easy *data)
   DEBUGASSERT(mq);
   if(!mq)
     return CURLE_FAILED_INIT;
+  if(mq->firstbyte != MQTT_MSG_CONNACK) {
+    failf(data, "Expected CONNACK (0x20) but got 0x%02x", mq->firstbyte);
+    return CURLE_WEIRD_SERVER_REPLY;
+  }
   if(mq->remaining_length != 2) {
     failf(data, "CONNACK expected Remaining Length 2, got %zu",
           mq->remaining_length);
@@ -856,6 +861,8 @@ static CURLcode mqtt_ping(struct Curl_easy *data)
   return result;
 }
 
+/*
+ */
 static CURLcode mqtt_doing(struct Curl_easy *data, bool *done)
 {
   struct MQTT *mq = Curl_meta_get(data, CURL_META_MQTT_EASY);
@@ -946,18 +953,22 @@ static CURLcode mqtt_doing(struct Curl_easy *data, bool *done)
       mqstate(data, mqtt->nextstate, MQTT_NOSTATE);
       break;
     }
-    mqstate(data, MQTT_FIRST, MQTT_FIRST);
-
     if(mq->firstbyte == MQTT_MSG_DISCONNECT) {
       infof(data, "Got DISCONNECT");
+      mqstate(data, MQTT_FIRST, MQTT_FIRST);
       *done = TRUE;
     }
-
-    /* ping response */
-    if(mq->firstbyte == MQTT_MSG_PINGRESP) {
+    else if(mq->firstbyte == MQTT_MSG_PINGRESP) {
+      /* ping response */
       infof(data, "Received ping response.");
       mq->pingsent = FALSE;
-      mqstate(data, MQTT_FIRST, MQTT_PUBWAIT);
+      mqstate(data, MQTT_FIRST, mqtt->nextstate);
+    }
+    else {
+      failf(data,
+            "Broker sent unexpected zero-length packet (header byte=0x%02x)",
+            mq->firstbyte);
+      result = CURLE_WEIRD_SERVER_REPLY;
     }
     break;
   case MQTT_CONNACK:
@@ -993,6 +1004,7 @@ static CURLcode mqtt_doing(struct Curl_easy *data, bool *done)
     break;
 
   case MQTT_SUBACK:
+  case MQTT_SUBACK_COMING:
   case MQTT_PUBWAIT:
   case MQTT_PUB_REMAIN:
     result = mqtt_read_publish(data, done);
@@ -1016,7 +1028,7 @@ static CURLcode mqtts_connecting(struct Curl_easy *data, bool *done)
   struct connectdata *conn = data->conn;
   CURLcode result;
 
-  result = Curl_conn_connect(data, FIRSTSOCKET, TRUE, done);
+  result = Curl_conn_connect(data, TRUE, done);
   if(result)
     connclose(conn);
   return result;
@@ -1027,6 +1039,7 @@ static CURLcode mqtts_connecting(struct Curl_easy *data, bool *done)
  */
 const struct Curl_protocol Curl_protocol_mqtts = {
   mqtt_setup_conn,                    /* setup_connection */
+  ZERO_NULL,                          /* setup_filters */
   mqtt_do,                            /* do_it */
   mqtt_done,                          /* done */
   ZERO_NULL,                          /* do_more */
@@ -1052,6 +1065,7 @@ const struct Curl_protocol Curl_protocol_mqtts = {
  */
 const struct Curl_protocol Curl_protocol_mqtt = {
   mqtt_setup_conn,                    /* setup_connection */
+  ZERO_NULL,                          /* setup_filters */
   mqtt_do,                            /* do_it */
   mqtt_done,                          /* done */
   ZERO_NULL,                          /* do_more */

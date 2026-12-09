@@ -232,6 +232,9 @@ static CURLFORMcode formadd_check(struct FormInfo *first_form,
        ((form->flags & HTTPPOST_FILENAME) &&
         (form->flags & HTTPPOST_PTRCONTENTS)) ||
 
+       ((form->flags & (HTTPPOST_FILENAME | HTTPPOST_READFILE)) &&
+        !Curl_bufref_ptr(&form->value)) ||
+
        (!form->buffer &&
         (form->flags & HTTPPOST_BUFFER) &&
         (form->flags & HTTPPOST_PTRBUFFER)) ||
@@ -560,7 +563,9 @@ static CURLFORMcode formadd(struct curl_httppost **httppost,
     case CURLFORM_FILENAME:
     case CURLFORM_BUFFER:
       avalue = form_ptr_arg(char *);
-      if(Curl_bufref_ptr(&curr->showfilename))
+      if(!avalue)
+        retval = CURL_FORMADD_NULL;
+      else if(Curl_bufref_ptr(&curr->showfilename))
         retval = CURL_FORMADD_OPTION_TWICE;
       else if(Curl_bufref_memdup0(&curr->showfilename, avalue, strlen(avalue)))
         retval = CURL_FORMADD_MEMORY;
@@ -609,7 +614,6 @@ static CURLFORMcode formadd(struct curl_httppost **httppost,
 /*
  * curl_formadd() is a public API to add a section to the multipart formpost.
  *
- * @unittest: 1308
  */
 
 CURLFORMcode curl_formadd(struct curl_httppost **httppost,
@@ -628,7 +632,6 @@ CURLFORMcode curl_formadd(struct curl_httppost **httppost,
  * Serialize a curl_httppost struct.
  * Returns 0 on success.
  *
- * @unittest: 1308
  */
 int curl_formget(struct curl_httppost *form, void *arg,
                  curl_formget_callback append)

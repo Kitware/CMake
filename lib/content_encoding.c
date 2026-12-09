@@ -26,7 +26,7 @@
 #include "urldata.h"
 #include "curlx/dynbuf.h"
 
-#ifdef HAVE_LIBZ
+#ifdef CURL_HAVE_ZLIB
 #include <zlib.h>
 #endif
 
@@ -58,11 +58,11 @@
 /* allow no more than 5 "chained" compression steps */
 #define MAX_ENCODE_STACK 5
 
-#if defined(HAVE_LIBZ) || defined(HAVE_BROTLI) || defined(HAVE_ZSTD)
+#if defined(CURL_HAVE_ZLIB) || defined(HAVE_BROTLI) || defined(HAVE_ZSTD)
 #define DECOMPRESS_BUFFER_SIZE 16384 /* buffer size for decompressed data */
 #endif
 
-#ifdef HAVE_LIBZ
+#ifdef CURL_HAVE_ZLIB
 
 #if !defined(ZLIB_VERNUM) || (ZLIB_VERNUM < 0x1252)
 #error "zlib 1.2.5.2 or greater required"
@@ -76,6 +76,12 @@ typedef enum {
   ZLIB_INIT_GZIP             /* initialized in transparent gzip mode */
 } zlibInitState;
 
+typedef enum {
+  SSTATE_INIT,               /* Stream initialized */
+  SSTATE_PROCESSING,         /* Stream processing is ongoing */
+  SSTATE_ENDED               /* Stream processing has completed */
+} zlibStreamState;
+
 /* Deflate and gzip writer. */
 struct zlib_writer {
   struct Curl_cwriter super;
@@ -83,6 +89,7 @@ struct zlib_writer {
   char buffer[DECOMPRESS_BUFFER_SIZE]; /* Put the decompressed data here. */
   uInt trailerlen;           /* Remaining trailer byte count. */
   z_stream z;                /* State structure for zlib. */
+  zlibStreamState sstate;    /* State of the stream. */
 };
 
 static voidpf zalloc_cb(voidpf opaque, unsigned int items, unsigned int size)
@@ -162,6 +169,9 @@ static CURLcode inflate_stream(struct Curl_easy *data,
      zp->zlib_init != ZLIB_INIT_GZIP)
     return exit_zlib(data, z, &zp->zlib_init, CURLE_WRITE_ERROR);
 
+  if(zp->sstate == SSTATE_INIT)
+    zp->sstate = SSTATE_PROCESSING;
+
   /* because the buffer size is fixed, iteratively decompress and transfer to
      the client via next_write function. */
   while(!done) {
@@ -215,6 +225,7 @@ static CURLcode inflate_stream(struct Curl_easy *data,
         break;
       }
       result = process_trailer(data, zp);
+      zp->sstate = SSTATE_ENDED;
       break;
     case Z_DATA_ERROR:
       /* some servers seem to not generate zlib headers, so this is an attempt
@@ -261,6 +272,7 @@ static CURLcode deflate_do_init(struct Curl_easy *data,
   if(inflateInit(z) != Z_OK)
     return process_zlib_error(data, z);
   zp->zlib_init = ZLIB_INIT;
+  zp->sstate = SSTATE_INIT;
   return CURLE_OK;
 }
 
@@ -294,13 +306,25 @@ static void deflate_do_close(struct Curl_easy *data,
   exit_zlib(data, z, &zp->zlib_init, CURLE_OK);
 }
 
+static CURLcode deflate_do_flush(struct Curl_easy *data,
+                                 struct Curl_cwriter *writer, bool eos)
+{
+  struct zlib_writer *zp = (struct zlib_writer *)writer;
+
+  if(eos && zp->sstate == SSTATE_PROCESSING) {
+    failf(data, "Deflate stream ended before completion");
+    return CURLE_BAD_CONTENT_ENCODING;
+  }
+  return Curl_cwriter_flush(data, writer->next, eos);
+}
+
 static const struct Curl_cwtype deflate_encoding = {
   "deflate",
   NULL,
   CURL_CW_FLAG_BLOWUP,
   deflate_do_init,
   deflate_do_write,
-  Curl_cwriter_def_flush,
+  deflate_do_flush,
   deflate_do_close,
   sizeof(struct zlib_writer)
 };
@@ -323,6 +347,7 @@ static CURLcode gzip_do_init(struct Curl_easy *data,
     return process_zlib_error(data, z);
 
   zp->zlib_init = ZLIB_INIT_GZIP; /* Transparent gzip decompress state */
+  zp->sstate = SSTATE_INIT;
   return CURLE_OK;
 }
 
@@ -357,18 +382,30 @@ static void gzip_do_close(struct Curl_easy *data,
   exit_zlib(data, z, &zp->zlib_init, CURLE_OK);
 }
 
+static CURLcode gzip_do_flush(struct Curl_easy *data,
+                              struct Curl_cwriter *writer, bool eos)
+{
+  struct zlib_writer *zp = (struct zlib_writer *)writer;
+
+  if(eos && zp->sstate == SSTATE_PROCESSING) {
+    failf(data, "Gzip stream ended before completion");
+    return CURLE_BAD_CONTENT_ENCODING;
+  }
+  return Curl_cwriter_flush(data, writer->next, eos);
+}
+
 static const struct Curl_cwtype gzip_encoding = {
   "gzip",
   "x-gzip",
   CURL_CW_FLAG_BLOWUP,
   gzip_do_init,
   gzip_do_write,
-  Curl_cwriter_def_flush,
+  gzip_do_flush,
   gzip_do_close,
   sizeof(struct zlib_writer)
 };
 
-#endif /* HAVE_LIBZ */
+#endif /* CURL_HAVE_ZLIB */
 
 #ifdef HAVE_BROTLI
 /* Brotli writer. */
@@ -395,7 +432,7 @@ static CURLcode brotli_map_error(BrotliDecoderErrorCode be)
   case BROTLI_DECODER_ERROR_FORMAT_WINDOW_BITS:
   case BROTLI_DECODER_ERROR_FORMAT_PADDING_1:
   case BROTLI_DECODER_ERROR_FORMAT_PADDING_2:
-#ifdef BROTLI_DECODER_ERROR_COMPOUND_DICTIONARY  /* brotli v1.1.0+ */
+#ifdef BROTLI_DECODER_ERROR_COMPOUND_DICTIONARY  /* brotli 1.1.0+ */
   case BROTLI_DECODER_ERROR_COMPOUND_DICTIONARY:
 #endif
   case BROTLI_DECODER_ERROR_DICTIONARY_NOT_SET:
@@ -480,6 +517,20 @@ static CURLcode brotli_do_write(struct Curl_easy *data,
   return result;
 }
 
+static CURLcode brotli_do_flush(struct Curl_easy *data,
+                                struct Curl_cwriter *writer, bool eos)
+{
+  struct brotli_writer *bp = (struct brotli_writer *)writer;
+
+  /* A decoder that consumed input must reach SUCCESS before the transfer
+   * ends. An unused decoder is fine for responses without a body. */
+  if(eos && bp->br && BrotliDecoderIsUsed(bp->br)) {
+    failf(data, "Brotli stream ended before completion");
+    return CURLE_BAD_CONTENT_ENCODING;
+  }
+  return Curl_cwriter_flush(data, writer->next, eos);
+}
+
 static void brotli_do_close(struct Curl_easy *data,
                             struct Curl_cwriter *writer)
 {
@@ -498,7 +549,7 @@ static const struct Curl_cwtype brotli_encoding = {
   CURL_CW_FLAG_BLOWUP,
   brotli_do_init,
   brotli_do_write,
-  Curl_cwriter_def_flush,
+  brotli_do_flush,
   brotli_do_close,
   sizeof(struct brotli_writer)
 };
@@ -510,6 +561,7 @@ struct zstd_writer {
   struct Curl_cwriter super;
   ZSTD_DStream *zds; /* State structure for zstd. */
   char buffer[DECOMPRESS_BUFFER_SIZE];
+  BIT(incomplete);
 };
 
 #ifdef ZSTD_STATIC_LINKING_ONLY
@@ -582,17 +634,31 @@ static CURLcode zstd_do_write(struct Curl_easy *data,
     if(ZSTD_isError(errorCode)) {
       return CURLE_BAD_CONTENT_ENCODING;
     }
+    zp->incomplete = (errorCode != 0);
     if(out.pos > 0) {
       result = Curl_cwriter_write(data, writer->next, type,
                                   zp->buffer, out.pos);
       if(result)
         break;
     }
-    if((in.pos == nbytes) && (out.pos < out.size))
+    /* Do not start another frame when the completed frame fills the output. */
+    if((in.pos == nbytes) && (!errorCode || (out.pos < out.size)))
       break;
   }
 
   return result;
+}
+
+static CURLcode zstd_do_flush(struct Curl_easy *data,
+                              struct Curl_cwriter *writer, bool eos)
+{
+  struct zstd_writer *zp = (struct zstd_writer *)writer;
+
+  if(eos && zp->incomplete) {
+    failf(data, "Zstd stream ended before completion");
+    return CURLE_BAD_CONTENT_ENCODING;
+  }
+  return Curl_cwriter_flush(data, writer->next, eos);
 }
 
 static void zstd_do_close(struct Curl_easy *data,
@@ -613,7 +679,7 @@ static const struct Curl_cwtype zstd_encoding = {
   CURL_CW_FLAG_BLOWUP,
   zstd_do_init,
   zstd_do_write,
-  Curl_cwriter_def_flush,
+  zstd_do_flush,
   zstd_do_close,
   sizeof(struct zstd_writer)
 };
@@ -634,7 +700,7 @@ static const struct Curl_cwtype identity_encoding = {
 /* supported general content decoders. */
 static const struct Curl_cwtype * const general_unencoders[] = {
   &identity_encoding,
-#ifdef HAVE_LIBZ
+#ifdef CURL_HAVE_ZLIB
   &deflate_encoding,
   &gzip_encoding,
 #endif

@@ -222,6 +222,24 @@ size_t Curl_is_absolute_url(const char *url, char *buf, size_t buflen,
   if(guess_scheme && STARTS_WITH_DRIVE_PREFIX(url))
     return 0;
 #endif
+  /* shortcuts for http and https make the performance test run faster but
+     might also reflect reality? */
+  if((url[0] | 0x20) == 'h' &&
+     (url[1] | 0x20) == 't' &&
+     (url[2] | 0x20) == 't' &&
+     (url[3] | 0x20) == 'p') {
+    if((url[4] == ':') && ((url[5] == '/') || !guess_scheme)) {
+      if(buf)
+        memcpy(buf, "http", 5);
+      return 4;
+    }
+    if(((url[4] | 0x20) == 's') && (url[5] == ':') &&
+       ((url[6] == '/') || !guess_scheme)) {
+      if(buf)
+        memcpy(buf, "https", 6);
+      return 5;
+    }
+  }
   if(ISALPHA(url[0])) {
     if(buf)
       buf[0] = Curl_raw_tolower(url[0]);
@@ -256,7 +274,59 @@ size_t Curl_is_absolute_url(const char *url, char *buf, size_t buflen,
 static bool badoctets(const char *input, size_t n, int flags)
 {
   const uint8_t *p = (const unsigned char *)input;
-  const uint8_t control = flags & CURLU_ALLOW_SPACE ? 0x1f : 0x20;
+  const uint8_t control = (flags & CURLU_ALLOW_SPACE) ? 0x1f : 0x20;
+  /* SWAR (SIMD within a register) 64-bit comparison:
+     Process 8 bytes at a time in 64-bit words to quickly detect bad octets
+     (byte <= control or byte == 127) without byte-by-byte branches.
+
+     1. Detect byte <= control:
+        'sub' contains (control + 1) in each byte (0x20 or 0x21). For any
+        byte < (control + 1), subtracting 'sub' borrows into the high bit
+        (0x80). Masking with (~w) ensures the byte had bit 7 clear initially,
+        so (~w) & (w - sub) has bit 7 set if and only if byte <= control.
+
+     2. Detect byte == 127 (0x7f):
+        XORing with 0x7f turns 0x7f bytes into 0x00. We then detect zero bytes
+        in 'x' using the standard zero-byte test: (~x) & (x - 0x0101...).
+
+     If any high bit is set in (low | del), at least one bad byte was found;
+     break out to the byte-by-byte loop to confirm and return TRUE. */
+  const uint64_t sub = (flags & CURLU_ALLOW_SPACE) ?
+    0x2020202020202020ULL : 0x2121212121212121ULL;
+
+  while(n >= 16) {
+    uint64_t w1, w2;
+    uint64_t low, x1, x2, del;
+    memcpy(&w1, p, sizeof(w1));
+    memcpy(&w2, p + 8, sizeof(w2));
+    /* check for bytes <= control */
+    low = ((~w1) & (w1 - sub)) | ((~w2) & (w2 - sub));
+    /* check for 0x7f */
+    x1 = w1 ^ 0x7f7f7f7f7f7f7f7fULL;
+    x2 = w2 ^ 0x7f7f7f7f7f7f7f7fULL;
+    del = ((~x1) & (x1 - 0x0101010101010101ULL)) |
+          ((~x2) & (x2 - 0x0101010101010101ULL));
+    if((low | del) & 0x8080808080808080ULL)
+      break;
+    p += 16;
+    n -= 16;
+  }
+  while(n >= 8) {
+    uint64_t w;
+    uint64_t low;
+    uint64_t x;
+    uint64_t del;
+    memcpy(&w, p, sizeof(w));
+    /* check for bytes <= control */
+    low = (~w) & (w - sub);
+    /* check for 0x7f (DEL) */
+    x = w ^ 0x7f7f7f7f7f7f7f7fULL;
+    del = (~x) & (x - 0x0101010101010101ULL);
+    if((low | del) & 0x8080808080808080ULL)
+      break;
+    p += 8;
+    n -= 8;
+  }
   while(n--) {
     if(*p <= control || *p == 127)
       return TRUE;
@@ -304,8 +374,17 @@ UNITTEST CURLUcode parse_hostname_login(struct Curl_URL *u,
 
   *hostname_offset = 0;
   ptr = memchr(login, '@', len);
-  if(!ptr)
-    goto out;
+  if(!ptr) {
+    if(u->user)
+      curlx_safefree(u->user);
+    if(u->password) {
+      curlx_strzero(u->password);
+      curlx_safefree(u->password);
+    }
+    if(u->options)
+      curlx_safefree(u->options);
+    return CURLUE_OK;
+  }
 
   /* We will now try to extract the
    * possible login information in a string like:
@@ -387,13 +466,14 @@ UNITTEST CURLUcode parse_port(struct Curl_URL *u, struct dynbuf *host,
 {
   const char *portptr;
   const char *hostname = curlx_dyn_ptr(host);
+  size_t hlen = curlx_dyn_len(host);
   /*
    * Find the end of an IPv6 address on the ']' ending bracket.
    */
   u->portnum = 0;
   u->port_present = FALSE;
   if(hostname[0] == '[') {
-    portptr = memchr(hostname + 1, ']', curlx_dyn_len(host) - 1);
+    portptr = memchr(hostname + 1, ']', hlen - 1);
     if(!portptr)
       return CURLUE_BAD_IPV6;
     portptr++;
@@ -406,7 +486,7 @@ UNITTEST CURLUcode parse_port(struct Curl_URL *u, struct dynbuf *host,
       portptr = NULL;
   }
   else
-    portptr = memchr(hostname, ':', curlx_dyn_len(host));
+    portptr = memchr(hostname, ':', hlen);
 
   if(portptr) {
     curl_off_t port;
@@ -454,98 +534,136 @@ static const bool invalid_host_char[256] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1  /* 0x70-0x7F */
 };
 
-/* This function assumes 'hostname' now starts with [. It trims 'hostname' in
- * place and it sets u->zoneid if present.
+/* This function assumes 'hostname' starts with [. It writes the normalized
+ * address to 'host' and sets u->zoneid if present.
  *
  * @unittest 1675
  */
 UNITTEST CURLUcode ipv6_parse(struct Curl_URL *u, char *hostname,
-                              size_t hlen);
+                              size_t hlen, struct dynbuf *host);
 UNITTEST CURLUcode ipv6_parse(struct Curl_URL *u, char *hostname,
-                              size_t hlen) /* length of hostname */
+                              size_t hlen, struct dynbuf *host)
 {
-  size_t len;
+  char *hp;
+  const char *endbracket;
+  const char *zonep = NULL;
+  size_t zonelen = 0;
+
   DEBUGASSERT(*hostname == '[');
-  if(hlen < 4) /* '[::]' is the shortest possible valid string */
+  if((hlen < 4) || (hlen > (MAX_IPADR_LEN + MAX_ZONEID_LEN)))
+    return CURLUE_BAD_IPV6;
+  endbracket = &hostname[hlen - 1];
+  if(*endbracket != ']')
     return CURLUE_BAD_IPV6;
   hostname++;
   hlen -= 2;
 
-  /* only valid IPv6 letters are ok */
-  len = strspn(hostname, "0123456789abcdefABCDEF:.");
-
-  if(hlen != len) {
-    hlen = len;
-    if(hostname[len] == '%') {
-      /* this could now be '%[zone id]' */
-      char zoneid[MAX_ZONEID_LEN];
-      int i = 0;
-      char *h = &hostname[len + 1];
-      /* pass '25' if present and is a URL encoded percent sign */
-      if(!strncmp(h, "25", 2) && h[2] && (h[2] != ']'))
-        h += 2;
-      while(!invalid_host_char[(unsigned char)*h] && (*h != ']') &&
-            (i < (MAX_ZONEID_LEN - 1)))
-        zoneid[i++] = *h++;
-      if(!i || (']' != *h))
-        return CURLUE_BAD_IPV6;
-      zoneid[i] = 0;
-      u->zoneid = curlx_strdup(zoneid);
-      if(!u->zoneid)
-        return CURLUE_OUT_OF_MEMORY;
-      hostname[len] = ']'; /* insert end bracket */
-      hostname[len + 1] = 0; /* terminate the hostname */
-    }
-    else
+  /* zone id */
+  hp = memchr(hostname, '%', hlen);
+  if(hp) {
+    size_t i;
+    zonep = hp + 1;
+    zonelen = (size_t)(endbracket - zonep);
+    if(!zonelen || (zonelen >= MAX_ZONEID_LEN))
       return CURLUE_BAD_IPV6;
-    /* hostname is fine */
+    for(i = 0; i < zonelen; i++) {
+      if(invalid_host_char[(unsigned char)zonep[i]])
+        return CURLUE_BAD_IPV6;
+    }
+    hlen = (size_t)(hp - hostname);
   }
 
-  /* Normalize the IPv6 address */
-  {
-    char dest[16]; /* fits a binary IPv6 address */
+  if((hlen < 2) || (hlen >= MAX_IPADR_LEN))
+    return CURLUE_BAD_IPV6;
+  else {
+    /* Normalize the IPv6 address */
+    char addr[16]; /* fits a binary IPv6 address */
+    char dest[MAX_IPADR_LEN + 2];
+    char *zoneid = NULL;
+    size_t dlen;
+    CURLcode result;
+
     hostname[hlen] = 0; /* end the address there */
-    if(curlx_inet_pton(AF_INET6, hostname, dest) != 1)
+    if(!curlx_inet_pton(PTON_V6, hostname, addr))
       return CURLUE_BAD_IPV6;
-    if(!curlx_inet_ntop(AF_INET6, dest, hostname, hlen + 1)) {
-      hlen = strlen(hostname); /* might be shorter now */
-      hostname[hlen + 1] = 0;
+
+    dest[0] = '[';
+    if(curlx_inet_ntop(AF_INET6, addr, &dest[1], MAX_IPADR_LEN))
+      return CURLUE_BAD_IPV6;
+    dlen = strlen(&dest[1]);
+    dest[1 + dlen] = ']';
+    dest[2 + dlen] = 0;
+
+    if(zonelen) {
+      zoneid = curlx_memdup0(zonep, zonelen);
+      if(!zoneid)
+        return CURLUE_OUT_OF_MEMORY;
     }
-    hostname[hlen] = ']'; /* restore ending bracket */
+
+    curlx_dyn_reset(host);
+    result = curlx_dyn_addn(host, dest, dlen + 2);
+    if(result) {
+      curlx_free(zoneid);
+      return cc2cu(result);
+    }
+
+    if(zoneid) {
+      curlx_free(u->zoneid);
+      u->zoneid = zoneid;
+    }
   }
   return CURLUE_OK;
 }
 
 /* the input is a confirmed hostname, never an IPv6 address */
-static CURLUcode hostname_check(char *hostname, size_t hlen)
+CURLUcode Curl_hostname_check(const char *hostname, size_t hlen)
 {
-  size_t i;
-  for(i = 0; i < hlen; i++) {
-    if(invalid_host_char[(unsigned char)hostname[i]])
-      return CURLUE_BAD_HOSTNAME;
-  }
+  const unsigned char *h = (const unsigned char *)hostname;
+  size_t n = hlen;
   if((hlen >= 2) &&
      (hostname[hlen - 1] == '.') && (hostname[hlen - 2] == '.'))
     /* more than one trailing dot is not allowed */
     return CURLUE_BAD_HOSTNAME;
-  else if((hlen == 1) && (hostname[0] == '.'))
+  if((hlen == 1) && (hostname[0] == '.'))
     /* a single dot alone is not allowed */
     return CURLUE_BAD_HOSTNAME;
+
+  /* doing 8-byte and 4-byte checks makes a difference */
+  while(n >= 8) {
+    if(invalid_host_char[h[0]] | invalid_host_char[h[1]] |
+       invalid_host_char[h[2]] | invalid_host_char[h[3]] |
+       invalid_host_char[h[4]] | invalid_host_char[h[5]] |
+       invalid_host_char[h[6]] | invalid_host_char[h[7]])
+      return CURLUE_BAD_HOSTNAME;
+    h += 8;
+    n -= 8;
+  }
+  while(n >= 4) {
+    if(invalid_host_char[h[0]] | invalid_host_char[h[1]] |
+       invalid_host_char[h[2]] | invalid_host_char[h[3]])
+      return CURLUE_BAD_HOSTNAME;
+    h += 4;
+    n -= 4;
+  }
+  while(n--) {
+    if(invalid_host_char[*h++])
+      return CURLUE_BAD_HOSTNAME;
+  }
   return CURLUE_OK;
 }
 
 /* the input is a hostname or perhaps an IPv6 address */
 static CURLUcode hostname_check6(struct Curl_URL *u, char *hostname,
-                                size_t hlen) /* length of hostname */
+                                 size_t hlen, struct dynbuf *host)
 {
   DEBUGASSERT(hostname);
 
   if(!hlen)
     return CURLUE_NO_HOST;
   else if(hostname[0] == '[')
-    return ipv6_parse(u, hostname, hlen);
+    return ipv6_parse(u, hostname, hlen, host);
 
-  return hostname_check(hostname, hlen);
+  return Curl_hostname_check(hostname, hlen);
 }
 
 /*
@@ -675,8 +793,9 @@ UNITTEST int ipv4_normalize(struct dynbuf *host)
 static CURLUcode urldecode_host(struct dynbuf *host)
 {
   const char *per;
+  size_t hlen = curlx_dyn_len(host);
   const char *hostname = curlx_dyn_ptr(host);
-  per = memchr(hostname, '%', curlx_dyn_len(host));
+  per = memchr(hostname, '%', hlen);
   if(!per)
     /* nothing to decode */
     return CURLUE_OK;
@@ -732,13 +851,15 @@ static CURLUcode parse_authority(struct Curl_URL *u,
   if(uc)
     ;
   else if(auth[offset] == '[')
-    uc = ipv6_parse(u, curlx_dyn_ptr(host), curlx_dyn_len(host));
+    uc = ipv6_parse(u, curlx_dyn_ptr(host), curlx_dyn_len(host), host);
   else {
+    const char *hptr = curlx_dyn_ptr(host);
+    size_t hlen = curlx_dyn_len(host);
     /* ipv4_normalize() returns *NAME, *IPV4 or *ERROR */
-    int type = ipv4_normalize(host);
+    int type = ISDIGIT(hptr[0]) ? ipv4_normalize(host) : HOST_NAME;
 
     if(type == HOST_NAME)
-      uc = hostname_check(curlx_dyn_ptr(host), curlx_dyn_len(host));
+      uc = Curl_hostname_check(hptr, hlen);
     else if(type == HOST_ERROR)
       uc = CURLUE_OUT_OF_MEMORY;
   }
@@ -799,6 +920,12 @@ static bool needs_dedotdot(const char *p, size_t pn)
   if(!memchr(p, '.', pn) && !memchr(p, '%', pn))
     return FALSE;
   while(pn) {
+    while(pn && *p != '.' && *p != '%') {
+      p++;
+      pn--;
+    }
+    if(!pn)
+      break;
     if(is_dot(&p, &pn)) {
       /* "./" or dot before end of string */
       if(!pn || ISSLASH(*p))
@@ -871,6 +998,8 @@ UNITTEST int dedotdotify(const char *input, size_t clen, char **outp)
   }
 
   while(clen && !result) { /* until end of path content */
+    const char *next;
+    size_t seglen;
     if(ISSLASH(*input)) {
       const char *p = &input[1];
       size_t blen = clen - 1;
@@ -919,9 +1048,11 @@ UNITTEST int dedotdotify(const char *input, size_t clen, char **outp)
        subsequent characters up to, but not including, the next "/" character
        or the end of the input buffer. */
 
-    result = curlx_dyn_addn(&out, input, 1);
-    input++;
-    clen--;
+    next = memchr(input + 1, '/', clen - 1);
+    seglen = next ? (size_t)(next - input) : clen;
+    result = curlx_dyn_addn(&out, input, seglen);
+    input += seglen;
+    clen -= seglen;
   }
 end:
   if(!result) {
@@ -1041,14 +1172,17 @@ static CURLUcode parse_scheme(const char *url, CURLU *u, char *schemebuf,
   if(schemelen) {
     int num_slashes = 0;
     const char *p = &url[schemelen + 1];
-    if(!Curl_getn_scheme(schemebuf, schemelen) &&
-       !(flags & CURLU_NON_SUPPORT_SCHEME))
+    if(!(flags & CURLU_NON_SUPPORT_SCHEME) &&
+       !Curl_getn_scheme(schemebuf, schemelen))
       return CURLUE_UNSUPPORTED_SCHEME;
 
     if(!ISSLASH(*p))
       /* less than one */
       return CURLUE_BAD_SLASHES;
-    if((flags & CURLU_NO_AUTHORITY)) {
+    if(p[0] == '/' && p[1] == '/' && p[2] != '/') {
+      p += 2;
+    }
+    else if((flags & CURLU_NO_AUTHORITY)) {
       while(ISSLASH(*p) && (num_slashes < 2)) {
         p++;
         num_slashes++;
@@ -1118,7 +1252,8 @@ static CURLUcode guess_scheme(CURLU *u, struct dynbuf *host)
 }
 
 static CURLUcode handle_fragment(CURLU *u, const char *fragment,
-                                 size_t fraglen, unsigned int flags)
+                                 size_t fraglen, unsigned int flags,
+                                 const bool badoctets_clean)
 {
   CURLUcode ures;
   u->fragment_present = TRUE;
@@ -1133,7 +1268,7 @@ static CURLUcode handle_fragment(CURLU *u, const char *fragment,
       u->fragment = curlx_dyn_ptr(&enc);
     }
     else {
-      if(badoctets(fragment, fraglen, flags))
+      if(!badoctets_clean && badoctets(fragment, fraglen, flags))
         return CURLUE_BAD_FRAGMENT;
       u->fragment = curlx_memdup0(fragment + 1, fraglen - 1);
       if(!u->fragment)
@@ -1144,7 +1279,8 @@ static CURLUcode handle_fragment(CURLU *u, const char *fragment,
 }
 
 static CURLUcode handle_query(CURLU *u, const char *query,
-                              size_t qlen, unsigned int flags)
+                              size_t qlen, unsigned int flags,
+                              const bool badoctets_clean)
 {
   u->query_present = TRUE;
   if(qlen > 1) {
@@ -1159,7 +1295,7 @@ static CURLUcode handle_query(CURLU *u, const char *query,
       u->query = curlx_dyn_ptr(&enc);
     }
     else {
-      if(badoctets(query, qlen, flags))
+      if(!badoctets_clean && badoctets(query, qlen, flags))
         return CURLUE_BAD_QUERY;
 
       u->query = curlx_memdup0(query + 1, qlen - 1);
@@ -1178,7 +1314,8 @@ static CURLUcode handle_query(CURLU *u, const char *query,
 
 static CURLUcode handle_path(CURLU *u, const char *path,
                              size_t pathlen, unsigned int flags,
-                             bool is_file)
+                             bool is_file,
+                             const bool badoctets_clean)
 {
   CURLUcode ures;
   if(pathlen && (flags & CURLU_URLENCODE)) {
@@ -1192,7 +1329,7 @@ static CURLUcode handle_path(CURLU *u, const char *path,
   }
 
   if(pathlen >= (size_t)(1 + !is_file)) {
-    if(badoctets(path, pathlen, flags))
+    if(!badoctets_clean && badoctets(path, pathlen, flags))
       return CURLUE_BAD_PATH;
 
     /* paths for file:// scheme can be one byte, others need to be two */
@@ -1226,11 +1363,12 @@ static CURLUcode parseurl(const char *url, CURLU *u, unsigned int flags)
   const char *path;
   size_t pathlen;
   char schemebuf[MAX_SCHEME_LEN + 1];
-  size_t schemelen = 0;
+  size_t schemelen;
   size_t urllen;
   CURLUcode ures = CURLUE_OK;
   struct dynbuf host;
   bool is_file = FALSE;
+  bool badoctets_clean = FALSE;
 
   DEBUGASSERT(url);
 
@@ -1245,24 +1383,20 @@ static CURLUcode parseurl(const char *url, CURLU *u, unsigned int flags)
                                             CURLU_DEFAULT_SCHEME));
 
   /* handle the file: scheme */
-  if(schemelen == 4 && !memcmp(schemebuf, "file", 4)) {
+  if(schemelen == 4 && schemebuf[0] == 'f' && !memcmp(schemebuf, "file", 4)) {
     is_file = TRUE;
     ures = parse_file(url, urllen, u, &path, &pathlen);
   }
   else {
     const char *hostp = NULL;
-    const char *p;
     size_t hostlen;
     ures = parse_scheme(url, u, schemebuf, schemelen, flags, &hostp);
     if(ures)
       goto fail;
 
     /* find the end of the hostname + port number */
-    p = hostp;
-    while(*p && *p != '/' && *p != '?' && *p != '#')
-      p++;
-    hostlen = p - hostp;
-    path = p;
+    hostlen = strcspn(hostp, "/?#");
+    path = hostp + hostlen;
 
     /* this pathlen also contains the query and the fragment */
     pathlen = urllen - (path - url);
@@ -1280,12 +1414,19 @@ static CURLUcode parseurl(const char *url, CURLU *u, unsigned int flags)
       ures = CURLUE_NO_HOST;
   }
   if(!ures) {
+    const char *fragment;
+    if(pathlen && !(flags & CURLU_URLENCODE) &&
+       !badoctets(path, pathlen, flags))
+      /* there is a bad octet in there, but we do not know in which component
+         so we just set the boolean for now */
+      badoctets_clean = TRUE;
+
     /* The path might at this point contain a fragment and/or a query to
        handle */
-    const char *fragment = memchr(path, '#', pathlen);
+    fragment = memchr(path, '#', pathlen);
     if(fragment) {
       size_t fraglen = pathlen - (fragment - path);
-      ures = handle_fragment(u, fragment, fraglen, flags);
+      ures = handle_fragment(u, fragment, fraglen, flags, badoctets_clean);
       /* after this, pathlen still contains the query */
       pathlen -= fraglen;
     }
@@ -1294,13 +1435,13 @@ static CURLUcode parseurl(const char *url, CURLU *u, unsigned int flags)
     const char *query = memchr(path, '?', pathlen);
     if(query) {
       size_t qlen = pathlen - (query - path);
-      ures = handle_query(u, query, qlen, flags);
+      ures = handle_query(u, query, qlen, flags, badoctets_clean);
       pathlen -= qlen;
     }
   }
   if(!ures)
     /* the fragment and query parts are trimmed off from the path */
-    ures = handle_path(u, path, pathlen, flags, is_file);
+    ures = handle_path(u, path, pathlen, flags, is_file, badoctets_clean);
   if(!ures) {
     u->host = curlx_dyn_ptr(&host);
     return CURLUE_OK;
@@ -1520,7 +1661,7 @@ static CURLUcode urlget_format(const CURLU *u, CURLUPart what,
     part = decoded;
     partlen = dlen;
   }
-  if(urlencode) {
+  if(urlencode && partlen) {
     struct dynbuf enc;
     curlx_dyn_init(&enc, CURL_MAX_INPUT_LENGTH);
     uc = urlencode_str(&enc, part, partlen, TRUE, what == CURLUPART_QUERY ?
@@ -1537,6 +1678,11 @@ static CURLUcode urlget_format(const CURLU *u, CURLUPart what,
       curlx_free(part);
       if(uc)
         return uc;
+      uc = Curl_hostname_check(punyversion, strlen(punyversion));
+      if(uc) {
+        curlx_free(punyversion);
+        return uc;
+      }
       part = punyversion;
     }
   }
@@ -1557,7 +1703,8 @@ static CURLUcode file_url(const CURLU *u, char **part,
                           const char *querysep)
 {
   char *url = curl_maprintf("file://%s%s%s%s%s",
-                            u->path, querysep, u->query ? u->query : "",
+                            u->path ? u->path : "/",
+                            querysep, u->query ? u->query : "",
                             fragmentsep, u->fragment ? u->fragment : "");
   if(!url)
     return CURLUE_OUT_OF_MEMORY;
@@ -1566,117 +1713,215 @@ static CURLUcode file_url(const CURLU *u, char **part,
   return CURLUE_OK;
 }
 
+/*
+ * If '*partp' holds 'sep', point it to an allocated copy with each 'sep'
+ * percent-encoded, also returned in '*encp' for the caller to free.
+ */
+static CURLUcode encode_sep(const char **partp, char sep, char **encp)
+{
+  const char *part = *partp;
+  struct dynbuf enc;
+
+  if(!part || !strchr(part, sep))
+    return CURLUE_OK;
+
+  curlx_dyn_init(&enc, (strlen(part) * 3) + 1);
+  for(; *part; part++) {
+    CURLcode result = (*part == sep) ?
+      curlx_dyn_addf(&enc, "%%%02X", (unsigned char)sep) :
+      curlx_dyn_addn(&enc, part, 1);
+    if(result)
+      return cc2cu(result);
+  }
+  *encp = curlx_dyn_ptr(&enc);
+  *partp = *encp;
+  return CURLUE_OK;
+}
+
+/*
+ * Append the login parts to a URL for scheme 'h'. A scheme without login
+ * options gets none.
+ *
+ * For a scheme with login options, the URL parser ends the user and the
+ * password at the first ';' and, when no password precedes them, the options
+ * at the first ':'. Yet a password parsed from "user;options:password" can
+ * hold a ';', options parsed from "user:password;options" a ':', and a user
+ * or password parsed before the scheme was guessed, parsed for another scheme
+ * or set on its own a ';'. Percent-encode these separators so that the URL
+ * parses back into the same parts.
+ */
+static CURLUcode urlget_login(const CURLU *u, const struct Curl_scheme *h,
+                              struct dynbuf *url)
+{
+  const char *user = u->user;
+  const char *passwd = u->password;
+  const char *options = u->options;
+  char *a_user = NULL;
+  char *a_passwd = NULL;
+  char *a_options = NULL;
+  CURLcode result;
+
+  if(h) {
+    if(!(h->flags & PROTOPT_URLOPTIONS))
+      options = NULL;
+    else {
+      CURLUcode uc = encode_sep(&user, ';', &a_user);
+      if(!uc)
+        uc = encode_sep(&passwd, ';', &a_passwd);
+      if(!uc && !passwd)
+        uc = encode_sep(&options, ':', &a_options);
+      if(uc) {
+        curlx_free(a_user);
+        curlx_free(a_passwd);
+        return uc;
+      }
+    }
+  }
+
+  if(!user && !passwd && !options)
+    return CURLUE_OK;
+
+  result = curlx_dyn_addf(url, "%s%s%s%s%s@",
+                          user ? user : "",
+                          passwd ? ":" : "",
+                          passwd ? passwd : "",
+                          options ? ";" : "",
+                          options ? options : "");
+
+  curlx_free(a_user);
+  curlx_free(a_passwd);
+  curlx_free(a_options);
+
+  if(result)
+    return cc2cu(result);
+  return CURLUE_OK;
+}
+
+static CURLUcode urlget_host(const CURLU *u, unsigned int flags,
+                             struct dynbuf *url)
+{
+  char *allochost = NULL;
+  CURLUcode uc = CURLUE_OK;
+  CURLcode result;
+
+  if(u->host[0] == '[') {
+    if(u->zoneid) {
+      /* make it '[ host %25 zoneid ]' */
+      size_t hostlen = strlen(u->host);
+      result = curlx_dyn_addf(url, "%.*s%%25%s]", (int)hostlen - 1, u->host,
+                              u->zoneid);
+      if(result)
+        return cc2cu(result);
+      return CURLUE_OK;
+    }
+  }
+  else if(flags & CURLU_URLENCODE) {
+    allochost = curl_easy_escape(NULL, u->host, 0);
+    if(!allochost)
+      return CURLUE_OUT_OF_MEMORY;
+  }
+  else if(flags & CURLU_PUNYCODE) {
+    if(!Curl_is_ASCII_name(u->host)) {
+      uc = host_decode(u->host, &allochost);
+      if(!uc)
+        uc = Curl_hostname_check(allochost, strlen(allochost));
+    }
+  }
+  else if(flags & CURLU_PUNY2IDN) {
+    if(Curl_is_ASCII_name(u->host))
+      uc = host_encode(u->host, &allochost);
+  }
+
+  if(uc) {
+    curlx_free(allochost);
+    return uc;
+  }
+  result = curlx_dyn_add(url, allochost ? allochost : u->host);
+  curlx_free(allochost);
+  if(result)
+    return cc2cu(result);
+  return CURLUE_OK;
+}
+
+static CURLUcode urlget_port(const CURLU *u, const struct Curl_scheme *h,
+                             unsigned int flags, struct dynbuf *url)
+{
+  unsigned int port;
+  CURLcode result;
+  if(u->port_present) {
+    if(h && (h->defport == u->portnum) && (flags & CURLU_NO_DEFAULT_PORT))
+      return CURLUE_OK;
+    port = u->portnum;
+  }
+  else if(h && (flags & CURLU_DEFAULT_PORT))
+    port = h->defport;
+  else
+    return CURLUE_OK;
+
+  result = curlx_dyn_addf(url, ":%u", port);
+  if(result)
+    return cc2cu(result);
+  return CURLUE_OK;
+}
+
 static CURLUcode urlget_url(const CURLU *u, char **part, unsigned int flags)
 {
-  char *url;
-  char *allochost = NULL;
   const char *fragmentsep =
-    (u->fragment || (u->fragment_present && flags & CURLU_GET_EMPTY)) ?
+    (u->fragment || (u->fragment_present && (flags & CURLU_GET_EMPTY))) ?
     "#" : "";
   const char *querysep = ((u->query && u->query[0]) ||
-                          (u->query_present && flags & CURLU_GET_EMPTY)) ?
+                          (u->query_present && (flags & CURLU_GET_EMPTY))) ?
     "?" : "";
-  char portbuf[7];
+  const char *scheme;
+  const struct Curl_scheme *h;
+  CURLUcode uc;
+  CURLcode result;
+  struct dynbuf url;
+
   if(curl_strequal("file", u->scheme))
     return file_url(u, part, fragmentsep, querysep);
-  else if(!u->host)
+  if(!u->host)
     return CURLUE_NO_HOST;
-  else {
-    const char *scheme;
-    char *options = u->options;
-    char *port = NULL;
-    const struct Curl_scheme *h = NULL;
-    char schemebuf[MAX_SCHEME_LEN + 5];
-    if(u->scheme)
-      scheme = u->scheme;
-    else if(flags & CURLU_DEFAULT_SCHEME)
-      scheme = DEFAULT_SCHEME;
-    else
-      return CURLUE_NO_SCHEME;
 
-    if(u->port_present) {
-      curl_msnprintf(portbuf, sizeof(portbuf), "%u", u->portnum);
-      port = portbuf;
-    }
+  curlx_dyn_init(&url, CURL_MAX_INPUT_LENGTH);
 
-    h = Curl_get_scheme(scheme);
-    if(h) {
-      if(!u->port_present && (flags & CURLU_DEFAULT_PORT)) {
-        /* there is no stored port number, but asked to deliver a default one
-           for the scheme */
-        curl_msnprintf(portbuf, sizeof(portbuf), "%u", h->defport);
-        port = portbuf;
-      }
-      else if(u->port_present && (h->defport == u->portnum) &&
-              (flags & CURLU_NO_DEFAULT_PORT)) {
-        /* there is a stored port number, but asked to inhibit if it matches
-           the default port for the scheme */
-        port = NULL;
-      }
+  if(u->scheme)
+    scheme = u->scheme;
+  else if(flags & CURLU_DEFAULT_SCHEME)
+    scheme = DEFAULT_SCHEME;
+  else
+    return CURLUE_NO_SCHEME;
 
-      if(!(h->flags & PROTOPT_URLOPTIONS))
-        options = NULL;
-    }
 
-    if(u->host[0] == '[') {
-      if(u->zoneid) {
-        /* make it '[ host %25 zoneid ]' */
-        struct dynbuf enc;
-        size_t hostlen = strlen(u->host);
-        curlx_dyn_init(&enc, CURL_MAX_INPUT_LENGTH);
-        if(curlx_dyn_addf(&enc, "%.*s%%25%s]", (int)hostlen - 1, u->host,
-                          u->zoneid))
-          return CURLUE_OUT_OF_MEMORY;
-        allochost = curlx_dyn_ptr(&enc);
-      }
-    }
-    else if(flags & CURLU_URLENCODE) {
-      allochost = curl_easy_escape(NULL, u->host, 0);
-      if(!allochost)
-        return CURLUE_OUT_OF_MEMORY;
-    }
-    else if(flags & CURLU_PUNYCODE) {
-      if(!Curl_is_ASCII_name(u->host)) {
-        CURLUcode ret = host_decode(u->host, &allochost);
-        if(ret)
-          return ret;
-      }
-    }
-    else if(flags & CURLU_PUNY2IDN) {
-      if(Curl_is_ASCII_name(u->host)) {
-        CURLUcode ret = host_encode(u->host, &allochost);
-        if(ret)
-          return ret;
-      }
-    }
-
-    if(!(flags & CURLU_NO_GUESS_SCHEME) || !u->guessed_scheme)
-      curl_msnprintf(schemebuf, sizeof(schemebuf), "%s://", scheme);
-    else
-      schemebuf[0] = 0;
-
-    url = curl_maprintf("%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
-                        schemebuf,
-                        u->user ? u->user : "",
-                        u->password ? ":" : "",
-                        u->password ? u->password : "",
-                        options ? ";" : "",
-                        options ? options : "",
-                        (u->user || u->password || options) ? "@" : "",
-                        allochost ? allochost : u->host,
-                        port ? ":" : "",
-                        port ? port : "",
-                        u->path ? u->path : "/",
-                        querysep,
-                        u->query ? u->query : "",
-                        fragmentsep,
-                        u->fragment ? u->fragment : "");
-    curlx_free(allochost);
+  if(!(flags & CURLU_NO_GUESS_SCHEME) || !u->guessed_scheme) {
+    result = curlx_dyn_addf(&url, "%s://", scheme);
+    if(result)
+      return cc2cu(result);
   }
-  if(!url)
-    return CURLUE_OUT_OF_MEMORY;
-  *part = url;
+
+  h = Curl_get_scheme(scheme);
+  uc = urlget_login(u, h, &url);
+
+  if(!uc)
+    uc = urlget_host(u, flags, &url);
+
+  if(!uc)
+    uc = urlget_port(u, h, flags, &url);
+
+  if(uc)
+    goto error;
+
+  result = curlx_dyn_addf(&url, "%s%s%s%s%s",
+                          u->path ? u->path : "/",
+                          querysep, u->query ? u->query : "",
+                          fragmentsep, u->fragment ? u->fragment : "");
+  if(result)
+    return cc2cu(result);
+  *part = curlx_dyn_ptr(&url);
   return CURLUE_OK;
+error:
+  curlx_dyn_free(&url);
+  return uc;
 }
 
 CURLUcode curl_url_get(const CURLU *u, CURLUPart what,
@@ -2060,9 +2305,9 @@ static CURLUcode url_sethost(CURLU *u, struct dynbuf *encp,
     size_t dlen;
     char *decoded = NULL;
     CURLcode result = Curl_urldecode(newp, n, &decoded, &dlen, REJECT_CTRL);
-    if(result || hostname_check6(u, decoded, dlen))
+    if(result || hostname_check6(u, decoded, dlen, encp))
       bad = TRUE;
-    else {
+    else if(decoded[0] != '[') {
       struct dynbuf dbuf;
       curlx_dyn_init(&dbuf, CURL_MAX_INPUT_LENGTH);
       if(curlx_dyn_addn(&dbuf, decoded, dlen))
@@ -2076,7 +2321,7 @@ static CURLUcode url_sethost(CURLU *u, struct dynbuf *encp,
     }
     curlx_free(decoded);
   }
-  else if(hostname_check6(u, newp, n))
+  else if(hostname_check6(u, newp, n, encp))
     bad = TRUE;
   else if(ipv4_normalize(encp) == HOST_ERROR)
     bad = TRUE;
@@ -2164,7 +2409,7 @@ CURLUcode curl_url_set(CURLU *u, CURLUPart what,
     struct dynbuf enc;
     CURLUcode status;
     curlx_dyn_init(&enc, (what == CURLUPART_HOST) ?
-                   CURLMAX((nalloc * 3) + 1 + leadingslash, 16) :
+                   CURLMAX((nalloc * 3) + 1, MAX_IPADR_LEN + 2) :
                    (nalloc * 3) + 1 + leadingslash);
 
     if(leadingslash && (part[0] != '/')) {
@@ -2190,11 +2435,12 @@ CURLUcode curl_url_set(CURLU *u, CURLUPart what,
     if(what == CURLUPART_PASSWORD)
       curlx_strzero(*storep);
     curlx_free(*storep);
-    *storep = (char *)CURL_UNCONST(newp);
+    *storep = curlx_dyn_ptr(&enc);
   }
   return CURLUE_OK;
 }
 
+/* @unittest 1675 */
 bool Curl_url_same_origin(CURLU *base, CURLU *href)
 {
   const struct Curl_scheme *s = NULL;

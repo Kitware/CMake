@@ -56,22 +56,7 @@ static int wakeup_pipe(curl_socket_t socks[2], bool nonblocking)
 {
 #ifdef HAVE_PIPE2
   return pipe2(socks, (nonblocking ? O_NONBLOCK : 0) | O_CLOEXEC) ? -1 : 0;
-#elif defined(__APPLE__) && defined(HAVE_BUILTIN_AVAILABLE) && \
-  ((defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && \
-            __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000) || \
-   (defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && \
-            __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000) || \
-   (defined(__TV_OS_VERSION_MAX_ALLOWED) && \
-            __TV_OS_VERSION_MAX_ALLOWED >= 270000) || \
-   (defined(__WATCH_OS_VERSION_MAX_ALLOWED) && \
-            __WATCH_OS_VERSION_MAX_ALLOWED >= 270000) || \
-   (defined(__VISION_OS_VERSION_MAX_ALLOWED) && \
-            __VISION_OS_VERSION_MAX_ALLOWED >= 270000))
-  if(__builtin_available(macOS 27, iOS 27, tvOS 27, watchOS 27, visionOS 27,
-                         macCatalyst 27, *))
-    return pipe2(socks, (nonblocking ? O_NONBLOCK : 0) | O_CLOEXEC) ? -1 : 0;
-  else
-#endif
+#else
   if(pipe(socks))
     return -1;
 #ifdef HAVE_FCNTL
@@ -93,6 +78,7 @@ static int wakeup_pipe(curl_socket_t socks[2], bool nonblocking)
     }
   }
   return 0;
+#endif /* HAVE_PIPE2 */
 }
 
 #elif defined(HAVE_SOCKETPAIR)  /* !USE_EVENTFD && !HAVE_PIPE */

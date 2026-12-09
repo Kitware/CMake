@@ -920,67 +920,98 @@ CURLcode curl_easy_getinfo(CURL *curl, CURLINFO info, ...)
   return result;
 }
 
+static CURLcode dup_frzn_strs(struct Curl_frzn_strs **pdest,
+                              struct Curl_frzn_strs *src)
+{
+  if(src) {
+    *pdest = Curl_frzn_strs_dup(src);
+    if(!*pdest)
+      return CURLE_OUT_OF_MEMORY;
+  }
+  return CURLE_OK;
+}
+
 static CURLcode dupset(struct Curl_easy *dst, struct Curl_easy *src)
 {
   CURLcode result = CURLE_OK;
   enum dupblob j;
 
-  /* Copy src->set into dst->set first, then deal with the strings
-     afterwards */
+  /* There are many members we want to copy over to the new handle,
+     but we *MUST* clear the allocated ones right after or
+     any fail here will leave pointers to the old easy's data */
   dst->set = src->set;
-#if !defined(CURL_DISABLE_MIME) || !defined(CURL_DISABLE_FORM_API)
-  dst->set.mimepostp = NULL;
-#endif
-  dst->set.str_copypostfields = NULL;
+  /* Clear all allocated members */
+  memset(&dst->set.a, 0, sizeof(dst->set.a));
 
-  Curl_u8_strset_init(&dst->set.strings);
-  /* clear all dest string and blob pointers first, in case we error out
-     mid-function */
-  memset(dst->set.blobs, 0, BLOB_LAST * sizeof(struct curl_blob *));
-
-  /* duplicate all strings */
-  result = Curl_u8_strset_copy(&dst->set.strings, &src->set.strings);
+  /* Init the dst string set, and copy the ones from src */
+  Curl_u8_strset_init(&dst->set.a.strings);
+  result = Curl_u8_strset_copy(&dst->set.a.strings, &src->set.a.strings);
   if(result)
     return result;
 
+  /* duplicate frozen strings */
+  if(dup_frzn_strs(&dst->set.a.resolve, src->set.a.resolve) ||
+     dup_frzn_strs(&dst->set.a.headers, src->set.a.headers) ||
+#ifndef CURL_DISABLE_PROXY
+     dup_frzn_strs(&dst->set.a.proxyheaders, src->set.a.proxyheaders) ||
+#endif
+#ifndef CURL_DISABLE_HSTS
+     dup_frzn_strs(&dst->set.a.hsts_files, src->set.a.hsts_files) ||
+#endif
+#ifndef CURL_DISABLE_TELNET
+     dup_frzn_strs(&dst->set.a.telnet_options, src->set.a.telnet_options) ||
+#endif
+#ifndef CURL_DISABLE_HTTP
+     dup_frzn_strs(&dst->set.a.http200aliases, src->set.a.http200aliases) ||
+#endif
+#if !defined(CURL_DISABLE_FTP) || defined(USE_SSH)
+     dup_frzn_strs(&dst->set.a.quote, src->set.a.quote) ||
+     dup_frzn_strs(&dst->set.a.postquote, src->set.a.postquote) ||
+     dup_frzn_strs(&dst->set.a.prequote, src->set.a.prequote) ||
+#endif
+#ifndef CURL_DISABLE_SMTP
+     dup_frzn_strs(&dst->set.a.mail_rcpt, src->set.a.mail_rcpt) ||
+#endif
+     dup_frzn_strs(&dst->set.a.connect_to, src->set.a.connect_to))
+    return CURLE_OUT_OF_MEMORY;
+
   /* duplicate all blobs */
   for(j = (enum dupblob)0; j < BLOB_LAST; j++) {
-    result = Curl_setblobopt(&dst->set.blobs[j], src->set.blobs[j]);
+    result = Curl_setblobopt(&dst->set.a.blobs[j], src->set.a.blobs[j]);
     if(result)
       return result;
   }
 
   /* duplicate memory areas pointed to */
-  if(src->set.str_copypostfields) {
+  if(src->set.a.str_copypostfields) {
     if(src->set.postfieldsize == -1)
-      dst->set.str_copypostfields = curlx_strdup(src->set.str_copypostfields);
+      dst->set.a.str_copypostfields =
+        curlx_strdup(src->set.a.str_copypostfields);
     else
       /* postfieldsize is curl_off_t, curlx_memdup0() takes a size_t ... */
-      dst->set.str_copypostfields =
-        curlx_memdup0(src->set.str_copypostfields,
+      dst->set.a.str_copypostfields =
+        curlx_memdup0(src->set.a.str_copypostfields,
                       curlx_sotouz(src->set.postfieldsize));
-    if(!dst->set.str_copypostfields)
+    if(!dst->set.a.str_copypostfields)
       return CURLE_OUT_OF_MEMORY;
     /* point to the new copy */
-    dst->set.postfields = dst->set.str_copypostfields;
+    dst->set.postfields = dst->set.a.str_copypostfields;
   }
 
 #if !defined(CURL_DISABLE_MIME) || !defined(CURL_DISABLE_FORM_API)
-  if(src->set.mimepostp) {
+  if(src->set.a.mimepostp) {
     /* Duplicate mime data. Get a mimepost struct for the clone as well */
-    dst->set.mimepostp = curlx_malloc(sizeof(*dst->set.mimepostp));
-    if(!dst->set.mimepostp)
+    dst->set.a.mimepostp = curlx_malloc(sizeof(*dst->set.a.mimepostp));
+    if(!dst->set.a.mimepostp)
       return CURLE_OUT_OF_MEMORY;
 
-    Curl_mime_initpart(dst->set.mimepostp);
-    result = Curl_mime_duppart(dst, dst->set.mimepostp, src->set.mimepostp);
+    Curl_mime_initpart(dst->set.a.mimepostp);
+    result = Curl_mime_duppart(dst, dst->set.a.mimepostp,
+                               src->set.a.mimepostp);
     if(result)
       return result;
   }
 #endif
-
-  if(src->set.resolve)
-    dst->state.resolve = dst->set.resolve;
 
   return result;
 }
@@ -1006,7 +1037,6 @@ CURL *curl_easy_duphandle(CURL *curl)
 
   if(CURL_EAPI_ENTER(&guard, curl, easy_duphandle, NULL)) {
     struct Curl_easy *data = curl;
-    const char *str;
 
     outcurl = curlx_calloc(1, sizeof(struct Curl_easy));
     if(!outcurl)
@@ -1042,8 +1072,18 @@ CURL *curl_easy_duphandle(CURL *curl)
     if(dupset(outcurl, data))
       goto fail;
 
+    /* The DNS cache of the dup might be different from the original.
+     * Better be safe than sorry. */
+    outcurl->state.resolve_loaded = FALSE;
+
     outcurl->progress.hide     = data->progress.hide;
     outcurl->progress.callback = data->progress.callback;
+    Curl_rlimit_change(&outcurl->progress.ul.rlimit,
+                        data->progress.ul.rlimit.rate_per_sec,
+                        data->progress.ul.rlimit.burst_per_sec);
+    Curl_rlimit_change(&outcurl->progress.dl.rlimit,
+                        data->progress.dl.rlimit.rate_per_sec,
+                        data->progress.dl.rlimit.burst_per_sec);
 
 #ifndef CURL_DISABLE_COOKIES
     outcurl->state.cookielist = NULL;
@@ -1078,19 +1118,13 @@ CURL *curl_easy_duphandle(CURL *curl)
         goto fail;
     }
 
-    /* Reinitialize an SSL engine for the new handle
-     * note: the engine name has already been copied by dupset */
-    str = CURL_EASY_STR(outcurl, STRING_SSL_ENGINE);
-    if(str) {
-      if(Curl_ssl_set_engine(outcurl, str))
-        goto fail;
-    }
-
 #ifndef CURL_DISABLE_ALTSVC
     if(data->asi) {
+      const char *str;
       outcurl->asi = Curl_altsvc_init();
       if(!outcurl->asi)
         goto fail;
+      outcurl->asi->flags = data->asi->flags;
       str = CURL_EASY_STR(outcurl, STRING_ALTSVC);
       if(str)
         (void)Curl_altsvc_load(outcurl->asi, str);
@@ -1098,9 +1132,11 @@ CURL *curl_easy_duphandle(CURL *curl)
 #endif
 #ifndef CURL_DISABLE_HSTS
     if(data->hsts) {
+      const char *str;
       outcurl->hsts = Curl_hsts_init();
       if(!outcurl->hsts)
         goto fail;
+      outcurl->hsts->flags = data->hsts->flags;
       str = CURL_EASY_STR(outcurl, STRING_HSTS);
       if(str)
         (void)Curl_hsts_loadfile(outcurl, outcurl->hsts, str);
@@ -1146,6 +1182,10 @@ void curl_easy_reset(CURL *curl)
   if(CURL_EAPI_ENTER(&guard, curl, easy_reset, NULL)) {
     struct Curl_easy *data = curl;
 
+    /* Deny resetting an easy handle while it is added to a multi. */
+    if(data->multi)
+      goto out;
+
     data->state.last_conn_id = -1; /* clear remembered connection id */
     data->state.last_cpid = UINT32_MAX;
     Curl_req_hard_reset(&data->req, data);
@@ -1157,6 +1197,8 @@ void curl_easy_reset(CURL *curl)
     Curl_freeset(data);
     memset(&data->set, 0, sizeof(struct UserDefined));
     Curl_init_userdefined(data);
+    data->state.resolve_loaded = FALSE;
+    data->state.still_connecting = FALSE;
 
     /* zero out Progress data: */
     memset(&data->progress, 0, sizeof(struct Progress));
@@ -1173,8 +1215,12 @@ void curl_easy_reset(CURL *curl)
 #if !defined(CURL_DISABLE_HTTP) && !defined(CURL_DISABLE_DIGEST_AUTH)
     Curl_http_auth_cleanup_digest(data);
 #endif
+#ifndef CURL_DISABLE_RTSP
+    curlx_safefree(data->state.session_id);
+#endif
     data->master_mid = UINT32_MAX;
   }
+out:
   CURL_EAPI_LEAVE(&guard);
 }
 
@@ -1223,7 +1269,8 @@ CURLcode curl_easy_pause(CURL *curl, int action)
     if(recv_paused != recv_paused_new) {
       changed = TRUE;
       result = Curl_1st_fatal(
-        result, Curl_xfer_pause_recv(data, recv_paused_new));
+        result, Curl_xfer_pause_recv(data, recv_paused_new,
+                                     !Curl_api_is_in_callback(data)));
     }
 
     /* If not completely pausing both directions, run again in any case. */
@@ -1294,7 +1341,7 @@ CURLcode Curl_easy_recv(struct Curl_easy *data,
     Curl_attach_connection(data, c, TRUE);
 
   *n = 0;
-  return Curl_conn_recv(data, FIRSTSOCKET, buffer, buflen, n);
+  return Curl_conn_recv(data, buffer, buflen, n);
 }
 
 CURLcode curl_easy_recv(CURL *curl, void *buffer, size_t buflen, size_t *n)
@@ -1356,7 +1403,7 @@ CURLcode Curl_senddata(struct Curl_easy *data, const void *buffer,
     Curl_attach_connection(data, c, TRUE);
 
   sigpipe_ignore(data, &sigpipe_ctx);
-  result = Curl_conn_send(data, FIRSTSOCKET, buffer, buflen, FALSE, n);
+  result = Curl_conn_send(data, buffer, buflen, FALSE, n);
   sigpipe_restore(&sigpipe_ctx);
 
   if(result && result != CURLE_AGAIN)

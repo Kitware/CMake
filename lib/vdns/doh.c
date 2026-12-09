@@ -317,6 +317,24 @@ static CURLcode doh_probe_run(struct Curl_easy *data,
   if(data->set.debugdata)
     ERROR_CHECK_SETOPT(CURLOPT_DEBUGDATA, data->set.debugdata);
 
+#ifdef USE_RESOLV_ARES
+  if(CURL_EASY_STR(data, STRING_DNS_SERVERS)) {
+    ERROR_CHECK_SETOPT(CURLOPT_DNS_SERVERS,
+                       CURL_EASY_STR(data, STRING_DNS_SERVERS));
+  }
+  if(CURL_EASY_STR(data, STRING_DNS_INTERFACE)) {
+    ERROR_CHECK_SETOPT(CURLOPT_DNS_INTERFACE,
+                       CURL_EASY_STR(data, STRING_DNS_INTERFACE));
+  }
+  if(CURL_EASY_STR(data, STRING_DNS_LOCAL_IP4)) {
+    ERROR_CHECK_SETOPT(CURLOPT_DNS_LOCAL_IP4,
+                       CURL_EASY_STR(data, STRING_DNS_LOCAL_IP4));
+  }
+  if(CURL_EASY_STR(data, STRING_DNS_LOCAL_IP6)) {
+    ERROR_CHECK_SETOPT(CURLOPT_DNS_LOCAL_IP6,
+                       CURL_EASY_STR(data, STRING_DNS_LOCAL_IP6));
+  }
+#endif
   if(maybe_https) {
     ERROR_CHECK_SETOPT(CURLOPT_SSL_VERIFYHOST,
                        data->set.doh_verifyhost ? 2L : 0L);
@@ -340,8 +358,8 @@ static CURLcode doh_probe_run(struct Curl_easy *data,
       ERROR_CHECK_SETOPT(CURLOPT_CAINFO,
                          CURL_EASY_STR(data, STRING_SSL_CAFILE));
     }
-    if(data->set.blobs[BLOB_CAINFO]) {
-      ERROR_CHECK_SETOPT(CURLOPT_CAINFO_BLOB, data->set.blobs[BLOB_CAINFO]);
+    if(data->set.a.blobs[BLOB_CAINFO]) {
+      ERROR_CHECK_SETOPT(CURLOPT_CAINFO_BLOB, data->set.a.blobs[BLOB_CAINFO]);
     }
     if(CURL_EASY_STR(data, STRING_SSL_CAPATH)) {
       ERROR_CHECK_SETOPT(CURLOPT_CAPATH,
@@ -361,7 +379,6 @@ static CURLcode doh_probe_run(struct Curl_easy *data,
       ERROR_CHECK_SETOPT(CURLOPT_SSL_EC_CURVES,
                          CURL_EASY_STR(data, STRING_SSL_EC_CURVES));
     }
-
     (void)curl_easy_setopt(doh, CURLOPT_SSL_OPTIONS,
                            ((long)data->set.ssl.ssl_options &
                             ~CURLSSLOPT_AUTO_CLIENT_CERT));
@@ -419,7 +436,7 @@ CURLcode Curl_doh(struct Curl_easy *data,
 #ifdef USE_HTTPSRR
   if(CURL_DNSQ_IS_ADDR(async->dns_queries) &&
      (async->dns_queries & CURL_DNSQ_HTTPS)) {
-    /* Can't mix those in the same async resolve */
+    /* Cannot mix those in the same async resolve */
     DEBUGASSERT(0);
     return CURLE_BAD_FUNCTION_ARGUMENT;
   }

@@ -106,7 +106,6 @@ set(HAVE_IOCTLSOCKET_FIONBIO 1)
 set(HAVE_IOCTL_FIONBIO 0)
 set(HAVE_IOCTL_SIOCGIFADDR 0)
 set(HAVE_IO_H 1)
-set(HAVE_LINUX_TCP_H 0)
 set(HAVE_LOCALE_H 1)
 set(HAVE_LOCALTIME_R 0)
 set(HAVE_MEMRCHR 0)
@@ -178,7 +177,7 @@ if(MINGW OR MSVC)
     curl_prefill_type_size("OFF_T" 4)
   else()
     curl_prefill_type_size("SSIZE_T" ${CMAKE_SIZEOF_VOID_P})
-    set(HAVE_FILE_OFFSET_BITS 1)  # mingw-w64 v3+
-    curl_prefill_type_size("OFF_T" 8)  # mingw-w64 v3+
+    set(HAVE_FILE_OFFSET_BITS 1)  # mingw-w64 3+
+    curl_prefill_type_size("OFF_T" 8)  # mingw-w64 3+
   endif()
 endif()

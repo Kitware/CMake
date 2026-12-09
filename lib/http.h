@@ -75,13 +75,13 @@ bool Curl_compareheader(const char *headerline,  /* line to check */
 
 char *Curl_copy_header_value(const char *header);
 
-char *Curl_checkProxyheaders(struct Curl_easy *data,
-                             const struct connectdata *conn,
-                             const char *thisheader,
-                             const size_t thislen);
+const char *Curl_checkProxyheaders(struct Curl_easy *data,
+                                   const struct connectdata *conn,
+                                   const char *thisheader,
+                                   const size_t thislen);
 
 CURLcode Curl_add_timecondition(struct Curl_easy *data, struct dynbuf *req);
-CURLcode Curl_add_custom_headers(struct Curl_easy *data, bool is_connect,
+CURLcode Curl_add_custom_headers(struct Curl_easy *data,
                                  int httpversion, struct dynbuf *req);
 
 void Curl_http_to_fold(struct dynbuf *bf);
@@ -92,6 +92,8 @@ void Curl_http_method(struct Curl_easy *data,
 /* protocol-specific functions set up to be called by the main engine */
 CURLcode Curl_http_setup_conn(struct Curl_easy *data,
                               struct connectdata *conn);
+CURLcode Curl_http_setup_filters(struct Curl_easy *data,
+                                 struct Curl_cfilter *cf);
 CURLcode Curl_http(struct Curl_easy *data, bool *done);
 CURLcode Curl_http_done(struct Curl_easy *data,
                         CURLcode status, bool premature);
@@ -179,7 +181,7 @@ CURLcode Curl_http_write_resp_hds(struct Curl_easy *data,
  *
  * @param data all information about the current transfer
  * @param conn all information about the current connection
- * @param request pointer to the request keyword
+ * @param method pointer to the request method
  * @param httpreq is the request type
  * @param path pointer to the requested path
  * @param query pointer to the requested query or NULL
@@ -190,8 +192,8 @@ CURLcode Curl_http_write_resp_hds(struct Curl_easy *data,
  */
 CURLcode Curl_http_output_auth(struct Curl_easy *data,
                                struct connectdata *conn,
-                               const char *request,
                                Curl_HttpReq httpreq,
+                               const char *method,
                                const char *path,
                                const char *query,
                                bool is_connect);
