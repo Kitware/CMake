@@ -349,7 +349,8 @@ private:
   // ComputeTestPrepTargets when test preparation targets are enabled.
   std::map<std::string, TestPrepTarget> TestPrepTargets;
   TestPrepTarget& GetTestPrepTarget(std::string const& name);
-  void AddDirectoryTestPrepTargets(cmLocalGenerator* lg);
+  void AddDirectoryTestPrepTargets(cmLocalGenerator* lg,
+                                   std::string const& config);
   bool TestPrepEnabled = false;
 
   // An "install_prep/<component>" target and the "<target>.dir/all"
