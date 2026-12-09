@@ -13,6 +13,7 @@
 #include "cmsys/Process.h"
 
 #include "cmCTest.h"
+#include "cmCTestMultiProcessHandler.h"
 #include "cmCTestRunTest.h"
 #include "cmCTestTestHandler.h"
 #include "cmGetPipes.h"
@@ -378,7 +379,8 @@ void cmProcess::Finish()
   if (this->TotalTime <= cmDuration::zero()) {
     this->TotalTime = cmDuration::zero();
   }
-  this->Runner->FinalizeTest();
+  this->Runner->FinalizeTest(
+    cmCTestMultiProcessHandler::TestStartStatus::Started);
 }
 
 cmProcess::State cmProcess::GetProcessStatus()

@@ -160,7 +160,7 @@ void cmCTestMemCheckHandler::GenerateTestCommand(
   bool nextArgIsDir = false;
 
   for (std::string arg : this->MemoryTesterDynamicOptions) {
-    std::string::size_type pos = arg.find("??");
+    std::string::size_type pos = arg.rfind("??");
     if (pos != std::string::npos) {
       arg.replace(pos, 2, index);
     }
@@ -1238,9 +1238,7 @@ void cmCTestMemCheckHandler::PostProcessTest(cmCTestTestResult& res, int test)
   } else if (this->MemoryTesterStyle == cmCTestMemCheckHandler::DRMEMORY) {
     this->PostProcessDrMemoryTest(res, test);
   } else {
-    std::vector<std::string> files;
-    this->TestOutputFileNames(test, files);
-    for (std::string const& f : files) {
+    for (std::string const& f : this->TestOutputFileNames(test)) {
       this->AppendMemTesterOutput(res, f);
     }
   }
@@ -1253,15 +1251,11 @@ void cmCTestMemCheckHandler::PostProcessBoundsCheckerTest(
 {
   cmCTestOptionalLog(this->CTest, HANDLER_VERBOSE_OUTPUT, this->Quiet,
                      "PostProcessBoundsCheckerTest for : "_s, res.Name, '\n');
-  std::vector<std::string> files;
-  this->TestOutputFileNames(test, files);
+  std::vector<std::string> const files = this->TestOutputFileNames(test);
   if (files.empty()) {
     return;
   }
-  std::string ofile = files[0];
-  if (ofile.empty()) {
-    return;
-  }
+  std::string const& ofile = files.front();
   // put a scope around this to close ifs so the file can be removed
   {
     cmsys::ifstream ifs(ofile.c_str());
@@ -1349,29 +1343,24 @@ void cmCTestMemCheckHandler::AppendMemTesterOutput(cmCTestTestResult& res,
   }
 }
 
-void cmCTestMemCheckHandler::TestOutputFileNames(
-  int test, std::vector<std::string>& files)
+std::vector<std::string> cmCTestMemCheckHandler::TestOutputFileNames(int test)
 {
   std::string index = std::to_string(test);
   std::string ofile = this->MemoryTesterOutputFile;
-  std::string::size_type pos = ofile.find("??");
+  std::string::size_type pos = ofile.rfind("??");
   ofile.replace(pos, 2, index);
   if (this->LogWithPID) {
     ofile += ".*";
     cmsys::Glob g;
     g.FindFiles(ofile);
-    if (g.GetFiles().empty()) {
-      std::string log = "Cannot find memory tester output file: " + ofile;
-      cmCTestLog(this->CTest, WARNING, log, '\n');
-      ofile.clear();
-    } else {
-      files = g.GetFiles();
-      return;
+    if (!g.GetFiles().empty()) {
+      return g.GetFiles();
     }
-  } else if (!cmSystemTools::FileExists(ofile)) {
-    std::string log = "Cannot find memory tester output file: " + ofile;
-    cmCTestLog(this->CTest, WARNING, log, '\n');
-    ofile.clear();
+  } else if (cmSystemTools::FileExists(ofile)) {
+    return { std::move(ofile) };
   }
-  files.push_back(std::move(ofile));
+
+  cmCTestLog(this->CTest, WARNING, "Cannot find memory tester output file: "_s,
+             ofile, '\n');
+  return {};
 }

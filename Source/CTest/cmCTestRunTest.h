@@ -82,7 +82,9 @@ public:
   // launch the test process, return whether it started correctly
   bool StartTest(size_t completed, size_t total);
   // capture and report the test results
-  EndTestResult EndTest(size_t completed, size_t total, bool started);
+  EndTestResult EndTest(
+    size_t completed, size_t total,
+    cmCTestMultiProcessHandler::TestStartStatus startStatus);
   // Called by ctest -N to log the command string
   void ComputeArguments();
 
@@ -97,7 +99,7 @@ public:
 
   std::vector<std::string> const& GetArguments() { return this->Arguments; }
 
-  void FinalizeTest(bool started = true);
+  void FinalizeTest(cmCTestMultiProcessHandler::TestStartStatus startStatus);
 
   void SetUseAllocatedResources(bool use)
   {

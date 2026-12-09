@@ -34,7 +34,7 @@ Perform the :ref:`CTest MemCheck Step` as a :ref:`Dashboard Client`.
 
 
 Run tests with a dynamic analysis tool and store results in
-``MemCheck.xml`` for submission with the :command:`ctest_submit`
+``DynamicAnalysis.xml`` for submission with the :command:`ctest_submit`
 command.
 
 Most options are the same as those for the :command:`ctest_test` command.

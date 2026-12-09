@@ -150,6 +150,6 @@ private:
   void AppendMemTesterOutput(cmCTestTestHandler::cmCTestTestResult& res,
                              std::string const& filename);
 
-  //! generate the output filename for the given test index
-  void TestOutputFileNames(int test, std::vector<std::string>& files);
+  //! find the output files for the given test index
+  std::vector<std::string> TestOutputFileNames(int test);
 };

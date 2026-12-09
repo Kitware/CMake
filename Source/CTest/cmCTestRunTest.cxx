@@ -42,6 +42,8 @@
 #include "cmUVHandlePtr.h"
 #include "cmWorkingDirectory.h"
 
+using TestStartStatus = cmCTestMultiProcessHandler::TestStartStatus;
+
 cmCTestRunTest::cmCTestRunTest(cmCTestMultiProcessHandler& multiHandler,
                                int index)
   : MultiTestHandler(multiHandler)
@@ -106,15 +108,15 @@ void cmCTestRunTest::CheckOutput(std::string const& line)
   }
 }
 
-cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(size_t completed,
-                                                      size_t total,
-                                                      bool started)
+cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(
+  size_t completed, size_t total, TestStartStatus startStatus)
 {
   this->WriteLogOutputTop(completed, total);
   std::string reason;
   bool passed = true;
-  cmProcess::State res =
-    started ? this->TestProcess->GetProcessStatus() : cmProcess::State::Error;
+  cmProcess::State res = startStatus == TestStartStatus::Started
+    ? this->TestProcess->GetProcessStatus()
+    : cmProcess::State::Error;
   std::int64_t retVal = this->TestProcess->GetExitValue();
   bool forceFail = false;
   bool forceSkip = false;
@@ -303,7 +305,8 @@ cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(size_t completed,
 
   // if this is doing MemCheck then all the output needs to be put into
   // Output since that is what is parsed by cmCTestMemCheckHandler
-  if (!this->TestHandler->MemCheck && started) {
+  if (!this->TestHandler->MemCheck &&
+      startStatus == TestStartStatus::Started) {
     this->TestHandler->CleanTestOutput(
       this->ProcessOutput,
       static_cast<size_t>(this->TestResult.Status ==
@@ -356,7 +359,7 @@ cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(size_t completed,
   }
   // if the test actually started and ran
   // record the results in TestResult
-  if (started) {
+  if (startStatus == TestStartStatus::Started) {
     std::string compressedOutput;
     if (!this->TestHandler->MemCheck &&
         this->CTest->ShouldCompressTestOutput()) {
@@ -396,7 +399,7 @@ cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(size_t completed,
   }
   // If the test does not need to rerun push the current TestResult onto the
   // TestHandler vector
-  if (!started || !this->NeedsToRepeat()) {
+  if (startStatus == TestStartStatus::NotStarted || !this->NeedsToRepeat()) {
     this->TestHandler->TestResults.push_back(this->TestResult);
   }
   cmCTestRunTest::EndTestResult testResult;
@@ -430,7 +433,7 @@ bool cmCTestRunTest::StartAgain(std::unique_ptr<cmCTestRunTest> runner,
     return true;
   }
 
-  testRun->FinalizeTest(false);
+  testRun->FinalizeTest(TestStartStatus::NotStarted);
   return true;
 }
 
@@ -494,7 +497,7 @@ void cmCTestRunTest::StartFailure(std::unique_ptr<cmCTestRunTest> runner,
   testRun->TestProcess = std::make_unique<cmProcess>(std::move(runner));
   testRun->StartFailure(total, output, detail);
 
-  testRun->FinalizeTest(false);
+  testRun->FinalizeTest(TestStartStatus::NotStarted);
 }
 
 void cmCTestRunTest::StartFailure(size_t total, std::string const& output,
@@ -551,7 +554,7 @@ void cmCTestRunTest::StartTest(std::unique_ptr<cmCTestRunTest> runner,
   testRun->TestProcess = std::make_unique<cmProcess>(std::move(runner));
 
   if (!testRun->StartTest(completed, total)) {
-    testRun->FinalizeTest(false);
+    testRun->FinalizeTest(TestStartStatus::NotStarted);
   }
 }
 
@@ -1290,7 +1293,7 @@ void cmCTestRunTest::CollectCMakeCoverage()
   }
 }
 
-void cmCTestRunTest::FinalizeTest(bool started)
+void cmCTestRunTest::FinalizeTest(TestStartStatus startStatus)
 {
   // Collect known LLVM coverage files into binary form
   if (this->UseLLVMCov) {
@@ -1302,7 +1305,8 @@ void cmCTestRunTest::FinalizeTest(bool started)
     this->CollectCMakeCoverage();
   }
 
-  if (started && !this->CTest->GetInstrumentation().IsDisabled() &&
+  if (startStatus == TestStartStatus::Started &&
+      !this->CTest->GetInstrumentation().IsDisabled() &&
       this->CTest->GetInstrumentation().HasQuery()) {
     if (this->CTest->GetInstrumentation().HasOption(
           cmInstrumentationQuery::Option::ProcessMetrics)) {
@@ -1344,5 +1348,5 @@ void cmCTestRunTest::FinalizeTest(bool started)
     this->TestResult.InstrumentationFile = data_file;
   }
   this->MultiTestHandler.FinishTestProcess(this->TestProcess->GetRunner(),
-                                           started);
+                                           startStatus);
 }
