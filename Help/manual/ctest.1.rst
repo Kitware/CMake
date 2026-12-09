@@ -472,6 +472,9 @@ The options for running tests are:
  build directory. If not specified, the current directory is used.
  See also :ctest-dashboard-option:`--build-dir`.
 
+ When running a dashboard script with :option:`ctest -S`, this option is
+ ignored; use the :variable:`CTEST_BINARY_DIRECTORY` variable instead.
+
 .. option:: --output-dir <path>
 
  .. versionadded:: 4.6
@@ -488,10 +491,12 @@ The options for running tests are:
  This makes it possible to run more than one :program:`ctest` process
  against the same build tree, for example to run different subsets of the
  tests with :ctest-option:`--tests-from-file`, without the processes
- overwriting each other's output.
+ overwriting each other's output. This option also applies in
+ :ref:`Dashboard Client` mode (:option:`ctest -T`, :option:`ctest -D`, and
+ :option:`ctest -M`).
 
- When running a dashboard script, use the :variable:`CTEST_OUTPUT_DIRECTORY`
- variable instead.
+ When running a dashboard script with :option:`ctest -S`, this option is
+ ignored; use the :variable:`CTEST_OUTPUT_DIRECTORY` variable instead.
 
 .. option:: --test-output-size-passed <size>
 
@@ -1023,6 +1028,9 @@ The available ``<dashboard-options>`` are the following:
 
  See the `CTest Configure Step`_ settings for more details.
 
+ When running a dashboard script with :option:`ctest -S`, this option is
+ ignored; use the :variable:`CTEST_SOURCE_DIRECTORY` variable instead.
+
 .. option:: --build-dir <path-to-build>
 
  .. versionadded:: 4.4
@@ -1031,6 +1039,9 @@ The available ``<dashboard-options>`` are the following:
  :ctest-option:`--test-dir` intended for use with
  :ctest-dashboard-option:`--source-dir` when bootstrapping a build with
  :option:`-T Configure <ctest -T>`.
+
+ When running a dashboard script with :option:`ctest -S`, this option is
+ ignored; use the :variable:`CTEST_BINARY_DIRECTORY` variable instead.
 
 .. option:: --group <group>
 

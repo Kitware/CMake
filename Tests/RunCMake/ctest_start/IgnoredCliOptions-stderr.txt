@@ -1,0 +1,3 @@
+^--source-dir is ignored when running a dashboard script.  Set CTEST_SOURCE_DIRECTORY in the script instead.
+--test-dir/--build-dir is ignored when running a dashboard script.  Set CTEST_BINARY_DIRECTORY in the script instead.
+--output-dir is ignored when running a dashboard script.  Set CTEST_OUTPUT_DIRECTORY in the script instead.$

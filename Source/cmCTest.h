@@ -286,6 +286,11 @@ public:
    * appending to it.
    * */
   std::string GetOutputDir();
+
+  /**
+   * Set the requested output directory, which is resolved against the binary
+   * directory as described for ComputeOutputDir().
+   */
   void SetOutputDir(std::string const& outdir);
 
   /**

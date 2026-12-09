@@ -70,6 +70,16 @@ block()
   run_ctest_start(${CASE} Experimental)
 endblock()
 
+# The directory options never reach ctest_start() in script mode, where the
+# script states these itself.  Each one warns rather than being dropped
+# silently.
+block()
+  set(CASE_CTEST_START_ARGS Experimental)
+  run_ctest(IgnoredCliOptions --source-dir "${RunCMake_BINARY_DIR}"
+                              --test-dir "${RunCMake_BINARY_DIR}"
+                              --output-dir "${RunCMake_BINARY_DIR}")
+endblock()
+
 function(run_ConfigInBuild)
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/ConfigInBuild-build)
   set(RunCMake_TEST_NO_CLEAN 1)
