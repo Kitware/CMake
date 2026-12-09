@@ -9,9 +9,11 @@ ExternalProject_Add(fetcher
     GIT_REPOSITORY ${repoUrl}
     GIT_TAG ${gitTag}
     GIT_SHALLOW ${shallow}
+    GIT_SUBMODULES ""
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ""
+    STEP_TARGETS update
 )
 
 # fetcher's update step runs right after its download step, and would hide
@@ -21,8 +23,10 @@ ExternalProject_Add(cloner
     GIT_REPOSITORY ${repoUrl}
     GIT_TAG ${gitTag}
     GIT_SHALLOW ${shallow}
+    GIT_SUBMODULES ""
     UPDATE_COMMAND ""
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ""
+    STEP_TARGETS update
 )

@@ -65,7 +65,7 @@ function(configureAndBuild tag dir)
     COMMAND_ERROR_IS_FATAL ANY
   )
 
-  execute_process(COMMAND ${CMAKE_COMMAND} --build ${dir} --target fetcher
+  execute_process(COMMAND ${CMAKE_COMMAND} --build ${dir} --target fetch
     WORKING_DIRECTORY ${dir}
     COMMAND_ECHO STDOUT
     RESULT_VARIABLE result

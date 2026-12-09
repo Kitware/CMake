@@ -50,7 +50,7 @@ function(configureAndBuild tag)
     COMMAND_ERROR_IS_FATAL ANY
   )
 
-  execute_process(COMMAND ${CMAKE_COMMAND} --build ${binDir} --target fetcher
+  execute_process(COMMAND ${CMAKE_COMMAND} --build ${binDir} --target fetch
     WORKING_DIRECTORY ${binDir}
     COMMAND_ECHO STDOUT
     COMMAND_ERROR_IS_FATAL ANY

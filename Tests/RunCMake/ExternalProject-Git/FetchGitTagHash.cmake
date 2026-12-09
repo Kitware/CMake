@@ -69,7 +69,7 @@ function(configureAndTryBuild target tag)
     COMMAND_ERROR_IS_FATAL ANY
   )
 
-  execute_process(COMMAND ${CMAKE_COMMAND} --build ${binDir} --target ${target}
+  execute_process(COMMAND ${CMAKE_COMMAND} --build ${binDir} --target ${target}-update
     WORKING_DIRECTORY ${binDir}
     COMMAND_ECHO STDOUT
     RESULT_VARIABLE result
