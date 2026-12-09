@@ -1,0 +1,4 @@
+target [0-9]+ is \[StaticTop\]
+  custom commands
+(    from target [0-9]+ \[ZERO_CHECK\]
+)?    from target [0-9]+ \[StaticCc\]

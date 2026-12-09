@@ -57,6 +57,7 @@ function(run_optimize_test name)
 endfunction()
 
 run_cmake(Property)
+run_cmake(DebugMode)
 
 run_optimize_test(OptimizeShared SharedTop)
 run_optimize_test(OptimizeStatic StaticTop)
