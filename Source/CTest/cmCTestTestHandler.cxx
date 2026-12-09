@@ -2061,8 +2061,7 @@ void cmCTestTestHandler::ExpandTestsToRunInformation(size_t numTests)
   }
 
   // sort the array
-  std::sort(this->TestsToRun.begin(), this->TestsToRun.end(),
-            std::less<int>());
+  std::sort(this->TestsToRun.begin(), this->TestsToRun.end(), std::less<>());
   // remove duplicates
   auto new_end = std::unique(this->TestsToRun.begin(), this->TestsToRun.end());
   this->TestsToRun.erase(new_end, this->TestsToRun.end());

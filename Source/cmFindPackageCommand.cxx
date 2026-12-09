@@ -525,7 +525,7 @@ void cmFindPackageCommand::Sort(std::vector<std::string>::iterator begin,
 {
   if (order == Name_order) {
     if (dir == Dec) {
-      std::sort(begin, end, std::greater<std::string>());
+      std::sort(begin, end, std::greater<>());
     } else {
       std::sort(begin, end);
     }

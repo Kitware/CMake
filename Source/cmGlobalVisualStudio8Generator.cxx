@@ -226,7 +226,7 @@ bool cmGlobalVisualStudio8Generator::AddCheckTarget()
     cm::append(listFiles, gen->GetMakefile()->GetListFiles());
   }
   // Sort the list of input files and remove duplicates.
-  std::sort(listFiles.begin(), listFiles.end(), std::less<std::string>());
+  std::sort(listFiles.begin(), listFiles.end(), std::less<>());
   auto new_end = std::unique(listFiles.begin(), listFiles.end());
   listFiles.erase(new_end, listFiles.end());
 
