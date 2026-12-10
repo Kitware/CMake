@@ -6,6 +6,48 @@ Generates standard UNIX makefiles.
 A hierarchy of makefiles compatible with any standard UNIX-style ``make``
 program is generated into the build tree.
 
+Generated Makefile Layout
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The generated makefiles use nested ``make`` invocations to coordinate target-
+and file-level dependencies. This approach allows the build to generate sources
+and headers and update dependency information before a subsequent ``make``
+invocation reads it. Using separate invocations for these steps supports
+portability across ``make`` implementations.
+
+The generated makefiles have three levels, as outlined below, regardless of the
+depth of the project's directory tree.
+
+1. ``Makefile`` provides the command-line interface entry points. A
+   ``Makefile`` is generated in the top-level build directory and each
+   configured build subdirectory. Each delegates entry points such as
+   ``all`` to the shared ``CMakeFiles/Makefile2``.
+
+2. ``CMakeFiles/Makefile2``, in the top-level build directory, handles
+   inter-target dependencies and invokes each target's ``build.make`` in
+   dependency order.
+
+   For targets that compile sources, it schedules the ``depend`` and
+   ``compile`` steps before the ``build`` step. Compilation can start once
+   generated inputs and other ordering prerequisites are ready, while
+   linking waits for the required dependency targets to finish.
+
+3. ``CMakeFiles/<target>.dir/build.make`` (relative to the ``<target>``'s build
+   subdirectory) contains file-level rules for an individual target. For an
+   executable or library, the ``depend`` rule brings
+   :command:`custom command <add_custom_command>` outputs up to date and
+   updates dependency information. The ``compile`` rule builds the target's
+   object files, and the ``build`` rule brings the target's final output up to
+   date.
+
+   .. versionadded:: 3.20
+
+     See :variable:`CMAKE_DEPENDS_USE_COMPILER` for how source dependencies
+     are discovered.
+
+Built-In Targets
+^^^^^^^^^^^^^^^^
+
 For each subdirectory ``sub/dir`` of the project a UNIX makefile will
 be created, containing the following targets:
 
