@@ -18,6 +18,8 @@ cmake_policy (SET CMP0134 NEW)
 cmake_policy(SET CMP0140 NEW)
 # file(STRINGS) with REGEX updates CMAKE_MATCH_<n>
 cmake_policy(SET CMP0159 NEW)
+# execute_process() ENCODING is UTF-8 by default
+cmake_policy(SET CMP0176 NEW)
 
 if (NOT DEFINED _PYTHON_PREFIX)
   message (FATAL_ERROR "FindPython: INTERNAL ERROR")
