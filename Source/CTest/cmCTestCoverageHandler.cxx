@@ -612,7 +612,7 @@ void cmCTestCoverageHandler::PopulateCustomVectors(cmMakefile* mf)
 //
 #ifdef _WIN32
 #  define fnc(s) cmSystemTools::LowerCase(s)
-#  define fnc_prefix(s, t) fnc(s.substr(0, t.size())) == fnc(t)
+#  define fnc_prefix(s, t) (fnc((s).substr(0, (t).size())) == fnc(t))
 #else
 #  define fnc_prefix(s, t) cmHasPrefix(s, t)
 #endif

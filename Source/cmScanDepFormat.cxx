@@ -76,7 +76,7 @@ static Json::Value EncodeFilename(std::string const& path)
                                                                               \
     if (work_directory && !work_directory->empty() &&                         \
         !cmSystemTools::FileIsFullPath(res)) {                                \
-      res = cmStrCat(*work_directory, '/', res);                              \
+      (res) = cmStrCat(*work_directory, '/', res);                            \
     }                                                                         \
   } while (0)
 
