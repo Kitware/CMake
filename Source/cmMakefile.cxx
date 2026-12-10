@@ -4235,37 +4235,36 @@ bool cmMakefile::EnforceUniqueName(std::string const& name, std::string& msg,
 
     // Produce an error that tells the user how to work around the
     // problem.
-    std::ostringstream e;
-    e << "cannot create target \"" << name
-      << "\" because another target with the same name already exists.  "
-         "The existing target is ";
+    std::string_view kind;
     switch (existing->GetType()) {
       case cm::TargetType::EXECUTABLE:
-        e << "an executable ";
+        kind = "an executable "_s;
         break;
       case cm::TargetType::STATIC_LIBRARY:
-        e << "a static library ";
+        kind = "a static library "_s;
         break;
       case cm::TargetType::SHARED_LIBRARY:
-        e << "a shared library ";
+        kind = "a shared library "_s;
         break;
       case cm::TargetType::MODULE_LIBRARY:
-        e << "a module library ";
+        kind = "a module library "_s;
         break;
       case cm::TargetType::UTILITY:
-        e << "a custom target ";
+        kind = "a custom target "_s;
         break;
       case cm::TargetType::INTERFACE_LIBRARY:
-        e << "an interface library ";
+        kind = "an interface library "_s;
         break;
       default:
         break;
     }
-    e << "created in source directory \""
-      << existing->GetMakefile()->GetCurrentSourceDirectory()
-      << "\".  "
-         "See documentation for policy CMP0002 for more details.";
-    msg = e.str();
+    msg = cmStrCat(
+      "cannot create target \""_s, name,
+      "\" because another target with the same name already exists.  "
+      "The existing target is "_s,
+      kind, "created in source directory \""_s,
+      existing->GetMakefile()->GetCurrentSourceDirectory(),
+      "\".  See documentation for policy CMP0002 for more details."_s);
     return false;
   }
   return true;

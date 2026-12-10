@@ -4009,16 +4009,12 @@ void cmGlobalGenerator::AddGlobalTarget_Install(
   } else if (this->InstallTargetEnabled && !skipInstallRules) {
     if (!(cmNonempty(cmakeCfgIntDir) && cmakeCfgIntDir[0] != '.')) {
       std::set<std::string>* componentsSet = &this->InstallComponents;
-      std::ostringstream ostr;
-      if (!componentsSet->empty()) {
-        ostr << "Available install components are: "
-             << cmWrap('"', *componentsSet, '"', " ");
-      } else {
-        ostr << "Only default component available";
-      }
       GlobalTargetInfo gti;
       gti.Name = "list_install_components";
-      gti.Message = ostr.str();
+      gti.Message = componentsSet->empty()
+        ? std::string("Only default component available")
+        : cmStrCat("Available install components are: "_s,
+                   cmWrap('"', *componentsSet, '"', " "));
       gti.UsesTerminal = false;
       targets.push_back(std::move(gti));
     }

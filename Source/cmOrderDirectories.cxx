@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <cassert>
 #include <memory>
-#include <sstream>
 #include <vector>
 
 #include <cmext/algorithm>
@@ -59,7 +58,7 @@ public:
     this->DirectoryIndex = this->OD->AddOriginalDirectory(this->Directory);
   }
 
-  virtual void Report(std::ostream& e) = 0;
+  virtual std::string Report() const = 0;
 
   void FindConflicts(unsigned int index)
   {
@@ -77,7 +76,7 @@ public:
     }
   }
 
-  void FindImplicitConflicts(std::ostringstream& w)
+  void FindImplicitConflicts(std::string& w)
   {
     bool first = true;
     for (std::string const& dir : this->OD->OriginalDirectories) {
@@ -90,11 +89,10 @@ public:
         // supposed to be found in an implicit search directory.
         if (first) {
           first = false;
-          w << "  ";
-          this->Report(w);
-          w << " in " << this->Directory << " may be hidden by files in:\n";
+          w = cmStrCat(std::move(w), "  "_s, this->Report(), " in "_s,
+                       this->Directory, " may be hidden by files in:\n"_s);
         }
-        w << "    " << dir << "\n";
+        w = cmStrCat(std::move(w), "    "_s, dir, '\n');
       }
     }
   }
@@ -152,15 +150,10 @@ public:
     }
   }
 
-  void Report(std::ostream& e) override
+  std::string Report() const override
   {
-    e << "runtime library [";
-    if (this->SOName.empty()) {
-      e << this->FileName;
-    } else {
-      e << this->SOName;
-    }
-    e << "]";
+    return cmStrCat("runtime library ["_s,
+                    this->SOName.empty() ? this->FileName : this->SOName, ']');
   }
 
   bool FindConflict(std::string const& dir) override;
@@ -207,9 +200,9 @@ public:
   {
   }
 
-  void Report(std::ostream& e) override
+  std::string Report() const override
   {
-    e << "link library [" << this->FileName << "]";
+    return cmStrCat("link library ["_s, this->FileName, ']');
   }
 
   bool FindConflict(std::string const& dir) override;
@@ -453,13 +446,13 @@ void cmOrderDirectories::FindImplicitConflicts()
 {
   // Check for items in implicit link directories that have conflicts
   // in the explicit directories.
-  std::ostringstream conflicts;
+  std::string conflicts;
   for (auto const& entry : this->ImplicitDirEntries) {
     entry->FindImplicitConflicts(conflicts);
   }
 
   // Skip warning if there were no conflicts.
-  std::string const text = conflicts.str();
+  std::string const& text = conflicts;
   if (text.empty()) {
     return;
   }
@@ -524,24 +517,26 @@ void cmOrderDirectories::DiagnoseCycle()
   this->CycleDiagnosed = true;
 
   // Construct the message.
-  std::ostringstream e;
-  e << "Cannot generate a safe " << this->Purpose << " for target "
-    << this->Target->GetName()
-    << " because there is a cycle in the constraint graph:\n";
+  std::string e =
+    cmStrCat("Cannot generate a safe "_s, this->Purpose, " for target "_s,
+             this->Target->GetName(),
+             " because there is a cycle in the constraint graph:\n"_s);
 
   // Display the conflict graph.
   for (unsigned int i = 0; i < this->ConflictGraph.size(); ++i) {
     ConflictList const& clist = this->ConflictGraph[i];
-    e << "  dir " << i << " is [" << this->OriginalDirectories[i] << "]\n";
+    e = cmStrCat(std::move(e), "  dir "_s, i, " is ["_s,
+                 this->OriginalDirectories[i], "]\n"_s);
     for (ConflictPair const& j : clist) {
-      e << "    dir " << j.first << " must precede it due to ";
-      this->ConstraintEntries[j.second]->Report(e);
-      e << "\n";
+      e = cmStrCat(std::move(e), "    dir "_s, j.first,
+                   " must precede it due to "_s,
+                   this->ConstraintEntries[j.second]->Report(), '\n');
     }
   }
-  e << "Some of these libraries may not be found correctly.";
+  e = cmStrCat(std::move(e),
+               "Some of these libraries may not be found correctly."_s);
   this->GlobalGenerator->GetCMakeInstance()->IssueMessage(
-    MessageType::WARNING, e.str(), this->Target->GetBacktrace());
+    MessageType::WARNING, e, this->Target->GetBacktrace());
 }
 
 bool cmOrderDirectories::IsSameDirectory(std::string const& l,

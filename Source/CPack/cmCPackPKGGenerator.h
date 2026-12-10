@@ -5,7 +5,6 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <set>
-#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -64,13 +63,13 @@ protected:
   // dependency attributes for inter-component dependencies.
   void AddDependencyAttributes(cmCPackComponent const& component,
                                std::set<cmCPackComponent const*>& visited,
-                               std::ostringstream& out);
+                               std::string& out);
 
   // Subroutine of WriteDistributionFile that writes out the
   // reverse dependency attributes for inter-component dependencies.
   void AddReverseDependencyAttributes(
     cmCPackComponent const& component,
-    std::set<cmCPackComponent const*>& visited, std::ostringstream& out);
+    std::set<cmCPackComponent const*>& visited, std::string& out);
 
   // Generates XML that encodes the hierarchy of component groups and
   // their components in a form that can be used by distribution

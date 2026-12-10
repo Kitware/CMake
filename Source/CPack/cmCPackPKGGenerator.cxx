@@ -277,12 +277,12 @@ void cmCPackPKGGenerator::CreateChoice(cmCPackComponent const& component,
     // This way, selecting C will automatically select everything it depends
     // on (B and A), while selecting something that depends on C--either D
     // or E--will automatically cause C to get selected.
-    std::ostringstream selected("my.choice.selected", std::ios_base::ate);
+    std::string selected = "my.choice.selected";
     std::set<cmCPackComponent const*> visited;
     AddDependencyAttributes(component, visited, selected);
     visited.clear();
     AddReverseDependencyAttributes(component, visited, selected);
-    xout.Attribute("selected", selected.str());
+    xout.Attribute("selected", selected);
   }
   xout.StartElement("pkg-ref");
   xout.Attribute("id", packageId);
@@ -351,7 +351,7 @@ void cmCPackPKGGenerator::CreateDomains(cmXMLWriter& xout)
 
 void cmCPackPKGGenerator::AddDependencyAttributes(
   cmCPackComponent const& component,
-  std::set<cmCPackComponent const*>& visited, std::ostringstream& out)
+  std::set<cmCPackComponent const*>& visited, std::string& out)
 {
   if (visited.find(&component) != visited.end()) {
     return;
@@ -359,14 +359,15 @@ void cmCPackPKGGenerator::AddDependencyAttributes(
   visited.insert(&component);
 
   for (cmCPackComponent* depend : component.Dependencies) {
-    out << " && choices['" << depend->Name << "Choice'].selected";
+    out = cmStrCat(std::move(out), " && choices['"_s, depend->Name,
+                   "Choice'].selected"_s);
     AddDependencyAttributes(*depend, visited, out);
   }
 }
 
 void cmCPackPKGGenerator::AddReverseDependencyAttributes(
   cmCPackComponent const& component,
-  std::set<cmCPackComponent const*>& visited, std::ostringstream& out)
+  std::set<cmCPackComponent const*>& visited, std::string& out)
 {
   if (visited.find(&component) != visited.end()) {
     return;
@@ -374,7 +375,8 @@ void cmCPackPKGGenerator::AddReverseDependencyAttributes(
   visited.insert(&component);
 
   for (cmCPackComponent* depend : component.ReverseDependencies) {
-    out << " || choices['" << depend->Name << "Choice'].selected";
+    out = cmStrCat(std::move(out), " || choices['"_s, depend->Name,
+                   "Choice'].selected"_s);
     AddReverseDependencyAttributes(*depend, visited, out);
   }
 }

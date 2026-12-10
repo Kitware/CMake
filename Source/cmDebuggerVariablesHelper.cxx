@@ -4,12 +4,10 @@
 #include "cmDebuggerVariablesHelper.h"
 
 #include <algorithm>
-#include <cstddef>
+#include <cstdio>
 #include <functional>
-#include <iomanip>
 #include <iterator>
 #include <map>
-#include <sstream>
 
 #include "cm_codecvt_Encoding.hxx"
 
@@ -50,9 +48,9 @@ std::shared_ptr<cmDebuggerVariables> cmDebuggerVariablesHelper::Create(
       for (int i = 0; i < cmPolicies::CMPCOUNT; ++i) {
         if (policyMap.IsDefined(static_cast<cmPolicies::PolicyID>(i))) {
           auto status = policyMap.Get(static_cast<cmPolicies::PolicyID>(i));
-          std::ostringstream ss;
-          ss << "CMP" << std::setfill('0') << std::setw(4) << i;
-          ret.emplace_back(ss.str(), policyStatusString[status]);
+          char message[24];
+          snprintf(message, sizeof(message), "CMP%04d", i);
+          ret.emplace_back(message, policyStatusString[status]);
         }
       }
       return ret;

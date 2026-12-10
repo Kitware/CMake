@@ -186,13 +186,10 @@ cmCTestRunTest::EndTestResult cmCTestRunTest::EndTest(
          this->TestProperties->SkipReturnCode == retVal) ||
         forceSkip) {
       this->TestResult.Status = cmCTestTestHandler::NOT_RUN;
-      std::ostringstream s;
-      if (forceSkip) {
-        s << "SKIP_REGULAR_EXPRESSION_MATCHED";
-      } else {
-        s << "SKIP_RETURN_CODE=" << this->TestProperties->SkipReturnCode;
-      }
-      this->TestResult.CompletionStatus = s.str();
+      this->TestResult.CompletionStatus = forceSkip
+        ? std::string("SKIP_REGULAR_EXPRESSION_MATCHED")
+        : cmStrCat("SKIP_RETURN_CODE="_s,
+                   this->TestProperties->SkipReturnCode);
       outputStream << "***Skipped ";
       skipped = true;
     } else if (success != this->TestProperties->WillFail) {

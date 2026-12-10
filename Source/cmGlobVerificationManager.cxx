@@ -61,8 +61,7 @@ bool cmGlobVerificationManager::SaveVerificationScript(std::string const& path,
       verifyScriptFile << "\n";
     }
 
-    k.PrintGlobCommand(verifyScriptFile, "NEW_GLOB");
-    verifyScriptFile << "\n";
+    verifyScriptFile << k.PrintGlobCommand("NEW_GLOB") << "\n";
 
     verifyScriptFile << "set(OLD_GLOB\n";
     for (std::string const& file : v.Files) {
@@ -148,19 +147,17 @@ bool cmGlobVerificationManager::CacheEntryKey::operator<(
   return false;
 }
 
-void cmGlobVerificationManager::CacheEntryKey::PrintGlobCommand(
-  std::ostream& out, std::string const& cmdVar)
+std::string cmGlobVerificationManager::CacheEntryKey::PrintGlobCommand(
+  std::string const& cmdVar) const
 {
-  out << "file(GLOB" << (this->Recurse ? "_RECURSE " : " ");
-  out << cmdVar << " ";
-  if (this->Recurse && this->FollowSymlinks) {
-    out << "FOLLOW_SYMLINKS ";
-  }
-  out << "LIST_DIRECTORIES " << this->ListDirectories << " ";
-  if (!this->Relative.empty()) {
-    out << "RELATIVE \"" << this->Relative << "\" ";
-  }
-  out << "\"" << this->Expression << "\")";
+  return cmStrCat(
+    "file(GLOB"_s, this->Recurse ? "_RECURSE "_s : " "_s, cmdVar, ' ',
+    (this->Recurse && this->FollowSymlinks) ? "FOLLOW_SYMLINKS "_s : ""_s,
+    "LIST_DIRECTORIES "_s, this->ListDirectories ? "true "_s : "false "_s,
+    this->Relative.empty()
+      ? std::string()
+      : cmStrCat("RELATIVE \""_s, this->Relative, "\" "_s),
+    '"', this->Expression, "\")"_s);
 }
 
 void cmGlobVerificationManager::AddCacheEntry(
@@ -177,11 +174,10 @@ void cmGlobVerificationManager::AddCacheEntry(
     value.Backtraces.emplace_back(variable, backtrace);
   } else if (value.Initialized && value.Files != entry.Files) {
     std::ostringstream message;
-    message << std::boolalpha;
-    message << "The glob expression\n ";
-    key.PrintGlobCommand(message, variable);
-    message << "\nwas already present in the glob cache but the directory "
-               "contents have changed during the configuration run.\n";
+    message << cmStrCat(
+      "The glob expression\n "_s, key.PrintGlobCommand(variable),
+      "\nwas already present in the glob cache but the directory "
+      "contents have changed during the configuration run.\n"_s);
     message << "Matching glob expressions:";
     for (auto const& bt : value.Backtraces) {
       message << "\n  " << std::get<0>(bt);

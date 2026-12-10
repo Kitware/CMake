@@ -87,24 +87,26 @@ void displayMessage(MessageType type, cmDiagnosticCategory category,
   if (hint == cmMessenger::SuppressionHint::Show &&
       isAuthorDiagnostic(category)) {
     // Add a note about warning suppression.
-    std::ostringstream text;
-    if (type == MessageType::WARNING) {
-      text << "This warning is for project developers.  "
-              "Use -Wno-author";
-      if (category != cmDiagnostics::CMD_AUTHOR) {
-        text << " or -Wno-" << getDiagnosticCategoryStr(category);
-      }
-    } else if (type == MessageType::FATAL_ERROR) {
-      text << "This error is for project developers.  "
-              "Use -Wno-error=author";
-      if (category != cmDiagnostics::CMD_AUTHOR) {
-        text << " or -Wno-error=" << getDiagnosticCategoryStr(category);
+    std::string text = type == MessageType::WARNING
+      ? std::string("This warning is for project developers.  "
+                    "Use -Wno-author")
+      : type == MessageType::FATAL_ERROR
+      ? std::string("This error is for project developers.  "
+                    "Use -Wno-error=author")
+      : std::string();
+    if (category != cmDiagnostics::CMD_AUTHOR) {
+      if (type == MessageType::WARNING) {
+        text = cmStrCat(std::move(text), " or -Wno-"_s,
+                        getDiagnosticCategoryStr(category));
+      } else if (type == MessageType::FATAL_ERROR) {
+        text = cmStrCat(std::move(text), " or -Wno-error="_s,
+                        getDiagnosticCategoryStr(category));
       }
     }
-    text << " to suppress it.";
+    text = cmStrCat(std::move(text), " to suppress it."_s);
 
     cmDocumentationFormatter formatter;
-    formatter.PrintFormatted(msg, text.str());
+    formatter.PrintFormatted(msg, text);
   } else {
     // Add a terminating blank line.
     msg << '\n';

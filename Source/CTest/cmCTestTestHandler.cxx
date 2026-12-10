@@ -850,14 +850,9 @@ void cmCTestTestHandler::PrintLabelOrSubprojectSummary(bool doSubProject)
     char buf[1024];
     snprintf(buf, sizeof(buf), "%6.2f sec*proc", labelTimes[i]);
 
-    std::ostringstream labelCountStr;
-    labelCountStr << "(" << labelCounts[i] << " test";
-    if (labelCounts[i] > 1) {
-      labelCountStr << "s";
-    }
-    labelCountStr << ")";
     cmCTestOptionalLog(this->CTest, HANDLER_OUTPUT, this->Quiet, '\n', label,
-                       " = "_s, buf, ' ', labelCountStr.str());
+                       " = "_s, buf, " ("_s, labelCounts[i],
+                       labelCounts[i] > 1 ? " tests)"_s : " test)"_s);
     if (this->LogFile) {
       *this->LogFile << "\n" << i << " = " << buf << "\n";
     }

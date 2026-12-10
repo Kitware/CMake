@@ -106,7 +106,7 @@ private:
 
   void AppendUserSuppliedExtraSources();
 
-  void AppendUserSuppliedExtraObjects(std::ostream& stream);
+  void AppendUserSuppliedExtraObjects(std::string& objectFiles);
 
   bool CreateLicenseFile();
 
@@ -154,7 +154,7 @@ private:
   void CollectXmlNamespaces(std::string const& variableName,
                             xmlns_map_t& namespaces);
 
-  void AddCustomFlags(std::string const& variableName, std::ostream& stream);
+  void AddCustomFlags(std::string const& variableName, std::string& command);
 
   std::string RelativePathWithoutComponentPrefix(std::string const& path);
 
