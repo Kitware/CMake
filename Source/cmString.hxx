@@ -68,7 +68,10 @@ struct IntoString<char*> : std::true_type
 template <>
 struct IntoString<std::nullptr_t> : std::true_type
 {
-  static string_view into_string(std::nullptr_t) { return string_view(); }
+  static cm::string_view into_string(std::nullptr_t)
+  {
+    return cm::string_view();
+  }
 };
 
 template <std::string::size_type N>
@@ -126,41 +129,44 @@ struct AsStringView<T const[N]> : AsStringView<T[N]>
 template <>
 struct AsStringView<char*> : std::true_type
 {
-  static string_view view(char const* s) { return s; }
+  static cm::string_view view(char const* s) { return s; }
 };
 
 template <std::string::size_type N>
 struct AsStringView<char[N]> : std::true_type
 {
-  static string_view view(char const (&s)[N]) { return string_view(s, N - 1); }
+  static cm::string_view view(char const (&s)[N])
+  {
+    return cm::string_view(s, N - 1);
+  }
 };
 
 template <>
 struct AsStringView<std::string> : std::true_type
 {
-  static string_view view(std::string const& s) { return s; }
+  static cm::string_view view(std::string const& s) { return s; }
 };
 
 template <>
 struct AsStringView<char> : std::true_type
 {
-  static string_view view(
+  static cm::string_view view(
     char const& s) // clazy:exclude=function-args-by-value
   {
-    return string_view(&s, 1);
+    return cm::string_view(&s, 1);
   }
 };
 
 template <>
-struct AsStringView<string_view> : std::true_type
+struct AsStringView<cm::string_view> : std::true_type
 {
-  static string_view view(string_view s) { return s; }
+  static cm::string_view view(cm::string_view s) { return s; }
 };
 
 template <>
 struct AsStringView<static_string_view> : std::true_type
 {
-  static string_view view(
+  static cm::string_view view(
     static_string_view const& s) // clazy:exclude=function-args-by-value
   {
     return s;
@@ -170,7 +176,7 @@ struct AsStringView<static_string_view> : std::true_type
 template <>
 struct AsStringView<String> : std::true_type
 {
-  static string_view view(String const& s);
+  static cm::string_view view(String const& s);
 };
 
 /**
@@ -209,19 +215,19 @@ class String
 
 public:
   using traits_type = std::string::traits_type;
-  using value_type = string_view::value_type;
-  using pointer = string_view::pointer;
-  using const_pointer = string_view::const_pointer;
-  using reference = string_view::reference;
-  using const_reference = string_view::const_reference;
-  using const_iterator = string_view::const_iterator;
-  using iterator = string_view::const_iterator;
-  using const_reverse_iterator = string_view::const_reverse_iterator;
-  using reverse_iterator = string_view::const_reverse_iterator;
-  using difference_type = string_view::difference_type;
-  using size_type = string_view::size_type;
+  using value_type = cm::string_view::value_type;
+  using pointer = cm::string_view::pointer;
+  using const_pointer = cm::string_view::const_pointer;
+  using reference = cm::string_view::reference;
+  using const_reference = cm::string_view::const_reference;
+  using const_iterator = cm::string_view::const_iterator;
+  using iterator = cm::string_view::const_iterator;
+  using const_reverse_iterator = cm::string_view::const_reverse_iterator;
+  using reverse_iterator = cm::string_view::const_reverse_iterator;
+  using difference_type = cm::string_view::difference_type;
+  using size_type = cm::string_view::size_type;
 
-  static size_type const npos = string_view::npos;
+  static size_type const npos = cm::string_view::npos;
 
   /** Construct a null string.  */
   String() = default;
@@ -247,7 +253,7 @@ public:
    * explicit is required to avoid ambiguous overloaded operators (i.e ==,
    * etc...) with the ones provided by string_view.
    */
-  explicit String(string_view s)
+  explicit String(cm::string_view s)
     : String(std::string(s), Private())
   {
   }
@@ -292,7 +298,7 @@ public:
     : string_(std::move(s.string_))
     , view_(s.view_)
   {
-    s.view_ = string_view();
+    s.view_ = cm::string_view();
   }
 
   /** Construct by copying from another String instance.
@@ -303,7 +309,7 @@ public:
 
   /** Construct by borrowing an externally-owned buffer.  The buffer
       must outlive the returned instance and all copies of it.  */
-  static String borrow(string_view v) { return String(v, Private()); }
+  static String borrow(cm::string_view v) { return String(v, Private()); }
 
   /** Assign by moving from another String instance.
       The other instance is left as a null string.  */
@@ -311,7 +317,7 @@ public:
   {
     this->string_ = std::move(s.string_);
     this->view_ = s.view_;
-    s.view_ = string_view();
+    s.view_ = cm::string_view();
     return *this;
   }
 
@@ -324,7 +330,7 @@ public:
     *this = String(s);
     return *this;
   }
-  String& operator=(string_view s)
+  String& operator=(cm::string_view s)
   {
     *this = String(s);
     return *this;
@@ -350,8 +356,8 @@ public:
   explicit operator bool() const noexcept { return this->data() != nullptr; }
 
   /** Return a view of the string.  */
-  string_view view() const noexcept { return this->view_; }
-  operator string_view() const noexcept { return this->view(); }
+  cm::string_view view() const noexcept { return this->view_; }
+  operator cm::string_view() const noexcept { return this->view(); }
 
   /** Return true if the instance is an empty stringn or null string.  */
   bool empty() const noexcept { return this->view_.empty(); }
@@ -417,7 +423,7 @@ public:
   template <typename T>
   std::enable_if_t<AsStringView<T>::value, String&> operator+=(T&& s)
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     std::string r;
     r.reserve(this->size() + v.size());
     r.assign(this->data(), this->size());
@@ -427,7 +433,7 @@ public:
   template <typename T>
   std::enable_if_t<AsStringView<T>::value, String&> append(T&& s)
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     std::string r;
     r.reserve(this->size() + v.size());
     r.assign(this->data(), this->size());
@@ -447,7 +453,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, String&> insert(size_type index,
                                                            T&& s)
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     std::string r;
     r.reserve(this->size() + v.size());
     r.assign(this->data(), this->size());
@@ -494,7 +500,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, String&> replace(
     const_iterator first, const_iterator last, T&& s)
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     std::string out;
     out.reserve((first - this->view_.begin()) + v.size() +
                 (this->view_.end() - last));
@@ -509,7 +515,7 @@ public:
     size_type pos, size_type count, T&& s, size_type pos2,
     size_type count2 = npos)
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     v = v.substr(pos2, count2);
     return this->replace(pos, count, v);
   }
@@ -566,13 +572,13 @@ public:
     return this->view_.compare(AsStringView<T>::view(std::forward<T>(s)));
   }
 
-  int compare(size_type pos1, size_type count1, string_view v) const
+  int compare(size_type pos1, size_type count1, cm::string_view v) const
   {
     return this->view_.compare(pos1, count1, v);
   }
 
-  int compare(size_type pos1, size_type count1, string_view v, size_type pos2,
-              size_type count2) const
+  int compare(size_type pos1, size_type count1, cm::string_view v,
+              size_type pos2, size_type count2) const
   {
     return this->view_.compare(pos1, count1, v, pos2, count2);
   }
@@ -592,7 +598,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, size_type> find(
     T&& s, size_type pos = 0) const
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     return this->view_.find(v, pos);
   }
 
@@ -605,7 +611,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, size_type> rfind(
     T&& s, size_type pos = npos) const
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     return this->view_.rfind(v, pos);
   }
 
@@ -618,7 +624,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, size_type> find_first_of(
     T&& s, size_type pos = 0) const
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     return this->view_.find_first_of(v, pos);
   }
 
@@ -631,7 +637,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, size_type> find_first_not_of(
     T&& s, size_type pos = 0) const
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     return this->view_.find_first_not_of(v, pos);
   }
 
@@ -645,7 +651,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, size_type> find_last_of(
     T&& s, size_type pos = npos) const
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     return this->view_.find_last_of(v, pos);
   }
 
@@ -658,7 +664,7 @@ public:
   std::enable_if_t<AsStringView<T>::value, size_type> find_last_not_of(
     T&& s, size_type pos = npos) const
   {
-    string_view v = AsStringView<T>::view(std::forward<T>(s));
+    cm::string_view v = AsStringView<T>::view(std::forward<T>(s));
     return this->view_.find_last_not_of(v, pos);
   }
 
@@ -679,7 +685,7 @@ private:
   String(std::string&& s, Private);
 
   // Internal constructor for view of statically allocated string.
-  String(string_view v, Private)
+  String(cm::string_view v, Private)
     : view_(v)
   {
   }
@@ -687,7 +693,7 @@ private:
   void internally_mutate_to_stable_string();
 
   std::shared_ptr<std::string const> string_;
-  string_view view_;
+  cm::string_view view_;
 };
 
 /**
@@ -860,7 +866,7 @@ template <typename T>
 struct StringAdd
 {
   static bool const value = AsStringView<T>::value;
-  using temp_type = string_view;
+  using temp_type = cm::string_view;
   template <typename S>
   static temp_type temp(S&& s)
   {

@@ -88,7 +88,7 @@ public:
   }
 
   // conversions
-  string_view view() const noexcept { return this->String_.view(); }
+  cm::string_view view() const noexcept { return this->String_.view(); }
   operator cm::string_view() noexcept { return this->String_.view(); }
   operator std::string const&() { return this->String_.str(); }
 

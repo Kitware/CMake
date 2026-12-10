@@ -145,7 +145,7 @@ String IntoString<char*>::into_string(char const* s)
   return std::string(s);
 }
 
-string_view AsStringView<String>::view(String const& s)
+cm::string_view AsStringView<String>::view(String const& s)
 {
   return s.view();
 }

@@ -18,10 +18,10 @@ namespace cm {
  * statically allocated strings.  These strings are const and available
  * for the entire lifetime of the program.
  */
-class static_string_view : public string_view
+class static_string_view : public cm::string_view
 {
-  constexpr static_string_view(string_view v)
-    : string_view(v)
+  constexpr static_string_view(cm::string_view v)
+    : cm::string_view(v)
   {
   }
 
@@ -33,7 +33,7 @@ class static_string_view : public string_view
 inline constexpr static_string_view operator"" _s(char const* data,
                                                   size_t size)
 {
-  return string_view(data, size);
+  return cm::string_view(data, size);
 }
 
 } // namespace cm
