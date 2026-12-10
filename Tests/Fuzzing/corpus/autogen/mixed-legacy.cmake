@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 4.0)
+project(AutogenFuzz4 CXX)
+set(CMAKE_AUTOMOC ON)
+qt_wrap_cpp(outMoc include/qobject_sample.h)
+add_executable(legacy main.cpp ${outMoc})
