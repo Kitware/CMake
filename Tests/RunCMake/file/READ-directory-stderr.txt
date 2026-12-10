@@ -1,0 +1,7 @@
+CMake Error at READ-directory\.cmake:[0-9]+ \(file\):
+  file READ given a directory, not a file:
+
+    [^
+]*/Tests/RunCMake/file
+Call Stack \(most recent call first\):
+  CMakeLists\.txt:[0-9]+ \(include\)

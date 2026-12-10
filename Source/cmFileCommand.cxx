@@ -191,6 +191,12 @@ bool HandleReadCommand(std::vector<std::string> const& args,
                         fileNameArg);
   }
 
+  if (cmSystemTools::FileIsDirectory(fileName)) {
+    status.SetError(
+      cmStrCat("READ given a directory, not a file:\n  "_s, fileName));
+    return false;
+  }
+
 // Open the specified file.
 #if defined(_WIN32) || defined(__CYGWIN__)
   cmsys::ifstream file(fileName.c_str(),
@@ -449,6 +455,12 @@ bool HandleStringsCommand(std::vector<std::string> const& args,
         cmStrCat("STRINGS given unknown argument \""_s, args[i], '"'));
       return false;
     }
+  }
+
+  if (cmSystemTools::FileIsDirectory(fileName)) {
+    status.SetError(
+      cmStrCat("STRINGS given a directory, not a file:\n  "_s, fileName));
+    return false;
   }
 
   if (hex_conversion_enabled) {

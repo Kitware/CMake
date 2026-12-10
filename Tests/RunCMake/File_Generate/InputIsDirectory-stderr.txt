@@ -1,0 +1,7 @@
+CMake Error in CMakeLists\.txt:
+  Evaluation file
+
+    [^
+]*/Tests/RunCMake/File_Generate
+
+  is a directory, not a file\.
