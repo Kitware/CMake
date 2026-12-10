@@ -32,6 +32,11 @@ depth of the project's directory tree.
    generated inputs and other ordering prerequisites are ready, while
    linking waits for the required dependency targets to finish.
 
+   .. versionadded:: 3.31
+
+     The ``codegen`` entry point schedules the per-target ``codegen`` rules
+     and any prerequisite builds.
+
 3. ``CMakeFiles/<target>.dir/build.make`` (relative to the ``<target>``'s build
    subdirectory) contains file-level rules for an individual target. For an
    executable or library, the ``depend`` rule brings
@@ -39,6 +44,11 @@ depth of the project's directory tree.
    updates dependency information. The ``compile`` rule builds the target's
    object files, and the ``build`` rule brings the target's final output up to
    date.
+
+   .. versionadded:: 3.31
+
+     The ``codegen`` rule requests outputs of custom commands marked with
+     ``CODEGEN``.
 
    .. versionadded:: 3.20
 
@@ -108,6 +118,15 @@ be created, containing the following targets:
   scripts and commands can arbitrarily create files outside the set of outputs
   tracked by CMake. Instead, for a fresh build, one should configure into a new
   directory outside the source tree.
+
+``codegen``
+
+  .. versionadded:: 3.31
+
+    Builds the outputs of :command:`add_custom_command` rules marked with
+    ``CODEGEN`` while skipping most of the normal build. This may also build
+    prerequisites, such as a code generator executable. See policy
+    :policy:`CMP0171`.
 
 ``install``
   Runs the install step for the directory when the project has install rules.
