@@ -511,6 +511,25 @@ if(need_stash)
 endif()
 
 set(init_submodules "@init_submodules@")
+set(git_submodules "@git_submodules@")
+# git submodule is a shell script, and slow to start on some platforms.
+# With no submodules named, it updates those the index records, as entries
+# with mode 160000, and has nothing to do when there are none. A work tree
+# with a .gitmodules file most likely has some.
+if(init_submodules AND git_submodules STREQUAL "" AND
+   NOT EXISTS "@work_dir@/.gitmodules")
+  execute_process(
+    COMMAND "@git_EXECUTABLE@" --git-dir=.git ls-files --stage
+    WORKING_DIRECTORY "@work_dir@"
+    RESULT_VARIABLE ls_files_result
+    OUTPUT_VARIABLE index_entries
+    ERROR_QUIET
+  )
+  string(FIND "\n${index_entries}" "\n160000 " gitlink)
+  if(ls_files_result EQUAL 0 AND gitlink EQUAL -1)
+    set(init_submodules FALSE)
+  endif()
+endif()
 if(init_submodules)
   execute_process(
     COMMAND "@git_EXECUTABLE@"
