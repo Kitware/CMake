@@ -101,6 +101,83 @@ _cmake()
         _split_longopt && split=true
     fi
 
+    # `cmake --build` / `cmake --install`
+    local i special_mode= mode_pos=0 build_dir= preset= last_opt= native=false
+    for ((i=1; i < COMP_CWORD; i++)); do
+        case "${COMP_WORDS[i]}" in
+            --build|--install)
+                if [[ ! $special_mode ]]; then
+                    special_mode=${COMP_WORDS[i]#--}
+                    mode_pos=$i
+                    if [[ $special_mode == build ]] && (( i + 1 < COMP_CWORD )) &&
+                        [[ ${COMP_WORDS[i+1]} != -* ]]; then
+                        build_dir=${COMP_WORDS[i+1]}
+                    fi
+                fi
+                ;;
+            --preset) preset="${COMP_WORDS[i+1]}" ;;
+            --)       native=true; break ;;
+        esac
+        [[ ${COMP_WORDS[i]} == -* ]] && last_opt="${COMP_WORDS[i]}"
+    done
+
+    if [[ $special_mode == build ]]; then
+        # arguments after `--` belong to the native build tool
+        if $native; then
+            _filedir
+            return
+        fi
+        case "$prev" in
+            --build|--preset|--list-presets) # handled below
+                ;;
+            --config)
+                COMPREPLY=( $( compgen -W 'Debug Release RelWithDebInfo MinSizeRel' -- "$cur" ) )
+                return
+                ;;
+            *)
+                [[ $prev == @(-j|--parallel) && $cur != -* ]] && return
+
+                local words_list='--preset --list-presets --parallel --target
+                    --config --clean-first --resolve-package-references=
+                    --verbose --'
+                if [[ $cur != -* && $last_opt == @(--target|-t) ]]; then
+                    local cmd=( cmake --build )
+                    [[ $build_dir ]] && cmd+=( "${build_dir/#\~/$HOME}" )
+                    [[ $preset ]] && cmd+=( --preset "$preset" )
+                    local targets=$( "${cmd[@]}" --target help 2>/dev/null |
+                        sed -n -e 's/^\.\.\. \([^ ]*\).*$/\1/p' \
+                            -e '/^\[/d' -e 's/^\([^ :]*\):.*$/\1/p' |
+                        grep -v '^/' | sort -u )
+                    if [[ $prev == @(--target|-t) ]]; then
+                        words_list=$targets
+                    else
+                        words_list="$targets $words_list"
+                    fi
+                fi
+                COMPREPLY=( $( compgen -W "$words_list" -- "$cur" ) )
+                [[ ${COMPREPLY-} == *= ]] && compopt -o nospace
+                return
+                ;;
+        esac
+    elif [[ $special_mode == install ]] && (( COMP_CWORD > mode_pos + 1 )); then
+        case "$prev" in
+            --config)
+                COMPREPLY=( $( compgen -W 'Debug Release RelWithDebInfo MinSizeRel' -- "$cur" ) )
+                ;;
+            --prefix)
+                _filedir -d
+                ;;
+            --component|--default-directory-permissions|-j|--parallel)
+                ;;
+            *)
+                COMPREPLY=( $( compgen -W '--config --component
+                    --default-directory-permissions --parallel --prefix
+                    --strip --verbose' -- "$cur" ) )
+                ;;
+        esac
+        return
+    fi
+
     case "$prev" in
         -C|-P|--graphviz|--system-information)
             _filedir
@@ -112,30 +189,6 @@ _cmake()
             # directory matches to these.
             COMPREPLY=( $( compgen -W "--preset --list-presets" -- "$cur" ) )
             _filedir -d
-            return
-            ;;
-
-        --target)
-            local quoted
-            printf -v quoted %q "$cur"
-            # Options allowed right after `--target`
-            local target_options='--verbose --clean-first --config --'
-            local build_dir="build"
-            for ((i=0; i < ${#COMP_WORDS[@]}; i++)); do
-                if [[ "${COMP_WORDS[i]}" == "--build" ]]; then
-                    build_dir="${COMP_WORDS[i+1]}"
-                    break
-                fi
-            done
-            if [[ "$cur" == -* ]]; then
-                COMPREPLY=( $( compgen -W "$target_options" -- "$quoted" ) )
-            else
-                local targets=$( cmake --build "$build_dir" --target help 2>/dev/null \
-                    | sed -n -e 's/^\.\.\. \([^ ]*\).*$/\1/p' \
-                       -e '/^\[/d' -e 's/^\([^ :]*\):.*$/\1/p' | \
-                grep -v '^/' | sort -u )
-                COMPREPLY=( $( compgen -W "$targets $target_options" -- "$quoted" ) )
-            fi
             return
             ;;
 
