@@ -37,6 +37,10 @@ Run tests with a dynamic analysis tool and store results in
 ``DynamicAnalysis.xml`` for submission with the :command:`ctest_submit`
 command.
 
+.. versionchanged:: 4.6
+  When using Valgrind, the :ref:`CTest MemCheck Step` combines per-process
+  logs into one result per test.
+
 Most options are the same as those for the :command:`ctest_test` command.
 
 The options unique to this command are:

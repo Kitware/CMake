@@ -1822,6 +1822,13 @@ CTest MemCheck Step
 In a `CTest Script`_, the :command:`ctest_memcheck` command runs this step.
 Arguments to the command may specify some of the step settings.
 
+.. versionchanged:: 4.6
+
+  When the memory checker is Valgrind, CTest uses one log directory per test
+  and one log file per process. If ``MemoryCheckCommandOptions`` includes
+  Valgrind's ``--trace-children=yes`` option, the result includes logs from
+  traced child processes.
+
 Configuration settings include:
 
 ``MemoryCheckCommand``

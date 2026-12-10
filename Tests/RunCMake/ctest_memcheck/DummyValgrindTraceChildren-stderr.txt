@@ -1,0 +1,2 @@
+^ *Defect count: 2
+ *Defect count on next run: 0$

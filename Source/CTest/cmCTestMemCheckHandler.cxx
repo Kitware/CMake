@@ -10,9 +10,11 @@
 #include <sstream>
 #include <utility>
 
+#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
+#include "cmsys/Directory.hxx"
 #include "cmsys/FStream.hxx"
 #include "cmsys/Glob.hxx"
 #include "cmsys/RegularExpression.hxx"
@@ -23,6 +25,36 @@
 #include "cmSystemTools.h"
 #include "cmXMLParser.h"
 #include "cmXMLWriter.h"
+
+namespace {
+constexpr cm::string_view ValgrindLogFile = "MemoryChecker.%p.log"_s;
+constexpr cm::string_view ValgrindLogGlob = "MemoryChecker.*.log"_s;
+
+cm::optional<std::vector<std::string>> FindValgrindLogs(
+  cmCTest* const ctest, std::string const& logDirectory)
+{
+  cmsys::Directory dir;
+  cmsys::Status const status = dir.Load(logDirectory);
+  if (!status) {
+    cmCTestLog(ctest, ERROR_MESSAGE, "Cannot read Valgrind log directory: "_s,
+               logDirectory, ": "_s, cmTrimWhitespace(status.GetString()),
+               '\n');
+    return cm::nullopt;
+  }
+
+  static cmsys::RegularExpression const name(
+    R"(^MemoryChecker\.[0-9]+\.log$)");
+  cmsys::RegularExpressionMatch match;
+  std::vector<std::string> files;
+  for (std::size_t i = 0; i < dir.GetNumberOfFiles(); ++i) {
+    if (name.find(dir.GetFileName(i).c_str(), match) &&
+        !dir.FileIsDirectory(i)) {
+      files.push_back(dir.GetFilePath(i));
+    }
+  }
+  return files;
+}
+}
 
 struct CatToErrorType
 {
@@ -147,6 +179,46 @@ int cmCTestMemCheckHandler::PostProcessHandler()
     return 0;
   }
   return 1;
+}
+
+std::string cmCTestMemCheckHandler::ValgrindLogDirectory(
+  cm::string_view test) const
+{
+  return cmStrCat(this->CTest->GetOutputDir(), "/Temporary/MemoryChecker."_s,
+                  test);
+}
+
+bool cmCTestMemCheckHandler::PrepareValgrindLogDirectory(int test)
+{
+  if (this->MemoryTesterStyle != cmCTestMemCheckHandler::VALGRIND) {
+    return true;
+  }
+
+  std::string const logDirectory =
+    this->ValgrindLogDirectory(std::to_string(test));
+  cmsys::Status const status = cmSystemTools::MakeDirectory(logDirectory);
+  if (!status) {
+    cmCTestLog(this->CTest, ERROR_MESSAGE,
+               "Cannot create Valgrind log directory: "_s, logDirectory,
+               ": "_s, cmTrimWhitespace(status.GetString()), '\n');
+    return false;
+  }
+
+  cm::optional<std::vector<std::string>> const files =
+    FindValgrindLogs(this->CTest, logDirectory);
+  if (!files) {
+    return false;
+  }
+  return std::all_of(
+    files->begin(), files->end(), [this](std::string const& file) {
+      cmsys::Status const removed = cmSystemTools::RemoveFile(file);
+      if (!removed) {
+        cmCTestLog(this->CTest, ERROR_MESSAGE,
+                   "Cannot remove old Valgrind log file: "_s, file, ": "_s,
+                   cmTrimWhitespace(removed.GetString()), '\n');
+      }
+      return removed.IsSuccess();
+    });
 }
 
 void cmCTestMemCheckHandler::GenerateTestCommand(
@@ -394,8 +466,14 @@ void cmCTestMemCheckHandler::GenerateCTestXML(cmXMLWriter& xml)
   cmCTestOptionalLog(this->CTest, HANDLER_OUTPUT, this->Quiet,
                      "MemCheck log files can be found here: "
                      "(<#> corresponds to test number)\n"_s);
-  std::string output = this->MemoryTesterOutputFile;
-  cmSystemTools::ReplaceString(output, "??", "<#>");
+  std::string output;
+  if (this->MemoryTesterStyle == cmCTestMemCheckHandler::VALGRIND) {
+    output =
+      cmStrCat(this->ValgrindLogDirectory("<#>"_s), '/', ValgrindLogGlob);
+  } else {
+    output = this->MemoryTesterOutputFile;
+    cmSystemTools::ReplaceString(output, "??", "<#>");
+  }
   cmCTestOptionalLog(this->CTest, HANDLER_OUTPUT, this->Quiet, output, '\n');
   cmCTestOptionalLog(this->CTest, HANDLER_OUTPUT, this->Quiet,
                      "Memory checking results:\n"_s);
@@ -578,6 +656,8 @@ bool cmCTestMemCheckHandler::InitializeMemoryChecking()
           "--suppressions=" +
           this->CTest->GetCTestConfiguration("MemoryCheckSuppressionFile"));
       }
+      this->MemoryTesterOutputFile =
+        cmStrCat(this->ValgrindLogDirectory("??"_s), '/', ValgrindLogFile);
       this->MemoryTesterDynamicOptions.push_back("--log-file=" +
                                                  this->MemoryTesterOutputFile);
       break;
@@ -1227,13 +1307,40 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
   return defects == 0;
 }
 
+void cmCTestMemCheckHandler::PostProcessValgrindTest(
+  cmCTestTestResult& res, std::string const& logDirectory)
+{
+  cm::optional<std::vector<std::string>> files =
+    FindValgrindLogs(this->CTest, logDirectory);
+  if (!files) {
+    return;
+  }
+
+  if (files->empty()) {
+    cmCTestLog(this->CTest, WARNING,
+               "Cannot find memory tester output file: "_s, logDirectory, '/',
+               ValgrindLogGlob, '\n');
+    return;
+  }
+  // Give the merged output a predictable (lexicographical) ordering of log
+  // filenames.
+  std::sort(files->begin(), files->end());
+  for (std::string const& file : *files) {
+    this->AppendMemTesterOutput(res, file);
+  }
+}
+
 // PostProcessTest memcheck results
 void cmCTestMemCheckHandler::PostProcessTest(cmCTestTestResult& res, int test)
 {
   cmCTestOptionalLog(this->CTest, HANDLER_VERBOSE_OUTPUT, this->Quiet,
                      "PostProcessTest memcheck results for : "_s, res.Name,
                      '\n');
-  if (this->MemoryTesterStyle == cmCTestMemCheckHandler::BOUNDS_CHECKER) {
+  if (this->MemoryTesterStyle == cmCTestMemCheckHandler::VALGRIND) {
+    this->PostProcessValgrindTest(
+      res, this->ValgrindLogDirectory(std::to_string(test)));
+  } else if (this->MemoryTesterStyle ==
+             cmCTestMemCheckHandler::BOUNDS_CHECKER) {
     this->PostProcessBoundsCheckerTest(res, test);
   } else if (this->MemoryTesterStyle == cmCTestMemCheckHandler::DRMEMORY) {
     this->PostProcessDrMemoryTest(res, test);
