@@ -725,6 +725,12 @@ if(NOT HDF5_FOUND AND NOT HDF5_NO_FIND_PACKAGE_CONFIG_FILE)
               set(_suffix "")
             endif()
 
+            if (NOT HDF5_${_lang}_INCLUDE_DIRS)
+              get_property(HDF5_${_lang}_INCLUDE_DIRS
+                TARGET "${HDF5_${_lang}_TARGET}${_suffix}"
+                PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
+            endif ()
+
             # If this language isn't using the wrapper, then try to seed the
             # search options with the wrapper
             find_program(HDF5_${_lang}_COMPILER_EXECUTABLE
