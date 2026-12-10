@@ -10,9 +10,9 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -1049,9 +1049,9 @@ bool cmCMakePresetsGraph::ConfigurePreset::VisitPresetAfterInherit(
       auto const ei = preset.Errors.find(w.first);
       if (ei != preset.Errors.end()) {
         if (w.second == false && ei->second == true) {
-          cm::string_view const diagnostic =
+          std::string_view const diagnostic =
             version < 12 && w.first == cmDiagnostics::CMD_AUTHOR
-            ? cm::string_view{ "dev" }
+            ? std::string_view{ "dev" }
             : cmCMakePresetsGraphInternal::GetDiagnosticJSONName(w.first);
           this->ErrorDetail = cmStrCat("\"errors."_s, diagnostic,
                                        "\" is enabled while \"warnings."_s,

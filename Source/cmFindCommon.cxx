@@ -23,8 +23,8 @@
 #  include <deque>
 #  include <iterator>
 #  include <optional>
+#  include <string_view>
 
-#  include <cm/string_view>
 #  include <cmext/string_view>
 
 #  include "cmConfigureLog.h"

@@ -9,9 +9,9 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -1071,8 +1071,8 @@ bool HandleScriptMode(std::vector<std::string> const& args,
       bool IsCode;
     };
 
-    ArgumentParser::Continue AddScript(cm::string_view keyword,
-                                       cm::string_view value)
+    ArgumentParser::Continue AddScript(std::string_view keyword,
+                                       std::string_view value)
     {
       this->Scripts.push_back({ std::string(value), keyword == "CODE"_s });
       return ArgumentParser::Continue::No;
@@ -2126,7 +2126,7 @@ bool HandleDirectoryMode(std::vector<std::string> const& args,
         case cmPolicies::WARN:
           // We can't be certain if a warning is appropriate if there are any
           // generator expressions
-          if (cmGeneratorExpression::Find(args[i]) == cm::string_view::npos &&
+          if (cmGeneratorExpression::Find(args[i]) == std::string_view::npos &&
               args[i] != cmCMakePath(args[i]).Normal().String()) {
             status.GetMakefile().IssuePolicyWarning(cmPolicies::CMP0177);
           }
@@ -2350,8 +2350,8 @@ bool HandleExportAndroidMKMode(std::vector<std::string> const& args,
 }
 
 #ifndef CMAKE_BOOTSTRAP
-std::optional<cm::string_view> MatchExport(cm::string_view directive,
-                                           std::string const& exportName)
+std::optional<std::string_view> MatchExport(std::string_view directive,
+                                            std::string const& exportName)
 {
   std::string::size_type const l = exportName.size();
   if (directive.substr(0, l) == exportName) {
@@ -2375,7 +2375,7 @@ void AssignValue(std::vector<std::string>& dest, std::string const& value)
 template <typename T>
 void GetExportArgumentFromVariable(cmMakefile const* makefile,
                                    cmExportSet const& exportSet,
-                                   cm::string_view suffix, T& variable)
+                                   std::string_view suffix, T& variable)
 {
   std::string const& name =
     cmStrCat(exportSet.GetName(), "_EXPORT_PACKAGE_INFO_"_s, suffix);
@@ -2387,7 +2387,7 @@ void GetExportArgumentFromVariable(cmMakefile const* makefile,
 }
 
 bool HandleMappedPackageInfo(
-  cmExportSet& exportSet, cm::string_view directive, Helper& helper,
+  cmExportSet& exportSet, std::string_view directive, Helper& helper,
   cmInstallCommandArguments const& installCommandArgs,
   cmExecutionStatus& status, cmInstallGenerator::MessageLevel message,
   std::string const& cxxModulesDirectory)
@@ -2604,7 +2604,8 @@ bool HandleExportMode(std::vector<std::string> const& args,
     if (cmValue const& piExports = helper.Makefile->GetDefinition(
           "CMAKE_INSTALL_EXPORTS_AS_PACKAGE_INFO")) {
       for (auto const& pie : cmList{ piExports }) {
-        std::optional<cm::string_view> const directive = MatchExport(pie, exp);
+        std::optional<std::string_view> const directive =
+          MatchExport(pie, exp);
         if (directive) {
           if (!HandleMappedPackageInfo(exportSet, *directive, helper, ica,
                                        status, message, cxxModulesDirectory)) {

@@ -6,9 +6,9 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/enum_set>
 #include <cmext/string_view>
 
@@ -66,8 +66,8 @@ public:
                          std::vector<std::string> variableNames);
   ~cmBlockFunctionBlocker() override;
 
-  cm::string_view StartCommandName() const override { return "block"_s; }
-  cm::string_view EndCommandName() const override { return "endblock"_s; }
+  std::string_view StartCommandName() const override { return "block"_s; }
+  std::string_view EndCommandName() const override { return "endblock"_s; }
 
   bool EndCommandSupportsArguments() const override { return false; }
 

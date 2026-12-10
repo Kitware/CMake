@@ -452,7 +452,7 @@ void cmSystemTools::ExpandRegistryValues(std::string& source,
 }
 #endif
 
-std::string cmSystemTools::HelpFileName(cm::string_view str)
+std::string cmSystemTools::HelpFileName(std::string_view str)
 {
   std::string name(str);
   cmSystemTools::ReplaceString(name, "<", "");
@@ -652,7 +652,7 @@ std::vector<std::string> cmSystemTools::HandleResponseFile(
         std::string error =
           cmStrCat("failed to open for reading ("_s,
                    cmSystemTools::GetLastSystemError(), "):\n  "_s,
-                   cm::string_view(arg).substr(1));
+                   std::string_view(arg).substr(1));
         cmSystemTools::Error(error);
       } else {
         std::string line;
@@ -1519,7 +1519,7 @@ cmsys::Status cmSystemTools::MakeTempDirectory(char* path, mode_t const* mode)
 
   // verify that path ends with "XXXXXX"
   auto const l = std::strlen(path);
-  if (!cmHasLiteralSuffix(cm::string_view{ path, l }, "XXXXXX")) {
+  if (!cmHasLiteralSuffix(std::string_view{ path, l }, "XXXXXX")) {
     return cmsys::Status::POSIX(EINVAL);
   }
 
@@ -1803,7 +1803,7 @@ cmsys::Status cmSystemTools::MoveFileIfDifferent(
 }
 
 bool cmSystemTools::FileHasContent(std::string const& path,
-                                   cm::string_view content)
+                                   std::string_view content)
 {
   // Compare sizes first to avoid opening the file when they differ.
   // A missing file has length zero and is caught by opening it below.
@@ -1818,7 +1818,7 @@ bool cmSystemTools::FileHasContent(std::string const& path,
   while (!content.empty()) {
     std::size_t const n = std::min(content.size(), sizeof(buffer));
     if (!fin.read(buffer, static_cast<std::streamsize>(n)) ||
-        content.compare(0, n, cm::string_view(buffer, n)) != 0) {
+        content.compare(0, n, std::string_view(buffer, n)) != 0) {
       return false;
     }
     content.remove_prefix(n);
@@ -2199,22 +2199,22 @@ std::vector<std::string> cmSystemTools::GetEnvPathNormalized(
   return result;
 }
 
-std::vector<std::string> cmSystemTools::SplitEnvPath(cm::string_view in)
+std::vector<std::string> cmSystemTools::SplitEnvPath(std::string_view in)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
-  static cm::string_view sep = ";"_s;
+  static std::string_view sep = ";"_s;
 #else
-  static cm::string_view sep = ":"_s;
+  static std::string_view sep = ":"_s;
 #endif
   std::vector<std::string> paths;
-  cm::string_view::size_type e = 0;
+  std::string_view::size_type e = 0;
   for (;;) {
-    cm::string_view::size_type b = in.find_first_not_of(sep, e);
-    if (b == cm::string_view::npos) {
+    std::string_view::size_type b = in.find_first_not_of(sep, e);
+    if (b == std::string_view::npos) {
       break;
     }
     e = in.find_first_of(sep, b);
-    if (e == cm::string_view::npos) {
+    if (e == std::string_view::npos) {
       paths.emplace_back(in.substr(b));
       break;
     }
@@ -2224,7 +2224,7 @@ std::vector<std::string> cmSystemTools::SplitEnvPath(cm::string_view in)
 }
 
 std::vector<std::string> cmSystemTools::SplitEnvPathNormalized(
-  cm::string_view in)
+  std::string_view in)
 {
   std::vector<std::string> paths = cmSystemTools::SplitEnvPath(in);
   std::transform(paths.begin(), paths.end(), paths.begin(),
@@ -2313,14 +2313,14 @@ cmSystemTools::SaveRestoreEnvironment::~SaveRestoreEnvironment()
 }
 #endif
 
-cmSystemTools::ScopedEnv::ScopedEnv(cm::string_view var)
+cmSystemTools::ScopedEnv::ScopedEnv(std::string_view var)
 {
   std::string::size_type pos = var.find('=');
   if (pos != std::string::npos) {
     this->Key = std::string{ var.substr(0, pos) };
     this->Original = cmSystemTools::GetEnvVar(this->Key);
 
-    cm::string_view value = var.substr(pos + 1);
+    std::string_view value = var.substr(pos + 1);
 
     if (!this->Original && value.empty()) {
       // nothing to do if the environment variable wasn't already set and the
@@ -2679,18 +2679,18 @@ struct ArchiveMatchDeleter
 // that bzip2, lzip and lrzip check a following byte whose value varies and
 // so bid here on the magic alone.  The ""_s suffix carries each literal's
 // own length, so the embedded NUL bytes are part of the signature.
-cm::string_view const kArchiveSignatureBzip2 = "BZh"_s;
-cm::string_view const kArchiveSignatureGzip = "\x1f\x8b\x08"_s;
-cm::string_view const kArchiveSignatureXz = "\xfd"
-                                            "7zXZ\0"_s;
-cm::string_view const kArchiveSignatureLzip = "LZIP"_s;
-cm::string_view const kArchiveSignatureZstd = "\x28\xb5\x2f\xfd"_s;
-cm::string_view const kArchiveSignatureLrzip = "LRZI"_s;
-cm::string_view const kArchiveSignatureLzop = "\x89"
-                                              "LZO\0\r\n\x1a\n"_s;
-cm::string_view const kArchiveSignatureGrzip = "GRZipII\0\x02\x04:)"_s;
-cm::string_view const kArchiveSignatureLz4 = "\x04\x22\x4d\x18"_s;
-cm::string_view const kArchiveSignatureLz4Legacy = "\x02\x21\x4c\x18"_s;
+std::string_view const kArchiveSignatureBzip2 = "BZh"_s;
+std::string_view const kArchiveSignatureGzip = "\x1f\x8b\x08"_s;
+std::string_view const kArchiveSignatureXz = "\xfd"
+                                             "7zXZ\0"_s;
+std::string_view const kArchiveSignatureLzip = "LZIP"_s;
+std::string_view const kArchiveSignatureZstd = "\x28\xb5\x2f\xfd"_s;
+std::string_view const kArchiveSignatureLrzip = "LRZI"_s;
+std::string_view const kArchiveSignatureLzop = "\x89"
+                                               "LZO\0\r\n\x1a\n"_s;
+std::string_view const kArchiveSignatureGrzip = "GRZipII\0\x02\x04:)"_s;
+std::string_view const kArchiveSignatureLz4 = "\x04\x22\x4d\x18"_s;
+std::string_view const kArchiveSignatureLz4Legacy = "\x02\x21\x4c\x18"_s;
 
 // Collect the entries of PATH that may be used to locate an external filter
 // program.  A relative entry, including an empty one, is resolved against
@@ -2813,26 +2813,26 @@ bool cm_archive_read_support_filters(struct archive* a)
   // Enable one filter in-process if the library implements it, and otherwise
   // through the installed program it needs, bidding on the signatures the
   // format is recognized by.
-  auto enableFilter =
-    [a, probe, &searchPath](ArchiveFilterSupport support, char const* program,
-                            char const* arguments, cm::string_view signature,
-                            cm::string_view altSignature = cm::string_view()) {
-      if (support(probe) == ARCHIVE_OK) {
-        support(a);
-        return;
-      }
-      std::string const command =
-        GetArchiveFilterProgramCommand(searchPath, program, arguments);
-      if (command.empty()) {
-        return;
-      }
+  auto enableFilter = [a, probe, &searchPath](
+                        ArchiveFilterSupport support, char const* program,
+                        char const* arguments, std::string_view signature,
+                        std::string_view altSignature = std::string_view()) {
+    if (support(probe) == ARCHIVE_OK) {
+      support(a);
+      return;
+    }
+    std::string const command =
+      GetArchiveFilterProgramCommand(searchPath, program, arguments);
+    if (command.empty()) {
+      return;
+    }
+    archive_read_support_filter_program_signature(
+      a, command.c_str(), signature.data(), signature.size());
+    if (!altSignature.empty()) {
       archive_read_support_filter_program_signature(
-        a, command.c_str(), signature.data(), signature.size());
-      if (!altSignature.empty()) {
-        archive_read_support_filter_program_signature(
-          a, command.c_str(), altSignature.data(), altSignature.size());
-      }
-    };
+        a, command.c_str(), altSignature.data(), altSignature.size());
+    }
+  };
 
   enableFilter(archive_read_support_filter_bzip2, "bzip2", " -d",
                kArchiveSignatureBzip2);
@@ -3649,8 +3649,8 @@ bool cmSystemTools::GuessLibraryInstallName(std::string const& fullPath,
   return false;
 }
 
-static std::string::size_type cmSystemToolsFindRPath(cm::string_view have,
-                                                     cm::string_view want)
+static std::string::size_type cmSystemToolsFindRPath(std::string_view have,
+                                                     std::string_view want)
 {
   std::string::size_type pos = 0;
   while (pos < have.size()) {
@@ -3956,8 +3956,8 @@ static std::optional<bool> ChangeRPathXCOFF(std::string const& file,
   if (!xcoff) {
     return std::nullopt; // Not a valid XCOFF file
   }
-  if (std::optional<cm::string_view> maybeLibPath = xcoff.GetLibPath()) {
-    cm::string_view libPath = *maybeLibPath;
+  if (std::optional<std::string_view> maybeLibPath = xcoff.GetLibPath()) {
+    std::string_view libPath = *maybeLibPath;
     // Make sure the current rpath contains the old rpath.
     std::string::size_type pos = cmSystemToolsFindRPath(libPath, oldRPath);
     if (pos == std::string::npos) {
@@ -3980,13 +3980,13 @@ static std::optional<bool> ChangeRPathXCOFF(std::string const& file,
     }
 
     // The prefix is either empty or ends in a ':'.
-    cm::string_view prefix = libPath.substr(0, pos);
+    std::string_view prefix = libPath.substr(0, pos);
     if (newRPath.empty() && !prefix.empty()) {
       prefix.remove_suffix(1);
     }
 
     // The suffix is either empty or starts in a ':'.
-    cm::string_view suffix = libPath.substr(pos + oldRPath.length());
+    std::string_view suffix = libPath.substr(pos + oldRPath.length());
 
     // Construct the new value which preserves the part of the path
     // not being changed.
@@ -4477,7 +4477,7 @@ bool cmSystemTools::CheckRPath(std::string const& file,
   // Parse the XCOFF binary.
   cmXCOFF xcoff(file.c_str());
   if (xcoff) {
-    if (std::optional<cm::string_view> libPath = xcoff.GetLibPath()) {
+    if (std::optional<std::string_view> libPath = xcoff.GetLibPath()) {
       if (cmSystemToolsFindRPath(*libPath, newRPath) != std::string::npos) {
         return true;
       }
@@ -4636,7 +4636,7 @@ cmsys::Status cmSystemTools::CreateLinkQuietly(std::string const& origName,
   return status;
 }
 
-cm::string_view cmSystemTools::GetSystemName()
+std::string_view cmSystemTools::GetSystemName()
 {
 #if defined(_WIN32)
   return "Windows";
@@ -4649,7 +4649,7 @@ cm::string_view cmSystemTools::GetSystemName()
 #else
   static struct utsname uts_name;
   static bool initialized = false;
-  static cm::string_view systemName;
+  static std::string_view systemName;
   if (initialized) {
     return systemName;
   }
@@ -4683,7 +4683,7 @@ char cmSystemTools::GetSystemPathlistSeparator()
 #endif
 }
 
-cm::string_view cmSystemTools::GetFilenameNameView(cm::string_view filename)
+std::string_view cmSystemTools::GetFilenameNameView(std::string_view filename)
 {
 // implementation mostly taken from cmsys::SystemTools
 #if defined(_WIN32) || defined(KWSYS_SYSTEMTOOLS_SUPPORT_WINDOWS_SLASHES)
@@ -4698,13 +4698,13 @@ cm::string_view cmSystemTools::GetFilenameNameView(cm::string_view filename)
   return filename.substr(slash_pos + 1);
 }
 
-cm::string_view cmSystemTools::GetFilenameLastExtensionView(
-  cm::string_view filename)
+std::string_view cmSystemTools::GetFilenameLastExtensionView(
+  std::string_view filename)
 {
-  cm::string_view name = cmSystemTools::GetFilenameNameView(filename);
-  cm::string_view::size_type dot_pos = name.rfind('.');
+  std::string_view name = cmSystemTools::GetFilenameNameView(filename);
+  std::string_view::size_type dot_pos = name.rfind('.');
   if (dot_pos == std::string::npos) {
-    return cm::string_view();
+    return std::string_view();
   }
   return name.substr(dot_pos);
 }

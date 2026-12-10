@@ -6,9 +6,9 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -351,7 +351,7 @@ bool WorkflowPresetsHelper(
   std::vector<cmCMakePresetsGraph::WorkflowPreset>& out,
   Json::Value const* value, cmJSONState* state);
 
-cm::string_view GetDiagnosticJSONName(cmDiagnosticCategory category);
+std::string_view GetDiagnosticJSONName(cmDiagnosticCategory category);
 
 cmJSONHelper<std::nullptr_t> VendorHelper(ErrorGenerator const& error);
 

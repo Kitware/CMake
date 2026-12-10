@@ -11,10 +11,10 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -308,8 +308,8 @@ std::string cmGlobalXCodeGenerator::GetAppleSpecificPlatformName()
 
   struct SdkDatabaseEntry
   {
-    cm::string_view Name;
-    cm::string_view AppleName;
+    std::string_view Name;
+    std::string_view AppleName;
   };
 
   std::array<SdkDatabaseEntry, 6> const sdkDatabase{ {
@@ -321,7 +321,7 @@ std::string cmGlobalXCodeGenerator::GetAppleSpecificPlatformName()
     { "watchsimulator"_s, "watchOS Simulator"_s },
   } };
 
-  cm::string_view platformName = "MacOS"_s;
+  std::string_view platformName = "MacOS"_s;
   for (SdkDatabaseEntry const& entry : sdkDatabase) {
     if (cmHasPrefix(sdkRoot, entry.Name) ||
         sdkRoot.find(cmStrCat('/', entry.Name)) != std::string::npos) {
@@ -359,7 +359,8 @@ bool cmGlobalXCodeGenerator::SetSystemName(std::string const& s,
 }
 
 namespace {
-cm::string_view cmXcodeBuildSystemString(cmGlobalXCodeGenerator::BuildSystem b)
+std::string_view cmXcodeBuildSystemString(
+  cmGlobalXCodeGenerator::BuildSystem b)
 {
   switch (b) {
     case cmGlobalXCodeGenerator::BuildSystem::One:
@@ -476,7 +477,7 @@ void HideForceIncludeFromClangDriver(std::string& flags)
   std::vector<FlagArgument> const args = SplitFlagArguments(flags);
   for (std::size_t i = 0; i < args.size(); ++i) {
     // Accept both the '-include' and the '--include' spelling.
-    cm::string_view spelling;
+    std::string_view spelling;
     if (cmHasLiteralPrefix(args[i].Value, "--include")) {
       spelling = "--include"_s;
     } else if (cmHasLiteralPrefix(args[i].Value, "-include")) {
@@ -492,8 +493,8 @@ void HideForceIncludeFromClangDriver(std::string& flags)
       continue;
     }
 
-    cm::string_view const rest =
-      cm::string_view(args[i].Value).substr(spelling.size());
+    std::string_view const rest =
+      std::string_view(args[i].Value).substr(spelling.size());
     if (rest.empty()) {
       // The separate-argument spelling: the next argument is the file name.
       // Leave a lone flag alone rather than consume an unrelated argument.
@@ -525,7 +526,7 @@ void HideForceIncludeFromClangDriver(std::string& flags)
     }
     edits.push_back({ args[i].Begin, optBegin + rawSpelling.size(),
                       cmStrCat("-Xclang "_s,
-                               cm::string_view(flags).substr(
+                               std::string_view(flags).substr(
                                  args[i].Begin, optBegin - args[i].Begin),
                                "-include"_s) });
   }
@@ -661,7 +662,7 @@ bool cmGlobalXCodeGenerator::ProcessGeneratorToolsetField(
 }
 
 bool cmGlobalXCodeGenerator::ParseKnownAttributes(
-  cm::string_view attribute, cm::string_view attributeValue)
+  std::string_view attribute, std::string_view attributeValue)
 {
   static std::string const knownRegions{ "knownRegions"_s };
   if (attribute == knownRegions) {
@@ -1120,7 +1121,7 @@ void cmGlobalXCodeGenerator::addObject(std::unique_ptr<cmXCodeObject> obj)
 }
 
 cmXCodeObject* cmGlobalXCodeGenerator::CreateObject(
-  cmXCodeObject::PBXType ptype, cm::string_view key)
+  cmXCodeObject::PBXType ptype, std::string_view key)
 {
   auto obj = std::make_unique<cmXCode21Object>(ptype, cmXCodeObject::OBJECT,
                                                this->GetObjectId(ptype, key));
@@ -1139,7 +1140,7 @@ cmXCodeObject* cmGlobalXCodeGenerator::CreateObject(cmXCodeObject::Type type)
   return ptr;
 }
 
-cmXCodeObject* cmGlobalXCodeGenerator::CreateString(cm::string_view s)
+cmXCodeObject* cmGlobalXCodeGenerator::CreateString(std::string_view s)
 {
   cmXCodeObject* obj = this->CreateObject(cmXCodeObject::STRING);
   obj->SetString(s);
@@ -2077,7 +2078,7 @@ void cmGlobalXCodeGenerator::ForceLinkerLanguage(cmGeneratorTarget* gtgt)
   }
 
   // Allow empty source file list for iOS Sticker packs
-  cm::string_view productType = this->GetTargetProductType(gtgt);
+  std::string_view productType = this->GetTargetProductType(gtgt);
   if (productType ==
       "com.apple.product-type.app-extension.messages-sticker-pack"_s) {
     return;
@@ -3775,7 +3776,7 @@ char const* cmGlobalXCodeGenerator::GetTargetFileType(
       // type and/or the bundle extension.
       // TODO: Use the specific file types of these bundles as well, based on
       // the product type.
-      cm::string_view const productType = this->GetTargetProductType(target);
+      std::string_view const productType = this->GetTargetProductType(target);
       cmValue const ext = target->GetProperty("BUNDLE_EXTENSION");
       bool const isApplication =
         (productType == "com.apple.product-type.application"_s ||
@@ -3791,11 +3792,11 @@ char const* cmGlobalXCodeGenerator::GetTargetFileType(
   return nullptr;
 }
 
-cm::string_view cmGlobalXCodeGenerator::GetTargetProductType(
+std::string_view cmGlobalXCodeGenerator::GetTargetProductType(
   cmGeneratorTarget* target)
 {
   if (cmValue e = target->GetProperty("XCODE_PRODUCT_TYPE")) {
-    return cm::string_view(*e);
+    return std::string_view(*e);
   }
 
   switch (target->GetType()) {
@@ -3870,7 +3871,7 @@ cmXCodeObject* cmGlobalXCodeGenerator::CreateXCodeTarget(
   fileRef->SetComment(gtgt->GetName());
   target->AddAttribute("productReference",
                        this->CreateObjectReference(fileRef));
-  cm::string_view productType = this->GetTargetProductType(gtgt);
+  std::string_view productType = this->GetTargetProductType(gtgt);
   if (!productType.empty()) {
     target->AddAttribute("productType", this->CreateString(productType));
   }
@@ -3895,7 +3896,7 @@ cmXCodeObject* cmGlobalXCodeGenerator::FindXCodeTarget(
 }
 
 std::string cmGlobalXCodeGenerator::GetObjectId(cmXCodeObject::PBXType ptype,
-                                                cm::string_view key)
+                                                std::string_view key)
 {
   std::string objectId;
   if (!key.empty()) {
@@ -4887,9 +4888,9 @@ bool cmGlobalXCodeGenerator::CreateGroups(
   }
 
   // Sort all children of each target group by name alphabetically.
-  auto const getName = [](cmXCodeObject* obj) -> cm::string_view {
+  auto const getName = [](cmXCodeObject* obj) -> std::string_view {
     cmXCodeObject* name = obj->GetAttribute("name");
-    return name ? name->GetString() : cm::string_view{ ""_s };
+    return name ? name->GetString() : std::string_view{ ""_s };
   };
   for (auto& group : this->TargetGroup) {
     if (cmXCodeObject* children = group.second->GetAttribute("children")) {

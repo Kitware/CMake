@@ -7,8 +7,8 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmStringAlgorithms.h"
@@ -17,42 +17,42 @@
 
 namespace cm::VS {
 
-cm::string_view const Solution::Project::TypeIdAspNetCore =
+std::string_view const Solution::Project::TypeIdAspNetCore =
   "8BB2217D-0F2D-49D1-97BC-3654ED321F3B"_s;
-cm::string_view const Solution::Project::TypeIdCSharp =
+std::string_view const Solution::Project::TypeIdCSharp =
   "FAE04EC0-301F-11D3-BF4B-00C04F79EFBC"_s;
-cm::string_view const Solution::Project::TypeIdDatabase =
+std::string_view const Solution::Project::TypeIdDatabase =
   "C8D11400-126E-41CD-887F-60BD40844F9E"_s;
-cm::string_view const Solution::Project::TypeIdDefault =
+std::string_view const Solution::Project::TypeIdDefault =
   "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942"_s;
-cm::string_view const Solution::Project::TypeIdDotNetCore =
+std::string_view const Solution::Project::TypeIdDotNetCore =
   "9A19103F-16F7-4668-BE54-9A1E7A4F7556"_s;
-cm::string_view const Solution::Project::TypeIdFSharp =
+std::string_view const Solution::Project::TypeIdFSharp =
   "F2A71F9B-5D33-465A-A702-920D77279786"_s;
-cm::string_view const Solution::Project::TypeIdFortran =
+std::string_view const Solution::Project::TypeIdFortran =
   "6989167D-11E4-40FE-8C1A-2192A86A7E90"_s;
-cm::string_view const Solution::Project::TypeIdJScript =
+std::string_view const Solution::Project::TypeIdJScript =
   "262852C6-CD72-467D-83FE-5EEB1973A190"_s;
-cm::string_view const Solution::Project::TypeIdMisc =
+std::string_view const Solution::Project::TypeIdMisc =
   "66A2671D-8FB5-11D2-AA7E-00C04F688DDE"_s;
-cm::string_view const Solution::Project::TypeIdNodeJS =
+std::string_view const Solution::Project::TypeIdNodeJS =
   "9092AA53-FB77-4645-B42D-1CCCA6BD08BD"_s;
-cm::string_view const Solution::Project::TypeIdPython =
+std::string_view const Solution::Project::TypeIdPython =
   "888888A0-9F3D-457C-B088-3A5042F75D52"_s;
-cm::string_view const Solution::Project::TypeIdSqlSrv =
+std::string_view const Solution::Project::TypeIdSqlSrv =
   "00D1A9C2-B5F0-4AF3-8072-F6C62B433612"_s;
-cm::string_view const Solution::Project::TypeIdVDProj =
+std::string_view const Solution::Project::TypeIdVDProj =
   "54435603-DBB4-11D2-8724-00A0C9A8B90C"_s;
-cm::string_view const Solution::Project::TypeIdVisualBasic =
+std::string_view const Solution::Project::TypeIdVisualBasic =
   "F184B08F-C81C-45F6-A57F-5ABD9991F28F"_s;
-cm::string_view const Solution::Project::TypeIdWebSite =
+std::string_view const Solution::Project::TypeIdWebSite =
   "E24C65DC-7377-472B-9ABA-BC803B73C61A"_s;
-cm::string_view const Solution::Project::TypeIdWinAppPkg =
+std::string_view const Solution::Project::TypeIdWinAppPkg =
   "C7167F0D-BC9F-4E6E-AFE1-012C56B48DB5"_s;
-cm::string_view const Solution::Project::TypeIdWiX =
+std::string_view const Solution::Project::TypeIdWiX =
   "930C7802-8A8C-48F9-8165-68863BCCD9DD"_s;
 
-cm::string_view const Solution::Folder::TypeId =
+std::string_view const Solution::Folder::TypeId =
   "2150E333-8FDC-42A3-9474-1A3956D46DE8"_s;
 
 std::vector<Solution::Project const*> Solution::GetAllProjects() const
@@ -72,8 +72,8 @@ std::vector<Solution::Project const*> Solution::GetAllProjects() const
 
 namespace {
 template <typename T>
-T* GetEntry(std::map<cm::string_view, std::unique_ptr<T>>& entryMap,
-            cm::string_view name)
+T* GetEntry(std::map<std::string_view, std::unique_ptr<T>>& entryMap,
+            std::string_view name)
 {
   auto i = entryMap.find(name);
   if (i == entryMap.end()) {
@@ -85,17 +85,17 @@ T* GetEntry(std::map<cm::string_view, std::unique_ptr<T>>& entryMap,
 }
 }
 
-Solution::Folder* Solution::GetFolder(cm::string_view name)
+Solution::Folder* Solution::GetFolder(std::string_view name)
 {
   return GetEntry(this->FolderMap, name);
 }
 
-Solution::Project* Solution::GetProject(cm::string_view name)
+Solution::Project* Solution::GetProject(std::string_view name)
 {
   return GetEntry(this->ProjectMap, name);
 }
 
-Solution::PropertyGroup* Solution::GetPropertyGroup(cm::string_view name)
+Solution::PropertyGroup* Solution::GetPropertyGroup(std::string_view name)
 {
   return GetEntry(this->PropertyGroupMap, name);
 }
@@ -206,7 +206,7 @@ void WriteSlnProjectConfigurationPlatforms(std::ostream& sln,
                                            Solution::Project const& project)
 {
   auto const writeStep = [&sln, &solution, &project](std::size_t i,
-                                                     cm::string_view step) {
+                                                     std::string_view step) {
     sln << "\t\t{" << project.Id << "}." << solution.Configs[i] << '|'
         << solution.Platform << "." << step << " = "
         << project.Configs[i].Config << '|' << project.Platform << '\n';
@@ -252,7 +252,7 @@ void WriteSlnNestedProjects(
 void WriteSlnPropertyGroup(std::ostream& sln,
                            Solution::PropertyGroup const& pg)
 {
-  cm::string_view const order = pg.Scope == Solution::PropertyGroup::Load::Pre
+  std::string_view const order = pg.Scope == Solution::PropertyGroup::Load::Pre
     ? "preSolution"_s
     : "postSolution"_s;
   sln << "\tGlobalSection(" << pg.Name << ") = " << order << '\n';
@@ -302,7 +302,7 @@ void WriteSln(std::ostream& sln, Solution const& solution)
 
 namespace {
 
-bool NeedExplicitProjectPlatform(cm::string_view typeId)
+bool NeedExplicitProjectPlatform(std::string_view typeId)
 {
   // Some projects do not build interactively in the VS IDE unless they
   // have an explicit platform, even if it matches the SLN platform.

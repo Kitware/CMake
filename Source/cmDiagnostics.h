@@ -8,8 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
-
-#include <cm/string_view>
+#include <string_view>
 
 // https://github.com/include-what-you-use/include-what-you-use/issues/1934
 // IWYU pragma: no_forward_declare cmDiagnostics::DiagnosticAction
@@ -92,18 +91,18 @@ public:
     };
 
   //! convert an action identifier into a string
-  static cm::string_view GetActionString(DiagnosticAction);
+  static std::string_view GetActionString(DiagnosticAction);
 
   //! convert a category identifier into a string
-  static cm::string_view GetCategoryString(DiagnosticCategory);
+  static std::string_view GetCategoryString(DiagnosticCategory);
 
   //! Convert a string action into an identifier
   static std::optional<DiagnosticAction> GetDiagnosticAction(
-    cm::string_view name);
+    std::string_view name);
 
   //! Convert a string category into an identifier
   static std::optional<DiagnosticCategory> GetDiagnosticCategory(
-    cm::string_view name);
+    std::string_view name);
 
   /** Represent a set of diagnostic category actions.  */
   struct DiagnosticMap : public std::array<DiagnosticAction, CategoryCount>

@@ -11,12 +11,12 @@
 #include <set>
 #include <stack>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -150,13 +150,13 @@ public:
 
   struct FileExtensions
   {
-    bool Test(cm::string_view ext) const
+    bool Test(std::string_view ext) const
     {
       return (cm::contains(this->unordered, ext));
     }
 
     std::vector<std::string> ordered;
-    std::unordered_set<cm::string_view> unordered;
+    std::unordered_set<std::string_view> unordered;
   };
 
   using InstalledFilesMap = std::map<std::string, cmInstalledFile>;
@@ -317,7 +317,7 @@ public:
   //! Set the name of the graphviz file.
   void SetGraphVizFile(std::string const& ts) { this->GraphVizFile = ts; }
 
-  bool IsAKnownSourceExtension(cm::string_view ext) const
+  bool IsAKnownSourceExtension(std::string_view ext) const
   {
     return this->CLikeSourceFileExtensions.Test(ext) ||
       this->CudaFileExtensions.Test(ext) ||
@@ -325,12 +325,12 @@ public:
       this->HipFileExtensions.Test(ext) || this->ISPCFileExtensions.Test(ext);
   }
 
-  bool IsACLikeSourceExtension(cm::string_view ext) const
+  bool IsACLikeSourceExtension(std::string_view ext) const
   {
     return this->CLikeSourceFileExtensions.Test(ext);
   }
 
-  bool IsAKnownExtension(cm::string_view ext) const
+  bool IsAKnownExtension(std::string_view ext) const
   {
     return this->IsAKnownSourceExtension(ext) || this->IsAHeaderExtension(ext);
   }
@@ -342,7 +342,7 @@ public:
     return this->HeaderFileExtensions.ordered;
   }
 
-  bool IsAHeaderExtension(cm::string_view ext) const
+  bool IsAHeaderExtension(std::string_view ext) const
   {
     return this->HeaderFileExtensions.Test(ext);
   }
@@ -494,7 +494,7 @@ public:
   //! Get the selected log level for `message()` commands during the cmake run.
   Message::LogLevel GetLogLevel() const { return this->MessageLogLevel; }
   void SetLogLevel(Message::LogLevel level) { this->MessageLogLevel = level; }
-  static Message::LogLevel StringToLogLevel(cm::string_view levelStr);
+  static Message::LogLevel StringToLogLevel(std::string_view levelStr);
   static std::string LogLevelToString(Message::LogLevel level);
   static TraceFormat StringToTraceFormat(std::string const& levelStr);
 

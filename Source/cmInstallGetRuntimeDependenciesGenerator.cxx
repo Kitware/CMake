@@ -7,10 +7,10 @@
 #include <ostream>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmDiagnosticContext.h"
@@ -28,7 +28,7 @@ class cmGeneratorTarget;
 
 namespace {
 template <typename T, typename F>
-void WriteMultiArgument(std::ostream& os, cm::string_view keyword,
+void WriteMultiArgument(std::ostream& os, std::string_view keyword,
                         std::vector<T> const& list,
                         cmScriptGeneratorIndent indent, F transform)
 {
@@ -46,7 +46,7 @@ void WriteMultiArgument(std::ostream& os, cm::string_view keyword,
 }
 
 void WriteFilesArgument(
-  std::ostream& os, cm::string_view keyword,
+  std::ostream& os, std::string_view keyword,
   std::vector<std::unique_ptr<cmInstallRuntimeDependencySet::Item>> const&
     items,
   std::string const& config, cmScriptGeneratorIndent indent)
@@ -57,7 +57,7 @@ void WriteFilesArgument(
       -> std::string { return cmStrCat('"', i->GetItemPath(config), '"'); });
 }
 
-void WriteGenexEvaluatorArgument(std::ostream& os, cm::string_view keyword,
+void WriteGenexEvaluatorArgument(std::ostream& os, std::string_view keyword,
                                  std::vector<std::string> const& genexes,
                                  std::string const& config,
                                  cmLocalGenerator* lg,

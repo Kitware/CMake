@@ -6,10 +6,10 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -535,10 +535,10 @@ FastbuildExecNode cmFastbuildTargetGenerator::GetAppleTextStubCommand() const
 }
 
 namespace {
-std::vector<std::vector<cm::string_view>> GroupDeps(
+std::vector<std::vector<std::string_view>> GroupDeps(
   FastbuildExecNode const& depender, size_t commandLineUsedLength)
 {
-  std::vector<cm::string_view> depsCheckExecNames;
+  std::vector<std::string_view> depsCheckExecNames;
   depsCheckExecNames.reserve(
     depender.OutputsAlias.PreBuildDependencies.size() +
     depender.ByproductsAlias.PreBuildDependencies.size());
@@ -553,7 +553,7 @@ std::vector<std::vector<cm::string_view>> GroupDeps(
 
   size_t commandLineLimit = cmSystemTools::CalculateCommandLineLengthLimit();
 
-  std::vector<std::vector<cm::string_view>> depsCheckExecNamesGrouped;
+  std::vector<std::vector<std::string_view>> depsCheckExecNamesGrouped;
   if (commandLineLimit == 0) {
     depsCheckExecNamesGrouped.emplace_back(std::move(depsCheckExecNames));
     return depsCheckExecNamesGrouped;
@@ -561,12 +561,12 @@ std::vector<std::vector<cm::string_view>> GroupDeps(
 
   commandLineLimit -= commandLineUsedLength;
 
-  std::vector<cm::string_view> currentGroup;
+  std::vector<std::string_view> currentGroup;
   currentGroup.reserve(depsCheckExecNames.size());
   size_t currentGroupSizeMayUse = commandLineLimit;
 
   for (size_t i = 0; i < depsCheckExecNames.size(); ++i) {
-    cm::string_view depsCheckExecName = depsCheckExecNames[i];
+    std::string_view depsCheckExecName = depsCheckExecNames[i];
     if (currentGroupSizeMayUse > depsCheckExecName.size()) {
       currentGroup.emplace_back(depsCheckExecName);
 
@@ -609,7 +609,7 @@ std::vector<FastbuildExecNode> cmFastbuildTargetGenerator::GetDepsCheckExecs(
   std::string execArgumentsBase =
     cmStrCat("-E cmake_fastbuild_check_depends "_s, depender.ExecOutput, ' ');
 
-  std::vector<std::vector<cm::string_view>> depsCheckExecNamesGrouped =
+  std::vector<std::vector<std::string_view>> depsCheckExecNamesGrouped =
     GroupDeps(depender, executable.size() + execArgumentsBase.size());
 
   std::vector<FastbuildExecNode> res;
@@ -784,7 +784,7 @@ FastbuildExecNodes cmFastbuildTargetGenerator::GenerateCommands(
     if (exec.NeedsDepsCheckExec) {
       std::vector<FastbuildExecNode> depsCheckExecs = GetDepsCheckExecs(exec);
 
-      std::vector<cm::string_view> depsCheckExecNames;
+      std::vector<std::string_view> depsCheckExecNames;
       depsCheckExecNames.reserve(depsCheckExecs.size());
       for (FastbuildExecNode const& depsCheckExec : depsCheckExecs) {
         depsCheckExecNames.emplace_back(depsCheckExec.Name);

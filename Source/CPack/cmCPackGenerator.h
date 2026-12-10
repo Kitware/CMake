@@ -8,9 +8,8 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cm_sys_stat.h"
 
@@ -207,12 +206,12 @@ protected:
   virtual char const* GetPackagingInstallPrefix();
 
   bool GenerateChecksumFile(cmCryptoHash& crypto,
-                            cm::string_view filename) const;
+                            std::string_view filename) const;
   bool CopyPackageFile(std::string const& srcFilePath,
-                       cm::string_view filename) const;
+                       std::string_view filename) const;
 
-  std::string FindTemplate(cm::string_view name,
-                           std::optional<cm::string_view> alt = std::nullopt);
+  std::string FindTemplate(std::string_view name,
+                           std::optional<std::string_view> alt = std::nullopt);
   virtual bool ConfigureFile(std::string const& inName,
                              std::string const& outName,
                              bool copyOnly = false);

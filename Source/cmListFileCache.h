@@ -9,10 +9,9 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmConstStack.h"
 #include "cmList.h"
@@ -36,7 +35,7 @@ struct cmListFileArgument
     Bracket
   };
   cmListFileArgument() = default;
-  cmListFileArgument(cm::string_view v, Delimiter d, long line)
+  cmListFileArgument(std::string_view v, Delimiter d, long line)
     : Value(v.data(), v.size())
     , Delim(d)
     , Line(line)
@@ -265,7 +264,7 @@ struct cmListFile
   bool ParseFile(std::string const& path, cmMakefile const* mf,
                  cmListFileBacktrace const& lfbt);
 
-  bool ParseString(cm::string_view str, std::string const& virtual_filename,
+  bool ParseString(std::string_view str, std::string const& virtual_filename,
                    cmMakefile const* mf, cmListFileBacktrace const& lfbt);
 
   std::vector<cmListFileFunction> Functions;

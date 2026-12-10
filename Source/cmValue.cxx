@@ -18,7 +18,7 @@ cmValue cmValue::False{ ::False };
 
 std::string const cmValue::Empty;
 
-bool cmValue::IsOn(cm::string_view value) noexcept
+bool cmValue::IsOn(std::string_view value) noexcept
 {
   switch (value.size()) {
     case 1:
@@ -45,7 +45,7 @@ bool cmValue::IsOn(cm::string_view value) noexcept
   return false;
 }
 
-bool cmValue::IsOff(cm::string_view value) noexcept
+bool cmValue::IsOff(std::string_view value) noexcept
 {
   switch (value.size()) {
     case 0:
@@ -83,12 +83,12 @@ bool cmValue::IsOff(cm::string_view value) noexcept
   return IsNOTFOUND(value);
 }
 
-bool cmValue::IsNOTFOUND(cm::string_view value) noexcept
+bool cmValue::IsNOTFOUND(std::string_view value) noexcept
 {
   return (value == "NOTFOUND"_s) || cmHasSuffix(value, "-NOTFOUND"_s);
 }
 
-bool cmValue::IsInternallyOn(cm::string_view value) noexcept
+bool cmValue::IsInternallyOn(std::string_view value) noexcept
 {
   return (value.size() == 4) &&             //
     (value[0] == 'I' || value[0] == 'i') && //
@@ -111,7 +111,7 @@ int cmValue::Compare(cmValue value) const noexcept
   return this->Value->compare(*value);
 }
 
-int cmValue::Compare(cm::string_view value) const noexcept
+int cmValue::Compare(std::string_view value) const noexcept
 {
   if (!this->Value && !value.data()) {
     return 0;
@@ -122,7 +122,7 @@ int cmValue::Compare(cm::string_view value) const noexcept
   if (!value.data()) {
     return 1;
   }
-  return cm::string_view(*this->Value).compare(value);
+  return std::string_view(*this->Value).compare(value);
 }
 
 std::ostream& operator<<(std::ostream& o, cmValue v)

@@ -4,10 +4,10 @@
 #include "cmFileInstaller.h"
 
 #include <map>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cm_sys_stat.h"
@@ -228,7 +228,7 @@ bool cmFileInstaller::Parse(std::vector<std::string> const& args)
     return false;
   }
 
-  static std::map<cm::string_view, cmInstallMode> const install_mode_dict{
+  static std::map<std::string_view, cmInstallMode> const install_mode_dict{
     { "ABS_SYMLINK"_s, cmInstallMode::ABS_SYMLINK },
     { "ABS_SYMLINK_OR_COPY"_s, cmInstallMode::ABS_SYMLINK_OR_COPY },
     { "REL_SYMLINK"_s, cmInstallMode::REL_SYMLINK },

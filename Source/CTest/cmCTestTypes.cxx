@@ -7,7 +7,7 @@
 
 namespace cmCTestTypes {
 
-bool SetTruncationMode(TruncationMode& mode, cm::string_view str)
+bool SetTruncationMode(TruncationMode& mode, std::string_view str)
 {
   if (str == "tail") {
     mode = cmCTestTypes::TruncationMode::Tail;
@@ -21,7 +21,7 @@ bool SetTruncationMode(TruncationMode& mode, cm::string_view str)
   return true;
 }
 
-std::optional<ResourceErrorAction> GetResourceErrorAction(cm::string_view str)
+std::optional<ResourceErrorAction> GetResourceErrorAction(std::string_view str)
 {
   if (str == "FAIL") {
     return cmCTestTypes::ResourceErrorAction::Fail;

@@ -5,8 +5,7 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include <cm3p/json/value.h>
 
@@ -90,7 +89,7 @@ void CYCLIC_INCLUDE(std::string const& file, cmJSONState* state);
 
 void TEST_OUTPUT_TRUNCATION_UNSUPPORTED(cmJSONState* state);
 
-void INVALID_WORKFLOW_STEPS(cm::string_view stepType,
+void INVALID_WORKFLOW_STEPS(std::string_view stepType,
                             std::string const& stepName, cmJSONState* state);
 
 void WORKFLOW_STEP_CONFIGURE_PRESET_MISMATCH(
@@ -103,15 +102,15 @@ void INVALID_TEST_FILTER_INCLUDE_INDEX(Json::Value const* value,
 
 void NO_WORKFLOW_STEPS(std::string const& presetName, cmJSONState* state);
 
-void FIRST_WORKFLOW_STEP_NOT_CONFIGURE(cm::string_view stepType,
+void FIRST_WORKFLOW_STEP_NOT_CONFIGURE(std::string_view stepType,
                                        std::string const& stepName,
                                        cmJSONState* state);
 
-void CONFIGURE_WORKFLOW_STEP_NOT_FIRST(cm::string_view stepType,
+void CONFIGURE_WORKFLOW_STEP_NOT_FIRST(std::string_view stepType,
                                        std::string const& stepName,
                                        cmJSONState* state);
 
-void WORKFLOW_STEP_UNREACHABLE_FROM_FILE(cm::string_view stepType,
+void WORKFLOW_STEP_UNREACHABLE_FROM_FILE(std::string_view stepType,
                                          std::string const& stepName,
                                          cmJSONState* state);
 
@@ -145,9 +144,9 @@ void PRESET_MISSING_FIELD(std::string const& presetName,
 
 void SCHEMA_UNSUPPORTED(cmJSONState* state);
 
-void DIAGNOSTIC_UNSUPPORTED(cm::string_view name, cm::string_view context,
+void DIAGNOSTIC_UNSUPPORTED(std::string_view name, std::string_view context,
                             int version, cmJSONState* state);
 
-void DIAGNOSTIC_REMOVED(cm::string_view name, cm::string_view context,
+void DIAGNOSTIC_REMOVED(std::string_view name, std::string_view context,
                         int version, cmJSONState* state);
 }

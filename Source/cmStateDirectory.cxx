@@ -6,9 +6,9 @@
 #include <algorithm>
 #include <cassert>
 #include <iterator>
+#include <string_view>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 

@@ -12,12 +12,12 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -436,9 +436,9 @@ public:
   bool GetToolSupportsColor() const { return this->ToolSupportsColor; }
 
   //! return the language for the given extension
-  cm::string_view GetLanguageFromExtension(cm::string_view ext) const;
+  std::string_view GetLanguageFromExtension(std::string_view ext) const;
   //! is an extension to be ignored
-  bool IgnoreFile(cm::string_view ext) const;
+  bool IgnoreFile(std::string_view ext) const;
   //! What is the preference for linkers and this language (None or Preferred)
   int GetLinkerPreference(std::string const& lang) const;
   //! What is the object file extension for a given source file?
@@ -857,8 +857,8 @@ public:
 
   bool ShouldWarnCMP0210(std::string const& lang);
 
-  bool ShouldWarnExperimental(cm::string_view featureName,
-                              cm::string_view featureUuid);
+  bool ShouldWarnExperimental(std::string_view featureName,
+                              std::string_view featureUuid);
 
   std::optional<cmXcFrameworkPlist> GetXcFrameworkPListContent(
     std::string const& path) const;

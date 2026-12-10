@@ -98,7 +98,7 @@ bool cmVariableWatch::VariableAccessed(std::string const& variable,
 
 bool cmVariableWatch::VariableAccessed(std::string const& variable,
                                        AccessType accessType,
-                                       cm::string_view newValue,
+                                       std::string_view newValue,
                                        cmMakefile const* mf) const
 {
   // Avoid copying the value unless a watch needs a null-terminated string.

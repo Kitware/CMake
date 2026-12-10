@@ -6,12 +6,12 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmAlgorithms.h"
@@ -143,7 +143,7 @@ std::vector<BT<std::string>> ProcessOptions(
 }
 std::vector<BT<std::string>> ProcessIncludes(
   cmGeneratorTarget const* target, std::string const& fileSetName,
-  cm::string_view property, cm::EvaluatedTargetPropertyEntries& entries)
+  std::string_view property, cm::EvaluatedTargetPropertyEntries& entries)
 {
   std::vector<BT<std::string>> includes;
   std::unordered_set<std::string> uniqueIncludes;

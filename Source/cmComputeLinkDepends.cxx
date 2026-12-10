@@ -8,10 +8,10 @@
 #include <cstdio>
 #include <iterator>
 #include <memory>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -320,10 +320,10 @@ LinkLibraryFeatureAttributeSet const& GetLinkLibraryFeatureAttributes(
 }
 
 // LINK_GROUP helpers
-cm::string_view const LG_BEGIN = "<LINK_GROUP:"_s;
-cm::string_view const LG_END = "</LINK_GROUP:"_s;
-cm::string_view const LG_ITEM_BEGIN = "<LINK_GROUP>"_s;
-cm::string_view const LG_ITEM_END = "</LINK_GROUP>"_s;
+std::string_view const LG_BEGIN = "<LINK_GROUP:"_s;
+std::string_view const LG_END = "</LINK_GROUP:"_s;
+std::string_view const LG_ITEM_BEGIN = "<LINK_GROUP>"_s;
+std::string_view const LG_ITEM_END = "</LINK_GROUP>"_s;
 
 inline std::string ExtractGroupFeature(std::string const& item)
 {
@@ -625,7 +625,7 @@ cmComputeLinkDepends::cmComputeLinkDepends(cmGeneratorTarget const* target,
                              this->LinkLanguage);
   // target oriented feature override property takes precedence over
   // global override property
-  cm::string_view lloPrefix = "LINK_LIBRARY_OVERRIDE_"_s;
+  std::string_view lloPrefix = "LINK_LIBRARY_OVERRIDE_"_s;
   auto const& keys = this->Target->GetPropertyKeys();
   std::for_each(
     keys.cbegin(), keys.cend(),

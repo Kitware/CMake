@@ -7,9 +7,8 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmGlobalVisualStudio8Generator.h"
 
@@ -296,8 +295,8 @@ private:
   std::string GetMasmFlagTableName() const;
   std::string CanonicalToolsetName(std::string const& toolset) const;
 
-  std::optional<std::string> FindFlagTable(cm::string_view toolsetName,
-                                           cm::string_view table) const;
+  std::optional<std::string> FindFlagTable(std::string_view toolsetName,
+                                           std::string_view table) const;
 
   std::string CustomFlagTableDir;
 

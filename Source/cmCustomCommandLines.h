@@ -6,9 +6,8 @@
 
 #include <initializer_list>
 #include <string>
+#include <string_view> // IWYU pragma: keep
 #include <vector>
-
-#include <cm/string_view> // IWYU pragma: keep
 
 /** Data structure to represent a single command line.  */
 class cmCustomCommandLine : public std::vector<std::string>
@@ -22,8 +21,8 @@ class cmCustomCommandLines : public std::vector<cmCustomCommandLine>
 
 /** Return a command line from a list of command line parts.  */
 cmCustomCommandLine cmMakeCommandLine(
-  std::initializer_list<cm::string_view> ilist);
+  std::initializer_list<std::string_view> ilist);
 
 /** Return a command line vector with a single command line.  */
 cmCustomCommandLines cmMakeSingleCommandLine(
-  std::initializer_list<cm::string_view> ilist);
+  std::initializer_list<std::string_view> ilist);

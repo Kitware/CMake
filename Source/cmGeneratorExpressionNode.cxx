@@ -15,10 +15,10 @@
 #include <optional>
 #include <set>
 #include <stdexcept>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -108,7 +108,7 @@ std::string cmGeneratorExpressionNode::EvaluateDependentExpression(
   cmGeneratorExpressionDAGChecker* dagChecker,
   cmGeneratorTarget const* currentTarget)
 {
-  if (cmGeneratorExpression::Find(prop) == cm::string_view::npos) {
+  if (cmGeneratorExpression::Find(prop) == std::string_view::npos) {
     return prop;
   }
   cmGeneratorExpression ge(*eval->Context.LG->GetCMakeInstance(),
@@ -187,7 +187,7 @@ static std::string EvaluateBodyWithBoundOperand(
 // reporting an error (non-boolean result, or a failure inside the body).
 static std::optional<std::vector<bool>> EvaluatePredicateMask(
   cmGeneratorExpressionEvaluatorVector const& predicateBody,
-  cmList const& list, cm::string_view subCommand, cm::GenEx::Evaluation* eval,
+  cmList const& list, std::string_view subCommand, cm::GenEx::Evaluation* eval,
   GeneratorExpressionContent const* content,
   cmGeneratorExpressionDAGChecker* dagChecker)
 {
@@ -926,7 +926,7 @@ using Arguments = Range<std::vector<std::string>>;
 
 bool CheckGenExParameters(cm::GenEx::Evaluation* eval,
                           GeneratorExpressionContent const* cnt,
-                          cm::string_view genex, cm::string_view option,
+                          std::string_view genex, std::string_view option,
                           std::size_t count, int required = 1,
                           bool exactly = true)
 {
@@ -1030,7 +1030,7 @@ bool IsPrefixCMP0223(cmCMakePath const& prefix, cm::GenEx::Evaluation* eval)
 
 bool CheckPathParametersEx(cm::GenEx::Evaluation* eval,
                            GeneratorExpressionContent const* cnt,
-                           cm::string_view option, std::size_t count,
+                           std::string_view option, std::size_t count,
                            int required = 1, bool exactly = true)
 {
   return CheckGenExParameters(eval, cnt, "PATH"_s, option, count, required,
@@ -1038,7 +1038,7 @@ bool CheckPathParametersEx(cm::GenEx::Evaluation* eval,
 }
 bool CheckPathParameters(cm::GenEx::Evaluation* eval,
                          GeneratorExpressionContent const* cnt,
-                         cm::string_view option, Arguments args,
+                         std::string_view option, Arguments args,
                          int required = 1)
 {
   return CheckPathParametersEx(eval, cnt, option, args.size(), required);
@@ -1072,7 +1072,7 @@ static const struct PathNode : public cmGeneratorExpressionNode
     };
 
     static std::unordered_map<
-      cm::string_view,
+      std::string_view,
       std::function<std::string(cm::GenEx::Evaluation*,
                                 GeneratorExpressionContent const*,
                                 Arguments&)>>
@@ -1489,7 +1489,7 @@ static const struct PathEqualNode : public cmGeneratorExpressionNode
 namespace {
 inline bool CheckStringParametersEx(cm::GenEx::Evaluation* eval,
                                     GeneratorExpressionContent const* cnt,
-                                    cm::string_view option, std::size_t count,
+                                    std::string_view option, std::size_t count,
                                     int required = 1, bool exactly = true)
 {
   return CheckGenExParameters(eval, cnt, "STRING"_s, option, count, required,
@@ -1497,7 +1497,7 @@ inline bool CheckStringParametersEx(cm::GenEx::Evaluation* eval,
 }
 inline bool CheckStringParameters(cm::GenEx::Evaluation* eval,
                                   GeneratorExpressionContent const* cnt,
-                                  cm::string_view option, Arguments args,
+                                  std::string_view option, Arguments args,
                                   int required = 1)
 {
   return CheckStringParametersEx(eval, cnt, option, args.size(), required);
@@ -1518,7 +1518,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
     cmGeneratorExpressionDAGChecker* /*dagChecker*/) const override
   {
     static std::unordered_map<
-      cm::string_view,
+      std::string_view,
       std::function<std::string(cm::GenEx::Evaluation*,
                                 GeneratorExpressionContent const*,
                                 Arguments&)>>
@@ -1565,7 +1565,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
               cm::CMakeString str{ args.front() };
               cm::CMakeString::FindFrom from =
                 cm::CMakeString::FindFrom::Begin;
-              cm::string_view substring;
+              std::string_view substring;
 
               args.advance(1);
               if (args.size() == 2) {
@@ -1688,7 +1688,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
         { "TIMESTAMP"_s,
           [](cm::GenEx::Evaluation* ev, GeneratorExpressionContent const* cnt,
              Arguments& args) -> std::string {
-            cm::string_view format;
+            std::string_view format;
             cm::CMakeString::UTC utc = cm::CMakeString::UTC::No;
 
             if (args.size() == 2 && args.front() != "UTC"_s &&
@@ -1727,13 +1727,13 @@ static const struct StringNode : public cmGeneratorExpressionNode
               return std::string{};
             }
 
-            cm::string_view alphabet;
+            std::string_view alphabet;
             std::size_t length = 5;
             bool seed_specified = false;
             unsigned int seed = 0;
             for (auto const& arg : args) {
               if (cmHasPrefix(arg, ALPHABET)) {
-                alphabet = cm::string_view{ arg.c_str() + ALPHABET.length() };
+                alphabet = std::string_view{ arg.c_str() + ALPHABET.length() };
                 continue;
               }
               if (cmHasPrefix(arg, LENGTH)) {
@@ -1792,15 +1792,15 @@ static const struct StringNode : public cmGeneratorExpressionNode
                 return std::string{};
               }
 
-              cm::string_view nameSpace;
-              cm::string_view name;
+              std::string_view nameSpace;
+              std::string_view name;
               cm::CMakeString::UUIDType type =
                 static_cast<cm::CMakeString::UUIDType>(-1);
               cm::CMakeString::Case uuidCase = cm::CMakeString::Case::Lower;
               for (auto const& arg : args) {
                 if (cmHasPrefix(arg, NAMESPACE)) {
                   nameSpace =
-                    cm::string_view{ arg.c_str() + NAMESPACE.length() };
+                    std::string_view{ arg.c_str() + NAMESPACE.length() };
                   if (nameSpace.empty()) {
                     reportError(ev, cnt->GetOriginalExpression(),
                                 cmStrCat("Invalid value for '"_s, NAMESPACE,
@@ -1810,11 +1810,11 @@ static const struct StringNode : public cmGeneratorExpressionNode
                   continue;
                 }
                 if (cmHasPrefix(arg, NAME)) {
-                  name = cm::string_view{ arg.c_str() + NAME.length() };
+                  name = std::string_view{ arg.c_str() + NAME.length() };
                   continue;
                 }
                 if (cmHasPrefix(arg, TYPE)) {
-                  auto value = cm::string_view{ arg.c_str() + TYPE.length() };
+                  auto value = std::string_view{ arg.c_str() + TYPE.length() };
                   if (value != "MD5"_s && value != "SHA1"_s) {
                     reportError(
                       ev, cnt->GetOriginalExpression(),
@@ -1827,7 +1827,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
                   continue;
                 }
                 if (cmHasPrefix(arg, CASE)) {
-                  auto value = cm::string_view{ arg.c_str() + CASE.length() };
+                  auto value = std::string_view{ arg.c_str() + CASE.length() };
                   if (value != "UPPER"_s && value != "LOWER"_s) {
                     reportError(
                       ev, cnt->GetOriginalExpression(),
@@ -1879,7 +1879,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
 
               cm::CMakeString::Regex isRegex = cm::CMakeString::Regex::No;
               if (args.size() == 4) {
-                cm::string_view type = args.front();
+                std::string_view type = args.front();
                 if (type != "STRING"_s && type != "REGEX"_s) {
                   reportError(
                     ev, cnt->GetOriginalExpression(),
@@ -1986,7 +1986,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
               if (cmHasPrefix(args[1], ALGORITHM)) {
                 try {
                   auto const algo =
-                    cm::string_view{ args[1].c_str() + ALGORITHM.length() };
+                    std::string_view{ args[1].c_str() + ALGORITHM.length() };
                   if (algo.empty()) {
                     reportError(ev, cnt->GetOriginalExpression(),
                                 cmStrCat("Missing value for '"_s, ALGORITHM,
@@ -2036,7 +2036,7 @@ static const struct StringNode : public cmGeneratorExpressionNode
 namespace {
 inline bool CheckListParametersEx(cm::GenEx::Evaluation* eval,
                                   GeneratorExpressionContent const* cnt,
-                                  cm::string_view option, std::size_t count,
+                                  std::string_view option, std::size_t count,
                                   int required = 1, bool exactly = true)
 {
   return CheckGenExParameters(eval, cnt, "LIST"_s, option, count, required,
@@ -2044,7 +2044,7 @@ inline bool CheckListParametersEx(cm::GenEx::Evaluation* eval,
 }
 inline bool CheckListParameters(cm::GenEx::Evaluation* eval,
                                 GeneratorExpressionContent const* cnt,
-                                cm::string_view option, Arguments args,
+                                std::string_view option, Arguments args,
                                 int required = 1)
 {
   return CheckListParametersEx(eval, cnt, option, args.size(), required);
@@ -2065,7 +2065,7 @@ struct TransformActionDescriptor
 std::optional<TransformActionDescriptor> FindTransformActionDescriptor(
   std::string const& name)
 {
-  static std::unordered_map<cm::string_view, TransformActionDescriptor> const
+  static std::unordered_map<std::string_view, TransformActionDescriptor> const
     descriptors{
       { "APPEND"_s, { cmList::TransformAction::APPEND, 1 } },
       { "PREPEND"_s, { cmList::TransformAction::PREPEND, 1 } },
@@ -2223,7 +2223,7 @@ SortOptionResult ParseSortOption(std::string const& arg,
                   "multiple times.");
       return SortOptionResult::Error;
     }
-    auto option = cm::string_view{ arg.c_str() + COMPARE.length() };
+    auto option = std::string_view{ arg.c_str() + COMPARE.length() };
     if (option == "STRING"_s) {
       sortConfig.Compare = SortConfig::CompareMethod::STRING;
     } else if (option == "FILE_BASENAME"_s) {
@@ -2247,7 +2247,7 @@ SortOptionResult ParseSortOption(std::string const& arg,
                   "times.");
       return SortOptionResult::Error;
     }
-    auto option = cm::string_view{ arg.c_str() + CASE.length() };
+    auto option = std::string_view{ arg.c_str() + CASE.length() };
     if (option == "SENSITIVE"_s) {
       sortConfig.Case = SortConfig::CaseSensitivity::SENSITIVE;
     } else if (option == "INSENSITIVE"_s) {
@@ -2269,7 +2269,7 @@ SortOptionResult ParseSortOption(std::string const& arg,
                   "times.");
       return SortOptionResult::Error;
     }
-    auto option = cm::string_view{ arg.c_str() + ORDER.length() };
+    auto option = std::string_view{ arg.c_str() + ORDER.length() };
     if (option == "ASCENDING"_s) {
       sortConfig.Order = SortConfig::OrderMode::ASCENDING;
     } else if (option == "DESCENDING"_s) {
@@ -2650,7 +2650,7 @@ static const struct ListNode : public cmGeneratorExpressionNode
     }
 
     static std::unordered_map<
-      cm::string_view,
+      std::string_view,
       std::function<std::string(cm::GenEx::Evaluation*,
                                 GeneratorExpressionContent const*,
                                 Arguments&)>>
@@ -5099,13 +5099,13 @@ static const struct TargetObjectsNode : public cmGeneratorExpressionNode
     std::vector<std::string> sourceFilePaths;
     for (auto const& arg : cmMakeRange(parameters).advance(1)) {
       if (cmHasLiteralPrefix(arg, "SOURCE_FILES:")) {
-        cm::string_view listView{ arg.c_str() + cmStrLen("SOURCE_FILES:") };
+        std::string_view listView{ arg.c_str() + cmStrLen("SOURCE_FILES:") };
         std::size_t start = 0;
         for (;;) {
           std::size_t const semicolon = listView.find(';', start);
           sourceFilePaths.push_back(
             std::string{ listView.substr(start, semicolon - start) });
-          if (semicolon == cm::string_view::npos) {
+          if (semicolon == std::string_view::npos) {
             break;
           }
           start = semicolon + 1;

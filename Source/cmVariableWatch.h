@@ -7,9 +7,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 class cmMakefile;
 
@@ -55,7 +54,7 @@ public:
   bool VariableAccessed(std::string const& variable, AccessType accessType,
                         char const* newValue, cmMakefile const* mf) const;
   bool VariableAccessed(std::string const& variable, AccessType accessType,
-                        cm::string_view newValue, cmMakefile const* mf) const;
+                        std::string_view newValue, cmMakefile const* mf) const;
 
   /**
    * Return whether the variable has a watch

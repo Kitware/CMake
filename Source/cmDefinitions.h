@@ -6,11 +6,10 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmLinkedTree.h"
 #include "cmValue.h"
@@ -44,11 +43,11 @@ public:
 
   // -- Static member functions
 
-  static cmValue Get(cm::string_view key, StackIter begin, StackIter end);
+  static cmValue Get(std::string_view key, StackIter begin, StackIter end);
 
-  static void Lower(cm::string_view key, StackIter begin, StackIter end);
+  static void Lower(std::string_view key, StackIter begin, StackIter end);
 
-  static bool HasKey(cm::string_view key, StackIter begin, StackIter end);
+  static bool HasKey(std::string_view key, StackIter begin, StackIter end);
 
   enum class UnsetKeys
   {
@@ -64,10 +63,10 @@ public:
   // -- Member functions
 
   /** Bind a key to the given value.  Stores the value as an owned string.  */
-  void Set(cm::string_view key, std::string value);
+  void Set(std::string_view key, std::string value);
 
   /** Bind a key to no value.  */
-  void Unset(cm::string_view key);
+  void Unset(std::string_view key);
 
 private:
   struct Def
@@ -77,9 +76,9 @@ private:
   };
 
   // Index the definitions by views into their own key allocation.
-  std::unordered_map<cm::string_view, Def> Map;
+  std::unordered_map<std::string_view, Def> Map;
 
-  void SetInternal(cm::string_view key,
+  void SetInternal(std::string_view key,
                    std::shared_ptr<std::string const> value);
 
   enum class Lowering
@@ -88,6 +87,6 @@ private:
     Yes,
   };
 
-  static Def const& GetInternal(cm::string_view key, StackIter begin,
+  static Def const& GetInternal(std::string_view key, StackIter begin,
                                 StackIter end, Lowering lowering);
 };

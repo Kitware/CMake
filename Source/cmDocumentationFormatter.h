@@ -7,8 +7,7 @@
 #include <cstddef>
 #include <iosfwd>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 class cmDocumentationSection;
 
@@ -16,7 +15,7 @@ class cmDocumentationSection;
 class cmDocumentationFormatter
 {
 public:
-  std::string Format(cm::string_view text) const;
+  std::string Format(std::string_view text) const;
   void PrintSection(std::ostream& os, cmDocumentationSection const& section);
   void PrintFormatted(std::ostream& os, std::string const& text) const;
   void SetIndent(std::size_t indent) { this->TextIndent = indent; }

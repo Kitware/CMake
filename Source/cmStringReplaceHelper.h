@@ -3,10 +3,9 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
 
@@ -27,7 +26,7 @@ public:
     return this->ValidReplaceExpression;
   }
 
-  bool Replace(cm::string_view input, std::string& output);
+  bool Replace(std::string_view input, std::string& output);
 
   std::string const& GetError() { return this->ErrorString; }
 

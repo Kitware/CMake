@@ -2,9 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmSourceFile.h"
 
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmGlobalGenerator.h"
@@ -89,7 +89,7 @@ std::string const& cmSourceFile::GetOrDetermineLanguage()
       this->ResolveFullPath();
     } else {
       // Use the known extension to get the language if possible.
-      cm::string_view ext =
+      std::string_view ext =
         cmSystemTools::GetFilenameLastExtensionView(this->Location.GetName());
       this->CheckLanguage(ext);
     }
@@ -259,7 +259,7 @@ bool cmSourceFile::FindFullPath(std::string* error,
 void cmSourceFile::CheckExtension()
 {
   // Compute the extension.
-  cm::string_view realExt =
+  std::string_view realExt =
     cmSystemTools::GetFilenameLastExtensionView(this->FullPath);
   if (!realExt.empty()) {
     // Store the extension without the leading '.'.
@@ -278,12 +278,12 @@ void cmSourceFile::CheckExtension()
   }
 }
 
-void cmSourceFile::CheckLanguage(cm::string_view ext)
+void cmSourceFile::CheckLanguage(std::string_view ext)
 {
   // Try to identify the source file language from the extension.
   cmMakefile const* mf = this->Location.GetMakefile();
   cmGlobalGenerator* gg = mf->GetGlobalGenerator();
-  cm::string_view l = gg->GetLanguageFromExtension(ext);
+  std::string_view l = gg->GetLanguageFromExtension(ext);
   if (!l.empty()) {
     this->Language = std::string(l);
   }

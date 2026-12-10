@@ -3,13 +3,13 @@
 #include "cmDefinitions.h"
 
 #include <cassert>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 
-void cmDefinitions::SetInternal(cm::string_view key,
+void cmDefinitions::SetInternal(std::string_view key,
                                 std::shared_ptr<std::string const> value)
 {
   auto i = this->Map.find(key);
@@ -21,7 +21,7 @@ void cmDefinitions::SetInternal(cm::string_view key,
   this->Map.emplace(*def.Key, std::move(def));
 }
 
-cmDefinitions::Def const& cmDefinitions::GetInternal(cm::string_view key,
+cmDefinitions::Def const& cmDefinitions::GetInternal(std::string_view key,
                                                      StackIter begin,
                                                      StackIter end,
                                                      Lowering lowering)
@@ -55,18 +55,20 @@ cmDefinitions::Def const& cmDefinitions::GetInternal(cm::string_view key,
   return parentDef;
 }
 
-cmValue cmDefinitions::Get(cm::string_view key, StackIter begin, StackIter end)
+cmValue cmDefinitions::Get(std::string_view key, StackIter begin,
+                           StackIter end)
 {
   Def const& def = cmDefinitions::GetInternal(key, begin, end, Lowering::No);
   return def.Value ? cmValue::Share(def.Value) : nullptr;
 }
 
-void cmDefinitions::Lower(cm::string_view key, StackIter begin, StackIter end)
+void cmDefinitions::Lower(std::string_view key, StackIter begin, StackIter end)
 {
   cmDefinitions::GetInternal(key, begin, end, Lowering::Yes);
 }
 
-bool cmDefinitions::HasKey(cm::string_view key, StackIter begin, StackIter end)
+bool cmDefinitions::HasKey(std::string_view key, StackIter begin,
+                           StackIter end)
 {
   for (StackIter it = begin; it != end; ++it) {
     if (cm::contains(it->Map, key)) {
@@ -79,7 +81,7 @@ bool cmDefinitions::HasKey(cm::string_view key, StackIter begin, StackIter end)
 cmDefinitions cmDefinitions::MakeClosure(StackIter begin, StackIter end)
 {
   cmDefinitions closure;
-  std::unordered_set<cm::string_view> undefined;
+  std::unordered_set<std::string_view> undefined;
   for (StackIter it = begin; it != end; ++it) {
     // Consider local definitions.
     for (auto const& mi : it->Map) {
@@ -102,7 +104,7 @@ std::vector<std::string> cmDefinitions::ClosureKeys(StackIter begin,
                                                     UnsetKeys unsetKeys)
 {
   std::vector<std::string> defined;
-  std::unordered_set<cm::string_view> bound;
+  std::unordered_set<std::string_view> bound;
 
   for (StackIter it = begin; it != end; ++it) {
     defined.reserve(defined.size() + it->Map.size());
@@ -118,13 +120,13 @@ std::vector<std::string> cmDefinitions::ClosureKeys(StackIter begin,
   return defined;
 }
 
-void cmDefinitions::Set(cm::string_view key, std::string value)
+void cmDefinitions::Set(std::string_view key, std::string value)
 {
   this->SetInternal(key,
                     std::make_shared<std::string const>(std::move(value)));
 }
 
-void cmDefinitions::Unset(cm::string_view key)
+void cmDefinitions::Unset(std::string_view key)
 {
   this->SetInternal(key, {});
 }

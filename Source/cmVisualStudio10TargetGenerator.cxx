@@ -10,8 +10,8 @@
 #include <optional>
 #include <set>
 #include <sstream>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -100,7 +100,7 @@ struct cmVisualStudio10TargetGenerator::Elem
     this->StartElement();
   }
   Elem(Elem const&) = delete;
-  Elem(Elem& par, cm::string_view tag)
+  Elem(Elem& par, std::string_view tag)
     : S(par.S)
     , Indent(par.Indent + 1)
     , Tag(std::string(tag))
@@ -117,7 +117,7 @@ struct cmVisualStudio10TargetGenerator::Elem
   }
   std::ostream& WriteString(char const* line);
   void StartElement() { this->WriteString("<") << this->Tag; }
-  void Element(cm::string_view tag, std::string val)
+  void Element(std::string_view tag, std::string val)
   {
     Elem(*this, tag).Content(std::move(val));
   }
@@ -542,7 +542,7 @@ void cmVisualStudio10TargetGenerator::WriteClassicMsBuildProjectFile(
     // build fails.
     // Setting ResolveNugetPackages to false skips this target and the build
     // succeeds.
-    cm::string_view targetName{ this->GeneratorTarget->GetName() };
+    std::string_view targetName{ this->GeneratorTarget->GetName() };
     if (targetName == "ALL_BUILD"_s || targetName == "PACKAGE"_s ||
         targetName == CMAKE_CHECK_BUILD_SYSTEM_TARGET) {
       Elem e1(e0, "PropertyGroup");
@@ -1094,11 +1094,12 @@ void cmVisualStudio10TargetGenerator::WriteCommonPropertyGroupGlobals(Elem& e1)
 
   std::vector<std::string> keys = this->GeneratorTarget->GetPropertyKeys();
   for (std::string const& keyIt : keys) {
-    static cm::string_view const prefix = "VS_GLOBAL_";
+    static std::string_view const prefix = "VS_GLOBAL_";
     if (!cmHasPrefix(keyIt, prefix)) {
       continue;
     }
-    cm::string_view globalKey = cm::string_view(keyIt).substr(prefix.length());
+    std::string_view globalKey =
+      std::string_view(keyIt).substr(prefix.length());
     // Skip invalid or separately-handled properties.
     if (globalKey.empty() || globalKey == "PROJECT_TYPES"_s ||
         globalKey == "ROOTNAMESPACE"_s || globalKey == "KEYWORD"_s) {
@@ -1140,7 +1141,7 @@ void cmVisualStudio10TargetGenerator::WriteDotNetReferences(Elem& e0)
   cmPropertyMap const& props =
     this->GeneratorTarget->Target->GetDirectProperties();
   for (auto const& i : props.GetList()) {
-    static cm::string_view const vsDnRef = "VS_DOTNET_REFERENCE_";
+    static std::string_view const vsDnRef = "VS_DOTNET_REFERENCE_";
     if (cmHasPrefix(i.first, vsDnRef)) {
       std::string path = i.second;
       if (!cmsys::SystemTools::FileIsFullPath(path)) {
@@ -1351,10 +1352,10 @@ void cmVisualStudio10TargetGenerator::WriteEmbeddedResourceGroup(Elem& e0)
         }
         cmPropertyMap const& props = oi->GetProperties();
         for (std::string const& p : props.GetKeys()) {
-          static cm::string_view const propNamePrefix = "VS_CSHARP_";
+          static std::string_view const propNamePrefix = "VS_CSHARP_";
           if (cmHasPrefix(p, propNamePrefix)) {
-            cm::string_view tagName =
-              cm::string_view(p).substr(propNamePrefix.length());
+            std::string_view tagName =
+              std::string_view(p).substr(propNamePrefix.length());
             if (!tagName.empty()) {
               cmValue value = props.GetPropertyValue(p);
               if (cmNonempty(value)) {
@@ -1850,7 +1851,7 @@ void cmVisualStudio10TargetGenerator::WriteCustomRule(
     // input files for custom command
     std::string additional_inputs;
     {
-      cm::string_view sep;
+      std::string_view sep;
       if (this->ProjectType == VsProjectType::csproj) {
         // csproj files do not attach the command to a specific file
         // so the primary input must be listed explicitly.
@@ -1898,7 +1899,7 @@ void cmVisualStudio10TargetGenerator::WriteCustomRule(
     // output files for custom command
     std::string outputs;
     {
-      cm::string_view sep;
+      std::string_view sep;
       for (std::string const& o : ccg.GetOutputs()) {
         std::string out = o;
         ConvertToWindowsSlash(out);
@@ -2720,7 +2721,7 @@ void cmVisualStudio10TargetGenerator::WriteAllSources(Elem& e0)
       bool isCSharp = (si.Source->GetLanguage() == "CSharp"_s);
       if (isCSharp && !exclude_configs.empty()) {
         std::string conditions;
-        cm::string_view sep;
+        std::string_view sep;
         for (auto const& ci : include_configs) {
           conditions = cmStrCat(
             std::move(conditions), sep, "('$(Configuration)|$(Platform)'=='"_s,
@@ -2984,7 +2985,7 @@ void cmVisualStudio10TargetGenerator::OutputSourceSpecificFlags(
   // Force language if the file extension does not match.
   // Note that MSVC treats the upper-case '.C' extension as C and not C++.
   std::string const ext = sf.GetExtension();
-  cm::string_view const extLang = ext == "C"_s
+  std::string_view const extLang = ext == "C"_s
     ? "C"_s
     : this->GlobalGenerator->GetLanguageFromExtension(ext);
   if (this->LocalGenerator->GetSourceFileLanguage(sf) == "ASM_NASM"_s) {
@@ -3935,7 +3936,7 @@ bool cmVisualStudio10TargetGenerator::ComputeClOptions(
   if (this->GlobalGenerator->GetPlatformToolsetString() == "v142"_s) {
     char const* mode = clOptions.GetFlag("ConformanceMode");
     if (mode != nullptr) {
-      cm::string_view const modeView(mode);
+      std::string_view const modeView(mode);
       if (modeView == "true"_s) {
         clOptions.AppendFlagString("AdditionalOptions", "/permissive-");
       } else if (modeView == "false"_s) {
@@ -6390,7 +6391,7 @@ void cmVisualStudio10TargetGenerator::GetCSharpSourceProperties(
   if (this->ProjectType == VsProjectType::csproj) {
     cmPropertyMap const& props = sf->GetProperties();
     for (std::string const& p : props.GetKeys()) {
-      static cm::string_view const propNamePrefix = "VS_CSHARP_";
+      static std::string_view const propNamePrefix = "VS_CSHARP_";
       if (cmHasPrefix(p, propNamePrefix)) {
         std::string tagName = p.substr(propNamePrefix.length());
         if (!tagName.empty()) {

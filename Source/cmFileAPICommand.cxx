@@ -5,9 +5,9 @@ file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmsys/String.h"
@@ -26,7 +26,7 @@ namespace {
 
 std::string processObjectKindVersions(cmFileAPI& fileApi,
                                       cmFileAPI::ObjectKind objectKind,
-                                      cm::string_view keyword,
+                                      std::string_view keyword,
                                       std::vector<std::string> const& versions)
 {
   // The "versions" vector is empty only when the keyword was not present.

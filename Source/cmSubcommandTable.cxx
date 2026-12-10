@@ -18,13 +18,13 @@ cmSubcommandTable::cmSubcommandTable(std::initializer_list<InitElem> init)
             });
 }
 
-bool cmSubcommandTable::operator()(cm::string_view key,
+bool cmSubcommandTable::operator()(std::string_view key,
                                    std::vector<std::string> const& args,
                                    cmExecutionStatus& status) const
 {
   auto const it = std::lower_bound(
     this->Impl.begin(), this->Impl.end(), key,
-    [](Elem const& elem, cm::string_view k) { return elem.first < k; });
+    [](Elem const& elem, std::string_view k) { return elem.first < k; });
   if (it != this->Impl.end() && it->first == key) {
     return it->second(args, status);
   }

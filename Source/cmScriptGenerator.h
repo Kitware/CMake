@@ -6,9 +6,8 @@
 
 #include <ostream>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 class cmScriptGeneratorIndent
 {
@@ -42,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os,
 class cmScriptGeneratorQuoted
 {
 public:
-  cmScriptGeneratorQuoted(cm::string_view value, int bracket_length)
+  cmScriptGeneratorQuoted(std::string_view value, int bracket_length)
     : Value(value)
     , BracketLength(bracket_length)
   {
@@ -55,7 +54,7 @@ private:
   friend std::ostream& operator<<(std::ostream& os,
                                   cmScriptGeneratorQuoted const& self);
 
-  cm::string_view Value;
+  std::string_view Value;
   int BracketLength;
 };
 
@@ -76,7 +75,7 @@ public:
   void Generate(std::ostream& os, std::string const& config,
                 std::vector<std::string> const& configurationTypes);
 
-  static cmScriptGeneratorQuoted Quote(cm::string_view value);
+  static cmScriptGeneratorQuoted Quote(std::string_view value);
 
   static std::string CreateConfigTest(std::string const& configVar,
                                       std::string const& config);

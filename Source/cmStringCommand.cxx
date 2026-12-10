@@ -13,10 +13,10 @@
 #include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 #include <cm/iterator>
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -633,7 +633,7 @@ bool HandleRandomCommand(std::vector<std::string> const& args,
   }
 
   int length = 5;
-  cm::string_view alphabet;
+  std::string_view alphabet;
   bool force_seed = false;
   unsigned int seed = 0;
 
@@ -689,7 +689,7 @@ bool HandleTimestampCommand(std::vector<std::string> const& args,
 
   std::string const& outputVariable = args[argsIndex++];
 
-  cm::string_view formatString;
+  std::string_view formatString;
   if (args.size() > argsIndex && args[argsIndex] != "UTC") {
     formatString = args[argsIndex++];
   }
@@ -728,8 +728,8 @@ bool HandleUuidCommand(std::vector<std::string> const& args,
 
   std::string const& outputVariable = args[argsIndex++];
 
-  cm::string_view uuidNamespaceString;
-  cm::string_view uuidName;
+  std::string_view uuidNamespaceString;
+  std::string_view uuidName;
   cm::CMakeString::UUIDType uuidType = cm::CMakeString::UUIDType::MD5;
   cm::CMakeString::Case uuidCase = cm::CMakeString::Case::Lower;
 
@@ -798,8 +798,8 @@ struct Args : cmRange<typename std::vector<std::string>::const_iterator>
 {
   using cmRange<typename std::vector<std::string>::const_iterator>::cmRange;
 
-  auto PopFront(cm::string_view error) -> std::string const&;
-  auto PopBack(cm::string_view error) -> std::string const&;
+  auto PopFront(std::string_view error) -> std::string const&;
+  auto PopBack(std::string_view error) -> std::string const&;
 };
 
 class json_error : public std::runtime_error
@@ -816,7 +816,7 @@ public:
   std::optional<Args> ErrorPath;
 };
 
-std::string const& Args::PopFront(cm::string_view error)
+std::string const& Args::PopFront(std::string_view error)
 {
   if (this->empty()) {
     throw json_error(std::string(error));
@@ -826,7 +826,7 @@ std::string const& Args::PopFront(cm::string_view error)
   return res;
 }
 
-std::string const& Args::PopBack(cm::string_view error)
+std::string const& Args::PopBack(std::string_view error)
 {
   if (this->empty()) {
     throw json_error(std::string(error));
@@ -836,7 +836,7 @@ std::string const& Args::PopBack(cm::string_view error)
   return res;
 }
 
-cm::string_view JsonTypeToString(Json::ValueType type)
+std::string_view JsonTypeToString(Json::ValueType type)
 {
   switch (type) {
     case Json::ValueType::nullValue:

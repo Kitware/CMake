@@ -5,8 +5,8 @@
 #include <cstdio>
 #include <limits>
 #include <stdexcept>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include <cm3p/kwiml/int.h>
@@ -24,7 +24,7 @@ bool HandleExprCommand(std::vector<std::string> const& args,
 bool HandleIncDecCommand(std::vector<std::string> const& args,
                          cmExecutionStatus& status, int amount,
                          long long overflowFrom, long long overflowTo,
-                         cm::string_view verbing);
+                         std::string_view verbing);
 }
 
 bool cmMathCommand(std::vector<std::string> const& args,
@@ -139,7 +139,7 @@ bool HandleExprCommand(std::vector<std::string> const& args,
 bool HandleIncDecCommand(std::vector<std::string> const& args,
                          cmExecutionStatus& status, int amount,
                          long long overflowFrom, long long overflowTo,
-                         cm::string_view verbing)
+                         std::string_view verbing)
 {
   std::string const messageHint = cmStrCat("sub-command "_s, args[0], ' ');
   if (args.size() != 2) {

@@ -11,10 +11,10 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmDuration.h"
@@ -516,7 +516,7 @@ private:
                                std::vector<std::string> const& files);
 
   /** Check if the argument is the one specified */
-  static bool CheckArgument(std::string const& arg, cm::string_view varg1,
+  static bool CheckArgument(std::string const& arg, std::string_view varg1,
                             char const* varg2 = nullptr);
 
   int RunCMakeAndTest();

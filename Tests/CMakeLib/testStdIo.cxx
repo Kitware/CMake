@@ -2,8 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 
 #include <string>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmStdIoConsole.h"
@@ -16,7 +16,7 @@
 namespace {
 
 #ifdef _WIN32
-cm::string_view const kUTF8 =
+std::string_view const kUTF8 =
   "  Chinese Hindi  Greek English Russian\n  "
   "\xe6\xb3\xa8\xe6\x84\x8f    "                             // Chinese
   "\xe0\xa4\xaf\xe0\xa5\x82\xe0\xa4\xa8\xe0"                 // ...
@@ -27,7 +27,7 @@ cm::string_view const kUTF8 =
   "!"_s;
 #endif
 
-void printTermKind(cm::string_view t, cm::StdIo::Stream& s)
+void printTermKind(std::string_view t, cm::StdIo::Stream& s)
 {
   switch (s.Kind()) {
     case cm::StdIo::TermKind::None:
@@ -72,7 +72,7 @@ bool testConsole()
 }
 
 void testTerminalPrint(cm::StdIo::TermAttrSet const& attrs,
-                       cm::string_view text)
+                       std::string_view text)
 {
   using namespace cm::StdIo;
   std::cout << "  ";
@@ -119,7 +119,7 @@ bool testTerminal()
   return true;
 }
 
-cm::string_view const kUsage = "usage: CMakeLibTests testStdIo [--stdin]"_s;
+std::string_view const kUsage = "usage: CMakeLibTests testStdIo [--stdin]"_s;
 
 }
 

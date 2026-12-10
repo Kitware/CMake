@@ -3,8 +3,8 @@
 #include "cmGlobalWatcomWMakeGenerator.h"
 
 #include <ostream>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmGlobalGenerator.h"

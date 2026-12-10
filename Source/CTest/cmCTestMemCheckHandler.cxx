@@ -27,8 +27,8 @@
 #include "cmXMLWriter.h"
 
 namespace {
-constexpr cm::string_view ValgrindLogFile = "MemoryChecker.%p.log"_s;
-constexpr cm::string_view ValgrindLogGlob = "MemoryChecker.*.log"_s;
+constexpr std::string_view ValgrindLogFile = "MemoryChecker.%p.log"_s;
+constexpr std::string_view ValgrindLogGlob = "MemoryChecker.*.log"_s;
 
 std::optional<std::vector<std::string>> FindValgrindLogs(
   cmCTest* const ctest, std::string const& logDirectory)
@@ -182,7 +182,7 @@ int cmCTestMemCheckHandler::PostProcessHandler()
 }
 
 std::string cmCTestMemCheckHandler::ValgrindLogDirectory(
-  cm::string_view test) const
+  std::string_view test) const
 {
   return cmStrCat(this->CTest->GetOutputDir(), "/Temporary/MemoryChecker."_s,
                   test);

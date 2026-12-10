@@ -6,9 +6,9 @@
 #include <cassert>
 #include <cstdio>
 #include <memory>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cm/unordered_set>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -601,9 +601,9 @@ void cmLocalNinjaGenerator::AppendCustomCommandLines(
     }
 
 #ifdef _WIN32
-    constexpr cm::string_view cdStr = "cd /D "_s;
+    constexpr std::string_view cdStr = "cd /D "_s;
 #else
-    constexpr cm::string_view cdStr = "cd "_s;
+    constexpr std::string_view cdStr = "cd "_s;
 #endif
     cmdLines.push_back(cmStrCat(
       cdStr, this->ConvertToOutputFormat(wd, cmOutputConverter::SHELL)));

@@ -15,8 +15,8 @@
 #else
 #  include <optional>
 #  include <string>
+#  include <string_view>
 
-#  include <cm/string_view>
 #  include <cmext/string_view>
 
 #  include <unistd.h>
@@ -42,7 +42,7 @@ namespace {
 #else
 // List of known `TERM` names that support VT100 escape sequences.
 // Order by `LC_COLLATE=C sort` to search using `std::lower_bound`.
-std::array<cm::string_view, 58> const kVT100Names{ {
+std::array<std::string_view, 58> const kVT100Names{ {
   "Eterm"_s,
   "alacritty"_s,
   "alacritty-direct"_s,

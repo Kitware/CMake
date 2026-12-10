@@ -7,9 +7,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmString.hxx"
@@ -181,14 +181,14 @@ static bool testAssignFromStdString()
 static bool testConstructFromView()
 {
   std::cout << "testConstructFromView()\n";
-  cm::string_view view = cstr;
+  std::string_view view = cstr;
   return testFromCStr(cm::String(view));
 }
 
 static bool testAssignFromView()
 {
   std::cout << "testAssignFromView()\n";
-  cm::string_view view = cstr;
+  std::string_view view = cstr;
   cm::String str;
   str = view;
   return testFromCStr(str);
@@ -398,7 +398,7 @@ static bool testOperatorPlusEqual()
   }
   str += 'd';
   str += std::string("e");
-  str += cm::string_view("f", 1);
+  str += std::string_view("f", 1);
   str += cm::String("g");
   ASSERT_TRUE(str.size() == 7);
   ASSERT_TRUE(std::strncmp(str.data(), "abcdefg", 7) == 0);
@@ -473,9 +473,9 @@ static bool testOperatorCompare()
     ASSERT_TRUE(b >= str);
   }
   {
-    cm::string_view const a("a", 1);
-    cm::string_view const b("b", 1);
-    cm::string_view const c("c", 1);
+    std::string_view const a("a", 1);
+    std::string_view const b("b", 1);
+    std::string_view const c("c", 1);
     ASSERT_TRUE(str == b);
     ASSERT_TRUE(b == str);
     ASSERT_TRUE(str != a);
@@ -688,7 +688,7 @@ static bool testMethod_replace()
     ASSERT_TRUE(str.replace(1, 2, bc) == "abcd");
     ASSERT_TRUE(str.replace(1, 2, 'x') == "axd");
     ASSERT_TRUE(str.replace(1, 1, std::string("bc")) == "abcd");
-    ASSERT_TRUE(str.replace(1, 2, cm::string_view("BC", 2)) == "aBCd");
+    ASSERT_TRUE(str.replace(1, 2, std::string_view("BC", 2)) == "aBCd");
     ASSERT_TRUE(str.replace(1, 2, cm::String("bc")) == "abcd");
   }
   {
@@ -700,7 +700,7 @@ static bool testMethod_replace()
     ASSERT_TRUE(str.replace(str.begin() + 1, str.begin() + 2,
                             std::string("bc")) == "abcd");
     ASSERT_TRUE(str.replace(str.begin() + 1, str.begin() + 3,
-                            cm::string_view("BC", 2)) == "aBCd");
+                            std::string_view("BC", 2)) == "aBCd");
     ASSERT_TRUE(str.replace(str.begin() + 1, str.begin() + 3,
                             cm::String("bc")) == "abcd");
   }
@@ -711,7 +711,7 @@ static bool testMethod_replace()
     ASSERT_TRUE(str.replace(1, 2, bc, 1) == "abcd");
     ASSERT_TRUE(str.replace(1, 2, 'x', 0) == "axd");
     ASSERT_TRUE(str.replace(1, 1, std::string("_bc_"), 1, 2) == "abcd");
-    ASSERT_TRUE(str.replace(1, 2, cm::string_view("_BC", 3), 1) == "aBCd");
+    ASSERT_TRUE(str.replace(1, 2, std::string_view("_BC", 3), 1) == "aBCd");
     ASSERT_TRUE(str.replace(1, 2, cm::String("_bc_"), 1, 2) == "abcd");
   }
   {
@@ -880,15 +880,15 @@ static bool testMethod_compare()
   ASSERT_TRUE(str.compare(std::string("a")) > 0);
   ASSERT_TRUE(str.compare(std::string("b")) == 0);
   ASSERT_TRUE(str.compare(std::string("c")) < 0);
-  ASSERT_TRUE(str.compare(cm::string_view("a_", 1)) > 0);
-  ASSERT_TRUE(str.compare(cm::string_view("b_", 1)) == 0);
-  ASSERT_TRUE(str.compare(cm::string_view("c_", 1)) < 0);
+  ASSERT_TRUE(str.compare(std::string_view("a_", 1)) > 0);
+  ASSERT_TRUE(str.compare(std::string_view("b_", 1)) == 0);
+  ASSERT_TRUE(str.compare(std::string_view("c_", 1)) < 0);
   ASSERT_TRUE(str.compare(cm::String("a")) > 0);
   ASSERT_TRUE(str.compare(cm::String("b")) == 0);
   ASSERT_TRUE(str.compare(cm::String("c")) < 0);
-  ASSERT_TRUE(str.compare(0, 1, cm::string_view("a", 1)) > 0);
-  ASSERT_TRUE(str.compare(1, 0, cm::string_view("", 0)) == 0);
-  ASSERT_TRUE(str.compare(0, 1, cm::string_view("ac", 2), 1, 1) < 0);
+  ASSERT_TRUE(str.compare(0, 1, std::string_view("a", 1)) > 0);
+  ASSERT_TRUE(str.compare(1, 0, std::string_view("", 0)) == 0);
+  ASSERT_TRUE(str.compare(0, 1, std::string_view("ac", 2), 1, 1) < 0);
   ASSERT_TRUE(str.compare(1, 0, "") == 0);
   ASSERT_TRUE(str.compare(1, 0, "_", 0) == 0);
   return true;
@@ -909,8 +909,8 @@ static bool testMethod_find()
   ASSERT_TRUE(str.find('a', 1) == 3);
   ASSERT_TRUE(str.find(std::string("a")) == 0);
   ASSERT_TRUE(str.find(std::string("a"), 1) == 3);
-  ASSERT_TRUE(str.find(cm::string_view("a_", 1)) == 0);
-  ASSERT_TRUE(str.find(cm::string_view("a_", 1), 1) == 3);
+  ASSERT_TRUE(str.find(std::string_view("a_", 1)) == 0);
+  ASSERT_TRUE(str.find(std::string_view("a_", 1), 1) == 3);
   ASSERT_TRUE(str.find(cm::String("a")) == 0);
   ASSERT_TRUE(str.find(cm::String("a"), 1) == 3);
   ASSERT_TRUE(str.find("ab_", 1, 2) == 3);
@@ -932,8 +932,8 @@ static bool testMethod_rfind()
   ASSERT_TRUE(str.rfind('a', 1) == 0);
   ASSERT_TRUE(str.rfind(std::string("a")) == 3);
   ASSERT_TRUE(str.rfind(std::string("a"), 1) == 0);
-  ASSERT_TRUE(str.rfind(cm::string_view("a_", 1)) == 3);
-  ASSERT_TRUE(str.rfind(cm::string_view("a_", 1), 1) == 0);
+  ASSERT_TRUE(str.rfind(std::string_view("a_", 1)) == 3);
+  ASSERT_TRUE(str.rfind(std::string_view("a_", 1), 1) == 0);
   ASSERT_TRUE(str.rfind(cm::String("a")) == 3);
   ASSERT_TRUE(str.rfind(cm::String("a"), 1) == 0);
   ASSERT_TRUE(str.rfind("ab_", 1, 2) == 0);
@@ -955,8 +955,8 @@ static bool testMethod_find_first_of()
   ASSERT_TRUE(str.find_first_of('a', 1) == 3);
   ASSERT_TRUE(str.find_first_of(std::string("_a")) == 0);
   ASSERT_TRUE(str.find_first_of(std::string("_a"), 1) == 3);
-  ASSERT_TRUE(str.find_first_of(cm::string_view("ba_", 1)) == 1);
-  ASSERT_TRUE(str.find_first_of(cm::string_view("ba_", 1), 2) == 4);
+  ASSERT_TRUE(str.find_first_of(std::string_view("ba_", 1)) == 1);
+  ASSERT_TRUE(str.find_first_of(std::string_view("ba_", 1), 2) == 4);
   ASSERT_TRUE(str.find_first_of(cm::String("ab")) == 0);
   ASSERT_TRUE(str.find_first_of(cm::String("ab"), 2) == 3);
   ASSERT_TRUE(str.find_first_of("_ab", 1, 2) == 3);
@@ -978,8 +978,8 @@ static bool testMethod_find_first_not_of()
   ASSERT_TRUE(str.find_first_not_of('a', 2) == 2);
   ASSERT_TRUE(str.find_first_not_of(std::string("_a")) == 1);
   ASSERT_TRUE(str.find_first_not_of(std::string("_a"), 2) == 2);
-  ASSERT_TRUE(str.find_first_not_of(cm::string_view("ba_", 1)) == 0);
-  ASSERT_TRUE(str.find_first_not_of(cm::string_view("ba_", 1), 1) == 2);
+  ASSERT_TRUE(str.find_first_not_of(std::string_view("ba_", 1)) == 0);
+  ASSERT_TRUE(str.find_first_not_of(std::string_view("ba_", 1), 1) == 2);
   ASSERT_TRUE(str.find_first_not_of(cm::String("_a")) == 1);
   ASSERT_TRUE(str.find_first_not_of(cm::String("_a"), 2) == 2);
   ASSERT_TRUE(str.find_first_not_of("_bca", 1, 3) == 3);
@@ -1001,8 +1001,8 @@ static bool testMethod_find_last_of()
   ASSERT_TRUE(str.find_last_of('a', 1) == 0);
   ASSERT_TRUE(str.find_last_of(std::string("_a")) == 3);
   ASSERT_TRUE(str.find_last_of(std::string("_a"), 1) == 0);
-  ASSERT_TRUE(str.find_last_of(cm::string_view("ba_", 1)) == 4);
-  ASSERT_TRUE(str.find_last_of(cm::string_view("ba_", 1), 2) == 1);
+  ASSERT_TRUE(str.find_last_of(std::string_view("ba_", 1)) == 4);
+  ASSERT_TRUE(str.find_last_of(std::string_view("ba_", 1), 2) == 1);
   ASSERT_TRUE(str.find_last_of(cm::String("ab")) == 4);
   ASSERT_TRUE(str.find_last_of(cm::String("ab"), 2) == 1);
   ASSERT_TRUE(str.find_last_of("_ab", 1, 2) == 0);
@@ -1024,8 +1024,8 @@ static bool testMethod_find_last_not_of()
   ASSERT_TRUE(str.find_last_not_of('a', 1) == 1);
   ASSERT_TRUE(str.find_last_not_of(std::string("_a")) == 5);
   ASSERT_TRUE(str.find_last_not_of(std::string("_a"), 1) == 1);
-  ASSERT_TRUE(str.find_last_not_of(cm::string_view("cb_", 1)) == 4);
-  ASSERT_TRUE(str.find_last_not_of(cm::string_view("cb_", 1), 2) == 1);
+  ASSERT_TRUE(str.find_last_not_of(std::string_view("cb_", 1)) == 4);
+  ASSERT_TRUE(str.find_last_not_of(std::string_view("cb_", 1), 2) == 1);
   ASSERT_TRUE(str.find_last_not_of(cm::String("_a")) == 5);
   ASSERT_TRUE(str.find_last_not_of(cm::String("_a"), 1) == 1);
   ASSERT_TRUE(str.find_last_not_of("cb_", 2, 2) == 0);
@@ -1090,17 +1090,17 @@ static bool testAddition()
     ASSERT_TRUE(abcd == a + (cm::String(b) + c) + d);
   }
   {
-    cm::string_view a("a", 1);
-    cm::string_view b("b", 1);
-    cm::string_view ab("ab", 2);
+    std::string_view a("a", 1);
+    std::string_view b("b", 1);
+    std::string_view ab("ab", 2);
     ASSERT_TRUE(cm::String(a) + b == ab);
     ASSERT_TRUE(ab == a + cm::String(b));
-    cm::string_view c("c", 1);
-    cm::string_view abc("abc", 3);
+    std::string_view c("c", 1);
+    std::string_view abc("abc", 3);
     ASSERT_TRUE(a + cm::String(b) + c == abc);
     ASSERT_TRUE(abc == a + cm::String(b) + c);
-    cm::string_view d("d", 1);
-    cm::string_view abcd("abcd", 4);
+    std::string_view d("d", 1);
+    std::string_view abcd("abcd", 4);
     ASSERT_TRUE(a + (cm::String(b) + c) + d == abcd);
     ASSERT_TRUE(abcd == a + (cm::String(b) + c) + d);
   }

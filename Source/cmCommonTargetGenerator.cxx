@@ -3,10 +3,10 @@
 #include "cmCommonTargetGenerator.h"
 
 #include <algorithm>
+#include <string_view>
 #include <utility>
 
 #include <cm/filesystem>
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -641,7 +641,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         std::string const dbFile{ "cstat.db" };
         dbParam = cmStrCat(";--db="_s, dbFile);
       }
-      cm::string_view const analyzeCmd{ ";analyze" };
+      std::string_view const analyzeCmd{ ";analyze" };
       code_check =
         cmStrCat(std::move(code_check), " --icstat="_s,
                  this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
@@ -772,8 +772,8 @@ void cmCommonTargetGenerator::ComputeRustFlagsForObjects(
 }
 
 std::vector<std::string> cmCommonTargetGenerator::ParseWrappers(
-  std::vector<BT<std::string>> const& wrappers, cm::string_view prefix,
-  cm::string_view targetPropName, std::string const& targetName,
+  std::vector<BT<std::string>> const& wrappers, std::string_view prefix,
+  std::string_view targetPropName, std::string const& targetName,
   std::string const& config, std::string const& lang) const
 {
   std::vector<std::string> wrapperCommandLine;

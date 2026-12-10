@@ -7,8 +7,7 @@
 
 #include <optional>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 namespace cmCTestTypes {
 
@@ -27,9 +26,10 @@ enum class ResourceErrorAction
   Skip
 };
 
-bool SetTruncationMode(TruncationMode& mode, cm::string_view str);
+bool SetTruncationMode(TruncationMode& mode, std::string_view str);
 
-std::optional<ResourceErrorAction> GetResourceErrorAction(cm::string_view str);
+std::optional<ResourceErrorAction> GetResourceErrorAction(
+  std::string_view str);
 std::string ResourceErrorActionToString(ResourceErrorAction action);
 
 } // namespace cmCTestTypes

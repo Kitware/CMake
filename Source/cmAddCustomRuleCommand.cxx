@@ -5,9 +5,9 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -67,9 +67,9 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
   static cm::static_string_view const FOR_SOURCE{ "FOR_SOURCE"_s };
   static cm::static_string_view const FROM_RULE{ "FROM_RULE"_s };
 
-  static cm::string_view const Keywords[]{ COMMAND,      OUTPUT,     DEPENDS,
-                                           DEPFILE,      BYPRODUCTS, GLOBAL,
-                                           CONFIGURATOR, FROM_RULE };
+  static std::string_view const Keywords[]{ COMMAND,      OUTPUT,     DEPENDS,
+                                            DEPFILE,      BYPRODUCTS, GLOBAL,
+                                            CONFIGURATOR, FROM_RULE };
   cmMakefile& mf = status.GetMakefile();
   std::string const& ruleName = args[0];
 
@@ -101,7 +101,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
     std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
       Configurators;
     bool Global = false;
-    std::vector<cm::string_view> ParsedKeywords;
+    std::vector<std::string_view> ParsedKeywords;
 
     cm::RuleScope GetScope()
     {
@@ -146,7 +146,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
       std::string Configurator;
       bool Chain = false;
       bool Override = false;
-      std::vector<cm::string_view> ParsedKeywords;
+      std::vector<std::string_view> ParsedKeywords;
     };
 
     // configurators syntax: FOR_FILE_SET <configurator> <options>
@@ -209,7 +209,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
       auto checkConfigurator =
         [&status, &mf,
          &ruleName](std::optional<ConfiguratorArguments>& configurator,
-                    cm::string_view type) -> bool {
+                    std::string_view type) -> bool {
         if (!configurator) {
           return true;
         }
@@ -343,7 +343,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
   {
     std::optional<std::string> ForFileSet;
     std::optional<std::string> ForSource;
-    std::vector<cm::string_view> ParsedKeywords;
+    std::vector<std::string_view> ParsedKeywords;
   } parsedConfigurators;
 
   if (parsedArgs.Configurators) {
@@ -389,7 +389,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
 
     auto checkConfigurator =
       [&status, &mf](std::optional<std::string> const& configurator,
-                     cm::string_view type) -> bool {
+                     std::string_view type) -> bool {
       if (!configurator) {
         return true;
       }

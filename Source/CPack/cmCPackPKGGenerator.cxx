@@ -50,7 +50,7 @@ std::string cmCPackPKGGenerator::GetPackageName(
 
 void cmCPackPKGGenerator::CreateBackground(char const* themeName,
                                            char const* metapackageFile,
-                                           cm::string_view genName,
+                                           std::string_view genName,
                                            cmXMLWriter& xout)
 {
   std::string paramSuffix =

@@ -7,9 +7,8 @@
 #include <iosfwd>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmExportFileGenerator.h"
 #include "cmFindPackageStack.h"
@@ -85,7 +84,7 @@ protected:
                                     std::string const& root,
                                     std::vector<std::string> const& files);
 
-  cm::string_view GetImportPrefixWithSlash() const override;
+  std::string_view GetImportPrefixWithSlash() const override;
 
   std::string GetCxxModuleFile(std::string const& /*name*/) const override
   {
@@ -131,7 +130,7 @@ private:
 
   void GenerateInterfaceListProperty(
     bool& result, Json::Value& component, cmGeneratorTarget const* target,
-    std::string const& outName, cm::string_view inName,
+    std::string const& outName, std::string_view inName,
     ImportPropertyMap const& properties) const;
 
   void GenerateProperty(bool& result, Json::Value& component,

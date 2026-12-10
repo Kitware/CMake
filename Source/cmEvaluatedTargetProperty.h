@@ -4,9 +4,8 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmGeneratorTarget.h"
 #include "cmListFileCache.h"
@@ -90,7 +89,8 @@ void AddInterfaceEntries(
   cmGeneratorTarget::UseTo usage = cmGeneratorTarget::UseTo::Compile);
 
 void AddInterfaceFileSetsEntries(cmGeneratorTarget const* headTarget,
-                                 cm::string_view type, std::string const& prop,
+                                 std::string_view type,
+                                 std::string const& prop,
                                  cm::GenEx::Context const& context,
                                  cmGeneratorExpressionDAGChecker* dagChecker,
                                  EvaluatedTargetPropertyEntries& entries);

@@ -6,9 +6,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmsys/FStream.hxx"
 
@@ -39,24 +38,24 @@ public:
   void NextArrayElement();
   void EndArray();
 
-  void BeginObject(cm::string_view key);
+  void BeginObject(std::string_view key);
   void EndObject();
 
   // TODO other value types
-  void WriteValue(cm::string_view key, std::nullptr_t);
-  void WriteValue(cm::string_view key, bool value);
-  void WriteValue(cm::string_view key, int value);
-  void WriteValue(cm::string_view key, std::string const& value);
-  void WriteValue(cm::string_view key, std::vector<std::string> const& list);
-  void WriteValue(cm::string_view key,
+  void WriteValue(std::string_view key, std::nullptr_t);
+  void WriteValue(std::string_view key, bool value);
+  void WriteValue(std::string_view key, int value);
+  void WriteValue(std::string_view key, std::string const& value);
+  void WriteValue(std::string_view key, std::vector<std::string> const& list);
+  void WriteValue(std::string_view key,
                   std::map<std::string, std::string> const& map);
 
-  void WriteTextBlock(cm::string_view key, cm::string_view text);
-  void WriteLiteralTextBlock(cm::string_view key, cm::string_view text);
+  void WriteTextBlock(std::string_view key, std::string_view text);
+  void WriteLiteralTextBlock(std::string_view key, std::string_view text);
 
-  void WriteLiteralTextBlock(cm::string_view key, std::string const& text)
+  void WriteLiteralTextBlock(std::string_view key, std::string const& text)
   {
-    this->WriteLiteralTextBlock(key, cm::string_view{ text });
+    this->WriteLiteralTextBlock(key, std::string_view{ text });
   }
 
 private:

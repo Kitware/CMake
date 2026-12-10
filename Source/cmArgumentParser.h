@@ -11,11 +11,11 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 #include <cmext/type_traits>
 
@@ -32,14 +32,14 @@ namespace ArgumentParser {
 class ParseResult
 {
   using KeywordErrorList = std::set<std::string>;
-  using KeywordErrorMap = std::map<cm::string_view, KeywordErrorList>;
+  using KeywordErrorMap = std::map<std::string_view, KeywordErrorList>;
 
   KeywordErrorMap KeywordErrors;
 
 public:
   explicit operator bool() const { return this->KeywordErrors.empty(); }
 
-  void AddKeywordError(cm::string_view key, cm::string_view text)
+  void AddKeywordError(std::string_view key, std::string_view text)
 
   {
     this->KeywordErrors[key].emplace(text);
@@ -54,7 +54,7 @@ public:
 
   /// Check if argument parsing succeeded. Return \c false and set an error if
   /// any errors were encountered, or if \p unparsedArguments is non-empty.
-  bool Check(cm::string_view context,
+  bool Check(std::string_view context,
              std::vector<std::string> const* unparsedArguments,
              cmExecutionStatus& status) const;
 };
@@ -91,21 +91,21 @@ struct ExpectAtLeast
 
 class Instance;
 using KeywordAction = std::function<void(Instance&)>;
-using KeywordNameAction = std::function<void(Instance&, cm::string_view)>;
+using KeywordNameAction = std::function<void(Instance&, std::string_view)>;
 using PositionAction =
-  std::function<void(Instance&, std::size_t, cm::string_view)>;
+  std::function<void(Instance&, std::size_t, std::string_view)>;
 
-// using KeywordActionMap = cm::flat_map<cm::string_view, KeywordAction>;
+// using KeywordActionMap = cm::flat_map<std::string_view, KeywordAction>;
 class KeywordActionMap
-  : public std::vector<std::pair<cm::string_view, KeywordAction>>
+  : public std::vector<std::pair<std::string_view, KeywordAction>>
 {
 public:
-  std::pair<iterator, bool> Emplace(cm::string_view name,
+  std::pair<iterator, bool> Emplace(std::string_view name,
                                     KeywordAction action);
-  const_iterator Find(cm::string_view name) const;
+  const_iterator Find(std::string_view name) const;
 };
 
-// using PositionActionMap = cm::flat_map<cm::string_view, PositionAction>;
+// using PositionActionMap = cm::flat_map<std::string_view, PositionAction>;
 class PositionActionMap
   : public std::vector<std::pair<std::size_t, PositionAction>>
 {
@@ -134,12 +134,12 @@ public:
 
   ArgumentParser::ActionMap Bindings;
 
-  bool MaybeBind(cm::string_view name, KeywordAction action)
+  bool MaybeBind(std::string_view name, KeywordAction action)
   {
     return this->Bindings.Keywords.Emplace(name, std::move(action)).second;
   }
 
-  void Bind(cm::string_view name, KeywordAction action)
+  void Bind(std::string_view name, KeywordAction action)
   {
     bool const inserted = this->MaybeBind(name, std::move(action));
     assert(inserted);
@@ -176,11 +176,11 @@ public:
 class ParserState
 {
 public:
-  cm::string_view Keyword;
+  std::string_view Keyword;
   std::size_t Pos = 0;
   std::size_t KeywordValuesSeen = 0;
   std::size_t KeywordValuesExpected = 0;
-  std::function<Continue(cm::string_view)> KeywordValueFunc = nullptr;
+  std::function<Continue(std::string_view)> KeywordValueFunc = nullptr;
 
   ActionMap const& Bindings;
   void* Result = nullptr;
@@ -218,7 +218,7 @@ public:
     }
   }
 
-  void Bind(std::function<Continue(cm::string_view)> f, ExpectAtLeast expect);
+  void Bind(std::function<Continue(std::string_view)> f, ExpectAtLeast expect);
   void Bind(bool& val);
   void Bind(std::string& val);
   void Bind(MaybeEmpty<std::string>& val);
@@ -234,7 +234,7 @@ public:
             U const& context)
   {
     this->Bind(
-      [&val, &context](cm::string_view arg) -> Continue {
+      [&val, &context](std::string_view arg) -> Continue {
         val.emplace_back(std::string(arg), context);
         return Continue::Yes;
       },
@@ -264,7 +264,7 @@ public:
   void Parse(Range& args, std::size_t const pos = 0)
   {
     GetState().Pos = pos;
-    for (cm::string_view arg : args) {
+    for (std::string_view arg : args) {
       for (size_t j = 0; j < FindKeywordOwnerLevel(arg); ++j) {
         this->PopState();
       }
@@ -281,7 +281,7 @@ public:
     }
   }
 
-  std::size_t FindKeywordOwnerLevel(cm::string_view arg) const
+  std::size_t FindKeywordOwnerLevel(std::string_view arg) const
   {
     for (std::size_t i = this->Stack.size(); i > 0; --i) {
       if (this->Stack[i - 1].Bindings.Keywords.Find(arg) !=
@@ -297,7 +297,7 @@ private:
   ParseResult* ParseResults = nullptr;
   std::vector<std::string>* UnparsedArguments = nullptr;
 
-  void Consume(cm::string_view arg);
+  void Consume(std::string_view arg);
   void FinishKeyword();
 
   template <typename Result>
@@ -338,13 +338,13 @@ public:
   }
 
   cmArgumentParser& Bind(cm::static_string_view name,
-                         Continue (Result::*member)(cm::string_view),
+                         Continue (Result::*member)(std::string_view),
                          ExpectAtLeast expect = { 1 })
   {
     this->Base::Bind(name, [member, expect](Instance& instance) {
       Result* result = static_cast<Result*>(instance.GetState().Result);
       instance.Bind(
-        [result, member](cm::string_view arg) -> Continue {
+        [result, member](std::string_view arg) -> Continue {
           return (result->*member)(arg);
         },
         expect);
@@ -353,15 +353,15 @@ public:
   }
 
   cmArgumentParser& Bind(cm::static_string_view name,
-                         Continue (Result::*member)(cm::string_view,
-                                                    cm::string_view),
+                         Continue (Result::*member)(std::string_view,
+                                                    std::string_view),
                          ExpectAtLeast expect = { 1 })
   {
     this->Base::Bind(name, [member, expect](Instance& instance) {
       Result* result = static_cast<Result*>(instance.GetState().Result);
-      cm::string_view keyword = instance.GetState().Keyword;
+      std::string_view keyword = instance.GetState().Keyword;
       instance.Bind(
-        [result, member, keyword](cm::string_view arg) -> Continue {
+        [result, member, keyword](std::string_view arg) -> Continue {
           return (result->*member)(keyword, arg);
         },
         expect);
@@ -370,13 +370,13 @@ public:
   }
 
   cmArgumentParser& Bind(cm::static_string_view name,
-                         std::function<Continue(Result&, cm::string_view)> f,
+                         std::function<Continue(Result&, std::string_view)> f,
                          ExpectAtLeast expect = { 1 })
   {
     this->Base::Bind(name, [f, expect](Instance& instance) {
       Result* result = static_cast<Result*>(instance.GetState().Result);
       instance.Bind(
-        [result, &f](cm::string_view arg) -> Continue {
+        [result, &f](std::string_view arg) -> Continue {
           return f(*result, arg);
         },
         expect);
@@ -386,14 +386,14 @@ public:
 
   cmArgumentParser& Bind(
     cm::static_string_view name,
-    std::function<Continue(Result&, cm::string_view, cm::string_view)> f,
+    std::function<Continue(Result&, std::string_view, std::string_view)> f,
     ExpectAtLeast expect = { 1 })
   {
     this->Base::Bind(name, [f, expect](Instance& instance) {
       Result* result = static_cast<Result*>(instance.GetState().Result);
-      cm::string_view keyword = instance.GetState().Keyword;
+      std::string_view keyword = instance.GetState().Keyword;
       instance.Bind(
-        [result, keyword, &f](cm::string_view arg) -> Continue {
+        [result, keyword, &f](std::string_view arg) -> Continue {
           return f(*result, keyword, arg);
         },
         expect);
@@ -406,7 +406,7 @@ public:
   {
     this->Base::Bind(
       position,
-      [member](Instance& instance, std::size_t, cm::string_view arg) {
+      [member](Instance& instance, std::size_t, std::string_view arg) {
         Result* result = static_cast<Result*>(instance.GetState().Result);
         result->*member = arg;
       });
@@ -414,10 +414,10 @@ public:
   }
 
   cmArgumentParser& BindParsedKeywords(
-    std::vector<cm::string_view> Result::*member)
+    std::vector<std::string_view> Result::*member)
   {
     this->Base::BindParsedKeyword(
-      [member](Instance& instance, cm::string_view arg) {
+      [member](Instance& instance, std::string_view arg) {
         (static_cast<Result*>(instance.GetState().Result)->*member)
           .emplace_back(arg);
       });
@@ -491,7 +491,7 @@ public:
     return result;
   }
 
-  bool HasKeyword(cm::string_view key) const
+  bool HasKeyword(std::string_view key) const
   {
     return this->Bindings.Keywords.Find(key) != this->Bindings.Keywords.end();
   }
@@ -511,11 +511,11 @@ public:
   }
 
   cmArgumentParser& Bind(cm::static_string_view name,
-                         std::function<Continue(cm::string_view)> f,
+                         std::function<Continue(std::string_view)> f,
                          ExpectAtLeast expect = { 1 })
   {
     this->Base::Bind(name, [f, expect](Instance& instance) {
-      instance.Bind([&f](cm::string_view arg) -> Continue { return f(arg); },
+      instance.Bind([&f](std::string_view arg) -> Continue { return f(arg); },
                     expect);
     });
     return *this;
@@ -523,13 +523,13 @@ public:
 
   cmArgumentParser& Bind(
     cm::static_string_view name,
-    std::function<Continue(cm::string_view, cm::string_view)> f,
+    std::function<Continue(std::string_view, std::string_view)> f,
     ExpectAtLeast expect = { 1 })
   {
     this->Base::Bind(name, [f, expect](Instance& instance) {
-      cm::string_view keyword = instance.GetState().Keyword;
+      std::string_view keyword = instance.GetState().Keyword;
       instance.Bind(
-        [keyword, &f](cm::string_view arg) -> Continue {
+        [keyword, &f](std::string_view arg) -> Continue {
           return f(keyword, arg);
         },
         expect);
@@ -540,16 +540,16 @@ public:
   cmArgumentParser& Bind(std::size_t position, std::optional<std::string>& ref)
   {
     this->Base::Bind(position,
-                     [&ref](Instance&, std::size_t, cm::string_view arg) {
+                     [&ref](Instance&, std::size_t, std::string_view arg) {
                        ref = std::string(arg);
                      });
     return *this;
   }
 
-  cmArgumentParser& BindParsedKeywords(std::vector<cm::string_view>& ref)
+  cmArgumentParser& BindParsedKeywords(std::vector<std::string_view>& ref)
   {
     this->Base::BindParsedKeyword(
-      [&ref](Instance&, cm::string_view arg) { ref.emplace_back(arg); });
+      [&ref](Instance&, std::string_view arg) { ref.emplace_back(arg); });
     return *this;
   }
 
@@ -598,7 +598,7 @@ public:
     return parseResult;
   }
 
-  bool HasKeyword(cm::string_view key) const
+  bool HasKeyword(std::string_view key) const
   {
     return this->Bindings.Keywords.Find(key) != this->Bindings.Keywords.end();
   }
@@ -608,7 +608,7 @@ protected:
   using Base::BindKeywordMissingValue;
 
   template <typename T>
-  bool Bind(cm::string_view name, T& ref)
+  bool Bind(std::string_view name, T& ref)
   {
     return this->MaybeBind(name,
                            [&ref](Instance& instance) { instance.Bind(ref); });

@@ -749,7 +749,7 @@ void cmFindBaseDebugState::WriteEvent(cmConfigureLog& log,
 
   // Yes, this needs to return a `std::string`. If it returns a `const char*`,
   // the `WriteValue` method prefers the `bool` overload. There's no overload
-  // for a `cm::string_view` because the underlying JSON library doesn't
+  // for a `std::string_view` because the underlying JSON library doesn't
   // support `string_view` arguments itself.
   auto search_opt_to_str = [](bool first, bool last,
                               bool only) -> std::string {

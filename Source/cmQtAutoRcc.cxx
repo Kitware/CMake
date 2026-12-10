@@ -212,7 +212,7 @@ bool cmQtAutoRccT::SettingsFileRead()
   // Compose current settings strings
   {
     cmCryptoHash cryptoHash(cmCryptoHash::AlgoSHA256);
-    auto cha = [&cryptoHash](cm::string_view value) {
+    auto cha = [&cryptoHash](std::string_view value) {
       cryptoHash.Append(value);
       cryptoHash.Append(";");
     };
@@ -559,8 +559,8 @@ bool cmQtAutoRccT::GenerateWrapper()
 
 } // End of unnamed namespace
 
-bool cmQtAutoRcc(cm::string_view infoFile, cm::string_view config,
-                 cm::string_view executableConfig)
+bool cmQtAutoRcc(std::string_view infoFile, std::string_view config,
+                 std::string_view executableConfig)
 {
   return cmQtAutoRccT().Run(infoFile, config, executableConfig);
 }

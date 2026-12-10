@@ -5,8 +5,7 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <cstddef>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmCacheDocumentationTable.h"
 
@@ -51,8 +50,8 @@ namespace cmCachePatternTable {
  */
 struct Entry
 {
-  cm::string_view Pattern;
-  cm::string_view Summary;
+  std::string_view Pattern;
+  std::string_view Summary;
 };
 
 /** \brief Look up the built-in documentation for \a varName by pattern.
@@ -67,7 +66,7 @@ struct Entry
  * the single call site in ``cmCacheDocumentationTable::Get`` can return
  * either an exact-match or a pattern-match result without translation.
  */
-cmCacheDocumentationTable::LookupResult Match(cm::string_view varName);
+cmCacheDocumentationTable::LookupResult Match(std::string_view varName);
 
 /** \brief Iterate the underlying pattern table.
  *

@@ -21,7 +21,8 @@
 #    include <iterator>
 #  endif
 
-#  include <cm/string_view>
+#  include <string_view>
+
 #  include <cmext/string_view>
 
 #endif
@@ -91,7 +92,7 @@ public:
     path
   };
 
-  path_parser(cm::string_view path, bool set_at_end = false)
+  path_parser(std::string_view path, bool set_at_end = false)
     : State(set_at_end ? state::at_end : state::before_begin)
     , Path(path)
   {
@@ -248,12 +249,12 @@ public:
     return *this;
   }
 
-  cm::string_view operator*() const noexcept
+  std::string_view operator*() const noexcept
   {
     switch (this->State) {
       case state::before_begin:
       case state::at_end:
-        return cm::string_view();
+        return std::string_view();
       case state::trailing_separator:
         return "";
       case state::in_root_dir:
@@ -275,7 +276,7 @@ public:
     }
   }
 
-  cm::string_view peek(peek_fragment fragment)
+  std::string_view peek(peek_fragment fragment)
   {
     if (fragment == peek_fragment::remainder) {
       // peek-up remain part of the initial path
@@ -367,9 +368,9 @@ private:
       ptr += step;
     }
     if (step == 1) {
-      this->Entry = cm::string_view(ptr - 1, 1);
+      this->Entry = std::string_view(ptr - 1, 1);
     } else {
-      this->Entry = cm::string_view(ptr + 1, 1);
+      this->Entry = std::string_view(ptr + 1, 1);
     }
 
     return ptr;
@@ -409,9 +410,9 @@ private:
 #  endif
 
     if (step == 1) {
-      this->Entry = cm::string_view(start, ptr - start);
+      this->Entry = std::string_view(start, ptr - start);
     } else {
-      this->Entry = cm::string_view(ptr + 1, start - ptr);
+      this->Entry = std::string_view(ptr + 1, start - ptr);
     }
 
     return ptr;
@@ -434,7 +435,7 @@ private:
       if ((end - ptr) >= 2 && this->is_drive_name(ptr)) {
         // Drive letter (X:) is a root name
         if (!check_only) {
-          this->Entry = cm::string_view(ptr, 2);
+          this->Entry = std::string_view(ptr, 2);
         }
         return ptr + 2;
       }
@@ -445,7 +446,7 @@ private:
         auto pos = std::find_if(ptr + 2, end,
                                 [](char c) { return c == '/' || c == '\\'; });
         if (!check_only) {
-          this->Entry = cm::string_view(ptr, pos - ptr);
+          this->Entry = std::string_view(ptr, pos - ptr);
         }
         return pos;
       }
@@ -453,7 +454,7 @@ private:
       if ((ptr - end) >= 2 && this->is_drive_name(ptr - 1)) {
         // Drive letter (X:) is a root name
         if (!check_only) {
-          this->Entry = cm::string_view(ptr - 1, 2);
+          this->Entry = std::string_view(ptr - 1, 2);
         }
         return ptr - 2;
       }
@@ -466,7 +467,7 @@ private:
         if ((pos - 1) > end && (pos[-1] == '/' || pos[-1] == '\\')) {
           // server name (//server) is a root name
           if (!check_only) {
-            this->Entry = cm::string_view(pos - 1, ptr - pos + 2);
+            this->Entry = std::string_view(pos - 1, ptr - pos + 2);
           }
           return pos - 2;
         }
@@ -478,7 +479,7 @@ private:
         // server name (//server) is a root name
         auto pos = std::find(ptr + 2, end, '/');
         if (!check_only) {
-          this->Entry = cm::string_view(ptr, pos - ptr);
+          this->Entry = std::string_view(ptr, pos - ptr);
         }
         return pos;
       }
@@ -491,7 +492,7 @@ private:
         if ((pos - 1) > end && pos[-1] == '/') {
           // server name (//server) is a root name
           if (!check_only) {
-            this->Entry = cm::string_view(pos - 1, ptr - pos + 2);
+            this->Entry = std::string_view(pos - 1, ptr - pos + 2);
           }
           return pos - 2;
         }
@@ -506,8 +507,8 @@ private:
   }
 
   state State;
-  cm::string_view const Path;
-  cm::string_view Entry;
+  std::string_view const Path;
+  std::string_view Entry;
 };
 
 } // internals
@@ -559,11 +560,11 @@ path path::lexically_normal() const
     return *this;
   }
 
-  cm::string_view const dot = "."_s;
-  cm::string_view const dotdot = ".."_s;
+  std::string_view const dot = "."_s;
+  std::string_view const dotdot = ".."_s;
 
-  std::vector<cm::string_view> root_parts;
-  std::vector<cm::string_view> parts;
+  std::vector<std::string_view> root_parts;
+  std::vector<std::string_view> parts;
   bool root_directory_defined = false;
   bool need_final_separator = false;
   std::size_t path_size = 0;
@@ -646,8 +647,8 @@ path path::lexically_relative(path const& base) const
   ++parser;
   internals::path_parser parserbase(base.path_);
   ++parserbase;
-  cm::string_view this_root_name, base_root_name;
-  cm::string_view this_root_dir, base_root_dir;
+  std::string_view this_root_name, base_root_name;
+  std::string_view this_root_dir, base_root_dir;
 
   if (parser.in_root_name()) {
     this_root_name = *parser;
@@ -666,7 +667,8 @@ path path::lexically_relative(path const& base) const
     ++parserbase;
   }
 
-  auto is_path_absolute = [](cm::string_view rn, cm::string_view rd) -> bool {
+  auto is_path_absolute = [](std::string_view rn,
+                             std::string_view rd) -> bool {
 #  if defined(_WIN32) && !defined(__CYGWIN__)
     return !rn.empty() && !rd.empty();
 #  else
@@ -684,7 +686,7 @@ path path::lexically_relative(path const& base) const
 
 #  if defined(_WIN32) && !defined(__CYGWIN__)
   // LWG3070 handle special case: filename can also be a root-name
-  auto is_drive_name = [](cm::string_view item) -> bool {
+  auto is_drive_name = [](std::string_view item) -> bool {
     return item.length() == 2 && item[1] == ':';
   };
   parser.reset();
@@ -705,8 +707,8 @@ path path::lexically_relative(path const& base) const
   }
 #  endif
 
-  cm::string_view const dot = "."_s;
-  cm::string_view const dotdot = ".."_s;
+  std::string_view const dot = "."_s;
+  std::string_view const dotdot = ".."_s;
 
   auto a = this->begin(), aend = this->end();
   auto b = base.begin(), bend = base.end();
@@ -762,7 +764,7 @@ path::path_type path::get_generic() const
   return gen_path;
 }
 
-cm::string_view path::get_root_name() const
+std::string_view path::get_root_name() const
 {
   internals::path_parser parser(this->path_);
   ++parser;
@@ -772,7 +774,7 @@ cm::string_view path::get_root_name() const
   return {};
 }
 
-cm::string_view path::get_root_directory() const
+std::string_view path::get_root_directory() const
 {
   internals::path_parser parser(this->path_);
   ++parser;
@@ -785,7 +787,7 @@ cm::string_view path::get_root_directory() const
   return {};
 }
 
-cm::string_view path::get_relative_path() const
+std::string_view path::get_relative_path() const
 {
   internals::path_parser parser(this->path_);
   parser.seek(internals::path_parser::seek_position::root_directory);
@@ -795,7 +797,7 @@ cm::string_view path::get_relative_path() const
   return parser.peek(internals::path_parser::peek_fragment::remainder);
 }
 
-cm::string_view path::get_parent_path() const
+std::string_view path::get_parent_path() const
 {
   if (!this->has_relative_path()) {
     return this->path_;
@@ -811,7 +813,7 @@ cm::string_view path::get_parent_path() const
   return parser.peek(internals::path_parser::peek_fragment::path);
 }
 
-cm::string_view path::get_filename() const
+std::string_view path::get_filename() const
 {
   {
     internals::path_parser parser(this->path_);
@@ -826,23 +828,23 @@ cm::string_view path::get_filename() const
   }
 }
 
-cm::string_view path::get_filename_fragment(filename_fragment fragment) const
+std::string_view path::get_filename_fragment(filename_fragment fragment) const
 {
   auto file = this->get_filename();
 
   if (file.empty() || file == "." || file == "..") {
-    return fragment == filename_fragment::stem ? file : cm::string_view{};
+    return fragment == filename_fragment::stem ? file : std::string_view{};
   }
 
   auto pos = file.find_last_of('.');
-  if (pos == cm::string_view::npos || pos == 0) {
-    return fragment == filename_fragment::stem ? file : cm::string_view{};
+  if (pos == std::string_view::npos || pos == 0) {
+    return fragment == filename_fragment::stem ? file : std::string_view{};
   }
   return fragment == filename_fragment::stem ? file.substr(0, pos)
                                              : file.substr(pos);
 }
 
-int path::compare_path(cm::string_view str) const
+int path::compare_path(std::string_view str) const
 {
   internals::path_parser this_pp(this->path_);
   ++this_pp;
@@ -852,7 +854,7 @@ int path::compare_path(cm::string_view str) const
   // compare root_name part
   {
     bool compare_root_names = false;
-    cm::string_view this_root_name, other_root_name;
+    std::string_view this_root_name, other_root_name;
     int res;
 
     if (this_pp.in_root_name()) {
@@ -989,7 +991,7 @@ bool operator==(path::iterator const& lhs, path::iterator const& rhs)
 std::size_t hash_value(path const& p) noexcept
 {
   internals::path_parser parser(p.path_);
-  std::hash<cm::string_view> hasher;
+  std::hash<std::string_view> hasher;
   std::size_t value = 0;
 
   while (!parser.at_end()) {

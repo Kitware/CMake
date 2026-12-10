@@ -23,7 +23,8 @@
 #  include <csignal>
 #endif
 
-#include <cm/string_view>
+#include <string_view>
+
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -2307,7 +2308,7 @@ void cmCTestTestHandler::CleanTestOutput(std::string& output, size_t length,
 }
 
 void cmCTestTestHandler::cmCTestTestProperties::AppendError(
-  cm::string_view err)
+  std::string_view err)
 {
   if (this->Error) {
     *this->Error = cmStrCat(*this->Error, '\n', err);

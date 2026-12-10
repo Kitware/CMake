@@ -7,9 +7,9 @@
 #include <iosfwd>
 #include <ostream>
 #include <string>
+#include <string_view>
 #include <type_traits>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #ifdef _WIN32
@@ -70,7 +70,7 @@ WORD ConsoleAttrs(WORD consoleAttrs, TermAttrSet const& attrs)
 #  define ESC "\33"
 #endif
 
-std::array<cm::string_view, kTermAttrCount> const kVT100Codes{ {
+std::array<std::string_view, kTermAttrCount> const kVT100Codes{ {
   ESC "[0m"_s,  // Normal
   ESC "[1m"_s,  // ForegroundBold
   ESC "[30m"_s, // ForegroundBlack
@@ -172,7 +172,7 @@ void Print(OStream& os, TermAttrSet const& attrs,
 
 } // anonymous namespace
 
-void Print(OStream& os, TermAttrSet const& attrs, cm::string_view s)
+void Print(OStream& os, TermAttrSet const& attrs, std::string_view s)
 {
   Print(os, attrs, [s](std::ostream& o) { o << s; });
 }

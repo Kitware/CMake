@@ -6,9 +6,9 @@
 #include <cstdio>
 #include <functional>
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -105,15 +105,15 @@ std::set<std::string> const ghs_platform_vars{
 using Arguments = cmCoreTryCompile::Arguments;
 
 ArgumentParser::Continue TryCompileLangProp(Arguments& args,
-                                            cm::string_view key,
-                                            cm::string_view val)
+                                            std::string_view key,
+                                            std::string_view val)
 {
   args.LangProps[std::string(key)] = std::string(val);
   return ArgumentParser::Continue::No;
 }
 
 ArgumentParser::Continue TryCompileCompileDefs(Arguments& args,
-                                               cm::string_view val)
+                                               std::string_view val)
 {
   args.CompileDefs.append(val);
   return ArgumentParser::Continue::Yes;
@@ -220,7 +220,7 @@ std::string const TryCompileDefaultConfig = "DEBUG";
 }
 
 ArgumentParser::Continue cmCoreTryCompile::Arguments::SetSourceType(
-  cm::string_view sourceType)
+  std::string_view sourceType)
 {
   bool matched = false;
   if (sourceType == "NORMAL"_s) {
@@ -582,7 +582,7 @@ std::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
     for (auto const& source : sources) {
       auto const& si = source.first;
       std::string ext = cmSystemTools::GetFilenameLastExtension(si);
-      cm::string_view lang = gg->GetLanguageFromExtension(ext);
+      std::string_view lang = gg->GetLanguageFromExtension(ext);
       if (!lang.empty()) {
         testLangs.insert(std::string(lang));
       } else {
@@ -1057,7 +1057,7 @@ std::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         if (!cm::contains(testLangs, lang)) {
           continue;
         }
-        for (cm::string_view propSuffix : langPropSuffixes) {
+        for (std::string_view propSuffix : langPropSuffixes) {
           std::string langProp = cmStrCat(
             lang == "SYCL" && propSuffix != "_EXTENSIONS"_s ? "SYCL_CXX"
                                                             : lang,
@@ -1153,7 +1153,7 @@ std::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
          cmPolicies::NEW) &&
       !this->Makefile->IsOn("CMAKE_TRY_COMPILE_NO_PLATFORM_VARIABLES")) {
     std::set<std::string> vars;
-    for (cm::string_view l : kLanguageNames) {
+    for (std::string_view l : kLanguageNames) {
       vars.emplace(cmStrCat("CMAKE_"_s, l, "_COMPILER_EXTERNAL_TOOLCHAIN"_s));
       vars.emplace(cmStrCat("CMAKE_"_s, l, "_COMPILER_TARGET"_s));
     }
@@ -1212,7 +1212,7 @@ std::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         cmPolicies::NEW) {
       // To ensure full support of PIE, propagate cache variables
       // driving the link options
-      for (cm::string_view l : kLanguageNames) {
+      for (std::string_view l : kLanguageNames) {
         vars.emplace(cmStrCat("CMAKE_"_s, l, "_LINK_NO_PIE_SUPPORTED"_s));
         vars.emplace(cmStrCat("CMAKE_"_s, l, "_LINK_PIE_SUPPORTED"_s));
       }

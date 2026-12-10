@@ -2,9 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCurl.h"
 
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #if !defined(CMAKE_USE_SYSTEM_CURL) && !defined(_WIN32) &&                    \
@@ -90,7 +90,7 @@ static_assert(CURL_SSLVERSION_LAST == 8,
   return ::curl_global_init(flags);
 }
 
-std::optional<int> cmCurlParseTLSVersion(cm::string_view tls_version)
+std::optional<int> cmCurlParseTLSVersion(std::string_view tls_version)
 {
   std::optional<int> v;
   if (tls_version == "1.0"_s) {

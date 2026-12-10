@@ -1009,7 +1009,7 @@ int cmCPackGenerator::InstallCMakeProject(
 }
 
 bool cmCPackGenerator::GenerateChecksumFile(cmCryptoHash& crypto,
-                                            cm::string_view filename) const
+                                            std::string_view filename) const
 {
   std::string packageFileName =
     cmStrCat(this->GetOption("CPACK_OUTPUT_FILE_PREFIX"), '/', filename);
@@ -1028,7 +1028,7 @@ bool cmCPackGenerator::GenerateChecksumFile(cmCryptoHash& crypto,
 }
 
 bool cmCPackGenerator::CopyPackageFile(std::string const& srcFilePath,
-                                       cm::string_view filename) const
+                                       std::string_view filename) const
 {
   std::string destFilePath =
     cmStrCat(this->GetOption("CPACK_OUTPUT_FILE_PREFIX"), '/', filename);
@@ -1463,8 +1463,8 @@ char const* cmCPackGenerator::GetPackagingInstallPrefix()
   return this->GetOption("CPACK_PACKAGING_INSTALL_PREFIX")->c_str();
 }
 
-std::string cmCPackGenerator::FindTemplate(cm::string_view name,
-                                           std::optional<cm::string_view> alt)
+std::string cmCPackGenerator::FindTemplate(std::string_view name,
+                                           std::optional<std::string_view> alt)
 {
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
                 "Look for template: " << name << std::endl);

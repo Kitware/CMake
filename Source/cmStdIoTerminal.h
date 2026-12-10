@@ -6,8 +6,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/enum_set>
 
 namespace cm::StdIo {
@@ -49,6 +49,6 @@ using TermAttrSet = cm::enum_set<TermAttr, kTermAttrCount>;
 /**
  * Print text to an output stream using a given set of color attributes.
  */
-void Print(OStream& os, TermAttrSet const& attrs, cm::string_view text);
+void Print(OStream& os, TermAttrSet const& attrs, std::string_view text);
 
 }

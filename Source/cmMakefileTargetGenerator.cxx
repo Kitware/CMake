@@ -11,11 +11,11 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -1037,11 +1037,11 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
         cudaCompileMode = cmStrCat(std::move(cudaCompileMode), rdcFlag, ' ');
       }
 
-      static std::array<cm::string_view, 4> const compileModes{
+      static std::array<std::string_view, 4> const compileModes{
         { "PTX"_s, "CUBIN"_s, "FATBIN"_s, "OPTIX"_s }
       };
       bool useNormalCompileMode = true;
-      for (cm::string_view mode : compileModes) {
+      for (std::string_view mode : compileModes) {
         auto propName = cmStrCat("CUDA_"_s, mode, "_COMPILATION"_s);
         auto defName = cmStrCat("_CMAKE_CUDA_"_s, mode, "_FLAG"_s);
         if (this->GeneratorTarget->GetPropertyAsBool(propName)) {

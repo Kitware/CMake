@@ -10,9 +10,9 @@
 #include <set>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -65,7 +65,7 @@ enum class CDashSnippetType
 struct SnippetTypeInfo
 {
   SnippetType Type;
-  cm::string_view Name;
+  std::string_view Name;
   CDashSnippetType CDashType;
 };
 
@@ -1265,7 +1265,7 @@ std::string cmInstrumentation::GetCompileTraceFile(
   std::vector<std::string> const& command, Json::Value const& outputs,
   std::string const& workingDir)
 {
-  cm::string_view const prefix = "-ftime-trace=";
+  std::string_view const prefix = "-ftime-trace=";
   std::string traceFile;
   std::vector<std::string> fullCommand =
     cmSystemTools::HandleResponseFile(command.cbegin(), command.cend());
@@ -1277,7 +1277,7 @@ std::string cmInstrumentation::GetCompileTraceFile(
   }
   if (traceFile.empty() && !outputs.empty()) {
     std::string outputPath = outputs[0].asString();
-    cm::string_view ext =
+    std::string_view ext =
       cmSystemTools::GetFilenameLastExtensionView(outputPath);
     if (!outputPath.empty() && !ext.empty()) {
       traceFile = cmStrCat(
@@ -1314,7 +1314,8 @@ void cmInstrumentation::CollectCompileTraceFile(Json::Value& root,
     root["traceFile"] = Json::nullValue;
     return;
   }
-  cm::string_view ext = cmSystemTools::GetFilenameLastExtensionView(traceFile);
+  std::string_view ext =
+    cmSystemTools::GetFilenameLastExtensionView(traceFile);
   std::string candidateName = cmSystemTools::GetFilenameName(traceFile);
   std::string copiedName =
     cmStrCat(candidateName.substr(0, candidateName.size() - ext.size()), '-',

@@ -9,10 +9,10 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include <cm3p/cppdap/io.h>

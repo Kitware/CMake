@@ -390,7 +390,7 @@ int cmCPackFreeBSDGenerator::PackageFiles()
     // itself, we need that as path separator to the calculated package name.
     std::string actualPackage = cmStrCat(
       (lastSlash != std::string::npos)
-        ? cm::string_view(currentPackage).substr(0, lastSlash + 1)
+        ? std::string_view(currentPackage).substr(0, lastSlash + 1)
         : ""_s,
       var_lookup("CPACK_FREEBSD_PACKAGE_NAME"), '-',
       var_lookup("CPACK_FREEBSD_PACKAGE_VERSION"), FreeBSDPackageSuffix_17);

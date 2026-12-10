@@ -10,10 +10,9 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/kwiml/int.h>
 
@@ -128,14 +127,14 @@ private:
   void AppendSuccessInformation();
   void AppendToFoundProperty(bool found);
   void SetVersionVariables(
-    std::function<void(std::string const&, cm::string_view)> const&
+    std::function<void(std::string const&, std::string_view)> const&
       addDefinition,
     std::string const& prefix, std::string const& version, unsigned int count,
     unsigned int major, unsigned int minor, unsigned int patch,
     unsigned int tweak);
   void SetModuleVariables();
   void SetFoundVariables(bool found) const;
-  void AddFindDefinition(std::string const& var, cm::string_view value);
+  void AddFindDefinition(std::string const& var, std::string_view value);
   void RestoreFindDefinitions();
 
   void ReportMissingFindModule() const;
@@ -181,7 +180,7 @@ private:
   void SetConfigDirCacheVariable(std::string const& value);
 
   // Emit a diagnostic for a CPS file found in a non-conforming location.
-  void IssueCpsLocationDiagnostic(cm::string_view detail = {});
+  void IssueCpsLocationDiagnostic(std::string_view detail = {});
 
   void PushFindPackageRootPathStack();
   void PopFindPackageRootPathStack();
@@ -237,15 +236,15 @@ private:
 
   std::map<std::string, cmPolicies::PolicyID> DeprecatedFindModules;
 
-  static cm::string_view const VERSION_ENDPOINT_INCLUDED;
-  static cm::string_view const VERSION_ENDPOINT_EXCLUDED;
+  static std::string_view const VERSION_ENDPOINT_INCLUDED;
+  static std::string_view const VERSION_ENDPOINT_EXCLUDED;
 
   std::string Name;
   std::string Variable;
   std::string VersionComplete;
   std::string VersionRange;
-  cm::string_view VersionRangeMin;
-  cm::string_view VersionRangeMax;
+  std::string_view VersionRangeMin;
+  std::string_view VersionRangeMax;
   std::string Version;
   unsigned int VersionMajor = 0;
   unsigned int VersionMinor = 0;

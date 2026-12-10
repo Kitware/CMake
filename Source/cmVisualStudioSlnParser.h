@@ -8,8 +8,7 @@
 #include <cstddef>
 #include <iosfwd>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 class cmSlnData;
 
@@ -97,7 +96,8 @@ protected:
   bool ParseKeyValuePair(std::string const& line, ParsedLine& parsedLine,
                          State& state);
 
-  bool ParseTag(cm::string_view fullTag, ParsedLine& parsedLine, State& state);
+  bool ParseTag(std::string_view fullTag, ParsedLine& parsedLine,
+                State& state);
 
   bool ParseValue(std::string const& value, ParsedLine& parsedLine);
 };

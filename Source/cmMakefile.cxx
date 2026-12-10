@@ -255,8 +255,8 @@ void cmMakefile::IssueDiagnostic(cmDiagnosticCategory category,
 }
 
 void cmMakefile::IssuePolicyWarning(cmPolicies::PolicyID policy,
-                                    cm::string_view preface,
-                                    cm::string_view postface,
+                                    std::string_view preface,
+                                    std::string_view postface,
                                     cmListFileBacktrace const& bt) const
 {
   std::string msg = cmPolicies::GetPolicyWarning(policy);
@@ -387,7 +387,7 @@ void cmMakefile::PrintCommandTrace(cmListFileFunction const& lff,
   std::vector<std::string> const& trace_only_this_files =
     this->GetCMakeInstance()->GetTraceSources();
   std::string const& full_path = bt.Top().FilePath;
-  cm::string_view only_filename =
+  std::string_view only_filename =
     cmSystemTools::GetFilenameNameView(full_path);
   bool trace = trace_only_this_files.empty();
   if (!trace) {
@@ -1967,7 +1967,7 @@ void cmMakefile::AddSystemIncludeDirectories(std::set<std::string> const& incs)
   }
 }
 
-void cmMakefile::AddDefinition(std::string const& name, cm::string_view value)
+void cmMakefile::AddDefinition(std::string const& name, std::string_view value)
 {
 #ifndef CMAKE_BOOTSTRAP
   // The value may refer to the old definition, which SetDefinition frees.
@@ -2249,7 +2249,8 @@ cmSourceGroup* cmMakefile::GetSourceGroup(
   return sg;
 }
 
-void cmMakefile::AddSourceGroup(std::string const& name, cm::string_view regex)
+void cmMakefile::AddSourceGroup(std::string const& name,
+                                std::string_view regex)
 {
   std::vector<std::string> nameVector;
   nameVector.push_back(name);
@@ -2257,7 +2258,7 @@ void cmMakefile::AddSourceGroup(std::string const& name, cm::string_view regex)
 }
 
 void cmMakefile::AddSourceGroup(std::vector<std::string> const& name,
-                                cm::string_view regex)
+                                std::string_view regex)
 {
   cmSourceGroup* sg = nullptr;
   std::vector<std::string> currentName;
@@ -2295,7 +2296,7 @@ void cmMakefile::AddSourceGroup(std::vector<std::string> const& name,
   }
   // build the whole source group path
   for (++i; i <= lastElement; ++i) {
-    sg->AddChild(std::make_unique<cmSourceGroup>(name[i], cm::string_view{},
+    sg->AddChild(std::make_unique<cmSourceGroup>(name[i], std::string_view{},
                                                  sg->GetFullName()));
     sg = sg->LookupChild(name[i]);
   }
@@ -2318,7 +2319,7 @@ cmSourceGroup* cmMakefile::GetOrCreateSourceGroup(std::string const& name)
 {
   auto p = this->GetDefinition("SOURCE_GROUP_DELIMITER");
   return this->GetOrCreateSourceGroup(
-    cmTokenize(name, p ? cm::string_view(*p) : R"(\/)"_s));
+    cmTokenize(name, p ? std::string_view(*p) : R"(\/)"_s));
 }
 #endif
 
@@ -3627,7 +3628,7 @@ void cmMakefile::DisplayStatus(std::string const& message, float s) const
 #endif
 }
 
-std::string cmMakefile::GetModulesFile(cm::string_view filename, bool& system,
+std::string cmMakefile::GetModulesFile(std::string_view filename, bool& system,
                                        bool debug,
                                        std::string& debugBuffer) const
 {

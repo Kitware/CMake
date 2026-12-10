@@ -5,10 +5,10 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -52,7 +52,7 @@ cmExportPackageInfoGenerator::cmExportPackageInfoGenerator(
 {
 }
 
-cm::string_view cmExportPackageInfoGenerator::GetImportPrefixWithSlash() const
+std::string_view cmExportPackageInfoGenerator::GetImportPrefixWithSlash() const
 {
   return "@prefix@/"_s;
 }
@@ -577,10 +577,10 @@ void cmExportPackageInfoGenerator::GenerateInterfaceCompileFeatures(
   std::set<std::string> features;
   for (auto const& value : cmList{ iter->second }) {
     if (cmHasLiteralPrefix(value, "c_std_")) {
-      auto suffix = cm::string_view{ value }.substr(6, 2);
+      auto suffix = std::string_view{ value }.substr(6, 2);
       features.emplace(cmStrCat('c', suffix));
     } else if (cmHasLiteralPrefix(value, "cxx_std_")) {
-      auto suffix = cm::string_view{ value }.substr(8, 2);
+      auto suffix = std::string_view{ value }.substr(8, 2);
       features.emplace(cmStrCat("c++"_s, suffix));
     }
   }
@@ -621,7 +621,7 @@ void cmExportPackageInfoGenerator::GenerateInterfaceCompileDefines(
 
 void cmExportPackageInfoGenerator::GenerateInterfaceListProperty(
   bool& result, Json::Value& component, cmGeneratorTarget const* target,
-  std::string const& outName, cm::string_view inName,
+  std::string const& outName, std::string_view inName,
   ImportPropertyMap const& properties) const
 {
   auto const& prop = cmStrCat("INTERFACE_"_s, inName);
@@ -672,7 +672,7 @@ Json::Value cmExportPackageInfoGenerator::GenerateInterfaceConfigProperties(
       continue;
     }
     auto const n = p.first.length() - suffixLength - 9;
-    auto const prop = cm::string_view{ p.first }.substr(9, n);
+    auto const prop = std::string_view{ p.first }.substr(9, n);
 
     if (prop == "LOCATION") {
       component["location"] = p.second;

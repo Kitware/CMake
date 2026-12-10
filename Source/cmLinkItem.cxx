@@ -3,9 +3,9 @@
 #include "cmLinkItem.h"
 
 #include <optional>
+#include <string_view>
 #include <utility> // IWYU pragma: keep
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmGeneratorTarget.h"
@@ -72,8 +72,8 @@ std::ostream& operator<<(std::ostream& os, cmLinkItem const& item)
 }
 
 namespace {
-cm::string_view const LL_BEGIN = "<LINK_LIBRARY:"_s;
-cm::string_view const LL_END = "</LINK_LIBRARY:"_s;
+std::string_view const LL_BEGIN = "<LINK_LIBRARY:"_s;
+std::string_view const LL_END = "</LINK_LIBRARY:"_s;
 }
 std::optional<std::string> ParseLinkFeature(std::string const& item)
 {

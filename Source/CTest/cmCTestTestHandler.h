@@ -12,11 +12,10 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
 
@@ -156,7 +155,7 @@ public:
 
   struct cmCTestTestProperties
   {
-    void AppendError(cm::string_view err);
+    void AppendError(std::string_view err);
     std::string GetStampFile();
     std::optional<std::string> Error;
     std::string Name;

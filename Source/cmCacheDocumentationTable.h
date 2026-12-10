@@ -5,8 +5,7 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <cstddef>
-
-#include <cm/string_view>
+#include <string_view>
 
 /** \namespace cmCacheDocumentationTable
  * \brief Compile-time lookup for built-in CMake cache variable documentation.
@@ -30,8 +29,8 @@ namespace cmCacheDocumentationTable {
  */
 struct Entry
 {
-  cm::string_view Name;
-  cm::string_view Summary;
+  std::string_view Name;
+  std::string_view Summary;
 };
 
 /** \brief Result of a single ``Get`` lookup.
@@ -40,7 +39,7 @@ struct Entry
  */
 struct LookupResult
 {
-  cm::string_view Summary;
+  std::string_view Summary;
 };
 
 /** \brief Look up the built-in documentation for \a varName.
@@ -50,7 +49,7 @@ struct LookupResult
  * variable.  Otherwise returns an empty ``Summary``.  The lookup runs
  * in ``O(log N)`` and performs no allocation.
  */
-LookupResult Get(cm::string_view varName);
+LookupResult Get(std::string_view varName);
 
 /** \brief Iterate the underlying table.
  *

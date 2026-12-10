@@ -4,9 +4,9 @@
 
 #include <algorithm>
 #include <functional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmCMakePath.h"
@@ -30,22 +30,23 @@ cmInstallCommandArguments::cmInstallCommandArguments(
   std::string defaultComponent, cmMakefile& makefile)
   : DefaultComponentName(std::move(defaultComponent))
 {
-  std::function<ArgumentParser::Continue(cm::string_view)> normalizeDest;
+  std::function<ArgumentParser::Continue(std::string_view)> normalizeDest;
 
   switch (makefile.GetPolicyStatus(cmPolicies::CMP0177)) {
     case cmPolicies::OLD:
-      normalizeDest = [this](cm::string_view arg) -> ArgumentParser::Continue {
+      normalizeDest =
+        [this](std::string_view arg) -> ArgumentParser::Continue {
         this->Destination = std::string(arg.begin(), arg.end());
         return ArgumentParser::Continue::No;
       };
       break;
     case cmPolicies::WARN:
       normalizeDest =
-        [this, &makefile](cm::string_view arg) -> ArgumentParser::Continue {
+        [this, &makefile](std::string_view arg) -> ArgumentParser::Continue {
         this->Destination = std::string(arg.begin(), arg.end());
         // We can't be certain if a warning is appropriate if there are any
         // generator expressions
-        if (cmGeneratorExpression::Find(arg) == cm::string_view::npos &&
+        if (cmGeneratorExpression::Find(arg) == std::string_view::npos &&
             arg != cmCMakePath(arg).Normal().String()) {
           makefile.IssuePolicyWarning(cmPolicies::CMP0177);
         }
@@ -53,8 +54,9 @@ cmInstallCommandArguments::cmInstallCommandArguments(
       };
       break;
     case cmPolicies::NEW:
-      normalizeDest = [this](cm::string_view arg) -> ArgumentParser::Continue {
-        if (cmGeneratorExpression::Find(arg) == cm::string_view::npos) {
+      normalizeDest =
+        [this](std::string_view arg) -> ArgumentParser::Continue {
+        if (cmGeneratorExpression::Find(arg) == std::string_view::npos) {
           this->Destination = cmCMakePath(arg).Normal().String();
         } else {
           this->Destination =

@@ -5,11 +5,11 @@
 #include <cstddef>
 #include <limits>
 #include <optional>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmsys/String.h"
@@ -123,7 +123,7 @@ cmSarif::Tool CreateCMakeTool()
 std::string RuleIdForMessageType(MessageType type,
                                  cmDiagnosticCategory category)
 {
-  cm::string_view name = cmDiagnostics::GetCategoryString(category);
+  std::string_view name = cmDiagnostics::GetCategoryString(category);
   if (!name.empty()) {
     // Strip the "CMD_" prefix from the category name and convert to PascalCase
     std::string sarifIdName;
@@ -156,8 +156,8 @@ std::string RuleIdForMessageType(MessageType type,
   }
 }
 
-cm::string_view NameForMessageType(MessageType type,
-                                   cmDiagnosticCategory category)
+std::string_view NameForMessageType(MessageType type,
+                                    cmDiagnosticCategory category)
 {
   if (category != cmDiagnostics::CMD_NONE) {
     return cmDiagnostics::GetCategoryString(category);
@@ -208,8 +208,8 @@ void cmCMakeSarifLogger::SetOutputPath(std::string const& path)
   this->FilePath = path;
 }
 
-void cmCMakeSarifLogger::AddBaseDirectory(cm::string_view name,
-                                          cm::string_view path)
+void cmCMakeSarifLogger::AddBaseDirectory(std::string_view name,
+                                          std::string_view path)
 {
   this->UriBaseIds.emplace_back(std::string(name), std::string(path));
   this->CMakeRun.OriginalUriBaseIds.emplace(

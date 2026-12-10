@@ -4,9 +4,9 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmConditionEvaluator.h"
@@ -30,8 +30,8 @@ public:
   cmWhileFunctionBlocker(cmMakefile* mf, std::vector<cmListFileArgument> args);
   ~cmWhileFunctionBlocker() override;
 
-  cm::string_view StartCommandName() const override { return "while"_s; }
-  cm::string_view EndCommandName() const override { return "endwhile"_s; }
+  std::string_view StartCommandName() const override { return "while"_s; }
+  std::string_view EndCommandName() const override { return "endwhile"_s; }
 
   bool ArgumentsMatch(cmListFileFunction const& lff,
                       cmMakefile& mf) const override;

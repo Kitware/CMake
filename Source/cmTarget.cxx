@@ -10,11 +10,11 @@
 #include <memory>
 #include <ostream>
 #include <set>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -70,7 +70,7 @@ cmValue cmTargetPropertyComputer::GetSources<cmTarget>(cmTarget const* tgt)
   }
 
   std::string sources;
-  cm::string_view sep = ""_s;
+  std::string_view sep = ""_s;
   for (auto const& entry : entries) {
     cmList files{ entry.Value };
     for (std::string const& file : files) {
@@ -99,18 +99,18 @@ cmValue cmTargetPropertyComputer::GetSources<cmTarget>(cmTarget const* tgt)
 namespace {
 struct FileSetEntries
 {
-  FileSetEntries(cm::string_view propertyName)
+  FileSetEntries(std::string_view propertyName)
     : PropertyName(propertyName)
   {
   }
 
-  cm::string_view const PropertyName;
+  std::string_view const PropertyName;
   std::vector<BT<std::string>> Entries;
 };
 
 struct FileSetType
 {
-  FileSetType(cm::string_view typeName,
+  FileSetType(std::string_view typeName,
               cm::static_string_view defaultDirectoryProperty,
               cm::static_string_view defaultPathProperty,
               cm::static_string_view directoryPrefix,
@@ -132,7 +132,7 @@ struct FileSetType
   {
   }
 
-  cm::string_view const TypeName;
+  std::string_view const TypeName;
   cm::static_string_view const DefaultDirectoryProperty;
   cm::static_string_view const DefaultPathProperty;
   cm::static_string_view const DirectoryPrefix;
@@ -706,7 +706,7 @@ public:
   UsageRequirementProperty ImportedCxxModulesCompileOptions;
   UsageRequirementProperty ImportedCxxModulesLinkLibraries;
 
-  std::unordered_map<cm::string_view, FileSetType> FileSetTypes;
+  std::unordered_map<std::string_view, FileSetType> FileSetTypes;
   std::unordered_map<std::string, FileSetRule> FileSetRules;
 
   cmTargetInternals(std::string name, cm::TargetType type,
@@ -720,19 +720,19 @@ public:
 
   template <typename ValueType>
   void AddDirectoryToFileSet(cmTarget* self, std::string const& fileSetName,
-                             ValueType value, cm::string_view fileSetType,
-                             cm::string_view description,
+                             ValueType value, std::string_view fileSetType,
+                             std::string_view description,
                              FileSetType::Action action);
   template <typename ValueType>
   void AddPathToFileSet(cmTarget* self, std::string const& fileSetName,
-                        ValueType value, cm::string_view fileSetType,
-                        cm::string_view description,
+                        ValueType value, std::string_view fileSetType,
+                        std::string_view description,
                         FileSetType::Action action);
   cmValue GetFileSetDirectories(cmTarget const* self,
                                 std::string const& fileSetName,
-                                cm::string_view fileSetType) const;
+                                std::string_view fileSetType) const;
   cmValue GetFileSetPaths(cmTarget const* self, std::string const& fileSetName,
-                          cm::string_view fileSetType) const;
+                          std::string_view fileSetType) const;
 
   cmListFileBacktrace GetBacktrace(
     std::optional<cmListFileBacktrace> const& bt) const
@@ -2138,7 +2138,7 @@ namespace {
 std::vector<BT<std::string>> EmptyEntries;
 }
 
-cmBTStringRange cmTarget::GetFileSetsEntries(cm::string_view type) const
+cmBTStringRange cmTarget::GetFileSetsEntries(std::string_view type) const
 {
   if (cm::contains(this->impl->FileSetTypes, type)) {
     return cmMakeRange(this->impl->FileSetTypes.at(type).SelfEntries.Entries);
@@ -2151,7 +2151,7 @@ cmBTStringRange cmTarget::GetFileSetsEntries(cm::string_view type) const
 }
 
 cmBTStringRange cmTarget::GetInterfaceFileSetsEntries(
-  cm::string_view type) const
+  std::string_view type) const
 {
   if (cm::contains(this->impl->FileSetTypes, type)) {
     return cmMakeRange(
@@ -2524,8 +2524,8 @@ template <typename ValueType>
 void cmTargetInternals::AddDirectoryToFileSet(cmTarget* self,
                                               std::string const& fileSetName,
                                               ValueType value,
-                                              cm::string_view fileSetType,
-                                              cm::string_view description,
+                                              std::string_view fileSetType,
+                                              std::string_view description,
                                               FileSetType::Action action)
 {
   auto* fileSet = self->GetFileSet(fileSetName);
@@ -2555,8 +2555,8 @@ template <typename ValueType>
 void cmTargetInternals::AddPathToFileSet(cmTarget* self,
                                          std::string const& fileSetName,
                                          ValueType value,
-                                         cm::string_view fileSetType,
-                                         cm::string_view description,
+                                         std::string_view fileSetType,
+                                         std::string_view description,
                                          FileSetType::Action action)
 {
   auto* fileSet = self->GetFileSet(fileSetName);
@@ -2584,7 +2584,7 @@ void cmTargetInternals::AddPathToFileSet(cmTarget* self,
 
 cmValue cmTargetInternals::GetFileSetDirectories(
   cmTarget const* self, std::string const& fileSetName,
-  cm::string_view fileSetType) const
+  std::string_view fileSetType) const
 {
   auto const* fileSet = self->GetFileSet(fileSetName);
   if (!fileSet) {
@@ -2602,7 +2602,7 @@ cmValue cmTargetInternals::GetFileSetDirectories(
 
 cmValue cmTargetInternals::GetFileSetPaths(cmTarget const* self,
                                            std::string const& fileSetName,
-                                           cm::string_view fileSetType) const
+                                           std::string_view fileSetType) const
 {
   auto const* fileSet = self->GetFileSet(fileSetName);
   if (!fileSet) {
@@ -3536,7 +3536,7 @@ std::vector<std::string> cmTarget::GetAllFileSetNames(
 
 namespace {
 void RetrieveFileSetNames(
-  std::unordered_map<cm::string_view, FileSetType> const& fileSetTypes,
+  std::unordered_map<std::string_view, FileSetType> const& fileSetTypes,
   std::function<
     std::vector<BT<std::string>> const&(FileSetType const& fileSetType)>
     GetFileSets,
@@ -3688,14 +3688,14 @@ bool cmTarget::GetMappedConfig(std::string const& desiredConfig, cmValue& loc,
   bool const newResult =
     this->GetMappedConfigNew(desiredConfig, newLoc, newImp, newSuffix);
 
-  auto configFromSuffix = [](cm::string_view s) -> cm::string_view {
+  auto configFromSuffix = [](std::string_view s) -> std::string_view {
     return s.empty() ? "(none)"_s : s.substr(1);
   };
 
   if (!this->GetMappedConfigOld(desiredConfig, loc, imp, suffix)) {
     if (newResult) {
       // NEW policy found a configuration, OLD did not.
-      cm::string_view newConfig = configFromSuffix(newSuffix);
+      std::string_view newConfig = configFromSuffix(newSuffix);
       this->GetMakefile()->IssuePolicyWarning(
         cmPolicies::CMP0200, {},
         cmStrCat("Configuration selection for imported target \""_s,
@@ -3707,7 +3707,7 @@ bool cmTarget::GetMappedConfig(std::string const& desiredConfig, cmValue& loc,
     return false;
   }
 
-  cm::string_view oldConfig = configFromSuffix(suffix);
+  std::string_view oldConfig = configFromSuffix(suffix);
   if (!newResult) {
     // NEW policy did not find a configuration, OLD did.
     this->GetMakefile()->IssuePolicyWarning(
@@ -3717,7 +3717,7 @@ bool cmTarget::GetMappedConfig(std::string const& desiredConfig, cmValue& loc,
                "\", but would fail under the NEW policy."_s));
   } else if (suffix != newSuffix) {
     // OLD and NEW policies found different configurations.
-    cm::string_view newConfig = configFromSuffix(newSuffix);
+    std::string_view newConfig = configFromSuffix(newSuffix);
     this->GetMakefile()->IssuePolicyWarning(
       cmPolicies::CMP0200, {},
       cmStrCat("Configuration selection for imported target \""_s,

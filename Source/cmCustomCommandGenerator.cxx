@@ -5,9 +5,9 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -30,8 +30,8 @@
 
 namespace {
 std::string EvaluateSplitConfigGenex(
-  cm::string_view input, cmGeneratorExpression const& ge, cmLocalGenerator* lg,
-  bool useOutputConfig, std::string const& outputConfig,
+  std::string_view input, cmGeneratorExpression const& ge,
+  cmLocalGenerator* lg, bool useOutputConfig, std::string const& outputConfig,
   std::string const& commandConfig, cmGeneratorTarget const* target,
   std::set<BT<std::pair<std::string, bool>>>* utils = nullptr)
 {
@@ -49,7 +49,7 @@ std::string EvaluateSplitConfigGenex(
     // Find the balanced end of this regex.
     size_t nestingLevel = 1;
     for (pos = 2; pos < input.size(); ++pos) {
-      cm::string_view cur = input.substr(pos);
+      std::string_view cur = input.substr(pos);
       if (cmHasLiteralPrefix(cur, "$<")) {
         ++nestingLevel;
         ++pos;
@@ -65,15 +65,15 @@ std::string EvaluateSplitConfigGenex(
     }
 
     // Split this genex from following input.
-    cm::string_view genex = input.substr(0, pos);
+    std::string_view genex = input.substr(0, pos);
     input = input.substr(pos);
 
     // Convert an outer COMMAND_CONFIG or OUTPUT_CONFIG to the matching config.
     std::string const* config =
       useOutputConfig ? &outputConfig : &commandConfig;
     if (nestingLevel == 0) {
-      static cm::string_view const COMMAND_CONFIG = "$<COMMAND_CONFIG:"_s;
-      static cm::string_view const OUTPUT_CONFIG = "$<OUTPUT_CONFIG:"_s;
+      static std::string_view const COMMAND_CONFIG = "$<COMMAND_CONFIG:"_s;
+      static std::string_view const OUTPUT_CONFIG = "$<OUTPUT_CONFIG:"_s;
       if (cmHasPrefix(genex, COMMAND_CONFIG)) {
         genex.remove_prefix(COMMAND_CONFIG.size());
         genex.remove_suffix(1);

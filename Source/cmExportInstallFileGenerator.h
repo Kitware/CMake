@@ -8,9 +8,8 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmDiagnostics.h"
 #include "cmExportFileGenerator.h"
@@ -75,7 +74,7 @@ protected:
 
   std::string GetInstallPrefix() const
   {
-    cm::string_view const prefixWithSlash = this->GetImportPrefixWithSlash();
+    std::string_view const prefixWithSlash = this->GetImportPrefixWithSlash();
     return std::string(prefixWithSlash.data(), prefixWithSlash.length() - 1);
   }
   virtual char GetConfigFileNameSeparator() const = 0;

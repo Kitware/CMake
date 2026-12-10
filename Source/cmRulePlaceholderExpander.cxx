@@ -23,12 +23,12 @@ cmRulePlaceholderExpander::cmRulePlaceholderExpander(
 {
   if (useShortPaths == UseShortPaths::Yes) {
     this->ConvertToOutputForExisting =
-      [this](cm::string_view path) -> std::string {
+      [this](std::string_view path) -> std::string {
       return this->OutputConverter->ConvertToOutputForExisting(path);
     };
   } else {
     this->ConvertToOutputForExisting =
-      [this](cm::string_view path) -> std::string {
+      [this](std::string_view path) -> std::string {
       return this->OutputConverter->ConvertToOutputFormat(
         path, cmOutputConverter::SHELL);
     };

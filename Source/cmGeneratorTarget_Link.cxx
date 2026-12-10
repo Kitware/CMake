@@ -13,12 +13,12 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -441,7 +441,7 @@ cmGeneratorTarget::CheckLinkLibrariesSuppressionRAII::
 }
 
 namespace {
-cm::string_view missingTargetPossibleReasons =
+std::string_view missingTargetPossibleReasons =
   "Possible reasons include:\n"
   "  * There is a typo in the target name.\n"
   "  * A find_package call is missing for an IMPORTED target.\n"

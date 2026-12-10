@@ -3,8 +3,7 @@
 
 #include <cstddef>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmCacheDocumentationTable.h"
 #include "cmCachePatternTable.h"
@@ -122,7 +121,7 @@ bool testGetRoundTrip()
   }
   // And an obviously-unknown key must return the sentinel.
   auto const missing = cmCacheDocumentationTable::Get(
-    cm::string_view("__definitely_not_a_cmake_variable__"));
+    std::string_view("__definitely_not_a_cmake_variable__"));
   if (!missing.Summary.empty()) {
     std::cout << "Get() returned a non-empty Summary for an unknown key\n";
     return false;
@@ -142,14 +141,14 @@ bool testGetRoundTrip()
 
 // Count the angle-bracketed placeholders in a pattern string.  A
 // placeholder is the inclusive run from a ``<`` to the next ``>``.
-std::size_t CountPlaceholders(cm::string_view pattern)
+std::size_t CountPlaceholders(std::string_view pattern)
 {
   std::size_t n = 0;
   for (std::size_t i = 0; i < pattern.size(); ++i) {
     if (pattern[i] == '<') {
       ++n;
       auto const close = pattern.find('>', i);
-      if (close == cm::string_view::npos) {
+      if (close == std::string_view::npos) {
         return n; // malformed; let testPatternTableFieldsValid flag it
       }
       i = close;
@@ -159,13 +158,13 @@ std::size_t CountPlaceholders(cm::string_view pattern)
 }
 
 // Total length of the literal (non-placeholder) characters in a pattern.
-std::size_t LiteralLength(cm::string_view pattern)
+std::size_t LiteralLength(std::string_view pattern)
 {
   std::size_t total = 0;
   for (std::size_t i = 0; i < pattern.size(); ++i) {
     if (pattern[i] == '<') {
       auto const close = pattern.find('>', i);
-      if (close == cm::string_view::npos) {
+      if (close == std::string_view::npos) {
         break;
       }
       i = close;
@@ -348,7 +347,7 @@ bool testPatternMatchMultiPlaceholder()
   auto const got = cmCacheDocumentationTable::Get("CMAKE_CXX_FLAGS_DEBUG");
   ASSERT_TRUE(!got.Summary.empty());
   // Locate the two-placeholder entry and assert pointer equality.
-  cm::string_view two_ph_summary;
+  std::string_view two_ph_summary;
   for (auto const* it = cmCachePatternTable::EntriesBegin();
        it != cmCachePatternTable::EntriesEnd(); ++it) {
     if (it->Pattern == "CMAKE_<LANG>_FLAGS_<CONFIG>") {
@@ -379,7 +378,7 @@ bool testExactWinsOverPattern()
   auto const got = cmCacheDocumentationTable::Get("CMAKE_CUDA_STANDARD");
   ASSERT_TRUE(!got.Summary.empty());
   // Find the exact entry's Summary in cmCacheDocumentationTable.
-  cm::string_view exact_summary;
+  std::string_view exact_summary;
   for (auto const* it = cmCacheDocumentationTable::EntriesBegin();
        it != cmCacheDocumentationTable::EntriesEnd(); ++it) {
     if (it->Name == "CMAKE_CUDA_STANDARD") {
@@ -431,7 +430,7 @@ bool testEveryPatternReachable()
   for (auto const* it = cmCachePatternTable::EntriesBegin();
        it != cmCachePatternTable::EntriesEnd(); ++it) {
     std::string instance;
-    cm::string_view const pat = it->Pattern;
+    std::string_view const pat = it->Pattern;
     for (std::size_t i = 0; i < pat.size();) {
       if (pat[i] != '<') {
         instance.push_back(pat[i]);
@@ -439,11 +438,11 @@ bool testEveryPatternReachable()
         continue;
       }
       auto const close = pat.find('>', i);
-      if (close == cm::string_view::npos) {
+      if (close == std::string_view::npos) {
         std::cout << "Malformed pattern '" << pat << "' (unterminated '<')\n";
         return false;
       }
-      cm::string_view const ph = pat.substr(i, close - i + 1);
+      std::string_view const ph = pat.substr(i, close - i + 1);
       if (ph == "<NNNN>") {
         instance += "0000";
       } else if (ph == "<n>") {

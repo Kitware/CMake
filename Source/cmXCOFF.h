@@ -8,8 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #if !defined(CMake_USE_XCOFF_PARSER)
 #  error "This file may be included only if CMake_USE_XCOFF_PARSER is enabled."
@@ -47,11 +46,11 @@ public:
   explicit operator bool() const { return this->Valid(); }
 
   /** Get the LIBPATH (RPATH) parsed from the file, if any.  */
-  std::optional<cm::string_view> GetLibPath() const;
+  std::optional<std::string_view> GetLibPath() const;
 
   /** Set the LIBPATH (RPATH).
       Works only if cmXCOFF was constructed with Mode::ReadWrite.  */
-  bool SetLibPath(cm::string_view libPath);
+  bool SetLibPath(std::string_view libPath);
 
   /** Remove the LIBPATH (RPATH).
       Works only if cmXCOFF was constructed with Mode::ReadWrite.  */

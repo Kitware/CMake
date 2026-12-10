@@ -2,7 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmGetSourceFilePropertyCommand.h"
 
-#include <cm/string_view>
+#include <string_view>
+
 #include <cmext/string_view>
 
 #include "cmExecutionStatus.h"

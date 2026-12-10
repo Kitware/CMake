@@ -5,10 +5,10 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h"
@@ -25,7 +25,7 @@ struct Result : ArgumentParser::ParseResult
     bool SubOption = false;
     ArgumentParser::NonEmpty<std::string> SubString;
     ArgumentParser::NonEmpty<std::vector<std::string>> SubList;
-    std::vector<cm::string_view> ParsedKeywords;
+    std::vector<std::string_view> ParsedKeywords;
   };
 
   bool Option1 = false;
@@ -60,21 +60,21 @@ struct Result : ArgumentParser::ParseResult
   ArgumentParser::MaybeEmpty<std::vector<std::string>> TrailingPos;
 
   bool Func0_ = false;
-  ArgumentParser::Continue Func0(cm::string_view)
+  ArgumentParser::Continue Func0(std::string_view)
   {
     Func0_ = true;
     return ArgumentParser::Continue::No;
   }
 
   std::string Func1_;
-  ArgumentParser::Continue Func1(cm::string_view arg)
+  ArgumentParser::Continue Func1(std::string_view arg)
   {
     Func1_ = std::string(arg);
     return ArgumentParser::Continue::No;
   }
 
   std::map<std::string, std::vector<std::string>> Func2_;
-  ArgumentParser::Continue Func2(cm::string_view key, cm::string_view arg)
+  ArgumentParser::Continue Func2(std::string_view key, std::string_view arg)
   {
     Func2_[std::string(key)].emplace_back(arg);
     return key == "FUNC_2b" ? ArgumentParser::Continue::Yes
@@ -82,14 +82,14 @@ struct Result : ArgumentParser::ParseResult
   }
 
   std::vector<std::string> Func3_;
-  ArgumentParser::Continue Func3(cm::string_view arg)
+  ArgumentParser::Continue Func3(std::string_view arg)
   {
     Func3_.emplace_back(arg);
     return ArgumentParser::Continue::Yes;
   }
 
   std::map<std::string, std::vector<std::string>> Func4_;
-  ArgumentParser::Continue Func4(cm::string_view key, cm::string_view arg)
+  ArgumentParser::Continue Func4(std::string_view key, std::string_view arg)
   {
     Func4_[std::string(key)].emplace_back(arg);
     return key == "FUNC_4b" ? ArgumentParser::Continue::Yes
@@ -110,14 +110,14 @@ struct Result : ArgumentParser::ParseResult
   ArgumentParser::NonEmpty<std::string> UnboundNonEmptyStr{ 'u', 'n', 'b', 'o',
                                                             'u', 'n', 'd' };
 
-  std::vector<cm::string_view> ParsedKeywords;
+  std::vector<std::string_view> ParsedKeywords;
 };
 
 struct Derived : Result
 {
 };
 
-std::initializer_list<cm::string_view> const args = {
+std::initializer_list<std::string_view> const args = {
   /* clang-format off */
   "pos0",                    // position index 0
   "OPTION_1",                // option
@@ -169,7 +169,7 @@ struct DerivedTrailingPos : ResultTrailingPos
 {
 };
 
-std::initializer_list<cm::string_view> const args_trailingpos = {
+std::initializer_list<std::string_view> const args_trailingpos = {
   /* clang-format off */
   "pos0",                    // position index 0
   "pos1",                    // position index 1
@@ -186,7 +186,7 @@ bool verifyResult(Result const& result,
   static std::vector<std::string> const foobar = { "foo", "bar" };
   static std::vector<std::string> const barfoo = { "bar", "foo" };
   static std::vector<std::string> const unbound = { "unbound" };
-  static std::vector<cm::string_view> const parsedKeywords = {
+  static std::vector<std::string_view> const parsedKeywords = {
     /* clang-format off */
     "OPTION_1",
     "STRING_1",
@@ -215,7 +215,7 @@ bool verifyResult(Result const& result,
     /* clang-format on */
   };
 
-  static std::vector<cm::string_view> subParsedKeywords = {
+  static std::vector<std::string_view> subParsedKeywords = {
     "SUB_CMD", "SUB_OPTION", "SUB_STRING", "SUB_LIST"
   };
 
@@ -225,7 +225,7 @@ bool verifyResult(Result const& result,
   static std::map<std::string, std::vector<std::string>> const func4map = {
     { "FUNC_4a", { "foo" } }, { "FUNC_4b", { "bar", "zot" } }
   };
-  static std::map<cm::string_view, std::string> const keywordErrors = {
+  static std::map<std::string_view, std::string> const keywordErrors = {
     { "STRING_1"_s, "  missing required value\n" },
     { "STRING_6"_s, "  empty string not allowed\n" },
     { "LIST_1"_s, "  missing required value\n" },
@@ -333,9 +333,9 @@ bool testArgumentParserDynamic()
 
   std::vector<std::string> unparsedArguments;
 
-  std::function<ArgumentParser::Continue(cm::string_view, cm::string_view)>
-    func4 = [&result](cm::string_view key,
-                      cm::string_view arg) -> ArgumentParser::Continue {
+  std::function<ArgumentParser::Continue(std::string_view, std::string_view)>
+    func4 = [&result](std::string_view key,
+                      std::string_view arg) -> ArgumentParser::Continue {
     return result.Func4(key, arg);
   };
 
@@ -376,21 +376,21 @@ bool testArgumentParserDynamic()
       .Bind("MULTI_3"_s, result.Multi3)
       .Bind("MULTI_4"_s, result.Multi4)
       .Bind("FUNC_0"_s,
-            [&result](cm::string_view arg) -> ArgumentParser::Continue {
+            [&result](std::string_view arg) -> ArgumentParser::Continue {
               return result.Func0(arg);
             })
       .Bind("FUNC_1"_s,
-            [&result](cm::string_view arg) -> ArgumentParser::Continue {
+            [&result](std::string_view arg) -> ArgumentParser::Continue {
               return result.Func1(arg);
             })
       .Bind("FUNC_2a"_s,
-            [&result](cm::string_view key, cm::string_view arg)
+            [&result](std::string_view key, std::string_view arg)
               -> ArgumentParser::Continue { return result.Func2(key, arg); })
       .Bind("FUNC_2b"_s,
-            [&result](cm::string_view key, cm::string_view arg)
+            [&result](std::string_view key, std::string_view arg)
               -> ArgumentParser::Continue { return result.Func2(key, arg); })
       .Bind("FUNC_3"_s,
-            [&result](cm::string_view arg) -> ArgumentParser::Continue {
+            [&result](std::string_view arg) -> ArgumentParser::Continue {
               return result.Func3(arg);
             })
       .Bind("FUNC_4a"_s, func4)
@@ -420,8 +420,8 @@ bool testArgumentParserDynamic()
 }
 
 static auto const parserStaticFunc4 =
-  [](Result& result, cm::string_view key,
-     cm::string_view arg) -> ArgumentParser::Continue {
+  [](Result& result, std::string_view key,
+     std::string_view arg) -> ArgumentParser::Continue {
   return result.Func4(key, arg);
 };
 
@@ -465,7 +465,7 @@ static auto const parserStaticFunc4 =
       .Bind("FUNC_2a"_s, &resultType::Func2)                                  \
       .Bind("FUNC_2b"_s, &resultType::Func2)                                  \
       .Bind("FUNC_3"_s,                                                       \
-            [](resultType& result, cm::string_view arg)                       \
+            [](resultType& result, std::string_view arg)                      \
               -> ArgumentParser::Continue { return result.Func3(arg); })      \
       .Bind("FUNC_4a"_s, parserStaticFunc4)                                   \
       .Bind("FUNC_4b"_s, parserStaticFunc4)                                   \

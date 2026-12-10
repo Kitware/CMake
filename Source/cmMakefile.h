@@ -13,11 +13,10 @@
 #include <set>
 #include <stack>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
 
@@ -350,7 +349,7 @@ public:
    * Add a variable definition to the build. This variable
    * can be used in CMake to refer to lists, directories, etc.
    */
-  void AddDefinition(std::string const& name, cm::string_view value);
+  void AddDefinition(std::string const& name, std::string_view value);
   void AddDefinition(std::string const& name, cmValue value)
   {
     this->AddDefinition(name, *value);
@@ -702,14 +701,14 @@ public:
   /**
    * Add a root source group for consideration when adding a new source.
    */
-  void AddSourceGroup(std::string const& name, cm::string_view regex = {});
+  void AddSourceGroup(std::string const& name, std::string_view regex = {});
 
   /**
    * Add a source group for consideration when adding a new source.
    * name is tokenized.
    */
   void AddSourceGroup(std::vector<std::string> const& name,
-                      cm::string_view regex = {});
+                      std::string_view regex = {});
 
   /**
    * Get and existing or create a new source group.
@@ -883,7 +882,7 @@ public:
   /**
    * Return a location of a file in cmake or custom modules directory
    */
-  std::string GetModulesFile(cm::string_view name) const
+  std::string GetModulesFile(std::string_view name) const
   {
     bool system;
     std::string debugBuffer;
@@ -893,13 +892,13 @@ public:
   /**
    * Return a location of a file in cmake or custom modules directory
    */
-  std::string GetModulesFile(cm::string_view name, bool& system) const
+  std::string GetModulesFile(std::string_view name, bool& system) const
   {
     std::string debugBuffer;
     return this->GetModulesFile(name, system, false, debugBuffer);
   }
 
-  std::string GetModulesFile(cm::string_view name, bool& system, bool debug,
+  std::string GetModulesFile(std::string_view name, bool& system, bool debug,
                              std::string& debugBuffer) const;
 
   //! Set/Get a property of this directory
@@ -1074,12 +1073,12 @@ public:
   }
   void IssueDiagnostic(cmDiagnosticCategory category, std::string const& text,
                        cmDiagnosticContext const& context) const;
-  void IssuePolicyWarning(cmPolicies::PolicyID policy, cm::string_view preface,
-                          cm::string_view postface,
+  void IssuePolicyWarning(cmPolicies::PolicyID policy,
+                          std::string_view preface, std::string_view postface,
                           cmListFileBacktrace const& bt) const;
   void IssuePolicyWarning(cmPolicies::PolicyID policy,
-                          cm::string_view preface = {},
-                          cm::string_view postface = {}) const
+                          std::string_view preface = {},
+                          std::string_view postface = {}) const
   {
     this->IssuePolicyWarning(policy, preface, postface, this->Backtrace);
   }

@@ -4,9 +4,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmCMakePath.h"
@@ -137,7 +137,7 @@ bool testAssign()
     }
   }
   {
-    cm::string_view path1{ "aa/bb" };
+    std::string_view path1{ "aa/bb" };
     cmCMakePath path2{ "cc/dd" };
 
     path2 = path1;
@@ -173,7 +173,7 @@ bool testAssign()
     }
   }
   {
-    cm::string_view path1{ "aa/bb" };
+    std::string_view path1{ "aa/bb" };
     cmCMakePath path2{ "cc/dd" };
 
     path2.Assign(path1);
@@ -240,7 +240,7 @@ bool testConcat()
     }
   }
   {
-    cm::string_view path1{ "aa/bb" };
+    std::string_view path1{ "aa/bb" };
     cmCMakePath path2{ "cc/dd" };
 
     path2 += path1;
@@ -285,7 +285,7 @@ bool testConcat()
     }
   }
   {
-    cm::string_view path1{ "aa/bb" };
+    std::string_view path1{ "aa/bb" };
     cmCMakePath path2{ "cc/dd" };
 
     path2.Concat(path1);
@@ -352,7 +352,7 @@ bool testAppend()
     }
   }
   {
-    cm::string_view path1{ "aa/bb" };
+    std::string_view path1{ "aa/bb" };
     cmCMakePath path2{ "cc/dd" };
 
     path2 /= path1;
@@ -397,7 +397,7 @@ bool testAppend()
     }
   }
   {
-    cm::string_view path1{ "aa/bb" };
+    std::string_view path1{ "aa/bb" };
     cmCMakePath path2{ "cc/dd" };
 
     path2.Append(path1);

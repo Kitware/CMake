@@ -3,9 +3,9 @@
 #include "cmMacroCommand.h"
 
 #include <memory>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -176,8 +176,8 @@ bool cmMacroHelperCommand::operator()(
 class cmMacroFunctionBlocker : public cmFunctionBlocker
 {
 public:
-  cm::string_view StartCommandName() const override { return "macro"_s; }
-  cm::string_view EndCommandName() const override { return "endmacro"_s; }
+  std::string_view StartCommandName() const override { return "macro"_s; }
+  std::string_view EndCommandName() const override { return "endmacro"_s; }
 
   bool ArgumentsMatch(cmListFileFunction const&,
                       cmMakefile& mf) const override;

@@ -10,9 +10,8 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmDiagnostics.h"
 #include "cmGeneratorExpression.h"
@@ -112,7 +111,7 @@ protected:
   virtual void ComplainAboutDuplicateTarget(
     std::string const& targetName) const = 0;
 
-  virtual cm::string_view GetImportPrefixWithSlash() const = 0;
+  virtual std::string_view GetImportPrefixWithSlash() const = 0;
 
   void AddImportPrefix(std::string& exportDirs) const;
 

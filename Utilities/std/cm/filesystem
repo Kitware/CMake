@@ -11,10 +11,10 @@
 #include <cstring>
 #include <iterator>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/iterator>
 
 #if defined(CMake_HAVE_CXX_FILESYSTEM)
@@ -483,7 +483,7 @@ struct string_converter<char>
       unicode_converter<char, Char>()(std::move(in)));
   }
   template <typename Char>
-  static std::basic_string<Char> to(cm::string_view in)
+  static std::basic_string<Char> to(std::string_view in)
   {
     return std::basic_string<Char>(
       unicode_converter<char, Char>()(std::string{ in.begin(), in.end() }));
@@ -681,9 +681,9 @@ struct source_traits<std::basic_string<Char, Traits, Alloc>>
 };
 
 template <>
-struct source_traits<cm::string_view>
+struct source_traits<std::string_view>
 {
-  using value_type = cm::string_view::value_type;
+  using value_type = std::string_view::value_type;
 };
 
 template <typename T>
@@ -711,7 +711,7 @@ struct is_pathable_string<std::basic_string<wchar_t, Traits, Alloc>>
 {
 };
 template <>
-struct is_pathable_string<cm::string_view> : std::true_type
+struct is_pathable_string<std::string_view> : std::true_type
 {
 };
 
@@ -792,7 +792,7 @@ struct source_converter<char, char>
     }
   }
 
-  static void append_source(std::string& p, cm::string_view s)
+  static void append_source(std::string& p, std::string_view s)
   {
     append_range(p, s.begin(), s.end());
   }
@@ -808,7 +808,7 @@ struct source_converter<char, char>
 
   static void set_source(std::string& p, std::string&& s) { p = std::move(s); }
 
-  static std::string from(cm::string_view s)
+  static std::string from(std::string_view s)
   {
     return std::string{ s.begin(), s.end() };
   }
@@ -1175,7 +1175,7 @@ public:
     return *this;
   }
   path& operator+=(string_type const& str) { return this->concat(str); }
-  path& operator+=(cm::string_view str)
+  path& operator+=(std::string_view str)
   {
     this->concat(str.begin(), str.end());
     return *this;
@@ -1596,7 +1596,7 @@ public:
       internals::string_converter<value_type>::to<path_type::value_type>(str);
     return *this;
   }
-  path& operator+=(cm::string_view str)
+  path& operator+=(std::string_view str)
   {
     this->path_.append(str.begin(), str.end());
     return *this;
@@ -1762,7 +1762,7 @@ public:
     return this->compare_path(
       internals::string_converter<value_type>::to<path_type::value_type>(str));
   }
-  int compare(cm::string_view str) const { return this->compare_path(str); }
+  int compare(std::string_view str) const { return this->compare_path(str); }
 
   // Generation
   // ==========
@@ -1922,14 +1922,14 @@ private:
 
   path_type get_generic() const;
 
-  cm::string_view get_root_name() const;
-  cm::string_view get_root_directory() const;
-  cm::string_view get_relative_path() const;
-  cm::string_view get_parent_path() const;
-  cm::string_view get_filename() const;
-  cm::string_view get_filename_fragment(filename_fragment fragment) const;
+  std::string_view get_root_name() const;
+  std::string_view get_root_directory() const;
+  std::string_view get_relative_path() const;
+  std::string_view get_parent_path() const;
+  std::string_view get_filename() const;
+  std::string_view get_filename_fragment(filename_fragment fragment) const;
 
-  int compare_path(cm::string_view str) const;
+  int compare_path(std::string_view str) const;
 
   path_type path_;
 #  if defined(_WIN32) && !defined(__CYGWIN__)

@@ -104,7 +104,7 @@ bool cmGeneratedFileStream::Close()
 }
 
 bool cmGeneratedFileStream::WriteIfDifferent(std::string const& name,
-                                             cm::string_view content,
+                                             std::string_view content,
                                              bool quiet, bool* written)
 {
   if (written) {

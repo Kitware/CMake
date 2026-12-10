@@ -4,9 +4,9 @@
 
 #include <map>
 #include <memory>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmGenExContext.h"
@@ -54,7 +54,7 @@ void cmExportTryCompileFileGenerator::IssueMessage(
 void cmExportTryCompileFileGenerator::IssueDiagnostic(
   cmDiagnosticCategory category, std::string const& message) const
 {
-  cm::string_view const cname =
+  std::string_view const cname =
     cmDiagnostics::GetCategoryString(category).substr(4);
   cmSystemTools::Message(
     cmStrCat("CMake Diagnostic ("_s, cname, "): "_s, message), "Diagnostic");

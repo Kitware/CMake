@@ -6,9 +6,9 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 class cmGeneratorTarget;
@@ -24,9 +24,9 @@ public:
   cmInstallRuntimeDependencySet& operator=(
     cmInstallRuntimeDependencySet const&) = delete;
 
-  cm::string_view GetName() const { return this->Name; }
+  std::string_view GetName() const { return this->Name; }
 
-  cm::string_view GetDisplayName() const
+  std::string_view GetDisplayName() const
   {
     if (this->Name.empty()) {
       return "<anonymous>"_s;

@@ -2,9 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCTestCVS.h"
 
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -212,7 +212,7 @@ std::string cmCTestCVS::ComputeBranchFlag(std::string const& dir)
   if (tagStream && cmSystemTools::GetLineFromStream(tagStream, tagLine) &&
       tagLine.size() > 1 && tagLine[0] == 'T') {
     // Use the branch specified in the tag file.
-    std::string flag = cmStrCat("-r"_s, cm::string_view(tagLine).substr(1));
+    std::string flag = cmStrCat("-r"_s, std::string_view(tagLine).substr(1));
     return flag;
   }
   // Use the default branch.

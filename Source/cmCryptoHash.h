@@ -8,9 +8,8 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 /**
  * @brief Abstract base class for cryptographic hash generators
@@ -44,7 +43,7 @@ public:
   ///      SHA3_224, SHA3_256, SHA3_384, SHA3_512
   /// @return A valid auto pointer if algo is supported or
   ///         an invalid/NULL pointer otherwise
-  static std::unique_ptr<cmCryptoHash> New(cm::string_view algo);
+  static std::unique_ptr<cmCryptoHash> New(std::string_view algo);
 
   /// @brief Converts a hex character to its binary value (4 bits)
   /// @arg input Hex character [0-9a-fA-F].
@@ -57,7 +56,7 @@ public:
 
   /// @brief Calculates a binary hash from string input data
   /// @return Binary hash vector
-  std::vector<unsigned char> ByteHashString(cm::string_view input);
+  std::vector<unsigned char> ByteHashString(std::string_view input);
 
   /// @brief Calculates a binary hash from stream content
   /// @see ByteHashString()
@@ -73,7 +72,7 @@ public:
 
   /// @brief Calculates a hash string from string input data
   /// @return Sequence of hex characters pairs for each byte of the binary hash
-  std::string HashString(cm::string_view input);
+  std::string HashString(std::string_view input);
 
   /// @brief Calculates a hash string from stream content
   /// @see HashString()
@@ -93,7 +92,7 @@ public:
 
   void Initialize();
   void Append(void const*, size_t);
-  void Append(cm::string_view input);
+  void Append(std::string_view input);
   std::vector<unsigned char> Finalize();
   std::string FinalizeHex();
 

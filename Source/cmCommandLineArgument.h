@@ -3,8 +3,7 @@
 #pragma once
 
 #include <optional>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmsys/String.h"
 
@@ -271,7 +270,7 @@ private:
                                    ParseMode& parseState) const
   {
     // parse the string to get the value
-    auto possible_value = cm::string_view(input).substr(this->Name.size());
+    auto possible_value = std::string_view(input).substr(this->Name.size());
     if (possible_value.empty()) {
       parseState = ParseMode::ValueError;
     } else if (possible_value[0] == '=') {
@@ -286,7 +285,7 @@ private:
     return std::string(possible_value);
   }
 
-  static bool IsFlag(cm::string_view arg)
+  static bool IsFlag(std::string_view arg)
   {
     return !arg.empty() && arg[0] == '-' &&
       !(arg.size() >= 2 && cmsysString_isdigit(arg[1]));

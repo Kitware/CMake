@@ -7,12 +7,12 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include <cm/filesystem>
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmsys/FStream.hxx"
@@ -317,7 +317,7 @@ struct CommonArguments : ArgumentParser::ParseResult
   StrictnessType Strictness = STRICTNESS_PERMISSIVE;
   std::string StrictnessError;
 
-  ArgumentParser::Continue SetStrictness(cm::string_view strictness)
+  ArgumentParser::Continue SetStrictness(std::string_view strictness)
   {
     if (strictness == "STRICT"_s) {
       Strictness = STRICTNESS_STRICT;
@@ -343,7 +343,7 @@ struct CommonArguments : ArgumentParser::ParseResult
   EnvModeType EnvMode = ENVMODE_PKGCONF;
   std::string EnvModeError;
 
-  ArgumentParser::Continue SetEnvMode(cm::string_view envMode)
+  ArgumentParser::Continue SetEnvMode(std::string_view envMode)
   {
     if (envMode == "FDO"_s) {
       EnvMode = ENVMODE_FDO;
@@ -805,7 +805,7 @@ bool HandleExtractCommand(std::vector<std::string> const& args,
 
   auto make_list = [&](char const* def,
                        std::vector<cmPkgConfigDependencySpec> const& deps) {
-    std::vector<cm::string_view> vec;
+    std::vector<std::string_view> vec;
     vec.reserve(deps.size());
 
     for (auto const& dep : deps) {

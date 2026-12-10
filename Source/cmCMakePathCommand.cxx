@@ -8,10 +8,10 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -126,7 +126,7 @@ bool getInputPath(std::string const& arg, cmExecutionStatus& status,
 bool HandleGetCommand(std::vector<std::string> const& args,
                       cmExecutionStatus& status)
 {
-  static std::map<cm::string_view,
+  static std::map<std::string_view,
                   std::function<cmCMakePath(cmCMakePath const&, bool)>> const
     actions{ { "ROOT_NAME"_s,
                [](cmCMakePath const& path, bool) -> cmCMakePath {
@@ -665,7 +665,7 @@ bool HandleCompareCommand(std::vector<std::string> const& args,
     return false;
   }
 
-  static std::map<cm::string_view,
+  static std::map<std::string_view,
                   std::function<bool(cmCMakePath const&,
                                      cmCMakePath const&)>> const operators{
     { "EQUAL"_s,

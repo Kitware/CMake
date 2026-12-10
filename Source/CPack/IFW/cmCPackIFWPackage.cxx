@@ -4,9 +4,9 @@
 
 #include <cstddef>
 #include <map>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -53,7 +53,7 @@ cmCPackIFWPackage::DependenceStruct::DependenceStruct(
     }
 
     auto const versionPart =
-      cm::string_view(dependence.data() + pos, dependence.size() - pos);
+      std::string_view(dependence.data() + pos, dependence.size() - pos);
 
     if (cmHasLiteralPrefix(versionPart, "<=")) {
       this->Compare.Type = cmCPackIFWPackage::CompareLessOrEqual;

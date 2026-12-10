@@ -2,7 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmWIXAccessControlList.h"
 
-#include <cm/string_view>
+#include <string_view>
+
 #include <cmext/string_view>
 
 #include "cmCPackGenerator.h"
@@ -37,13 +38,13 @@ void cmWIXAccessControlList::CreatePermissionElement(std::string const& entry)
     return;
   }
 
-  cm::string_view enview(entry);
-  cm::string_view user_and_domain = enview.substr(0, pos);
-  cm::string_view permission_string = enview.substr(pos + 1);
+  std::string_view enview(entry);
+  std::string_view user_and_domain = enview.substr(0, pos);
+  std::string_view permission_string = enview.substr(pos + 1);
 
   pos = user_and_domain.find('@');
-  cm::string_view user;
-  cm::string_view domain;
+  std::string_view user;
+  std::string_view domain;
   if (pos != std::string::npos) {
     user = user_and_domain.substr(0, pos);
     domain = user_and_domain.substr(pos + 1);

@@ -67,7 +67,7 @@ static void usage(char const* msg)
         msg);
 }
 
-static cm::string_view trimLeadingSpace(cm::string_view cmdline)
+static std::string_view trimLeadingSpace(std::string_view cmdline)
 {
   int i = 0;
   for (; cmdline[i] == ' '; ++i)
@@ -92,7 +92,7 @@ static std::string getArg(std::string& cmdline)
   bool in_quoted = false;
   unsigned int i = 0;
 
-  cm::string_view cmdview = trimLeadingSpace(cmdline);
+  std::string_view cmdview = trimLeadingSpace(cmdline);
   size_t spaceCnt = cmdline.size() - cmdview.size();
 
   for (;; ++i) {
@@ -179,7 +179,7 @@ static void outputDepFile(std::string const& dfile, std::string const& objfile,
   fclose(out);
 }
 
-static int process(cm::string_view srcfilename, std::string const& dfile,
+static int process(std::string_view srcfilename, std::string const& dfile,
                    std::string const& objfile, std::string const& prefix,
                    std::string const& cmd, std::string const& dir = "",
                    bool quiet = false)
@@ -206,7 +206,7 @@ static int process(cm::string_view srcfilename, std::string const& dfile,
   std::vector<std::string> includes;
   bool isFirstLine = true; // cl prints always first the source filename
   while (std::getline(ss, line)) {
-    cm::string_view inc(line);
+    std::string_view inc(line);
     if (cmHasPrefix(inc, prefix)) {
       inc = trimLeadingSpace(inc.substr(prefix.size()));
       if (inc.back() == '\r') // blech, stupid \r\n
@@ -244,7 +244,7 @@ int main()
                    cl, binpath, rest);
 
   // needed to suppress filename output of msvc tools
-  cm::string_view srcfilename(srcfile);
+  std::string_view srcfilename(srcfile);
   std::string::size_type pos = srcfile.rfind('\\');
   if (pos != std::string::npos) {
     srcfilename = srcfilename.substr(pos + 1);

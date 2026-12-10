@@ -6,10 +6,10 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmStringAlgorithms.h"
@@ -18,7 +18,7 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
 {
   int failed = 0;
 
-  auto assert_ok = [&failed](bool test, cm::string_view title) {
+  auto assert_ok = [&failed](bool test, std::string_view title) {
     if (test) {
       std::cout << "Passed: " << title << "\n";
     } else {
@@ -27,9 +27,9 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
     }
   };
 
-  auto assert_string = [&failed](cm::string_view generated,
-                                 cm::string_view expected,
-                                 cm::string_view title) {
+  auto assert_string = [&failed](std::string_view generated,
+                                 std::string_view expected,
+                                 std::string_view title) {
     if (generated == expected) {
       std::cout << "Passed: " << title << "\n";
     } else {
@@ -56,9 +56,9 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
   // ----------------------------------------------------------------------
   // Test cmRemoveQuotes
   {
-    auto test = [&assert_string](cm::string_view source,
-                                 cm::string_view expected,
-                                 cm::string_view title) {
+    auto test = [&assert_string](std::string_view source,
+                                 std::string_view expected,
+                                 std::string_view title) {
       assert_string(cmRemoveQuotes(source), expected, title);
     };
 
@@ -116,7 +116,7 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
               "cmTokenize multiple items");
   }
   {
-    typedef std::vector<cm::string_view> VT;
+    typedef std::vector<std::string_view> VT;
     assert_ok(cmTokenizedView("", ';') == VT{ "" }, "cmTokenizedView empty");
     assert_ok(cmTokenizedView(";", ';') == VT{ "" }, "cmTokenizedView sep");
     assert_ok(cmTokenizedView("abc", ';') == VT{ "abc" },
@@ -143,7 +143,7 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
     unsigned long long int nulli = 130000ull;
     std::string val =
       cmStrCat("<test>"_s, ni, ',', nui, ',', nli, ',', nuli, ", "_s, nlli,
-               std::string(", "), nulli, cm::string_view("</test>"));
+               std::string(", "), nulli, std::string_view("</test>"));
     std::string expect =
       "<test>-1100,1100,-12000,12000, -130000, 130000</test>";
     assert_string(val, expect, "cmStrCat strings and integers");

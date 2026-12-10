@@ -8,11 +8,11 @@
 #include <memory>
 #include <optional>
 #include <stdexcept>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -41,22 +41,22 @@ public:
   }
 };
 
-std::vector<cm::string_view> ReservedPatterns{ "RULE"_s,
-                                               "TARGET"_s,
-                                               "FILE_SET"_s,
-                                               "SOURCE_DIR"_s,
-                                               "BINARY_DIR"_s,
-                                               "CURRENT_SOURCE_DIR"_s,
-                                               "CURRENT_BINARY_DIR"_s,
-                                               "OUTPUT_CURRENT_SOURCE_DIR"_s,
-                                               "OUTPUT_CURRENT_BINARY_DIR"_s,
-                                               "SOURCE"_s,
-                                               "INPUT_DIR"_s,
-                                               "FILE_NAME"_s,
-                                               "BASE_NAME"_s,
-                                               "INCLUDE_DIRECTORIES"_s,
-                                               "COMPILE_OPTIONS"_s,
-                                               "COMPILE_DEFINITIONS"_s };
+std::vector<std::string_view> ReservedPatterns{ "RULE"_s,
+                                                "TARGET"_s,
+                                                "FILE_SET"_s,
+                                                "SOURCE_DIR"_s,
+                                                "BINARY_DIR"_s,
+                                                "CURRENT_SOURCE_DIR"_s,
+                                                "CURRENT_BINARY_DIR"_s,
+                                                "OUTPUT_CURRENT_SOURCE_DIR"_s,
+                                                "OUTPUT_CURRENT_BINARY_DIR"_s,
+                                                "SOURCE"_s,
+                                                "INPUT_DIR"_s,
+                                                "FILE_NAME"_s,
+                                                "BASE_NAME"_s,
+                                                "INCLUDE_DIRECTORIES"_s,
+                                                "COMPILE_OPTIONS"_s,
+                                                "COMPILE_DEFINITIONS"_s };
 }
 
 cm::RulePatternSet const cmGeneratorRule::DefaultProperties{

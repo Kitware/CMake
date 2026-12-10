@@ -5,8 +5,8 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -53,7 +53,7 @@ int cmCPackWIXGenerator::InitializeInternal()
 
   // A per-machine install into these would land in the installing admin's
   // profile.  Only Program Files is redirected per-user.
-  static std::array<cm::string_view, 9> const profileFolders{ {
+  static std::array<std::string_view, 9> const profileFolders{ {
     "AppDataFolder"_s,
     "FavoritesFolder"_s,
     "LocalAppDataFolder"_s,
@@ -819,7 +819,7 @@ bool cmCPackWIXGenerator::GenerateMainSourceFileFromTemplate()
   if (cmValue wixtpl = GetOption("CPACK_WIX_TEMPLATE")) {
     wixTemplate = *wixtpl;
   } else {
-    std::optional<cm::string_view> alt;
+    std::optional<std::string_view> alt;
     if (this->WixVersion == 3) {
       alt = "WIX-v3/"_s;
     }
@@ -1338,9 +1338,9 @@ std::string cmCPackWIXGenerator::CreateHashedId(
   std::string const hash = sha1.HashString(path);
 
   size_t const maxFileNameLength = 52;
-  std::string identifier =
-    cmStrCat(cm::string_view(hash).substr(0, 7), '_',
-             cm::string_view(normalizedFilename).substr(0, maxFileNameLength));
+  std::string identifier = cmStrCat(
+    std::string_view(hash).substr(0, 7), '_',
+    std::string_view(normalizedFilename).substr(0, maxFileNameLength));
 
   // if the name was truncated
   if (normalizedFilename.length() > maxFileNameLength) {

@@ -7,9 +7,9 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #ifdef _WIN32
@@ -91,7 +91,7 @@ private:
   }
 };
 
-Root ClassifyRoot(cm::string_view p)
+Root ClassifyRoot(std::string_view p)
 {
 #ifdef _WIN32
   if (p.size() >= 2 && cmsysString_isalpha(p[0]) && p[1] == ':') {
@@ -323,8 +323,8 @@ Control Impl<Policy>::ResolveComponent(Root root,
   if (next_slash == std::string::npos) {
     next_slash = P.size();
   }
-  cm::string_view c =
-    cm::string_view(P).substr(slash + 1, next_slash - (slash + 1));
+  std::string_view c =
+    std::string_view(P).substr(slash + 1, next_slash - (slash + 1));
 
   if (slash == root_slash) {
     if (c.empty() || c == "."_s || c == ".."_s) {

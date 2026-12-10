@@ -780,7 +780,7 @@ bool cmGlobalVisualStudioGenerator::Open(std::string const& bindir,
   return std::async(std::launch::async, OpenSolution, sln).get();
 }
 
-cm::string_view cmGlobalVisualStudioGenerator::ExternalProjectTypeId(
+std::string_view cmGlobalVisualStudioGenerator::ExternalProjectTypeId(
   std::string const& path)
 {
   using namespace cm::VS;
@@ -897,7 +897,7 @@ std::string cmGlobalVisualStudioGenerator::GetGUID(
 }
 
 cm::VS::Solution::Folder* cmGlobalVisualStudioGenerator::CreateSolutionFolder(
-  cm::VS::Solution& solution, cm::string_view rawName) const
+  cm::VS::Solution& solution, std::string_view rawName) const
 {
   cm::VS::Solution::Folder* folder = nullptr;
   std::string canonicalName;
@@ -908,7 +908,7 @@ cm::VS::Solution::Folder* cmGlobalVisualStudioGenerator::CreateSolutionFolder(
       break;
     }
     std::string::size_type end = rawName.find_first_of(delims, cur);
-    cm::string_view f = end == std::string::npos
+    std::string_view f = end == std::string::npos
       ? rawName.substr(cur)
       : rawName.substr(cur, end - cur);
     canonicalName =
@@ -1010,7 +1010,7 @@ cm::VS::Solution cmGlobalVisualStudioGenerator::CreateSolution(
         dir += '/';
       }
 
-      cm::string_view vcprojExt;
+      std::string_view vcprojExt;
       if (this->TargetIsFortranOnly(gt)) {
         vcprojExt = ".vfproj"_s;
         project->TypeId = std::string{ Solution::Project::TypeIdFortran };

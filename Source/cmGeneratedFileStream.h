@@ -5,8 +5,7 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmsys/FStream.hxx"
 
@@ -170,6 +169,6 @@ public:
    * to whether the file was written.
    */
   static bool WriteIfDifferent(std::string const& name,
-                               cm::string_view content, bool quiet = false,
+                               std::string_view content, bool quiet = false,
                                bool* written = nullptr);
 };

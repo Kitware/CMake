@@ -10,9 +10,9 @@
 #include <optional>
 #include <set>
 #include <sstream>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/memory>
 #include <cmext/string_view>
@@ -74,8 +74,9 @@ std::string const cmGlobalNinjaGenerator::SHELL_NOOP = ":";
 
 namespace {
 #ifdef _WIN32
-bool DetectGCCOnWindows(cm::string_view compilerId, cm::string_view simulateId,
-                        cm::string_view compilerFrontendVariant)
+bool DetectGCCOnWindows(std::string_view compilerId,
+                        std::string_view simulateId,
+                        std::string_view compilerFrontendVariant)
 {
   return (((compilerId == "Clang"_s || compilerId == "DPClang"_s) &&
            compilerFrontendVariant == "GNU"_s) ||
@@ -890,8 +891,8 @@ void cmGlobalNinjaGenerator::CheckNinjaCodePage()
     bool found = false;
     while (cmSystemTools::GetLineFromStream(outputStream, line)) {
       if (cmHasLiteralPrefix(line, "Build file encoding: ")) {
-        cm::string_view lineView(line);
-        cm::string_view encoding =
+        std::string_view lineView(line);
+        std::string_view encoding =
           lineView.substr(cmStrLen("Build file encoding: "));
         if (encoding == "UTF-8") {
           // Ninja expects UTF-8. We use that internally. No conversion needed.

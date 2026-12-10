@@ -4,9 +4,8 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <string_view>
 #include <utility>
-
-#include <cm/string_view>
 
 #include "cmsys/Directory.hxx"
 
@@ -50,7 +49,7 @@ bool cmAuxSourceDirectoryCommand(std::vector<std::string> const& args,
       // Split the filename into base and extension
       std::string::size_type dotpos = file.rfind('.');
       if (dotpos != std::string::npos) {
-        auto ext = cm::string_view(file).substr(dotpos + 1);
+        auto ext = std::string_view(file).substr(dotpos + 1);
         // Process only source files
         auto* cm = mf.GetCMakeInstance();
         if (dotpos > 0 && cm->IsACLikeSourceExtension(ext)) {

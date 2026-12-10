@@ -5,8 +5,7 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmStateSnapshot.h"
 
@@ -48,13 +47,14 @@ public:
     NINJAMULTI,
     RESPONSE
   };
-  std::string ConvertToOutputFormat(cm::string_view source,
+  std::string ConvertToOutputFormat(std::string_view source,
                                     OutputFormat output,
                                     bool useWatcomQuote = false) const;
-  std::string ConvertDirectorySeparatorsForShell(cm::string_view source) const;
+  std::string ConvertDirectorySeparatorsForShell(
+    std::string_view source) const;
 
   //! for existing files convert to output path and short path if spaces
-  std::string ConvertToOutputForExisting(cm::string_view path,
+  std::string ConvertToOutputForExisting(std::string_view path,
                                          OutputFormat format = SHELL,
                                          bool useWatcomQuote = false) const;
 
@@ -107,23 +107,23 @@ public:
     Shell_Flag_Fastbuild = (1 << 12),
   };
 
-  std::string EscapeForShell(cm::string_view str, bool makeVars = false,
+  std::string EscapeForShell(std::string_view str, bool makeVars = false,
                              bool forEcho = false, bool useWatcomQuote = false,
                              bool unescapeNinjaConfiguration = false,
                              bool forResponse = false) const;
-  static std::string EscapeForShell(cm::string_view str, int flags);
+  static std::string EscapeForShell(std::string_view str, int flags);
 
   enum class WrapQuotes
   {
     Wrap,
     NoWrap,
   };
-  static std::string EscapeForCMake(cm::string_view str,
+  static std::string EscapeForCMake(std::string_view str,
                                     WrapQuotes wrapQuotes = WrapQuotes::Wrap);
 
   /** Compute an escaped version of the given argument for use in a
       windows shell.  */
-  static std::string EscapeWindowsShellArgument(cm::string_view arg,
+  static std::string EscapeWindowsShellArgument(std::string_view arg,
                                                 int shell_flags);
 
   enum FortranFormat
@@ -132,7 +132,7 @@ public:
     FortranFormatFixed,
     FortranFormatFree
   };
-  static FortranFormat GetFortranFormat(cm::string_view value);
+  static FortranFormat GetFortranFormat(std::string_view value);
 
   enum class FortranPreprocess
   {
@@ -140,7 +140,7 @@ public:
     NotNeeded,
     Needed
   };
-  static FortranPreprocess GetFortranPreprocess(cm::string_view value);
+  static FortranPreprocess GetFortranPreprocess(std::string_view value);
 
   /**
    * Return true if path a is equal to directory b or below it.  The
@@ -156,10 +156,10 @@ private:
   cmState* GetState() const;
 
   static bool Shell_CharNeedsQuotes(char c, int flags);
-  static cm::string_view::iterator Shell_SkipMakeVariables(
-    cm::string_view::iterator begin, cm::string_view::iterator end);
-  static bool Shell_ArgumentNeedsQuotes(cm::string_view in, int flags);
-  static std::string Shell_GetArgument(cm::string_view in, int flags);
+  static std::string_view::iterator Shell_SkipMakeVariables(
+    std::string_view::iterator begin, std::string_view::iterator end);
+  static bool Shell_ArgumentNeedsQuotes(std::string_view in, int flags);
+  static std::string Shell_GetArgument(std::string_view in, int flags);
 
   bool LinkScriptShell = false;
 

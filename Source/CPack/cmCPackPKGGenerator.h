@@ -7,8 +7,7 @@
 #include <set>
 #include <sstream>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmCPackComponentGroup.h"
 #include "cmCPackGenerator.h"
@@ -89,7 +88,7 @@ protected:
 
   /// Creates a background in the distribution XML.
   void CreateBackground(char const* themeName, char const* metapackageFile,
-                        cm::string_view genName, cmXMLWriter& xout);
+                        std::string_view genName, cmXMLWriter& xout);
 
   /// Create the "domains" XML element to indicate where the product can
   /// be installed

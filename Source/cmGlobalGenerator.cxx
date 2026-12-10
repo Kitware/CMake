@@ -1314,8 +1314,8 @@ std::string cmGlobalGenerator::GetRustEmitOutputExtension(
   return "";
 }
 
-cm::string_view cmGlobalGenerator::GetLanguageFromExtension(
-  cm::string_view ext) const
+std::string_view cmGlobalGenerator::GetLanguageFromExtension(
+  std::string_view ext) const
 {
   // if there is an extension and it starts with . then move past the
   // . because the extensions are not stored with a .  in the map
@@ -1469,7 +1469,7 @@ std::string cmGlobalGenerator::GetSafeGlobalSetting(
   return this->Makefiles[0]->GetDefinition(name);
 }
 
-bool cmGlobalGenerator::IgnoreFile(cm::string_view ext) const
+bool cmGlobalGenerator::IgnoreFile(std::string_view ext) const
 {
   if (!this->GetLanguageFromExtension(ext).empty()) {
     return false;
@@ -4982,8 +4982,8 @@ void cmGlobalGenerator::AddCMakeFilesToRebuild(
   files.insert(files.end(), this->TestFiles.begin(), this->TestFiles.end());
 }
 
-bool cmGlobalGenerator::ShouldWarnExperimental(cm::string_view featureName,
-                                               cm::string_view featureUuid)
+bool cmGlobalGenerator::ShouldWarnExperimental(std::string_view featureName,
+                                               std::string_view featureUuid)
 {
   return this->WarnedExperimental
     .emplace(cmStrCat(featureName, '-', featureUuid))

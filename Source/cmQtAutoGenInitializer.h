@@ -9,12 +9,11 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmFilePathChecksum.h"
 #include "cmQtAutoGen.h"
@@ -77,7 +76,7 @@ public:
     bool Enabled = false;
     // Generator type/name
     GenT Gen;
-    cm::string_view GenNameUpper;
+    std::string_view GenNameUpper;
     // Executable
     std::string ExecutableTargetName;
     cmGeneratorTarget* ExecutableTarget = nullptr;
@@ -145,16 +144,17 @@ private:
                           GenVarsT const& genVars, bool prepend = false,
                           ModuleScan moduleScan = ModuleScan::Never);
   void AddToSourceGroup(std::string const& fileName,
-                        cm::string_view genNameUpper);
+                        std::string_view genNameUpper);
   void AddCMakeProcessToCommandLines(std::string const& infoFile,
                                      std::string const& processName,
                                      cmCustomCommandLines& commandLines);
   void AddCleanFile(std::string const& fileName);
 
-  void ConfigFileNames(ConfigString& configString, cm::string_view prefix,
-                       cm::string_view suffix);
+  void ConfigFileNames(ConfigString& configString, std::string_view prefix,
+                       std::string_view suffix);
   void ConfigFileNamesAndGenex(ConfigString& configString, std::string& genex,
-                               cm::string_view prefix, cm::string_view suffix);
+                               std::string_view prefix,
+                               std::string_view suffix);
   void ConfigFileNameCommon(ConfigString& configString,
                             std::string const& fileName);
   void ConfigFileClean(ConfigString& configString);

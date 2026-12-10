@@ -7,9 +7,8 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
-
-#include <cm/string_view>
 
 struct cmObjectLocation
 {
@@ -26,9 +25,9 @@ public:
   // objects.
   std::string const& GetPath() const;
   // Get the directory of the object file under the common directory.
-  cm::string_view GetDirectory() const;
+  std::string_view GetDirectory() const;
   // Get the name of the object file.
-  cm::string_view GetName() const;
+  std::string_view GetName() const;
 
 private:
   std::string Path;

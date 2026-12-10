@@ -5,9 +5,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
+#include <string_view>
 #include <type_traits>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h" // IWYU pragma: keep
@@ -48,7 +48,7 @@ public:
   ArgumentParser::NonEmpty<std::string> DataLicense;
 
 protected:
-  cm::string_view CommandName() const override;
+  std::string_view CommandName() const override;
 
 private:
   using cmProjectInfoArguments::Bind;

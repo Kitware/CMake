@@ -7,10 +7,10 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h"
@@ -35,7 +35,7 @@ protected:
   struct BasicArguments : ArgumentParser::ParseResult
   {
     std::string CaptureCMakeError;
-    std::vector<cm::string_view> ParsedKeywords;
+    std::vector<std::string_view> ParsedKeywords;
   };
 
   template <typename Args>

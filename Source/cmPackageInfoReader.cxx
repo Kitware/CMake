@@ -86,8 +86,8 @@ enum LanguageGlobOption
   AllowGlob,
 };
 
-cm::string_view MapLanguage(cm::string_view lang,
-                            LanguageGlobOption glob = AllowGlob)
+std::string_view MapLanguage(std::string_view lang,
+                             LanguageGlobOption glob = AllowGlob)
 {
   if (glob == AllowGlob && lang == "*"_s) {
     return "*"_s;
@@ -215,7 +215,7 @@ std::string DeterminePrefix(std::string const& filepath,
 }
 
 // Extract key name from value iterator as string_view.
-cm::string_view IterKey(Json::Value::const_iterator iter)
+std::string_view IterKey(Json::Value::const_iterator iter)
 {
   char const* end;
   char const* const start = iter.memberName(&end);
@@ -266,14 +266,14 @@ std::string NormalizeTargetName(std::string const& name,
 
   std::string::size_type const n = name.find_first_of(':');
   if (n != std::string::npos) {
-    cm::string_view v{ name };
+    std::string_view v{ name };
     return cmStrCat(v.substr(0, n), ':', v.substr(n));
   }
   return name;
 }
 
 void AppendProperty(cmMakefile* makefile, cmTarget* target,
-                    cm::string_view property, cm::string_view configuration,
+                    std::string_view property, std::string_view configuration,
                     std::string const& value)
 {
   std::string const fullprop = cmStrCat("INTERFACE_"_s, property);
@@ -287,8 +287,8 @@ void AppendProperty(cmMakefile* makefile, cmTarget* target,
 }
 
 void AppendImportProperty(cmMakefile* makefile, cmTarget* target,
-                          cm::string_view property,
-                          cm::string_view configuration,
+                          std::string_view property,
+                          std::string_view configuration,
                           std::string const& value)
 {
   if (!configuration.empty()) {
@@ -303,8 +303,8 @@ void AppendImportProperty(cmMakefile* makefile, cmTarget* target,
 
 template <typename Transform>
 void AppendLanguageProperties(cmMakefile* makefile, cmTarget* target,
-                              cm::string_view property,
-                              cm::string_view configuration,
+                              std::string_view property,
+                              std::string_view configuration,
                               Json::Value const& data, char const* key,
                               Transform transform)
 {
@@ -316,8 +316,8 @@ void AppendLanguageProperties(cmMakefile* makefile, cmTarget* target,
     }
   } else if (value.isObject()) {
     for (auto vi = value.begin(), ve = value.end(); vi != ve; ++vi) {
-      cm::string_view const originalLang = IterKey(vi);
-      cm::string_view const lang = MapLanguage(originalLang);
+      std::string_view const originalLang = IterKey(vi);
+      std::string_view const lang = MapLanguage(originalLang);
       if (lang.empty()) {
         makefile->IssueMessage(MessageType::WARNING,
                                cmStrCat(R"(ignoring unknown language ")"_s,
@@ -343,7 +343,8 @@ void AppendLanguageProperties(cmMakefile* makefile, cmTarget* target,
 }
 
 void AddCompileFeature(cmMakefile* makefile, cmTarget* target,
-                       cm::string_view configuration, std::string const& value)
+                       std::string_view configuration,
+                       std::string const& value)
 {
   auto reLanguageLevel = []() -> cmsys::RegularExpression {
     static cmsys::RegularExpression re{ "^[Cc]([+][+])?([0-9][0-9])$" };
@@ -352,7 +353,8 @@ void AddCompileFeature(cmMakefile* makefile, cmTarget* target,
 
   if (reLanguageLevel.find(value)) {
     std::string::size_type const n = reLanguageLevel.end() - 2;
-    cm::string_view const featurePrefix = (n == 3 ? "cxx_std_"_s : "c_std_"_s);
+    std::string_view const featurePrefix =
+      (n == 3 ? "cxx_std_"_s : "c_std_"_s);
     if (configuration.empty()) {
       AppendProperty(makefile, target, "COMPILE_FEATURES"_s, {},
                      cmStrCat(featurePrefix, value.substr(n)));
@@ -371,7 +373,7 @@ void AddCompileFeature(cmMakefile* makefile, cmTarget* target,
 }
 
 void AddLinkFeature(cmMakefile* makefile, cmTarget* target,
-                    cm::string_view configuration, std::string const& value)
+                    std::string_view configuration, std::string const& value)
 {
   if (cmStrCaseEq(value, "thread"_s)) {
     AppendProperty(makefile, target, "LINK_LIBRARIES"_s, configuration,
@@ -388,18 +390,18 @@ std::string BuildDefinition(std::string const& name, Json::Value const& value)
 }
 
 void AddDefinition(cmMakefile* makefile, cmTarget* target,
-                   cm::string_view configuration,
+                   std::string_view configuration,
                    std::string const& definition)
 {
   AppendProperty(makefile, target, "COMPILE_DEFINITIONS"_s, configuration,
                  definition);
 }
 
-using DefinitionLanguageMap = std::map<cm::string_view, Json::Value>;
+using DefinitionLanguageMap = std::map<std::string_view, Json::Value>;
 using DefinitionsMap = std::map<std::string, DefinitionLanguageMap>;
 
 void AddDefinitions(cmMakefile* makefile, cmTarget* target,
-                    cm::string_view configuration,
+                    std::string_view configuration,
                     DefinitionsMap const& definitions)
 {
   for (auto const& di : definitions) {
@@ -414,7 +416,7 @@ void AddDefinitions(cmMakefile* makefile, cmTarget* target,
 
       // Create a genex to apply this definition to all languages except
       // those that override it.
-      std::vector<cm::string_view> excludedLanguages;
+      std::vector<std::string_view> excludedLanguages;
       for (auto const& li : di.second) {
         if (li.first != "*"_s) {
           excludedLanguages.emplace_back(li.first);
@@ -447,7 +449,7 @@ std::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
   cmPackageInfoReader::Pep440Version result;
   result.Simple = true;
 
-  cm::string_view remnant{ version };
+  std::string_view remnant{ version };
   for (;;) {
     // Find the next part separator.
     std::string::size_type const n = remnant.find_first_of(".+-"_s);
@@ -714,7 +716,7 @@ std::string cmPackageInfoReader::ResolvePath(std::string path) const
 }
 
 void cmPackageInfoReader::AddTargetConfiguration(
-  cmTarget* target, cm::string_view configuration) const
+  cmTarget* target, std::string_view configuration) const
 {
   static std::string const icProp = "IMPORTED_CONFIGURATIONS";
 
@@ -758,8 +760,8 @@ void cmPackageInfoReader::AddTargetConfiguration(
 
 void cmPackageInfoReader::SetImportProperty(cmMakefile* makefile,
                                             cmTarget* target,
-                                            cm::string_view property,
-                                            cm::string_view configuration,
+                                            std::string_view property,
+                                            std::string_view configuration,
                                             Json::Value const& object,
                                             std::string const& attribute) const
 {
@@ -808,7 +810,7 @@ void cmPackageInfoReader::SetMetaProperty(
 
 void cmPackageInfoReader::SetTargetProperties(
   cmMakefile* makefile, cmTarget* target, Json::Value const& data,
-  std::string const& package, cm::string_view configuration) const
+  std::string const& package, std::string_view configuration) const
 {
   // Add configuration (if applicable).
   if (!configuration.empty()) {
@@ -837,8 +839,8 @@ void cmPackageInfoReader::SetTargetProperties(
   Json::Value const& defs = data["definitions"];
   DefinitionsMap definitionsMap;
   for (auto ldi = defs.begin(), lde = defs.end(); ldi != lde; ++ldi) {
-    cm::string_view const originalLang = IterKey(ldi);
-    cm::string_view const lang = MapLanguage(originalLang);
+    std::string_view const originalLang = IterKey(ldi);
+    std::string_view const lang = MapLanguage(originalLang);
     if (lang.empty()) {
       makefile->IssueMessage(
         MessageType::WARNING,
@@ -872,7 +874,7 @@ void cmPackageInfoReader::SetTargetProperties(
 
   // Add link languages.
   for (std::string const& originalLang : ReadList(data, "link_languages")) {
-    cm::string_view const lang = MapLanguage(originalLang, DisallowGlob);
+    std::string_view const lang = MapLanguage(originalLang, DisallowGlob);
     if (!lang.empty()) {
       AppendProperty(makefile, target, "LINK_LANGUAGES"_s, configuration,
                      std::string{ lang });
@@ -922,7 +924,7 @@ void cmPackageInfoReader::SetTargetProperties(
 }
 
 void cmPackageInfoReader::ReadCxxModulesMetadata(
-  cmMakefile* makefile, cmTarget* target, cm::string_view configuration,
+  cmMakefile* makefile, cmTarget* target, std::string_view configuration,
   Json::Value const& object) const
 {
 #ifndef CMAKE_BOOTSTRAP
@@ -960,7 +962,7 @@ cmTarget* cmPackageInfoReader::AddComponent(
   auto const& cfgData = data["configurations"];
   if (cfgData.isObject()) {
     for (auto ci = cfgData.begin(), ce = cfgData.end(); ci != ce; ++ci) {
-      cm::string_view const cfgName = IterKey(ci);
+      std::string_view const cfgName = IterKey(ci);
       Json::Value const& cfgObj = *ci;
       if (cfgObj.isObject()) {
         this->SetTargetProperties(makefile, target, cfgObj, package, cfgName);
@@ -1037,7 +1039,7 @@ bool cmPackageInfoReader::ImportTargets(cmMakefile* makefile,
   Json::Value const& components = this->Data["components"];
 
   for (auto ci = components.begin(), ce = components.end(); ci != ce; ++ci) {
-    cm::string_view const name = IterKey(ci);
+    std::string_view const name = IterKey(ci);
 
     // Get and validate full target name.
     std::string const& fullName = cmStrCat(package, "::"_s, name);
@@ -1129,7 +1131,7 @@ bool cmPackageInfoReader::ImportTargetConfigurations(
 
   for (auto ci = components.begin(), ce = components.end(); ci != ce; ++ci) {
     // Get component name and look up target.
-    cm::string_view const name = IterKey(ci);
+    std::string_view const name = IterKey(ci);
     auto const& ti = this->ComponentTargets.find(std::string{ name });
     if (ti == this->ComponentTargets.end()) {
       status.SetError(cmStrCat("component "_s, name, " was not found"_s));

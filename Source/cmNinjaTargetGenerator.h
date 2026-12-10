@@ -8,10 +8,9 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/json/value.h>
 
@@ -44,7 +43,7 @@ public:
 
   std::string GetTargetName() const;
 
-  std::string ConvertToOutputFormatForShell(cm::string_view path) const;
+  std::string ConvertToOutputFormatForShell(std::string_view path) const;
 
   void AddDepfileBinding(cmNinjaVars& vars, std::string depfile) const;
   void RemoveDepfileBinding(cmNinjaVars& vars) const;

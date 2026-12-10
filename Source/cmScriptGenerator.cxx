@@ -14,14 +14,14 @@
 
 namespace {
 
-int RequiredBracketLength(cm::string_view s)
+int RequiredBracketLength(std::string_view s)
 {
   for (int n = 0;; ++n) {
     std::string const needle = "]" + std::string(n, '=');
 
     bool ok = true;
     std::size_t pos = s.find(needle);
-    while (pos != cm::string_view::npos) {
+    while (pos != std::string_view::npos) {
       std::size_t const next = pos + needle.size();
       if (next == s.size() || s[next] == ']') {
         ok = false;
@@ -81,7 +81,7 @@ void cmScriptGenerator::Generate(
   this->ConfigurationTypes = nullptr;
 }
 
-cmScriptGeneratorQuoted cmScriptGenerator::Quote(cm::string_view value)
+cmScriptGeneratorQuoted cmScriptGenerator::Quote(std::string_view value)
 {
   if (value.find_first_of("\"$\\") == std::string::npos) {
     return cmScriptGeneratorQuoted(value, -1);

@@ -22,7 +22,8 @@ cmStringReplaceHelper::cmStringReplaceHelper(std::string const& regex,
   this->ParseReplaceExpression();
 }
 
-bool cmStringReplaceHelper::Replace(cm::string_view input, std::string& output)
+bool cmStringReplaceHelper::Replace(std::string_view input,
+                                    std::string& output)
 {
   output.clear();
 
