@@ -53,6 +53,16 @@ Built-in Targets
     build dependencies for an installation that does not select a component.
     See :ref:`Install Preparation Targets`.
 
+``package``
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
 ``test_prep/<test-name>``
 
   .. versionchanged:: 4.5

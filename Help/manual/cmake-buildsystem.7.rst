@@ -66,6 +66,10 @@ project-wide convenience targets.
   The :module:`CTest` module also reserves the names of its
   :ref:`dashboard targets <CTest Dashboard Targets>`, such as
   ``Experimental`` and ``NightlyTest``.
+* CMake reserves ``package`` and ``PACKAGE`` when binary packaging is enabled,
+  and ``package_source`` when the generator provides that target. See
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
 * Generators may also create their own convenience targets, such as
   ``install/parallel`` with the :ref:`Ninja Generators`.  See the
   :manual:`cmake-generators(7)` manual for the target names documented by

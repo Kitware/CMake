@@ -52,6 +52,16 @@ Built-In Targets
     build dependencies for an installation that does not select a component.
     See :ref:`Install Preparation Targets`.
 
+``package``
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
 ``test_prep/<test-name>``
 
   .. versionadded:: 4.4
@@ -122,7 +132,17 @@ are generated:
 
   .. versionadded:: 3.7
 
-    Runs the package step in the subdirectory, if any.
+    Runs :manual:`cpack(1)` to generate binary packages in the subdirectory, if
+    any. See the :ref:`packaging targets` section of the :module:`CPack` module
+    for more details.
+
+``sub/dir/package_source``
+
+  .. versionadded:: 3.7
+
+    Runs :manual:`cpack(1)` to generate source packages in the subdirectory, if
+    any. See the :ref:`packaging targets` section of the :module:`CPack` module
+    for more details.
 
 Fortran Support
 ^^^^^^^^^^^^^^^

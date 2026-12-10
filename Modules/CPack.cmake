@@ -81,17 +81,25 @@ For a list of available generators, see :manual:`cpack-generators(7)`.
 Targets package and package_source
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-If CMake is run with the Makefile, Ninja, or Xcode generator, then
-``include(CPack)`` generates a target ``package``. This makes it possible
-to build a binary installer from CMake, Make, or Ninja: Instead of ``cpack``,
-one may call ``cmake --build . --target package`` or ``make package`` or
-``ninja package``. The VS generator creates an uppercase target ``PACKAGE``.
+If CMake is run with the :ref:`Makefile Generators`, :ref:`Ninja Generators`,
+:generator:`FASTBuild`, or :generator:`Xcode`, then ``include(CPack)``
+generates a target ``package``. The :ref:`Visual Studio Generators` also
+provide the target, as ``PACKAGE`` instead. This makes it possible to build a
+binary installer from the build instead of ``cpack`` by calling
+:option:`cmake --build . --target package <cmake--build --target>`.
 
-If CMake is run with the Makefile or Ninja generator, then ``include(CPack)``
-also generates a target ``package_source``. To build a source package,
-instead of ``cpack -G TGZ --config CPackSourceConfig.cmake`` one may call
-``cmake --build . --target package_source``, ``make package_source``,
-or ``ninja package_source``.
+With the Makefile generators, Ninja generators, and FASTBuild,
+``include(CPack)`` also generates a ``package_source`` target. One may use
+:option:`cmake --build . --target package_source <cmake--build --target>` to
+build the source package, instead of
+:option:`cpack -G TGZ --config CPackSourceConfig.cmake <cpack --config>`.
+
+The Makefile generators also provide these targets in each subdirectory's
+Makefile. The Ninja generators and FASTBuild expose them as ``sub/dir/package``
+and ``sub/dir/package_source`` for a subdirectory ``sub/dir``. These targets
+use the same CPack configuration files in the top-level build directory
+(``CPackConfig.cmake`` and ``CPackSourceConfig.cmake``) as the top-level
+targets.
 
 
 Variables common to all CPack Generators

@@ -28,7 +28,14 @@ be created, containing the following targets:
   Runs the test step in the subdirectory, if any.
 
 ``package``
-  Runs the package step in the subdirectory, if any.
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
 
 ``install_prep/<component>``
 
