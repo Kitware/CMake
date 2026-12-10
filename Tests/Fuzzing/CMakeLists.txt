@@ -99,6 +99,9 @@ add_fuzzer(cmELFFuzzer cmELFFuzzer.cxx)
 # Archive extraction fuzzer
 add_fuzzer(cmArchiveExtractFuzzer cmArchiveExtractFuzzer.cxx)
 
+# File API query/reply fuzzer
+add_fuzzer(cmFileAPIFuzzer cmFileAPIFuzzer.cxx)
+
 # File lock fuzzer
 add_fuzzer(cmFileLockFuzzer cmFileLockFuzzer.cxx)
 

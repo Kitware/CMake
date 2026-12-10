@@ -1,0 +1,3 @@
+[libfuzzer]
+timeout = 25
+max_len = 49152
