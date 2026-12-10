@@ -19,8 +19,8 @@ produce project files for an auxiliary IDE.
 
 CMake Generators are platform-specific so each may be available only
 on certain platforms.  The :manual:`cmake(1)` command-line tool
-:option:`--help <cmake --help>` output lists available generators on the
-current platform.  Use its :option:`-G <cmake -G>` option to specify the
+:cmake-option:`--help` output lists available generators on the
+current platform.  Use its :cmake-option:`-G` option to specify the
 generator for a new build tree. The :manual:`cmake-gui(1)` offers
 interactive selection of a generator when creating a new build tree.
 
@@ -124,7 +124,7 @@ Extra Generators
   to view CMake-generated project build trees.
 
 Some of the `CMake Generators`_ listed in the :manual:`cmake(1)`
-command-line tool :option:`--help <cmake --help>` output may have
+command-line tool :cmake-option:`--help` output may have
 variants that specify an extra generator for an auxiliary IDE tool.
 Such generator names have the form ``<extra-generator> - <main-generator>``.
 The following extra generators are known to CMake.
