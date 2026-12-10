@@ -214,6 +214,10 @@ Windows using WiX.
   created directly in the start menu and the uninstaller shortcut will be
   omitted.
 
+ .. versionadded:: 4.6
+   The uninstaller shortcut can also be omitted by setting
+   :variable:`CPACK_OMIT_START_MENU_UNINSTALL_SHORTCUT` to ``ON``.
+
 .. variable:: CPACK_WIX_CULTURES
 
  Language(s) of the installer

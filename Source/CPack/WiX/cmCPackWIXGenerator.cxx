@@ -734,7 +734,8 @@ bool cmCPackWIXGenerator::CreateWiXSourceFiles()
     }
   }
 
-  bool emitUninstallShortcut = true;
+  bool emitUninstallShortcut =
+    !this->IsOn("CPACK_OMIT_START_MENU_UNINSTALL_SHORTCUT");
   cmValue cpackWixProgramMenuFolder =
     GetOption("CPACK_WIX_PROGRAM_MENU_FOLDER");
   if (cpackWixProgramMenuFolder && cpackWixProgramMenuFolder == "."_s) {
