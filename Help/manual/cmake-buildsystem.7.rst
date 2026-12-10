@@ -61,10 +61,9 @@ project-wide convenience targets.
 * The names ``all``, ``ALL_BUILD``, ``help``, ``install``, ``INSTALL``,
   ``preinstall``, ``clean``, ``edit_cache``, ``rebuild_cache``, and
   ``ZERO_CHECK`` are always reserved.
-* Some modules reserve additional names: e.g., ``test`` when :module:`CTest`
-  is enabled, and ``package`` when :module:`CPack` is enabled.
-  The :module:`CTest` module also reserves the names of its
-  :ref:`dashboard targets <CTest Dashboard Targets>`, such as
+* CMake reserves ``test`` and ``RUN_TESTS`` when testing is enabled with
+  :command:`enable_testing`. The :module:`CTest` module also reserves the names
+  of its :ref:`dashboard targets <CTest Dashboard Targets>`, such as
   ``Experimental`` and ``NightlyTest``.
 * CMake reserves ``package`` and ``PACKAGE`` when binary packaging is enabled,
   and ``package_source`` when the generator provides that target. See
