@@ -255,18 +255,19 @@ if(RunCMake_GENERATOR MATCHES "Ninja|FASTBuild|Makefiles")
         unset(RunCMake_TEST_NO_CLEAN)
       endforeach()
 
-      if(RunCMake_GENERATOR STREQUAL "Ninja Multi-Config")
+      # A source path containing $<CONFIG> must be evaluated
+      block()
         set(RunCMake_TEST_BINARY_DIR
           ${RunCMake_BINARY_DIR}/ON-file-generate-config-build)
         run_cmake(ON-file-generate-config)
         set(RunCMake_TEST_NO_CLEAN 1)
         run_cmake_command(ON-file-generate-config-build
-          ${CMAKE_COMMAND} --build . --config Debug
+          ${CMAKE_COMMAND} --build . ${TestDependency_BUILD_CONFIG_ARG}
           --target test_prep/FileGenerateConfigTest)
         run_cmake_command(ON-file-generate-config-test
-          ${CMAKE_CTEST_COMMAND} -C Debug -R "^FileGenerateConfigTest$")
-        unset(RunCMake_TEST_NO_CLEAN)
-      endif()
+          ${CMAKE_CTEST_COMMAND} ${TestDependency_CTEST_CONFIG_ARG}
+          -R "^FileGenerateConfigTest$")
+      endblock()
 
       block()
         set(TestDependency_DEPENDENCY_MANIFEST
