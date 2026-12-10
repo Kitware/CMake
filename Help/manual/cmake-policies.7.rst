@@ -100,6 +100,7 @@ Policies Introduced by CMake 4.6
 .. toctree::
    :maxdepth: 1
 
+   CMP0238: Swift thread and job counts are controlled independently. </policy/CMP0238>
    CMP0237: include(CTest) does not create the Testing directory. </policy/CMP0237>
    CMP0236: separate_arguments and get_filename_component PROGRAM splitting works on Windows. </policy/CMP0236>
    CMP0235: Targets reusing a precompiled header have their own compiler PDB. </policy/CMP0235>

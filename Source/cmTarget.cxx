@@ -407,6 +407,8 @@ TargetProperty const StaticTargetProperties[] = {
   { "Swift_MODULE_DIRECTORY"_s, IC::CanCompileSources },
   { "Swift_COMPILATION_MODE"_s, IC::CanCompileSources },
   { "Swift_SEPARATE_MODULE_EMISSION"_s, IC::CanCompileSources },
+  { "Swift_NUM_THREADS"_s, IC::CanCompileSources },
+  { "Swift_NUM_JOBS"_s, IC::CanCompileSources },
   { "Swift_COMPILER_LAUNCHER"_s, IC::CanCompileSources },
   // ---- Rust
   { "Rust_EDITION"_s, IC::CanCompileSources },

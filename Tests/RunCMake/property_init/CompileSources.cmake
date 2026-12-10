@@ -54,6 +54,8 @@ set(properties
   "Swift_MODULE_DIRECTORY"                  "${dir}"            "<SAME>"
   "Swift_COMPILATION_MODE"                  "incremental"       "<SAME>"
   "Swift_SEPARATE_MODULE_EMISSION"          "ON"                "<SAME>"
+  "Swift_NUM_THREADS"                       "4"                 "<SAME>"
+  "Swift_NUM_JOBS"                          "6"                 "<SAME>"
   "Swift_COMPILER_LAUNCHER"                 "ccache"            "<SAME>"
   ### Rust
   "Rust_COMPILER_LAUNCHER"                  "ccache"            "<SAME>"

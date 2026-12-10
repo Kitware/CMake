@@ -243,6 +243,17 @@ if(RunCMake_GENERATOR MATCHES "Ninja")
   run_cmake(CMP0214-NEW)
   run_cmake(CMP0214-OLD)
   run_cmake(CMP0214-NEW-CMP0157-OLD)
+
+  foreach(policy_status IN ITEMS OLD NEW)
+    block()
+      set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/CMP0238-${policy_status}-build)
+      run_cmake(CMP0238-${policy_status})
+      set(RunCMake_TEST_NO_CLEAN 1)
+      # -v: verbose to capture executed commands -n: dry-run to avoid actually compiling
+      run_cmake_command(CMP0238-${policy_status}-build ${CMAKE_COMMAND} --build . -- -vn)
+    endblock()
+  endforeach()
+  run_cmake(CMP0238-NEW-CMP0157-OLD)
 endif()
 
 if(NOT RunCMake_GENERATOR STREQUAL "Xcode" OR

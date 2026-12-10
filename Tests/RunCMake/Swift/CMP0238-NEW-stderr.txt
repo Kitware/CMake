@@ -1,0 +1,9 @@
+CMake Warning \(author\) in CMakeLists.txt:
+  Invalid value 'abc' for property Swift_NUM_THREADS on target
+  'invalid_thread_count'
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+CMake Warning \(author\) in CMakeLists.txt:
+  Invalid value 'def' for property Swift_NUM_JOBS on target
+  'invalid_job_count'
+This warning is for project developers.  Use -Wno-author to suppress it.

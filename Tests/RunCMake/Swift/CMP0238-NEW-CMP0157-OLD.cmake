@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.29)
+cmake_policy(SET CMP0157 OLD)
+cmake_policy(SET CMP0238 NEW)
+enable_language(Swift)
+add_library(L STATIC L.swift)

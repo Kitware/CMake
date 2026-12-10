@@ -1,0 +1,53 @@
+CMP0238
+-------
+
+.. versionadded:: 4.6
+
+Swift thread and job counts are controlled independently.
+
+The Swift compiler accepts two unrelated parallelism options.  ``-num-threads
+<n>`` sets the number of threads used during code generation in a
+``wholemodule`` build.  Passing ``0`` threads runs the compiler in a
+single-threaded mode where the entire Swift module is processed together,
+emitting a single object file.  ``-j <n>`` sets the number of jobs the driver
+runs concurrently on targets built with ``incremental`` or ``singlefile``
+:prop_tgt:`Swift_COMPILATION_MODE` settings.
+
+CMake 4.5 and below pass both options with the value of the
+:variable:`CMAKE_Swift_NUM_THREADS` variable.
+
+CMake 4.6 and above prefer to control the two options independently, based
+on the :prop_tgt:`Swift_COMPILATION_MODE` of each target:
+
+* For ``wholemodule`` targets, pass ``-num-threads`` with the value of the
+  :prop_tgt:`Swift_NUM_THREADS` target property, and do not pass ``-j``.
+  The property is initialized by :variable:`CMAKE_Swift_NUM_THREADS`.
+* For targets in any other compilation mode, pass ``-j`` with the value of
+  the :prop_tgt:`Swift_NUM_JOBS` target property, and do not pass
+  ``-num-threads``.  The property is initialized by
+  :variable:`CMAKE_Swift_NUM_JOBS`.
+
+If both :prop_tgt:`Swift_NUM_THREADS` and :prop_tgt:`Swift_NUM_JOBS` are set on
+a target, only the one appropriate for the :prop_tgt:`Swift_COMPILATION_MODE` is
+passed to the compiler.
+
+Both :variable:`CMAKE_Swift_NUM_THREADS` and :variable:`CMAKE_Swift_NUM_JOBS`
+default to the number of logical CPUs on the host.
+
+The ``OLD`` behavior for this policy is to pass both ``-j`` and
+``-num-threads`` with the value of :variable:`CMAKE_Swift_NUM_THREADS` to the
+compiler invocations. The :prop_tgt:`Swift_NUM_THREADS` and
+:prop_tgt:`Swift_NUM_JOBS` target properties have no effect.
+The ``NEW`` behavior is to pass the options as
+described above.
+
+This policy only takes effect when :policy:`CMP0157` is set to ``NEW``.
+CMake warns if this policy is ``NEW`` while :policy:`CMP0157` is not.
+
+.. note:: This policy has no effect on the :generator:`Xcode` generator.
+
+.. |INTRODUCED_IN_CMAKE_VERSION| replace:: 4.6
+.. |WARNS_OR_DOES_NOT_WARN| replace:: does *not* warn
+.. include:: include/STANDARD_ADVICE.rst
+
+.. include:: include/DEPRECATED.rst

@@ -2087,6 +2087,75 @@ void cmNinjaTargetGenerator::WriteCxxModuleBmiBuildStatement(
                                          bmiBuild, commandLineLengthLimit);
 }
 
+namespace {
+/// Get the number of jobs or threads to run a Swift invocation with.
+/// Used for getting the value of `Swift_NUM_THREADS` or `Swift_NUM_JOBS`
+unsigned long GetSwiftParallelismCount(cmGeneratorTarget const* target,
+                                       cmLocalGenerator* lg,
+                                       char const* property,
+                                       std::string const& config)
+{
+  unsigned long count = 0;
+  if (cmValue value = target->GetProperty(property)) {
+    std::string const expanded =
+      cmGeneratorExpression::Evaluate(*value, lg, config, target);
+    if (cmStrToULong(expanded, &count)) {
+      return count;
+    }
+    lg->IssueDiagnostic(cmDiagnosticCategory::CMD_AUTHOR,
+                        cmStrCat("Invalid value '"_s, expanded,
+                                 "' for property "_s, property,
+                                 " on target '"_s, target->GetName(), '\''));
+  }
+
+  if (cmValue threadCount =
+        lg->GetMakefile()->GetDefinition(cmStrCat("CMAKE_"_s, property))) {
+    if (cmStrToULong(*threadCount, &count)) {
+      return count;
+    }
+  }
+  return 1;
+}
+
+struct SwiftParallelism
+{
+  /// Flags to apply to the Swift invocation for parallelism
+  std::string Flags;
+  /// A wholemodule build with zero threads emits a single object file.
+  bool SingleOutput;
+};
+
+/// Resolve the parallelism flags and output mode, reading and validating the
+/// thread/job count only once.
+SwiftParallelism ResolveSwiftParallelism(cmGeneratorTarget const* target,
+                                         cmLocalGenerator* lg,
+                                         std::string const& config,
+                                         cmSwiftCompileMode compileMode)
+{
+  bool const isWholemodule = compileMode == cmSwiftCompileMode::Wholemodule;
+
+  if (target->GetPolicyStatusCMP0238() != cmPolicies::NEW) {
+    std::string const threads =
+      lg->GetMakefile()->GetSafeDefinition("CMAKE_Swift_NUM_THREADS");
+    unsigned long numThreads = 0;
+    cmStrToULong(threads, &numThreads);
+    // numThreads == 1 is multi-threaded according to swiftc
+    return { cmStrCat("-j "_s, threads, " -num-threads "_s, threads),
+             isWholemodule && numThreads == 0 };
+  }
+
+  if (isWholemodule) {
+    unsigned long const threads =
+      GetSwiftParallelismCount(target, lg, "Swift_NUM_THREADS", config);
+    return { cmStrCat("-num-threads "_s, threads), threads == 0 };
+  }
+  // `-j` must be at least 1 compile job.
+  unsigned long const jobs = std::max(
+    1UL, GetSwiftParallelismCount(target, lg, "Swift_NUM_JOBS", config));
+  return { cmStrCat("-j "_s, jobs), false };
+}
+} // namespace
+
 void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   std::vector<cmSourceFile const*> const& sources, std::string const& config,
   std::string const& fileConfig, bool firstForConfig)
@@ -2164,17 +2233,9 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   bool const targetIsImportable = isImportableTarget(target);
 
   // num-threads 0 && wmo -> one object file for the entire module
-  bool const isSingleOutput = [this, compileMode]() -> bool {
-    bool isMultiThread = false;
-    if (cmValue numThreadStr =
-          this->GetMakefile()->GetDefinition("CMAKE_Swift_NUM_THREADS")) {
-      unsigned long numThreads;
-      cmStrToULong(*numThreadStr, &numThreads);
-      // numThreads == 1 is multi-threaded according to swiftc
-      isMultiThread = numThreads > 0;
-    }
-    return !isMultiThread && compileMode == cmSwiftCompileMode::Wholemodule;
-  }();
+  SwiftParallelism const parallelism = ResolveSwiftParallelism(
+    this->GeneratorTarget, this->LocalGenerator, config, compileMode);
+  bool const isSingleOutput = parallelism.SingleOutput;
 
   bool const emitModuleSeparately = [&]() -> bool {
     cmValue prop =
@@ -2225,6 +2286,8 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   cmNinjaDeps objectOutputs;
   std::string lateObjectFlags;
   {
+    this->LocalGenerator->AppendFlags(commonVariables["FLAGS"],
+                                      parallelism.Flags);
     this->LocalGenerator->AppendFlags(commonVariables["FLAGS"],
                                       cmStrCat("-module-name "_s, moduleName));
 
