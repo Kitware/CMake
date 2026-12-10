@@ -860,21 +860,22 @@ bool HandleMakeDirectoryCommand(std::vector<std::string> const& args,
   Arguments arguments;
 
   auto resultPosItr =
-    std::find(cm::begin(argsRange), cm::end(argsRange), "RESULT");
-  if (resultPosItr != cm::end(argsRange)) {
+    std::find(std::begin(argsRange), std::end(argsRange), "RESULT");
+  if (resultPosItr != std::end(argsRange)) {
     static auto const parser =
       cmArgumentParser<Arguments>{}.Bind("RESULT"_s, &Arguments::Result);
     std::vector<std::string> unparsedArguments;
     auto resultDistanceFromBegin =
-      std::distance(cm::begin(argsRange), resultPosItr);
+      std::distance(std::begin(argsRange), resultPosItr);
     arguments =
       parser.Parse(cmMakeRange(argsRange).advance(resultDistanceFromBegin),
                    &unparsedArguments);
 
     if (!unparsedArguments.empty()) {
-      std::string unexpectedArgsStr = cmJoin(
-        cmMakeRange(cm::begin(unparsedArguments), cm::end(unparsedArguments)),
-        "\n");
+      std::string unexpectedArgsStr =
+        cmJoin(cmMakeRange(std::begin(unparsedArguments),
+                           std::end(unparsedArguments)),
+               "\n");
       status.SetError("MAKE_DIRECTORY called with unexpected\n"
                       "arguments:\n  " +
                       unexpectedArgsStr);
@@ -882,7 +883,7 @@ bool HandleMakeDirectoryCommand(std::vector<std::string> const& args,
     }
 
     auto resultDistanceFromEnd =
-      std::distance(cm::end(argsRange), resultPosItr);
+      std::distance(std::end(argsRange), resultPosItr);
     argsRange = argsRange.retreat(-resultDistanceFromEnd);
   }
 
