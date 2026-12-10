@@ -45,6 +45,44 @@ depth of the project's directory tree.
      See :variable:`CMAKE_DEPENDS_USE_COMPILER` for how source dependencies
      are discovered.
 
+Building Targets
+^^^^^^^^^^^^^^^^
+
+The generated makefiles let you choose what to build, control how the build
+runs, and inspect the commands it executes.
+
+By default, running ``make`` in a CMake build directly builds the ``all``
+target. To build specific targets, pass their names on the command line.
+
+.. versionchanged:: 3.0
+
+  Each generated ``Makefile`` uses ``.NOTPARALLEL`` to serialize command-line
+  goals with GNU Make. For example, ``make -j8 target1 target2`` builds
+  ``target1`` and ``target2`` in sequence, with up to eight jobs within each
+  build.
+
+To allow ``make`` to schedule independent work for both targets together,
+create an aggregate target with :command:`add_custom_target`, make it depend
+on ``target1`` and ``target2`` using :command:`add_dependencies`, and build it
+with ``make -j8 <aggregate-target>``.
+
+Use the :cmake-build-option:`--parallel` option of
+:option:`cmake --build` to enable parallel jobs when building.
+
+Normal target builds first run ``cmake --check-build-system`` to regenerate
+the build system if needed, unless :variable:`CMAKE_SUPPRESS_REGENERATION`
+is enabled. Use ``make <target>/fast`` to invoke the target's ``build.make``
+directly, skipping this check, as well as the normal ``depend`` step and the
+inter-target dependency rules in ``Makefile2``. This should be used only when
+prerequisite targets and generated inputs are already up to date.
+
+Use ``make VERBOSE=1`` to show compile and link commands. ``make VERBOSE=0``
+still echoes compile commands but hides the commands run by link scripts.
+Set :variable:`CMAKE_VERBOSE_MAKEFILE` to enable verbose output by default, or
+use ``make VERBOSE=`` to override that setting for a single build. The
+:option:`cmake --build --verbose <cmake--build --verbose>` option also enables
+verbose output when building with CMake.
+
 Built-In Targets
 ^^^^^^^^^^^^^^^^
 
