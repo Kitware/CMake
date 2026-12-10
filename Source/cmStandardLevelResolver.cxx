@@ -468,7 +468,7 @@ struct StandardLevelComputer
       cmValue defaultStandard = makefile->GetDefinition(
         cmStrCat("CMAKE_"_s, this->Language, "_STANDARD_DEFAULT"_s));
       if (cmNonempty(defaultStandard)) {
-        existingStandard = defaultStandard;
+        existingStandard = std::move(defaultStandard);
       }
     }
 
@@ -534,7 +534,7 @@ struct StandardLevelComputer
     cmValue existingStandard =
       target->GetLanguageStandard(this->Language, config);
     if (!existingStandard) {
-      existingStandard = defaultStandard;
+      existingStandard = std::move(defaultStandard);
     }
 
     auto existingLevelIter =

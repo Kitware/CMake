@@ -6,34 +6,84 @@
 
 #include <cstddef>
 #include <iosfwd>
+#include <memory>
 #include <string>
+#include <utility>
 
 #include <cm/bits/constexpr.hxx>
 #include <cm/string_view>
 
+/** \class cmValue
+ * \brief Represent a string or null value.  Intended for use on the stack.
+ *
+ * This is intended for function return values, local variables, and function
+ * arguments.  Do not store this in a structure or in a heap-allocated object.
+ *
+ * An instance may have one of the following states:
+ *
+ * - Null: References no string.
+ *   Constructed by default and nullptr constructors.
+ *   Dereferences to an empty std::string.
+ *
+ * - Borrowed: References a std::string that outlives the instance.
+ *   Constructed by cmValue::Borrow.
+ *
+ * - Shared: References an immutable std::string held by a shared_ptr.
+ *   Constructed by cmValue::Share or cmValue::Own.
+ */
 class cmValue
 {
+  struct CannotBorrowRValue;
+  struct CannotOwnLValue;
+
 public:
   static cmValue True;
   static cmValue False;
 
-  constexpr cmValue() noexcept = default;
-  constexpr cmValue(std::nullptr_t) noexcept {}
-  constexpr explicit cmValue(std::string const* value) noexcept
-    : Value(value)
-  {
-  }
-  constexpr explicit cmValue(std::string const& value) noexcept
-    : Value(&value)
-  {
-  }
-  constexpr cmValue(cmValue const& other) noexcept = default;
+  cmValue() noexcept = default;
+  cmValue(std::nullptr_t) noexcept {}
+  cmValue(cmValue&& other) noexcept = default;
+  cmValue(cmValue const& other) noexcept = default;
 
-  constexpr cmValue& operator=(cmValue const& other) noexcept = default;
-  constexpr cmValue& operator=(std::nullptr_t) noexcept
+  cmValue& operator=(cmValue&& other) noexcept = default;
+  cmValue& operator=(cmValue const& other) noexcept = default;
+  cmValue& operator=(std::nullptr_t) noexcept
   {
     this->Value = nullptr;
     return *this;
+  }
+
+  /** Construct an instance that borrows the given string.
+      The string must outlive the instance and all copies.  */
+  static cmValue Borrow(std::string const& value) noexcept
+  {
+    return cmValue(value);
+  }
+  static CannotBorrowRValue Borrow(std::string&&) = delete;
+
+  /** Construct an instance that takes ownership of the given string.  */
+  static cmValue Own(std::string&& value) noexcept
+  {
+    return cmValue(std::move(value));
+  }
+  static CannotOwnLValue Own(std::string const&) = delete;
+
+  /** Construct an instance that shares a string with the caller.  */
+  static cmValue Share(std::shared_ptr<std::string const> value) noexcept
+  {
+    return cmValue(std::move(value));
+  }
+
+  /** Return the value's string, if any.  */
+  std::shared_ptr<std::string const> Share() const
+  {
+    if (this->Owned) {
+      return this->Owned;
+    }
+    if (this->Value) {
+      return std::make_shared<std::string const>(*this->Value);
+    }
+    return {};
   }
 
   constexpr std::string const* Get() const noexcept { return this->Value; }
@@ -161,7 +211,28 @@ public:
   static bool IsInternallyOn(cm::string_view) noexcept;
 
 private:
-  static std::string Empty;
+  // Private constructor for Borrow.  Do not make public.
+  explicit cmValue(std::string const& value) noexcept
+    : Value(&value)
+  {
+  }
+
+  // Private constructor for Own.  Do not make public.
+  explicit cmValue(std::string&& value)
+    : Owned(std::make_shared<std::string const>(std::move(value)))
+    , Value(Owned.get())
+  {
+  }
+
+  // Private constructor for Share.  Do not make public.
+  explicit cmValue(std::shared_ptr<std::string const> value) noexcept
+    : Owned(std::move(value))
+    , Value(Owned.get())
+  {
+  }
+
+  static std::string const Empty;
+  std::shared_ptr<std::string const> Owned;
   std::string const* Value = nullptr;
 };
 
@@ -297,8 +368,7 @@ constexpr bool cmNonempty(char const* val)
 {
   return !cmValue::IsEmpty(val);
 }
-// NOLINTNEXTLINE(readability-redundant-inline-specifier)
-inline CONSTEXPR_CXX20 bool cmNonempty(cmValue val)
+inline bool cmNonempty(cmValue val)
 {
   return !val.IsEmpty();
 }

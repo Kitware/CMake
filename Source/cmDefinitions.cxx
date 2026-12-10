@@ -58,7 +58,7 @@ cmDefinitions::Def const& cmDefinitions::GetInternal(cm::string_view key,
 cmValue cmDefinitions::Get(cm::string_view key, StackIter begin, StackIter end)
 {
   Def const& def = cmDefinitions::GetInternal(key, begin, end, Lowering::No);
-  return def.Value ? cmValue(def.Value.get()) : nullptr;
+  return def.Value ? cmValue::Share(def.Value) : nullptr;
 }
 
 void cmDefinitions::Lower(cm::string_view key, StackIter begin, StackIter end)

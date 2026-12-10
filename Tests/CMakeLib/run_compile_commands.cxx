@@ -26,7 +26,7 @@ public:
       if (i != this->end()) {
         return i->second;
       }
-      static std::string emptyString;
+      static std::string const emptyString;
       return emptyString;
     }
   };

@@ -75,7 +75,7 @@ public:
   bool IsSymbolic() const;
   bool CanCompileSources() const;
   bool HasKnownRuntimeArtifactLocation(std::string const& config) const;
-  std::string const& GetLocation(std::string const& config) const;
+  std::string GetLocation(std::string const& config) const;
 
   /** Get the full path to the target's main artifact, if known.  */
   cm::optional<std::string> MaybeGetLocation(std::string const& config) const;
@@ -103,7 +103,7 @@ public:
   /** Get the location of the target in the build tree with a placeholder
       referencing the configuration in the native build system.  This
       location is suitable for use as the LOCATION target property.  */
-  std::string const& GetLocationForBuild() const;
+  std::string GetLocationForBuild() const;
 
   cmComputeLinkInformation* GetLinkInformation(
     std::string const& config,
@@ -252,7 +252,7 @@ public:
   std::string GetLinkerTypeProperty(std::string const& lang,
                                     std::string const& config) const;
 
-  char const* GetLinkPIEProperty(std::string const& config) const;
+  cmValue GetLinkPIEProperty(std::string const& config) const;
 
   bool IsIPOEnabled(std::string const& lang, std::string const& config) const;
 

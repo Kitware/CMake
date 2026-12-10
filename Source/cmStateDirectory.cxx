@@ -350,22 +350,18 @@ cmValue cmStateDirectory::GetProperty(std::string const& prop) const
 cmValue cmStateDirectory::GetProperty(std::string const& prop,
                                       bool chain) const
 {
-  static std::string output;
-  output.clear();
   if (prop == "PARENT_DIRECTORY") {
     cmStateSnapshot parent = this->Snapshot_.GetBuildsystemDirectoryParent();
     if (parent.IsValid()) {
-      return cmValue(parent.GetDirectory().GetCurrentSource());
+      return cmValue::Borrow(parent.GetDirectory().GetCurrentSource());
     }
-    return cmValue(output);
+    return cmValue::Own(std::string());
   }
   if (prop == kBINARY_DIR) {
-    output = this->GetCurrentBinary();
-    return cmValue(output);
+    return cmValue::Borrow(this->GetCurrentBinary());
   }
   if (prop == kSOURCE_DIR) {
-    output = this->GetCurrentSource();
-    return cmValue(output);
+    return cmValue::Borrow(this->GetCurrentSource());
   }
   if (prop == kSUBDIRECTORIES) {
     std::vector<std::string> child_dirs;
@@ -375,20 +371,18 @@ cmValue cmStateDirectory::GetProperty(std::string const& prop,
     for (cmStateSnapshot const& ci : children) {
       child_dirs.push_back(ci.GetDirectory().GetCurrentSource());
     }
-    output = cmList::to_string(child_dirs);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(child_dirs));
   }
   if (prop == kBUILDSYSTEM_TARGETS) {
-    output = cmList::to_string(this->DirectoryState->NormalTargetNames);
-    return cmValue(output);
+    return cmValue::Own(
+      cmList::to_string(this->DirectoryState->NormalTargetNames));
   }
   if (prop == "IMPORTED_TARGETS"_s) {
-    output = cmList::to_string(this->DirectoryState->ImportedTargetNames);
-    return cmValue(output);
+    return cmValue::Own(
+      cmList::to_string(this->DirectoryState->ImportedTargetNames));
   }
   if (prop == "RULES"_s) {
-    output = cmList::to_string(this->DirectoryState->RuleNames);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->DirectoryState->RuleNames));
   }
 
   if (prop == "LISTFILE_STACK") {
@@ -399,39 +393,34 @@ cmValue cmStateDirectory::GetProperty(std::string const& prop,
       snp = snp.GetCallStackParent();
     }
     std::reverse(listFiles.begin(), listFiles.end());
-    output = cmList::to_string(listFiles);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(listFiles));
   }
   if (prop == "CACHE_VARIABLES") {
-    output = cmList::to_string(this->Snapshot_.State->GetCacheEntryKeys());
-    return cmValue(output);
+    return cmValue::Own(
+      cmList::to_string(this->Snapshot_.State->GetCacheEntryKeys()));
   }
   if (prop == "VARIABLES") {
     std::vector<std::string> res = this->Snapshot_.ClosureKeys();
     cm::append(res, this->Snapshot_.State->GetCacheEntryKeys());
     std::sort(res.begin(), res.end());
-    output = cmList::to_string(res);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(res));
   }
   if (prop == "INCLUDE_DIRECTORIES") {
-    output = cmList::to_string(this->GetIncludeDirectoriesEntries());
-    return cmValue(output);
+    return cmValue::Own(
+      cmList::to_string(this->GetIncludeDirectoriesEntries()));
   }
   if (prop == "COMPILE_OPTIONS") {
-    output = cmList::to_string(this->GetCompileOptionsEntries());
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->GetCompileOptionsEntries()));
   }
   if (prop == "COMPILE_DEFINITIONS") {
-    output = cmList::to_string(this->GetCompileDefinitionsEntries());
-    return cmValue(output);
+    return cmValue::Own(
+      cmList::to_string(this->GetCompileDefinitionsEntries()));
   }
   if (prop == "LINK_OPTIONS") {
-    output = cmList::to_string(this->GetLinkOptionsEntries());
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->GetLinkOptionsEntries()));
   }
   if (prop == "LINK_DIRECTORIES") {
-    output = cmList::to_string(this->GetLinkDirectoriesEntries());
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->GetLinkDirectoriesEntries()));
   }
 
   cmValue retVal = this->DirectoryState->Properties.GetPropertyValue(prop);

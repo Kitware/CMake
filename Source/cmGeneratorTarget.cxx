@@ -72,11 +72,10 @@ cmValue cmTargetPropertyComputer::GetSources<cmGeneratorTarget>(
 }
 
 template <>
-std::string const&
-cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
+cmValue cmTargetPropertyComputer::ImportedLocation<cmGeneratorTarget>(
   cmGeneratorTarget const* tgt, std::string const& config)
 {
-  return tgt->GetLocation(config);
+  return cmValue::Own(tgt->GetLocation(config));
 }
 
 static void CreatePropertyGeneratorExpressions(
@@ -170,9 +169,7 @@ cmValue cmGeneratorTarget::GetSourcesProperty() const
   for (auto const& se : this->SourceEntries) {
     values.push_back(se->GetInput());
   }
-  static std::string value;
-  value = cmList::to_string(values);
-  return cmValue(value);
+  return cmValue::Own(cmList::to_string(values));
 }
 
 cmGlobalGenerator* cmGeneratorTarget::GetGlobalGenerator() const
@@ -408,7 +405,7 @@ std::string cmGeneratorTarget::GetFilePostfix(std::string const& config) const
     // framework postfix.
     frameworkPostfix = this->GetFrameworkMultiConfigPostfix(config);
     if (!frameworkPostfix.empty()) {
-      postfix = cmValue(frameworkPostfix);
+      postfix = cmValue::Borrow(frameworkPostfix);
     }
   }
   return postfix ? *postfix : std::string();
@@ -779,22 +776,19 @@ std::string cmGeneratorTarget::GetLinkerTypeProperty(
   return std::string{};
 }
 
-char const* cmGeneratorTarget::GetLinkPIEProperty(
-  std::string const& config) const
+cmValue cmGeneratorTarget::GetLinkPIEProperty(std::string const& config) const
 {
-  static std::string PICValue;
-
-  PICValue = this->GetLinkInterfaceDependentStringAsBoolProperty(
+  std::string picValue = this->GetLinkInterfaceDependentStringAsBoolProperty(
     "POSITION_INDEPENDENT_CODE", config);
 
-  if (PICValue == "(unset)") {
+  if (picValue == "(unset)") {
     // POSITION_INDEPENDENT_CODE is not set
     return nullptr;
   }
 
   auto status = this->GetPolicyStatusCMP0083();
   return (status != cmPolicies::WARN && status != cmPolicies::OLD)
-    ? PICValue.c_str()
+    ? cmValue::Own(std::move(picValue))
     : nullptr;
 }
 
@@ -954,7 +948,7 @@ cmValue cmGeneratorTarget::GetLanguageStandard(std::string const& lang,
     this->GetLanguageStandardProperty(lang, config);
 
   if (languageStandard) {
-    return cmValue(languageStandard->Value);
+    return cmValue::Borrow(languageStandard->Value);
   }
 
   return nullptr;
@@ -1106,10 +1100,9 @@ std::set<cmLinkItem> const& cmGeneratorTarget::GetUtilityItems() const
   return this->UtilityItems;
 }
 
-std::string const& cmGeneratorTarget::GetLocation(
-  std::string const& config) const
+std::string cmGeneratorTarget::GetLocation(std::string const& config) const
 {
-  static std::string location;
+  std::string location;
   if (this->IsImported()) {
     location = this->Target->ImportedGetFullPath(
       config, cmStateEnums::RuntimeBinaryArtifact);
@@ -1264,9 +1257,9 @@ bool cmGeneratorTarget::HasKnownRuntimeArtifactLocation(
   return info && !info->Location.empty();
 }
 
-std::string const& cmGeneratorTarget::GetLocationForBuild() const
+std::string cmGeneratorTarget::GetLocationForBuild() const
 {
-  static std::string location;
+  std::string location;
   if (this->IsImported()) {
     location = this->Target->ImportedGetFullPath(
       "", cmStateEnums::RuntimeBinaryArtifact);
@@ -4336,7 +4329,7 @@ cmGeneratorTarget::GetFullNameInternalComponents(
   if (this->IsFrameworkOnApple()) {
     fw_prefix =
       cmStrCat(this->GetFrameworkDirectory(config, ContentLevel), '/');
-    targetPrefix = cmValue(fw_prefix);
+    targetPrefix = cmValue::Borrow(fw_prefix);
     if (!isImportedLibraryArtifact) {
       // no suffix
       targetSuffix = nullptr;
@@ -4345,7 +4338,7 @@ cmGeneratorTarget::GetFullNameInternalComponents(
 
   if (this->IsCFBundleOnApple()) {
     fw_prefix = cmStrCat(this->GetCFBundleDirectory(config, FullLevel), '/');
-    targetPrefix = cmValue(fw_prefix);
+    targetPrefix = cmValue::Borrow(fw_prefix);
     targetSuffix = nullptr;
   }
 
@@ -4361,7 +4354,7 @@ cmGeneratorTarget::GetFullNameInternalComponents(
   // EXECUTABLE_SUFFIX attribute.
   if (this->IsFrameworkOnApple() && this->GetGlobalGenerator()->IsXcode()) {
     configPostfix += *targetSuffix;
-    targetSuffix = cmValue(configPostfix);
+    targetSuffix = cmValue::Borrow(configPostfix);
   } else {
     outBase += configPostfix;
   }
@@ -4792,7 +4785,7 @@ std::string cmGeneratorTarget::GetRuntimeLinkLibrary(
   cmValue runtimeLibraryValue =
     this->Target->GetProperty(cmStrCat(lang, "_RUNTIME_LIBRARY"_s));
   if (!runtimeLibraryValue) {
-    runtimeLibraryValue = runtimeLibraryDefault;
+    runtimeLibraryValue = std::move(runtimeLibraryDefault);
   }
   return cmSystemTools::UpperCase(cmGeneratorExpression::Evaluate(
     *runtimeLibraryValue, this->LocalGenerator, config, this));

@@ -31,7 +31,7 @@ public:
   void SetProperty(cm::string_view name, cmValue value);
   void SetProperty(cm::string_view name, std::string const& value)
   {
-    this->SetProperty(name, cmValue(value));
+    this->SetProperty(name, cmValue::Borrow(value));
   }
 
   //! Append to the property value

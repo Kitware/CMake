@@ -947,7 +947,7 @@ bool cmQtAutoGenInitializer::InitRcc()
         auto const zstdDef =
           this->GenTarget->Target->GetMakefile()->GetSafeDefinition(
             qtFeatureZSTD);
-        auto const zstdVal = cmValue(zstdDef);
+        auto const zstdVal = cmValue::Borrow(zstdDef);
         if (zstdVal.IsOff()) {
           auto const& kw = this->GlobalInitializer->kw();
           std::string rccOptions =

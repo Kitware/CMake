@@ -28,7 +28,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestSubmitCommand::InitializeHandler(
   cmMakefile& mf = status.GetMakefile();
   auto const& args = static_cast<SubmitArguments&>(arguments);
   cmValue submitURL = !args.SubmitURL.empty()
-    ? cmValue(args.SubmitURL)
+    ? cmValue::Borrow(args.SubmitURL)
     : mf.GetDefinition("CTEST_SUBMIT_URL");
 
   if (submitURL) {

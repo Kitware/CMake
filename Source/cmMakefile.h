@@ -368,15 +368,15 @@ public:
                           cmStateEnums::CacheEntryType type,
                           bool force = false)
   {
-    this->AddCacheDefinition(name, value, cmValue{ doc }, type, force);
+    this->AddCacheDefinition(name, value, cmValue::Borrow(doc), type, force);
   }
   void AddCacheDefinition(std::string const& name, std::string const& value,
                           std::string const& doc,
                           cmStateEnums::CacheEntryType type,
                           bool force = false)
   {
-    this->AddCacheDefinition(name, cmValue{ value }, cmValue{ doc }, type,
-                             force);
+    this->AddCacheDefinition(name, cmValue::Borrow(value),
+                             cmValue::Borrow(doc), type, force);
   }
 
   /**
@@ -910,7 +910,7 @@ public:
   }
   void SetProperty(std::string const& prop, std::string const& value)
   {
-    this->SetProperty(prop, cmValue(value));
+    this->SetProperty(prop, cmValue::Borrow(value));
   }
   void AppendProperty(std::string const& prop, std::string const& value,
                       bool asString = false);

@@ -358,12 +358,13 @@ public:
   void AddCacheEntry(std::string const& key, std::string const& value,
                      std::string const& helpString, int type)
   {
-    this->AddCacheEntry(key, cmValue{ value }, cmValue{ helpString }, type);
+    this->AddCacheEntry(key, cmValue::Borrow(value),
+                        cmValue::Borrow(helpString), type);
   }
   void AddCacheEntry(std::string const& key, cmValue value,
                      std::string const& helpString, int type)
   {
-    this->AddCacheEntry(key, value, cmValue{ helpString }, type);
+    this->AddCacheEntry(key, value, cmValue::Borrow(helpString), type);
   }
   void AddCacheEntry(std::string const& key, cmValue value, cmValue helpString,
                      int type);
@@ -434,7 +435,7 @@ public:
   }
   void SetProperty(std::string const& prop, std::string const& value)
   {
-    this->SetProperty(prop, cmValue(value));
+    this->SetProperty(prop, cmValue::Borrow(value));
   }
   void AppendProperty(std::string const& prop, std::string const& value,
                       bool asString = false);

@@ -91,13 +91,13 @@ public:
   void SetOption(std::string const& op, char const* value);
   void SetOption(std::string const& op, std::string const& value)
   {
-    this->SetOption(op, cmValue(value));
+    this->SetOption(op, cmValue::Borrow(value));
   }
   void SetOption(std::string const& op, cmValue value);
   void SetOptionIfNotSet(std::string const& op, char const* value);
   void SetOptionIfNotSet(std::string const& op, std::string const& value)
   {
-    this->SetOptionIfNotSet(op, cmValue(value));
+    this->SetOptionIfNotSet(op, cmValue::Borrow(value));
   }
   void SetOptionIfNotSet(std::string const& op, cmValue value);
   cmValue GetOption(std::string const& op) const;

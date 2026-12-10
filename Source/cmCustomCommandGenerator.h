@@ -42,7 +42,7 @@ class cmCustomCommandGenerator
 
   void FillEmulatorsWithArguments();
   std::vector<std::string> GetCrossCompilingEmulator(unsigned int c) const;
-  char const* GetArgv0Location(unsigned int c) const;
+  cm::optional<std::string> GetArgv0Location(unsigned int c) const;
 
 public:
   cmCustomCommandGenerator(

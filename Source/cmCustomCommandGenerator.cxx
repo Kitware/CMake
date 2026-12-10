@@ -322,8 +322,10 @@ std::vector<std::string> cmCustomCommandGenerator::GetCrossCompilingEmulator(
   return this->EmulatorsWithArguments[c];
 }
 
-char const* cmCustomCommandGenerator::GetArgv0Location(unsigned int c) const
+cm::optional<std::string> cmCustomCommandGenerator::GetArgv0Location(
+  unsigned int c) const
 {
+  cm::optional<std::string> maybeLocation;
   // If the command is the plain name of an executable target, we replace it
   // with the path to the executable artifact in the command config.
   std::string const& argv0 = this->CommandLines[c][0];
@@ -332,9 +334,9 @@ char const* cmCustomCommandGenerator::GetArgv0Location(unsigned int c) const
       (target->IsImported() ||
        target->GetProperty("CROSSCOMPILING_EMULATOR") ||
        !this->LG->GetMakefile()->IsOn("CMAKE_CROSSCOMPILING"))) {
-    return target->GetLocation(this->CommandConfig).c_str();
+    maybeLocation = target->GetLocation(this->CommandConfig);
   }
-  return nullptr;
+  return maybeLocation;
 }
 
 bool cmCustomCommandGenerator::HasOnlyEmptyCommandLines() const
@@ -355,8 +357,8 @@ std::string cmCustomCommandGenerator::GetCommand(unsigned int c) const
   if (!emulator.empty()) {
     return emulator[0];
   }
-  if (char const* location = this->GetArgv0Location(c)) {
-    return std::string(location);
+  if (cm::optional<std::string> location = this->GetArgv0Location(c)) {
+    return *location;
   }
 
   return this->CommandLines[c][0];
@@ -407,10 +409,11 @@ void cmCustomCommandGenerator::AppendArguments(unsigned int c,
   cmCustomCommandLine const& commandLine = this->CommandLines[c];
   for (unsigned int j = offset; j < commandLine.size(); ++j) {
     std::string arg;
-    if (char const* location = j == 0 ? this->GetArgv0Location(c) : nullptr) {
+    if (cm::optional<std::string> location =
+          j == 0 ? this->GetArgv0Location(c) : cm::nullopt) {
       // GetCommand returned the emulator instead of the argv0 location,
       // so transform the latter now.
-      arg = location;
+      arg = *location;
     } else {
       arg = commandLine[j];
     }

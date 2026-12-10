@@ -29,11 +29,11 @@ cmGetTargetPropertyResult cmGetTargetProperty(std::string const& targetName,
   if (propertyName == "ALIASED_TARGET" || propertyName == "ALIAS_GLOBAL") {
     if (mf.IsAlias(targetName)) {
       if (propertyName == "ALIASED_TARGET") {
-        propertyValue = cmValue(target->GetName());
+        propertyValue = cmValue::Borrow(target->GetName());
       } else {
         static std::string const sTrue = "TRUE";
         static std::string const sFalse = "FALSE";
-        propertyValue = cmValue(
+        propertyValue = cmValue::Borrow(
           mf.GetGlobalGenerator()->IsAlias(targetName) ? sTrue : sFalse);
       }
     } else {

@@ -2020,7 +2020,7 @@ void cmMakefile::AddCacheDefinition(std::string const& name, cmValue value,
         }
       }
       nvalue = files.to_string();
-      value = cmValue{ nvalue };
+      value = cmValue::Borrow(nvalue);
 
       this->GetCMakeInstance()->AddCacheEntry(name, value, doc, type);
       value = this->GetState()->GetInitializedCacheValue(name);
@@ -2841,7 +2841,7 @@ MessageType cmMakefile::ExpandVariablesInStringImpl(
               break;
             case ENVIRONMENT:
               if (cmSystemTools::GetEnv(lookup, svalue)) {
-                value = cmValue(svalue);
+                value = cmValue::Borrow(svalue);
               }
               break;
             case CACHE:
@@ -3933,7 +3933,6 @@ void cmMakefile::AppendProperty(std::string const& prop,
 cmValue cmMakefile::GetProperty(std::string const& prop) const
 {
   // Check for computed properties.
-  static std::string output;
   if (prop == "TESTS"_s) {
     std::vector<std::string> keys;
     // get list of keys
@@ -3941,8 +3940,7 @@ cmValue cmMakefile::GetProperty(std::string const& prop) const
     std::transform(
       t->Tests.begin(), t->Tests.end(), std::back_inserter(keys),
       [](decltype(t->Tests)::value_type const& pair) { return pair.first; });
-    output = cmList::to_string(keys);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(keys));
   }
 
   return this->StateSnapshot.GetDirectory().GetProperty(prop);

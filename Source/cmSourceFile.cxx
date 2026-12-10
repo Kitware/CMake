@@ -367,7 +367,7 @@ cmValue cmSourceFile::GetPropertyForUser(std::string const& prop)
   // if it is requested by the user.
   if (prop == propLANGUAGE) {
     // The pointer is valid until `this->Language` is modified.
-    return cmValue(this->GetOrDetermineLanguage());
+    return cmValue::Borrow(this->GetOrDetermineLanguage());
   }
 
   // Special handling for GENERATED property.
@@ -401,7 +401,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
     if (this->FullPath.empty()) {
       return nullptr;
     }
-    return cmValue(this->FullPath);
+    return cmValue::Borrow(this->FullPath);
   }
 
   // Check for the properties with backtraces.
@@ -410,9 +410,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->IncludeDirectories);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->IncludeDirectories));
   }
 
   if (prop == propCOMPILE_OPTIONS) {
@@ -420,9 +418,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->CompileOptions);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->CompileOptions));
   }
 
   if (prop == propCOMPILE_DEFINITIONS) {
@@ -430,9 +426,7 @@ cmValue cmSourceFile::GetProperty(std::string const& prop) const
       return nullptr;
     }
 
-    static std::string output;
-    output = cmList::to_string(this->CompileDefinitions);
-    return cmValue(output);
+    return cmValue::Own(cmList::to_string(this->CompileDefinitions));
   }
 
   cmValue retVal = this->Properties.GetPropertyValue(prop);
@@ -492,9 +486,9 @@ void cmSourceFile::SetCustomCommand(std::unique_ptr<cmCustomCommand> cc)
 cmValue cmSourceFile::GetRustEmitProperty() const
 {
   static std::string const s_default = "link";
-  cmValue const value = this->GetProperty("Rust_EMIT");
+  cmValue value = this->GetProperty("Rust_EMIT");
   if (!value || value->empty()) {
-    return cmValue(s_default);
+    value = cmValue::Borrow(s_default);
   }
   return value;
 }

@@ -200,7 +200,7 @@ bool cmInstrumentationCommand(std::vector<std::string> const& args,
     if (type == "STRING") {
       value = contentString;
     } else if (type == "BOOL") {
-      value = !cmValue(contentString).IsOff();
+      value = !cmValue::Borrow(contentString).IsOff();
     } else if (type == "LIST") {
       value = Json::arrayValue;
       for (std::string const& item : cmList(contentString)) {

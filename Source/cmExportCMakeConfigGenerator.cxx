@@ -118,9 +118,9 @@ void cmExportCMakeConfigGenerator::SetImportLinkInterface(
 
   if (cmValue prop_suffixed =
         target->GetProperty("LINK_INTERFACE_LIBRARIES" + suffix)) {
-    propContent = prop_suffixed;
+    propContent = std::move(prop_suffixed);
   } else if (cmValue prop = target->GetProperty("LINK_INTERFACE_LIBRARIES")) {
-    propContent = prop;
+    propContent = std::move(prop);
   } else {
     return;
   }
