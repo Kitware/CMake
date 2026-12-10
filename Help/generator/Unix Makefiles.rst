@@ -12,6 +12,23 @@ be created, containing the following targets:
 ``all``
   Depends on all targets required by the subdirectory.
 
+``clean``
+  Removes build outputs, including object files, linked binaries, and declared
+  :command:`custom command <add_custom_command>` outputs and byproducts.
+  Building this target retains the generated build system and CMake cache.
+
+  .. versionadded:: 3.15
+
+    Projects can specify additional files with the
+    :prop_dir:`ADDITIONAL_CLEAN_FILES` directory property or the
+    :prop_tgt:`ADDITIONAL_CLEAN_FILES` target property.
+
+  Conventionally, a ``make distclean`` target also removes the generated build
+  system. CMake does *not* generate such a target because configure-time
+  scripts and commands can arbitrarily create files outside the set of outputs
+  tracked by CMake. Instead, for a fresh build, one should configure into a new
+  directory outside the source tree.
+
 ``install``
   Runs the install step for the directory when the project has install rules.
   Builds ``all`` first by default, unless
