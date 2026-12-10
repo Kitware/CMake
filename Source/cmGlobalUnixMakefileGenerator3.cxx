@@ -1120,9 +1120,11 @@ void cmGlobalUnixMakefileGenerator3::ComputeTestPrepTargets()
   // Collect the dependencies of each test, merging tests that share a name
   // across directories (as the Ninja generator does).
   for (auto const& lg : this->LocalGenerators) {
+    std::string const& config =
+      static_cast<cmLocalUnixMakefileGenerator3*>(lg.get())->GetConfigName();
     for (auto const& tester : lg->GetMakefile()->GetTestGenerators()) {
       cmTestGenerator::BuildDependencies deps;
-      if (!tester->GetBuildDependencies(lg.get(), std::string(), deps)) {
+      if (!tester->GetBuildDependencies(lg.get(), config, deps)) {
         continue;
       }
       cmTest* test = tester->GetTest();
@@ -1182,7 +1184,7 @@ void cmGlobalUnixMakefileGenerator3::ComputeTestPrepTargets()
       }
     }
 
-    this->AddDirectoryTestPrepTargets(lg.get());
+    this->AddDirectoryTestPrepTargets(lg.get(), config);
   }
 
   // Sort and de-duplicate each rule list (as the Ninja generator does).
@@ -1209,12 +1211,10 @@ cmGlobalUnixMakefileGenerator3::GetTestPrepTarget(std::string const& name)
 }
 
 void cmGlobalUnixMakefileGenerator3::AddDirectoryTestPrepTargets(
-  cmLocalGenerator* lg)
+  cmLocalGenerator* lg, std::string const& config)
 {
   cmLocalGenerator::DirectoryTestPrepTarget directoryTarget;
-  if (!lg->GetDirectoryTestPrepTarget(
-        directoryTarget,
-        lg->GetMakefile()->GetSafeDefinition("CMAKE_BUILD_TYPE"))) {
+  if (!lg->GetDirectoryTestPrepTarget(directoryTarget, config)) {
     return;
   }
 

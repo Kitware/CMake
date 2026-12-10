@@ -1759,11 +1759,13 @@ void cmGlobalFastbuildGenerator::WriteTestPrepTargets()
   std::string const allName = "test_prep/all";
   std::map<std::string, TestPrepTarget> testPrepTargets;
   for (auto const& localGen : this->LocalGenerators) {
+    std::string const& config =
+      static_cast<cmLocalFastbuildGenerator const*>(localGen.get())
+        ->GetConfigName();
     auto const& testGenerators = localGen->GetMakefile()->GetTestGenerators();
     for (auto const& tester : testGenerators) {
       cmTestGenerator::BuildDependencies testDeps;
-      if (!tester->GetBuildDependencies(localGen.get(), std::string(),
-                                        testDeps)) {
+      if (!tester->GetBuildDependencies(localGen.get(), config, testDeps)) {
         continue;
       }
       std::string const depName =
@@ -1785,9 +1787,7 @@ void cmGlobalFastbuildGenerator::WriteTestPrepTargets()
       }
     }
     cmLocalGenerator::DirectoryTestPrepTarget directoryTarget;
-    if (localGen->GetDirectoryTestPrepTarget(
-          directoryTarget,
-          localGen->GetMakefile()->GetSafeDefinition("CMAKE_BUILD_TYPE"))) {
+    if (localGen->GetDirectoryTestPrepTarget(directoryTarget, config)) {
       TestPrepTarget& testPrepTarget =
         testPrepTargets[cmSystemTools::LowerCase(directoryTarget.Name)];
       if (testPrepTarget.Name.empty()) {

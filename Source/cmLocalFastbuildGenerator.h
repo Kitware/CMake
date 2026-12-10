@@ -16,6 +16,8 @@ class cmLocalFastbuildGenerator : public cmLocalCommonGenerator
 public:
   cmLocalFastbuildGenerator(cmGlobalGenerator* gg, cmMakefile* makefile);
 
+  std::string const& GetConfigName() const;
+
   void Generate() override;
 
   void AppendFlagEscape(std::string& flags,
