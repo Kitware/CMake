@@ -210,3 +210,11 @@ be created, containing the following targets:
     enabled. Depends on every generated ``test_prep/<test-name>`` target. Also
     builds dependencies recorded by the :prop_dir:`CMAKE_TEST_BUILD_DEPENDS`
     directory property.
+
+See Also
+^^^^^^^^
+
+.. versionadded:: 4.6
+
+  Set :variable:`CMAKE_MAKEFILE_SHELL` to choose the shell written to the
+  ``SHELL`` variable in the generated makefiles.
