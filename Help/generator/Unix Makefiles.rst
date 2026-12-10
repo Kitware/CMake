@@ -79,6 +79,19 @@ with ``make -j8 <aggregate-target>``.
 Use the :cmake-build-option:`--parallel` option of
 :option:`cmake --build` to enable parallel jobs when building.
 
+.. versionadded:: 3.28
+
+  Tools that participate in the GNU Make job server can share the build's
+  parallel job limit.  Use the ``JOB_SERVER_AWARE`` option of
+  :command:`add_custom_command` or :command:`add_custom_target` for commands
+  that invoke these tools.
+
+.. versionadded:: 4.5
+
+  For rules defined with :command:`add_custom_rule`, use the
+  :prop_rule:`JOB_SERVER_AWARE` property to mark commands generated from the
+  rule.
+
 Normal target builds first run ``cmake --check-build-system`` to regenerate
 the build system if needed, unless :variable:`CMAKE_SUPPRESS_REGENERATION`
 is enabled. Use ``make <target>/fast`` to invoke the target's ``build.make``
