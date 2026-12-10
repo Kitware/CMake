@@ -17,6 +17,9 @@ be created, containing the following targets:
   Builds ``all`` first by default, unless
   :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is enabled.
 
+  One can also use the :envvar:`DESTDIR` environment variable to install to an
+  absolute staging directory.
+
 ``install/local``
   Runs the install rules for the current directory only, skipping its
   subdirectories. Available when the ``install`` target exists.
