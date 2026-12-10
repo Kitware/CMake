@@ -111,7 +111,7 @@ enum class FastbuildCacheMode
   ReadWrite,
 };
 
-cm::optional<FastbuildCacheMode> ParseFastbuildCacheMode(
+std::optional<FastbuildCacheMode> ParseFastbuildCacheMode(
   std::string const& value)
 {
   if (value == "r") {
@@ -123,7 +123,7 @@ cm::optional<FastbuildCacheMode> ParseFastbuildCacheMode(
   if (value == "rw") {
     return FastbuildCacheMode::ReadWrite;
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 // The FASTBuild command-line flag that uses the cache in a mode.
@@ -422,7 +422,7 @@ cmGlobalFastbuildGenerator::GenerateBuildCommand(
   if (isInTryCompile == BuildTryCompile::No) {
     if (cmValue const value =
           this->GetCMakeInstance()->GetCacheDefinition(FASTBUILD_CACHE_MODE)) {
-      if (cm::optional<FastbuildCacheMode> const mode =
+      if (std::optional<FastbuildCacheMode> const mode =
             ParseFastbuildCacheMode(*value)) {
         makeCommand.Add(FastbuildCacheModeFlag(*mode));
       }
@@ -2151,7 +2151,7 @@ std::string cmGlobalFastbuildGenerator::GetTargetName(
   return targetName;
 }
 
-cm::optional<FastbuildTarget>
+std::optional<FastbuildTarget>
 cmGlobalFastbuildGenerator::GetTargetByOutputName(
   std::string const& output) const
 {
@@ -2166,7 +2166,7 @@ cmGlobalFastbuildGenerator::GetTargetByOutputName(
       }
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 void cmGlobalFastbuildGenerator::AddIDEProject(

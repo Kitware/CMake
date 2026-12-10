@@ -137,7 +137,7 @@ void displayMessage(MessageType type, cmDiagnosticCategory category,
 }
 
 void PrintCallStack(std::ostream& out, cmListFileBacktrace bt,
-                    cm::optional<std::string> const& topSource)
+                    std::optional<std::string> const& topSource)
 {
   // The call stack exists only if we have at least two calls on top
   // of the bottom.
@@ -274,7 +274,7 @@ void cmMessenger::PrintBacktraceTitle(std::ostream& out,
   out << (lfc.Line ? " at " : " in ") << lfc;
 }
 
-void cmMessenger::SetTopSource(cm::optional<std::string> topSource)
+void cmMessenger::SetTopSource(std::optional<std::string> topSource)
 {
   this->TopSource = std::move(topSource);
 }

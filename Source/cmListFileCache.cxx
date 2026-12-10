@@ -70,7 +70,7 @@ private:
   void IssueFileOpenError(std::string const& text) const;
   void IssueError(std::string const& text) const;
 
-  cm::optional<cmListFileContext> CheckNesting() const;
+  std::optional<cmListFileContext> CheckNesting() const;
 
   enum
   {
@@ -355,7 +355,7 @@ bool cmListFileParser::AddArgument(cmListFileLexer_Token* token,
   return true;
 }
 
-cm::optional<cmListFileContext> cmListFileParser::CheckNesting() const
+std::optional<cmListFileContext> cmListFileParser::CheckNesting() const
 {
   std::vector<NestingState> stack;
 
@@ -445,7 +445,7 @@ cm::optional<cmListFileContext> cmListFileParser::CheckNesting() const
     return stack.back().Context;
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 } // anonymous namespace

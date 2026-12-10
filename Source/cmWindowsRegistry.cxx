@@ -73,7 +73,7 @@ bool Is64BitWindows()
 }
 
 // Helper to translate Windows registry value type to enum ValueType
-cm::optional<cmWindowsRegistry::ValueType> ToValueType(DWORD type)
+std::optional<cmWindowsRegistry::ValueType> ToValueType(DWORD type)
 {
   using ValueType = cmWindowsRegistry::ValueType;
 
@@ -88,8 +88,8 @@ cm::optional<cmWindowsRegistry::ValueType> ToValueType(DWORD type)
   auto it = ValueTypes.find(type);
 
   return it == ValueTypes.end()
-    ? cm::nullopt
-    : cm::optional<cmWindowsRegistry::ValueType>{ it->second };
+    ? std::nullopt
+    : std::optional<cmWindowsRegistry::ValueType>{ it->second };
 }
 
 // class registry_exception
@@ -506,7 +506,7 @@ cmWindowsRegistry::cmWindowsRegistry(cmMakefile& makefile,
 #endif
 }
 
-cm::optional<cmWindowsRegistry::View> cmWindowsRegistry::ToView(
+std::optional<cmWindowsRegistry::View> cmWindowsRegistry::ToView(
   cm::string_view name)
 {
   static std::unordered_map<cm::string_view, cmWindowsRegistry::View>
@@ -520,8 +520,8 @@ cm::optional<cmWindowsRegistry::View> cmWindowsRegistry::ToView(
   auto it = ViewDefinitions.find(name);
 
   return it == ViewDefinitions.end()
-    ? cm::nullopt
-    : cm::optional<cmWindowsRegistry::View>{ it->second };
+    ? std::nullopt
+    : std::optional<cmWindowsRegistry::View>{ it->second };
 }
 
 // define hash structure required by std::unordered_map
@@ -609,7 +609,7 @@ std::vector<cmWindowsRegistry::View> cmWindowsRegistry::ComputeViews(View view)
 }
 #endif
 
-cm::optional<std::string> cmWindowsRegistry::ReadValue(
+std::optional<std::string> cmWindowsRegistry::ReadValue(
   cm::string_view key, cm::string_view name, View view,
   cm::string_view separator)
 {
@@ -641,10 +641,10 @@ cm::optional<std::string> cmWindowsRegistry::ReadValue(
   (void)view;
   (void)separator;
 #endif
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<std::vector<std::string>> cmWindowsRegistry::GetValueNames(
+std::optional<std::vector<std::string>> cmWindowsRegistry::GetValueNames(
   cm::string_view key, View view)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
@@ -681,10 +681,10 @@ cm::optional<std::vector<std::string>> cmWindowsRegistry::GetValueNames(
   (void)key;
   (void)view;
 #endif
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<std::vector<std::string>> cmWindowsRegistry::GetSubKeys(
+std::optional<std::vector<std::string>> cmWindowsRegistry::GetSubKeys(
   cm::string_view key, View view)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
@@ -720,10 +720,10 @@ cm::optional<std::vector<std::string>> cmWindowsRegistry::GetSubKeys(
   (void)key;
   (void)view;
 #endif
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<std::vector<std::string>> cmWindowsRegistry::ExpandExpression(
+std::optional<std::vector<std::string>> cmWindowsRegistry::ExpandExpression(
   cm::string_view expression, View view, cm::string_view separator)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
@@ -767,7 +767,7 @@ cm::optional<std::vector<std::string>> cmWindowsRegistry::ExpandExpression(
   if (parser.Find()) {
     // expression holds unsupported registry access
     // so the expression cannot be used on this platform
-    return cm::nullopt;
+    return std::nullopt;
   }
   return std::vector<std::string>{ std::string{ expression } };
 #endif

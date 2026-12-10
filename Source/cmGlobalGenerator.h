@@ -9,6 +9,7 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -16,7 +17,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -559,7 +559,7 @@ public:
     Relaxed,
     Extended
   };
-  cm::optional<FrameworkDescriptor> SplitFrameworkPath(
+  std::optional<FrameworkDescriptor> SplitFrameworkPath(
     std::string const& path,
     FrameworkFormat format = FrameworkFormat::Relaxed) const;
 
@@ -693,9 +693,9 @@ public:
   virtual bool ShouldStripResourcePath(cmMakefile*) const;
 
   virtual bool SupportsCustomCommandDepfile() const { return false; }
-  virtual cm::optional<cmDepfileFormat> DepfileFormat() const
+  virtual std::optional<cmDepfileFormat> DepfileFormat() const
   {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   virtual bool SupportsLinkerDependencyFile() const { return false; }
@@ -860,7 +860,7 @@ public:
   bool ShouldWarnExperimental(cm::string_view featureName,
                               cm::string_view featureUuid);
 
-  cm::optional<cmXcFrameworkPlist> GetXcFrameworkPListContent(
+  std::optional<cmXcFrameworkPlist> GetXcFrameworkPListContent(
     std::string const& path) const;
   void SetXcFrameworkPListContent(std::string const& path,
                                   cmXcFrameworkPlist const& content);
@@ -1143,7 +1143,7 @@ private:
   {
     // Directory modification time when All was loaded from disk,
     // or empty if All must be reloaded on next access.
-    cm::optional<cmFileTime> LastDiskTime;
+    std::optional<cmFileTime> LastDiskTime;
     std::set<std::string> All;
     std::set<std::string> Generated;
   };

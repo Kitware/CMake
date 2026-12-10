@@ -2,7 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmTryCompileCommand.h"
 
-#include <cm/optional>
+#include <optional>
+
 #include <cmext/string_view>
 
 #include "cmConfigureLog.h"
@@ -82,7 +83,7 @@ bool cmTryCompileCommand(std::vector<std::string> const& args,
     return true;
   }
 
-  cm::optional<cmTryCompileResult> compileResult =
+  std::optional<cmTryCompileResult> compileResult =
     tc.TryCompileCode(arguments, targetType);
 #ifndef CMAKE_BOOTSTRAP
   if (compileResult && !arguments.NoLog) {

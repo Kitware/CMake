@@ -6,11 +6,11 @@
 #include <array>
 #include <climits>
 #include <cstdio>
+#include <optional>
 #include <tuple>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -40,8 +40,8 @@ bool cmLcovSourceFile::HasData() const
 namespace {
 
 // Add a branch count into another.  "-" plus a count is the count.
-void AddCount(cm::optional<unsigned long long>& into,
-              cm::optional<unsigned long long> from)
+void AddCount(std::optional<unsigned long long>& into,
+              std::optional<unsigned long long> from)
 {
   if (from) {
     into = into ? *into + *from : *from;
@@ -469,7 +469,7 @@ bool cmLcovTracefile::Read(std::istream& is, std::string& error)
             branchId > UINT_MAX) {
           return failMalformed(Record::BranchExecutionCount, value);
         }
-        cm::optional<unsigned long long> taken;
+        std::optional<unsigned long long> taken;
         if (fields[3] != "-") {
           unsigned long long count = 0;
           if (!cmStrToULongLong(fields[3], &count)) {

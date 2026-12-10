@@ -22,8 +22,8 @@
 #ifndef CMAKE_BOOTSTRAP
 #  include <deque>
 #  include <iterator>
+#  include <optional>
 
-#  include <cm/optional>
 #  include <cm/string_view>
 #  include <cmext/string_view>
 

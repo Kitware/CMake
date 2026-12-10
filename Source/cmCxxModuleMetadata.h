@@ -2,10 +2,10 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include <cm3p/json/value.h>
@@ -20,7 +20,7 @@ public:
     // definition["name"]
     std::string Name;
     // definition["value"]
-    cm::optional<std::string> Value;
+    std::optional<std::string> Value;
     // definition["undef"]
     bool Undef = false;
   };
@@ -52,7 +52,7 @@ public:
     // module["is-std-library"]
     bool IsStdLibrary = false;
     // module["local-arguments"]
-    cm::optional<LocalArgumentsData> LocalArguments;
+    std::optional<LocalArgumentsData> LocalArguments;
   };
 
   // root["version"]
@@ -95,7 +95,7 @@ public:
 
 struct cmCxxModuleMetadata::ParseResult
 {
-  cm::optional<cmCxxModuleMetadata> Meta;
+  std::optional<cmCxxModuleMetadata> Meta;
   std::string Error;
   explicit operator bool() const { return static_cast<bool>(Meta); }
 };

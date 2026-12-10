@@ -5,9 +5,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <memory>
+#include <optional>
 #include <string>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmGlobalVisualStudio10Generator.h"
@@ -35,9 +35,9 @@ public:
 
   bool GetVSInstance(std::string& dir) const;
 
-  cm::optional<std::string> FindMSBuildCommandEarly(cmMakefile* mf) override;
+  std::optional<std::string> FindMSBuildCommandEarly(cmMakefile* mf) override;
 
-  cm::optional<std::string> GetVSInstanceVersion() const override;
+  std::optional<std::string> GetVSInstanceVersion() const override;
 
   AuxToolset FindAuxToolset(std::string& version,
                             std::string& props) const override;
@@ -100,5 +100,5 @@ private:
 
   std::string GeneratorInstance;
   std::string GeneratorInstanceVersion;
-  cm::optional<std::string> LastGeneratorInstanceString;
+  std::optional<std::string> LastGeneratorInstanceString;
 };

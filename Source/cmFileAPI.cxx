@@ -9,10 +9,10 @@
 #include <functional>
 #include <iomanip>
 #include <iterator>
+#include <optional>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmsys/Directory.hxx"
@@ -52,7 +52,7 @@ cmFileAPI::cmFileAPI(cmake* cm)
   this->APIv1 = cmStrCat(this->CMakeInstance->GetHomeOutputDirectory(),
                          "/.cmake/api/v1"_s);
 
-  if (cm::optional<std::string> cmakeConfigDir =
+  if (std::optional<std::string> cmakeConfigDir =
         cmSystemTools::GetCMakeConfigDirectory()) {
     this->UserAPIv1 = cmStrCat(std::move(*cmakeConfigDir), "/api/v1"_s);
   }

@@ -9,11 +9,11 @@
 #include <functional>
 #include <iomanip>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -2342,7 +2342,7 @@ cmXCodeObject* cmGlobalXCodeGenerator::CreateRunScriptBuildPhase(
   std::string shellScript = "set -e\n";
   // Use the comment from the first configuration; the Xcode build phase has a
   // single name shared across all configurations.
-  cm::optional<std::string> comment;
+  std::optional<std::string> comment;
   for (std::string const& configName : this->CurrentConfigurationTypes) {
     cmCustomCommandGenerator ccg(
       cc, configName, this->CurrentLocalGenerator, true, {},
@@ -2755,7 +2755,7 @@ void cmGlobalXCodeGenerator::CreateCustomRulesMakefile(
       }
       makefileStream << '\n';
 
-      if (cm::optional<std::string> comment = ccg.GetComment()) {
+      if (std::optional<std::string> comment = ccg.GetComment()) {
         std::string echo_cmd =
           cmStrCat("echo "_s,
                    (this->CurrentLocalGenerator->EscapeForShell(
@@ -2929,7 +2929,7 @@ void cmGlobalXCodeGenerator::CreateBuildSettings(cmGeneratorTarget* gtgt,
                                   swiftDefs.CreateList());
     }
 
-    if (cm::optional<cmSwiftCompileMode> swiftCompileMode =
+    if (std::optional<cmSwiftCompileMode> swiftCompileMode =
           this->CurrentLocalGenerator->GetSwiftCompileMode(gtgt, configName)) {
       switch (*swiftCompileMode) {
         case cmSwiftCompileMode::Wholemodule:
@@ -2993,7 +2993,7 @@ void cmGlobalXCodeGenerator::CreateBuildSettings(cmGeneratorTarget* gtgt,
 
   // Set target-specific architectures.
   std::vector<std::string> archs =
-    gtgt->GetAppleArchs(configName, cm::nullopt);
+    gtgt->GetAppleArchs(configName, std::nullopt);
 
   if (!archs.empty()) {
     // Enable ARCHS attribute.

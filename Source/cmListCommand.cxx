@@ -6,12 +6,12 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -66,10 +66,10 @@ bool GetListString(std::string& listString, std::string const& var,
   return true;
 }
 
-cm::optional<cmList> GetList(std::string const& var,
-                             cmMakefile const& makefile)
+std::optional<cmList> GetList(std::string const& var,
+                              cmMakefile const& makefile)
 {
-  cm::optional<cmList> list;
+  std::optional<cmList> list;
 
   std::string listString;
   if (!GetListString(listString, var, makefile)) {

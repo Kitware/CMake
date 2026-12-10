@@ -388,7 +388,7 @@ cmProcess::State cmProcess::GetProcessStatus()
   return this->ProcessState;
 }
 
-cm::optional<cmProcess::ComputedTimeout> cmProcess::GetComputedTimeout() const
+std::optional<cmProcess::ComputedTimeout> cmProcess::GetComputedTimeout() const
 {
   if (this->StopTimeout && this->Timeout) {
     if (*this->StopTimeout < *this->Timeout) {
@@ -403,7 +403,7 @@ cm::optional<cmProcess::ComputedTimeout> cmProcess::GetComputedTimeout() const
     return ComputedTimeout{ TimeoutReason::Normal, *this->Timeout };
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 void cmProcess::ChangeTimeout(cmDuration t)

@@ -13,9 +13,9 @@
 
 #  include <io.h> // for _get_osfhandle
 #else
+#  include <optional>
 #  include <string>
 
-#  include <cm/optional>
 #  include <cm/string_view>
 #  include <cmext/string_view>
 
@@ -105,7 +105,7 @@ std::array<cm::string_view, 58> const kVT100Names{ {
 
 bool TermIsVT100()
 {
-  if (cm::optional<std::string> term = cmSystemTools::GetEnvVar("TERM")) {
+  if (std::optional<std::string> term = cmSystemTools::GetEnvVar("TERM")) {
     // NOLINTNEXTLINE(readability-qualified-auto)
     auto i = std::lower_bound(kVT100Names.begin(), kVT100Names.end(), *term);
     if (i != kVT100Names.end() && *i == *term) {

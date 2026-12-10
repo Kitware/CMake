@@ -122,13 +122,13 @@ std::vector<cm::string_view> KnownTypes{ HEADERS, SOURCES, SYCL, SYCL_HEADERS,
 cmsys::RegularExpression const ValidNameRegex("^[a-z0-9][a-zA-Z0-9_]*$");
 }
 
-cm::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type)
+std::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type)
 {
   auto it = FileSetDescriptors.find(type);
   if (it != FileSetDescriptors.end()) {
     return it->second;
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 DependencyMode GetDependencyMode(cm::string_view type)

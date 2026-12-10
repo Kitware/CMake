@@ -5,10 +5,10 @@
 #include <array>
 #include <cstdio>
 #include <limits>
+#include <optional>
 #include <set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -37,12 +37,13 @@ void TopLevelCMakeVarCondSet(cmMakefile& mf, std::string const& name,
 
 struct ProjectArguments : ArgumentParser::ParseResult
 {
-  cm::optional<std::string> Version;
-  cm::optional<std::string> CompatVersion;
-  cm::optional<std::string> License;
-  cm::optional<std::string> Description;
-  cm::optional<std::string> HomepageURL;
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Languages;
+  std::optional<std::string> Version;
+  std::optional<std::string> CompatVersion;
+  std::optional<std::string> License;
+  std::optional<std::string> Description;
+  std::optional<std::string> HomepageURL;
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+    Languages;
 };
 
 struct ProjectArgumentParser : public cmArgumentParser<void>

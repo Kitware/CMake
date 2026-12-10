@@ -7,11 +7,10 @@
 #include <cstddef>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmCTest.h"
 #include "cmCTestMultiProcessHandler.h"
@@ -159,7 +158,7 @@ private:
   std::vector<std::string> Arguments;
   std::string InstrumentationCommand;
   std::vector<std::string> InstrumentationArguments;
-  cm::optional<ProcessMetrics> ProcessResourceUsage;
+  std::optional<ProcessMetrics> ProcessResourceUsage;
   bool UseAllocatedResources = false;
   std::vector<std::map<
     std::string, std::vector<cmCTestMultiProcessHandler::ResourceAllocation>>>

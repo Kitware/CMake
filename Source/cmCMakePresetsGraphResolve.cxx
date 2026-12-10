@@ -1,11 +1,11 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmCMakePresetsGraph.h"
@@ -90,7 +90,7 @@ cmCMakePresetsGraph::ResolvePreset(
            PresetPair<cmCMakePresetsGraph::WorkflowPreset>> const&) const;
 
 template <class T>
-cm::optional<std::string> cmCMakePresetsGraph::FormatPresetError(
+std::optional<std::string> cmCMakePresetsGraph::FormatPresetError(
   PresetResolveStatus status, std::string const& errorPresetName,
   std::string const& suggestion, std::string const& directory)
 {
@@ -115,30 +115,30 @@ cm::optional<std::string> cmCMakePresetsGraph::FormatPresetError(
       return cmStrCat("Cannot use disabled "_s, T::kind(), " preset in "_s,
                       directory, ": \""_s, errorPresetName, '"');
     case Status::Success:
-      return cm::nullopt;
+      return std::nullopt;
   }
   CM_UNREACHABLE;
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 // Explicit template instantiations for FormatPresetError
-template cm::optional<std::string>
+template std::optional<std::string>
 cmCMakePresetsGraph::FormatPresetError<cmCMakePresetsGraph::ConfigurePreset>(
   PresetResolveStatus, std::string const&, std::string const&,
   std::string const&);
 
-template cm::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
+template std::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
   cmCMakePresetsGraph::BuildPreset>(PresetResolveStatus, std::string const&,
                                     std::string const&, std::string const&);
 
-template cm::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
+template std::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
   cmCMakePresetsGraph::TestPreset>(PresetResolveStatus, std::string const&,
                                    std::string const&, std::string const&);
 
-template cm::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
+template std::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
   cmCMakePresetsGraph::PackagePreset>(PresetResolveStatus, std::string const&,
                                       std::string const&, std::string const&);
 
-template cm::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
+template std::optional<std::string> cmCMakePresetsGraph::FormatPresetError<
   cmCMakePresetsGraph::WorkflowPreset>(PresetResolveStatus, std::string const&,
                                        std::string const&, std::string const&);

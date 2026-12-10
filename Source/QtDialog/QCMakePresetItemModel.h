@@ -2,7 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
-#include <cm/optional>
+#include <optional>
 
 #include <QAbstractItemModel>
 #include <QModelIndex>

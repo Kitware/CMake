@@ -9,13 +9,13 @@
 #include <cstdint>
 #include <iosfwd>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
@@ -36,7 +36,7 @@ struct cmCTestTestOptions
   bool ScheduleRandom = false;
   bool StopOnFailure = false;
   bool UseUnion = false;
-  cm::optional<unsigned int> ScheduleRandomSeed;
+  std::optional<unsigned int> ScheduleRandomSeed;
 
   int OutputSizePassed = 1 * 1024;
   int OutputSizeFailed = 300 * 1024;
@@ -158,7 +158,7 @@ public:
   {
     void AppendError(cm::string_view err);
     std::string GetStampFile();
-    cm::optional<std::string> Error;
+    std::optional<std::string> Error;
     std::string Name;
     // working directory for test, overridden by WORKING_DIRECTORY property
     std::string Directory;
@@ -201,11 +201,11 @@ public:
     int PreviousRuns = 0;
     bool RunSerial = false;
     std::string RunSerialRaw;
-    cm::optional<cmDuration> Timeout;
+    std::optional<cmDuration> Timeout;
     std::string TimeoutRaw;
-    cm::optional<Signal> TimeoutSignal;
+    std::optional<Signal> TimeoutSignal;
     std::string TimeoutSignalRaw;
-    cm::optional<cmDuration> TimeoutGracePeriod;
+    std::optional<cmDuration> TimeoutGracePeriod;
     std::string TimeoutGracePeriodRaw;
     cmDuration AlternateTimeout;
     int Index = 0;
@@ -235,13 +235,13 @@ public:
     std::set<std::string> RequireSuccessDepends;
     // For the fixtures this test sets up or cleans up.  A mode requested by
     // any of a fixture's own tests wins over the default recorded for them.
-    cm::optional<FixtureRepeatMode> RequestedFixtureRepeatMode;
-    cm::optional<FixtureRepeatMode> DefaultFixtureRepeatMode;
+    std::optional<FixtureRepeatMode> RequestedFixtureRepeatMode;
+    std::optional<FixtureRepeatMode> DefaultFixtureRepeatMode;
     std::vector<std::vector<cmCTestTestResourceRequirement>> ResourceGroups;
     std::string ResourceGroupsRaw;
     std::string GeneratedResourceSpecFile;
     std::string GeneratedResourceSpecFileRaw;
-    cm::optional<cmCTestTypes::ResourceErrorAction> ResourceErrorAction;
+    std::optional<cmCTestTypes::ResourceErrorAction> ResourceErrorAction;
     std::string BuildDepends;
     // Private test generator properties used to track backtraces
     cmListFileBacktrace Backtrace;
@@ -265,7 +265,7 @@ public:
     std::string TestMeasurementsOutput;
     std::string InstrumentationFile;
     int TestCount = 0;
-    cm::optional<cmDuration> StartTestTime;
+    std::optional<cmDuration> StartTestTime;
     cmCTestTestProperties* Properties = nullptr;
   };
 
@@ -415,7 +415,7 @@ private:
   std::string GetTestStatus(cmCTestTestResult const&);
   void ExpandTestsToRunInformation(size_t numPossibleTests);
   void ExpandTestsToRunInformationForRerunFailed();
-  cm::optional<std::set<std::string>> ReadTestListFile(
+  std::optional<std::set<std::string>> ReadTestListFile(
     std::string const& testListFileName) const;
 
   std::vector<std::string> CustomPreTest;
@@ -430,10 +430,10 @@ private:
   std::vector<cmsys::RegularExpression> ExcludeLabelRegularExpressions;
   cmsys::RegularExpression IncludeTestsRegularExpression;
   cmsys::RegularExpression ExcludeTestsRegularExpression;
-  cm::optional<std::set<std::string>> TestsToRunByName;
-  cm::optional<std::set<std::string>> TestsToExcludeByName;
-  cm::optional<std::string> ParallelLevel;
-  cm::optional<std::string> Repeat;
+  std::optional<std::set<std::string>> TestsToRunByName;
+  std::optional<std::set<std::string>> TestsToExcludeByName;
+  std::optional<std::string> ParallelLevel;
+  std::optional<std::string> Repeat;
 
   void RecordCustomTestMeasurements(cmXMLWriter& xml, std::string content);
   void CheckLabelFilter(cmCTestTestProperties& it);

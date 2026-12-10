@@ -4,9 +4,9 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -163,7 +163,7 @@ std::string EvaluateComment(std::string const& comment,
 
 cmCustomCommandGenerator::cmCustomCommandGenerator(
   cmCustomCommand const& cc, std::string config, cmLocalGenerator* lg,
-  bool transformDepfile, cm::optional<std::string> crossConfig,
+  bool transformDepfile, std::optional<std::string> crossConfig,
   std::function<std::string(std::string const&, std::string const&)>
     computeInternalDepfile)
   : CC(&cc)
@@ -322,10 +322,10 @@ std::vector<std::string> cmCustomCommandGenerator::GetCrossCompilingEmulator(
   return this->EmulatorsWithArguments[c];
 }
 
-cm::optional<std::string> cmCustomCommandGenerator::GetArgv0Location(
+std::optional<std::string> cmCustomCommandGenerator::GetArgv0Location(
   unsigned int c) const
 {
-  cm::optional<std::string> maybeLocation;
+  std::optional<std::string> maybeLocation;
   // If the command is the plain name of an executable target, we replace it
   // with the path to the executable artifact in the command config.
   std::string const& argv0 = this->CommandLines[c][0];
@@ -357,7 +357,7 @@ std::string cmCustomCommandGenerator::GetCommand(unsigned int c) const
   if (!emulator.empty()) {
     return emulator[0];
   }
-  if (cm::optional<std::string> location = this->GetArgv0Location(c)) {
+  if (std::optional<std::string> location = this->GetArgv0Location(c)) {
     return *location;
   }
 
@@ -409,8 +409,8 @@ void cmCustomCommandGenerator::AppendArguments(unsigned int c,
   cmCustomCommandLine const& commandLine = this->CommandLines[c];
   for (unsigned int j = offset; j < commandLine.size(); ++j) {
     std::string arg;
-    if (cm::optional<std::string> location =
-          j == 0 ? this->GetArgv0Location(c) : cm::nullopt) {
+    if (std::optional<std::string> location =
+          j == 0 ? this->GetArgv0Location(c) : std::nullopt) {
       // GetCommand returned the emulator instead of the argv0 location,
       // so transform the latter now.
       arg = *location;
@@ -485,10 +485,10 @@ std::string cmCustomCommandGenerator::GetInternalDepfile() const
   return this->GetInternalDepfileName(this->OutputConfig, depfile);
 }
 
-cm::optional<std::string> cmCustomCommandGenerator::GetComment() const
+std::optional<std::string> cmCustomCommandGenerator::GetComment() const
 {
   if (!this->CC->GetComment()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   std::string const& comment = this->CC->GetComment().value();
   if (comment.empty()) {

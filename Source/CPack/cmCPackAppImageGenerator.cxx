@@ -353,7 +353,7 @@ int cmCPackAppImageGenerator::PackageFiles()
   return 1;
 }
 
-cm::optional<std::string> cmCPackAppImageGenerator::FindFile(
+std::optional<std::string> cmCPackAppImageGenerator::FindFile(
   std::string const& filename) const
 {
   for (std::string const& file : this->files) {
@@ -365,10 +365,10 @@ cm::optional<std::string> cmCPackAppImageGenerator::FindFile(
       return file;
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<std::string> cmCPackAppImageGenerator::FindDesktopFile() const
+std::optional<std::string> cmCPackAppImageGenerator::FindDesktopFile() const
 {
   cmValue desktopFileOpt = GetOption("CPACK_APPIMAGE_DESKTOP_FILE");
   if (desktopFileOpt) {
@@ -383,7 +383,7 @@ cm::optional<std::string> cmCPackAppImageGenerator::FindDesktopFile() const
     }
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 namespace {

@@ -2,12 +2,12 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmFileSet.h"
 
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -110,7 +110,7 @@ struct ReadOnlyProperty
   // }
 
   ReadOnlyCondition Condition;
-  cm::optional<cmPolicies::PolicyID> Policy;
+  std::optional<cmPolicies::PolicyID> Policy;
 
   std::string message(std::string const& prop, cmTarget* target,
                       cmFileSet* fileSet) const

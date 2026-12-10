@@ -194,7 +194,7 @@ cmExportFileGenerator::ExportInfo cmExportBuildFileGenerator::FindExportInfo(
     ->FindBuildExportInfo(target);
 }
 
-cm::optional<cmExportBuildFileGenerator::ExportRecord>
+std::optional<cmExportBuildFileGenerator::ExportRecord>
 cmExportBuildFileGenerator::FindRecordForTarget(
   cmGeneratorTarget const* target) const
 {
@@ -204,7 +204,7 @@ cmExportBuildFileGenerator::FindRecordForTarget(
   bool const contains =
     std::any_of(targets.begin(), targets.end(),
                 [&name](TargetExport const& te) { return te.Name == name; });
-  cm::optional<ExportRecord> result;
+  std::optional<ExportRecord> result;
   if (contains) {
     ExportRecord rec;
     rec.Name = this->ExportSet ? this->ExportSet->GetName() : std::string{};

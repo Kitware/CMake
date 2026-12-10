@@ -12,10 +12,10 @@
 #include <cstring>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/type_traits> // IWYU pragma: keep
 #include <cm/vector>
 #include <cmext/algorithm>
@@ -115,7 +115,7 @@ protected:
 
 private:
   std::string OldCurrent;
-  cm::optional<std::string> OldParent;
+  std::optional<std::string> OldParent;
 
 public:
   FileScopeBase(cmMakefile* mf)
@@ -306,7 +306,7 @@ void cmMakefile::IssueInvalidTargetNameError(
 }
 
 void cmMakefile::MaybeWarnCMP0074(std::string const& rootVar, cmValue rootDef,
-                                  cm::optional<std::string> const& rootEnv)
+                                  std::optional<std::string> const& rootEnv)
 {
   // Warn if a <PackageName>_ROOT variable we may use is set.
   if ((rootDef || rootEnv) && this->WarnedCMP0074.insert(rootVar).second) {
@@ -325,7 +325,7 @@ void cmMakefile::MaybeWarnCMP0074(std::string const& rootVar, cmValue rootDef,
 }
 
 void cmMakefile::MaybeWarnCMP0144(std::string const& rootVar, cmValue rootDef,
-                                  cm::optional<std::string> const& rootEnv)
+                                  std::optional<std::string> const& rootEnv)
 {
   // Warn if a <PACKAGENAME>_ROOT variable we may use is set.
   if ((rootDef || rootEnv) && this->WarnedCMP0144.insert(rootVar).second) {
@@ -420,7 +420,7 @@ void cmMakefile::PrintCommandTrace(cmListFileFunction const& lff,
       args.push_back(arg.Value);
     }
   }
-  cm::optional<std::string> const& deferId = bt.Top().DeferId;
+  std::optional<std::string> const& deferId = bt.Top().DeferId;
 
   std::ostringstream msg;
   switch (this->GetCMakeInstance()->GetTraceFormat()) {
@@ -516,7 +516,7 @@ class cmMakefile::CallScope : public CallRAII
 {
 public:
   CallScope(cmMakefile* mf, cmListFileFunction const& lff,
-            cm::optional<std::string> deferId, cmExecutionStatus& status)
+            std::optional<std::string> deferId, cmExecutionStatus& status)
     : CallScope{ mf, lff,
                  cmListFileContext::FromListFileFunction(
                    lff, mf->StateSnapshot.GetExecutionListFile(),
@@ -578,7 +578,7 @@ public:
 
 private:
 #if !defined(CMAKE_BOOTSTRAP)
-  cm::optional<cmMakefileProfilingData::RAII> ProfilingDataRAII;
+  std::optional<cmMakefileProfilingData::RAII> ProfilingDataRAII;
 #endif
 };
 
@@ -589,7 +589,7 @@ void cmMakefile::OnExecuteCommand(std::function<void()> callback)
 
 bool cmMakefile::ExecuteCommand(cmListFileFunction const& lff,
                                 cmExecutionStatus& status,
-                                cm::optional<std::string> deferId)
+                                std::optional<std::string> deferId)
 {
   bool result = true;
 
@@ -2621,15 +2621,16 @@ size_t cmMakefile::GetRecursionDepthLimit() const
     }
   } else {
     // Reading the environment is expensive, so read it only once.
-    static cm::optional<size_t> const envDepth = []() -> cm::optional<size_t> {
-      if (cm::optional<std::string> depthEnv =
+    static std::optional<size_t> const envDepth =
+      []() -> std::optional<size_t> {
+      if (std::optional<std::string> depthEnv =
             cmSystemTools::GetEnvVar("CMAKE_MAXIMUM_RECURSION_DEPTH")) {
         unsigned long depthUL;
         if (cmStrToULong(*depthEnv, &depthUL)) {
           return depthUL;
         }
       }
-      return cm::nullopt;
+      return std::nullopt;
     }();
     if (envDepth) {
       depth = *envDepth;
@@ -2677,9 +2678,9 @@ bool cmMakefile::DeferCancelCall(std::string const& id)
   return true;
 }
 
-cm::optional<std::string> cmMakefile::DeferGetCallIds() const
+std::optional<std::string> cmMakefile::DeferGetCallIds() const
 {
-  cm::optional<std::string> ids;
+  std::optional<std::string> ids;
   if (this->Defer) {
     ids = cmList::to_string(
       cmMakeRange(this->Defer->Commands)
@@ -2690,9 +2691,10 @@ cm::optional<std::string> cmMakefile::DeferGetCallIds() const
   return ids;
 }
 
-cm::optional<std::string> cmMakefile::DeferGetCall(std::string const& id) const
+std::optional<std::string> cmMakefile::DeferGetCall(
+  std::string const& id) const
 {
-  cm::optional<std::string> call;
+  std::optional<std::string> call;
   if (this->Defer) {
     std::string tmp;
     for (DeferCommand const& dc : this->Defer->Commands) {
@@ -3462,7 +3464,7 @@ int cmMakefile::TryCompile(std::string const& srcdir,
   // unset the NINJA_STATUS environment variable while running try compile.
   // since we parse the output, we need to ensure there aren't any unexpected
   // characters that will cause issues, such as ANSI color escape codes.
-  cm::optional<cmSystemTools::ScopedEnv> maybeNinjaStatus;
+  std::optional<cmSystemTools::ScopedEnv> maybeNinjaStatus;
   if (this->GetGlobalGenerator()->IsNinja()) {
     maybeNinjaStatus.emplace("NINJA_STATUS=");
   }

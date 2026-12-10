@@ -5,12 +5,12 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -241,11 +241,11 @@ bool SubConditionHelper(std::unique_ptr<cmCMakePresetsGraph::Condition>& out,
   return result;
 }
 
-bool EnvironmentHelper(cm::optional<std::string>& out,
+bool EnvironmentHelper(std::optional<std::string>& out,
                        Json::Value const* value, cmJSONState* state)
 {
   if (!value || value->isNull()) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
   if (value->isString()) {
@@ -323,7 +323,7 @@ public:
       if (macroName.empty()) {
         return ExpandMacroResult::Error;
       }
-      if (cm::optional<std::string> value =
+      if (std::optional<std::string> value =
             cmSystemTools::GetEnvVar(macroName)) {
         macroOut += *value;
       }
@@ -358,7 +358,7 @@ bool RegisterPresets(std::vector<T>& presets, cmCMakePresetsGraph::File* file,
 
     PresetPair<T> presetPair;
     presetPair.Unexpanded = preset;
-    presetPair.Expanded = cm::nullopt;
+    presetPair.Expanded = std::nullopt;
     if (!out.emplace(preset.Name, presetPair).second) {
       cmCMakePresetsErrors::DUPLICATE_PRESETS(preset.Name, state);
       return false;
@@ -404,7 +404,7 @@ bool PresetBoolHelper(bool& out, Json::Value const* value, cmJSONState* state)
   return helper(out, value, state);
 }
 
-bool PresetOptionalBoolHelper(cm::optional<bool>& out,
+bool PresetOptionalBoolHelper(std::optional<bool>& out,
                               Json::Value const* value, cmJSONState* state)
 {
   static auto const helper =
@@ -418,7 +418,7 @@ bool PresetIntHelper(int& out, Json::Value const* value, cmJSONState* state)
   return helper(out, value, state);
 }
 
-bool PresetOptionalIntHelper(cm::optional<int>& out, Json::Value const* value,
+bool PresetOptionalIntHelper(std::optional<int>& out, Json::Value const* value,
                              cmJSONState* state)
 {
   static auto const helper = JSONHelperBuilder::Optional<int>(PresetIntHelper);
@@ -432,7 +432,7 @@ bool PresetUIntHelper(unsigned int& out, Json::Value const* value,
   return helper(out, value, state);
 }
 
-bool PresetOptionalUIntHelper(cm::optional<unsigned int>& out,
+bool PresetOptionalUIntHelper(std::optional<unsigned int>& out,
                               Json::Value const* value, cmJSONState* state)
 {
   static auto const helper =
@@ -498,11 +498,12 @@ bool PresetVectorOneOrMoreStringHelper(std::vector<std::string>& out,
 }
 
 bool EnvironmentMapHelper(
-  std::map<std::string, cm::optional<std::string>>& out,
+  std::map<std::string, std::optional<std::string>>& out,
   Json::Value const* value, cmJSONState* state)
 {
-  static auto const helper = JSONHelperBuilder::Map<cm::optional<std::string>>(
-    cmCMakePresetsErrors::INVALID_PRESET, EnvironmentHelper);
+  static auto const helper =
+    JSONHelperBuilder::Map<std::optional<std::string>>(
+      cmCMakePresetsErrors::INVALID_PRESET, EnvironmentHelper);
 
   return helper(out, value, state);
 }

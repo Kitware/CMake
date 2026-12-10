@@ -5,9 +5,8 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <iosfwd>
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmGeneratorTarget.h"
 #include "cmGlobalVisualStudioGenerator.h"
@@ -61,14 +60,14 @@ public:
   void SetVerboseMakefile(bool verbose);
 
   // Detect a character set definition.
-  cm::optional<cmGeneratorTarget::MsvcCharSet> GetCharSet() const;
+  std::optional<cmGeneratorTarget::MsvcCharSet> GetCharSet() const;
 
   void FixCudaCodeGeneration();
 
   void FixManifestUACFlags();
 
   bool UsingDebugInfo() const;
-  cm::optional<bool> UsingDebugRuntime() const;
+  std::optional<bool> UsingDebugRuntime() const;
   bool IsWinRt() const;
   bool IsManaged() const;
   // Write options to output.

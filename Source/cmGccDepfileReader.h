@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmGccDepfileReaderTypes.h"
 
@@ -17,6 +16,6 @@ enum class GccDepfilePrependPaths
 /*
  * Read dependencies file and prepend prefix to all relative paths
  */
-cm::optional<cmGccDepfileContent> cmReadGccDepfile(
+std::optional<cmGccDepfileContent> cmReadGccDepfile(
   char const* filePath, std::string const& prefix = {},
   GccDepfilePrependPaths prependPaths = GccDepfilePrependPaths::All);

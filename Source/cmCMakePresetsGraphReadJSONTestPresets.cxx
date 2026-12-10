@@ -1,10 +1,10 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -60,11 +60,11 @@ auto const TestPresetOptionalOutputVerbosityHelper =
     TestPresetOutputVerbosityHelper);
 
 bool TestPresetOutputTruncationHelper(
-  cm::optional<cmCTestTypes::TruncationMode>& out, Json::Value const* value,
+  std::optional<cmCTestTypes::TruncationMode>& out, Json::Value const* value,
   cmJSONState* state)
 {
   if (!value) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
 
@@ -141,11 +141,11 @@ auto const TestPresetOptionalFilterIncludeIndexObjectHelper =
             cmCMakePresetsGraphInternal::PresetVectorIntHelper, false));
 
 bool TestPresetOptionalFilterIncludeIndexHelper(
-  cm::optional<TestPreset::IncludeOptions::IndexOptions>& out,
+  std::optional<TestPreset::IncludeOptions::IndexOptions>& out,
   Json::Value const* value, cmJSONState* state)
 {
   if (!value) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
 
@@ -299,7 +299,7 @@ auto const TestPresetOptionalExecutionNoTestsActionHelper =
   JSONHelperBuilder::Optional<TestPreset::ExecutionOptions::NoTestsActionEnum>(
     TestPresetExecutionNoTestsActionHelper);
 
-bool TestPresetExecutionJobsHelper(cm::optional<unsigned int>& out,
+bool TestPresetExecutionJobsHelper(std::optional<unsigned int>& out,
                                    Json::Value const* value,
                                    cmJSONState* state)
 {
@@ -322,7 +322,7 @@ bool TestPresetExecutionJobsHelper(cm::optional<unsigned int>& out,
 }
 
 auto const TestPresetOptionalExecutionJobsHelper =
-  JSONHelperBuilder::Optional<cm::optional<unsigned int>>(
+  JSONHelperBuilder::Optional<std::optional<unsigned int>>(
     TestPresetExecutionJobsHelper);
 
 auto const TestPresetExecutionHelper =

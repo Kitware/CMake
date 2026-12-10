@@ -7,12 +7,12 @@
 #include <cstddef>
 #include <initializer_list>
 #include <map>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -65,8 +65,8 @@ std::string ValueToString(std::string const& value)
   return value;
 }
 
-cm::optional<std::string> GetValue(cmsys::SystemInformation& info,
-                                   std::string const& key)
+std::optional<std::string> GetValue(cmsys::SystemInformation& info,
+                                    std::string const& key)
 {
   if (key == "NUMBER_OF_LOGICAL_CORES"_s) {
     return ValueToString(info.GetNumberOfLogicalCPU());
@@ -219,7 +219,7 @@ cm::optional<std::string> GetValue(cmsys::SystemInformation& info,
   return {};
 }
 
-cm::optional<std::pair<std::string, std::string>> ParseOSReleaseLine(
+std::optional<std::pair<std::string, std::string>> ParseOSReleaseLine(
   std::string const& line)
 {
   std::string key;
@@ -476,10 +476,10 @@ std::map<std::string, std::string> GetOSReleaseVariables(
   return data;
 }
 
-cm::optional<std::string> GetDistribValue(
+std::optional<std::string> GetDistribValue(
   cmExecutionStatus& status, std::string const& key,
   std::string const& variable, std::string const& root,
-  cm::optional<std::map<std::string, std::string>>& os_release)
+  std::optional<std::map<std::string, std::string>>& os_release)
 {
   auto const prefix = "DISTRIB_"_s;
   if (!cmHasPrefix(key, prefix)) {
@@ -503,7 +503,7 @@ cm::optional<std::string> GetDistribValue(
       vars = cmStrCat(std::move(vars), DELIM[!vars.empty()], cmake_var_name);
       makefile.AddDefinition(cmake_var_name, kv.second);
     }
-    return cm::optional<std::string>(std::move(vars));
+    return std::optional<std::string>(std::move(vars));
   }
 
   // Query individual variable
@@ -597,8 +597,8 @@ std::string FallbackMSYSTEM_PREFIX(cm::string_view msystem)
   return {};
 }
 
-cm::optional<std::string> GetWindowsValue(cmExecutionStatus& status,
-                                          std::string const& key)
+std::optional<std::string> GetWindowsValue(cmExecutionStatus& status,
+                                           std::string const& key)
 {
   auto* const gg = status.GetMakefile().GetGlobalGenerator();
   for (auto vs : { 15, 16, 17, 18 }) {
@@ -631,12 +631,12 @@ cm::optional<std::string> GetWindowsValue(cmExecutionStatus& status,
 
   if (key == "MSYSTEM_PREFIX") {
     // MSYSTEM_PREFIX is meaningful only under a MSYSTEM environment.
-    cm::optional<std::string> ms = cmSystemTools::GetEnvVar("MSYSTEM");
+    std::optional<std::string> ms = cmSystemTools::GetEnvVar("MSYSTEM");
     if (!ms || ms->empty()) {
       return std::string();
     }
     // Prefer the MSYSTEM_PREFIX environment variable.
-    if (cm::optional<std::string> msp =
+    if (std::optional<std::string> msp =
           cmSystemTools::GetEnvVar("MSYSTEM_PREFIX")) {
       cmSystemTools::ConvertToUnixSlashes(*msp);
       if (cmSystemTools::FileIsDirectory(*msp)) {
@@ -650,13 +650,13 @@ cm::optional<std::string> GetWindowsValue(cmExecutionStatus& status,
 }
 #endif
 
-cm::optional<std::string> GetValueChained()
+std::optional<std::string> GetValueChained()
 {
   return {};
 }
 
 template <typename GetterFn, typename... Next>
-cm::optional<std::string> GetValueChained(GetterFn current, Next... chain)
+std::optional<std::string> GetValueChained(GetterFn current, Next... chain)
 {
   auto value = current();
   if (value.has_value()) {
@@ -864,7 +864,7 @@ bool cmCMakeHostSystemInformationCommand(std::vector<std::string> const& args,
     initialized = true;
   }
 
-  cm::optional<std::map<std::string, std::string>> os_release;
+  std::optional<std::map<std::string, std::string>> os_release;
   std::string result_list;
   for (std::string const& key : keys) {
     result_list += DELIM[!result_list.empty()];

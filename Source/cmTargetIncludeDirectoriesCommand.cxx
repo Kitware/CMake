@@ -2,10 +2,10 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmTargetIncludeDirectoriesCommand.h"
 
+#include <optional>
 #include <set>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmGeneratorExpression.h"

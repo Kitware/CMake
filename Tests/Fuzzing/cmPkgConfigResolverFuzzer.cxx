@@ -22,10 +22,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmPkgConfigParser.h"
 #include "cmPkgConfigResolver.h"

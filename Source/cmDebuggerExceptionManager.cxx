@@ -67,7 +67,7 @@ cmDebuggerExceptionManager::HandleExceptionInfoRequest()
     response.exceptionId = TheException->Id;
     response.breakMode = "always";
     response.description = TheException->Description;
-    TheException = cm::nullopt;
+    TheException = std::nullopt;
   }
   return response;
 }
@@ -90,11 +90,11 @@ void cmDebuggerExceptionManager::HandleInitializeRequest(
   response.exceptionBreakpointFilters = exceptionBreakpointFilters;
 }
 
-cm::optional<dap::StoppedEvent>
+std::optional<dap::StoppedEvent>
 cmDebuggerExceptionManager::RaiseExceptionIfAny(MessageType t,
                                                 std::string const& text)
 {
-  cm::optional<dap::StoppedEvent> maybeStoppedEvent;
+  std::optional<dap::StoppedEvent> maybeStoppedEvent;
   std::unique_lock<std::mutex> lock(Mutex);
   if (RaiseExceptions[ExceptionMap[t].Filter]) {
     dap::StoppedEvent stoppedEvent;

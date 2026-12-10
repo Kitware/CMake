@@ -2,24 +2,23 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmGccDepfileReader.h"
 
+#include <optional>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmGccDepfileLexerHelper.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 
-cm::optional<cmGccDepfileContent> cmReadGccDepfile(
+std::optional<cmGccDepfileContent> cmReadGccDepfile(
   char const* filePath, std::string const& prefix,
   GccDepfilePrependPaths prependPaths)
 {
   cmGccDepfileLexerHelper helper;
   if (!helper.readFile(filePath)) {
-    return cm::nullopt;
+    return std::nullopt;
   }
-  auto deps = cm::make_optional(std::move(helper).extractContent());
+  auto deps = std::make_optional(std::move(helper).extractContent());
 
   for (auto& dep : *deps) {
     for (auto& rule : dep.rules) {

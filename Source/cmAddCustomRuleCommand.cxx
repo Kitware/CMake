@@ -4,9 +4,9 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -98,7 +98,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
 
   struct BaseArguments : public ArgumentParser::ParseResult
   {
-    cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
+    std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
       Configurators;
     bool Global = false;
     std::vector<cm::string_view> ParsedKeywords;
@@ -153,8 +153,8 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
     //                       FOR_SOURCE <configurator> <options>
     struct ConfiguratorsArguments : public ArgumentParser::ParseResult
     {
-      cm::optional<ConfiguratorArguments> ForFileSet;
-      cm::optional<ConfiguratorArguments> ForSource;
+      std::optional<ConfiguratorArguments> ForFileSet;
+      std::optional<ConfiguratorArguments> ForSource;
     } parsedConfigurators;
 
     if (parsedArgs.Configurators) {
@@ -208,14 +208,14 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
 
       auto checkConfigurator =
         [&status, &mf,
-         &ruleName](cm::optional<ConfiguratorArguments>& configurator,
+         &ruleName](std::optional<ConfiguratorArguments>& configurator,
                     cm::string_view type) -> bool {
         if (!configurator) {
           return true;
         }
         ConfiguratorArguments& ca = configurator.value();
 
-        cm::optional<cmStateEnums::CommandType> commandType =
+        std::optional<cmStateEnums::CommandType> commandType =
           mf.GetState()->GetCommandType(ca.Configurator);
         if (!commandType) {
           status.SetError(cmStrCat("command specified for \""_s, type,
@@ -293,11 +293,12 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
   struct Arguments : public BaseArguments
   {
     ArgumentParser::NonEmpty<std::vector<std::string>> Output;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
       Byproducts;
     ArgumentParser::NonEmpty<std::vector<std::vector<std::string>>> Commands;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Depends;
-    cm::optional<std::string> Depfile;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+      Depends;
+    std::optional<std::string> Depfile;
   };
 
   std::vector<std::string> unexpectedArgs;
@@ -340,8 +341,8 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
 
   struct ConfiguratorsArguments : public ArgumentParser::ParseResult
   {
-    cm::optional<std::string> ForFileSet;
-    cm::optional<std::string> ForSource;
+    std::optional<std::string> ForFileSet;
+    std::optional<std::string> ForSource;
     std::vector<cm::string_view> ParsedKeywords;
   } parsedConfigurators;
 
@@ -387,7 +388,7 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
     }
 
     auto checkConfigurator =
-      [&status, &mf](cm::optional<std::string> const& configurator,
+      [&status, &mf](std::optional<std::string> const& configurator,
                      cm::string_view type) -> bool {
       if (!configurator) {
         return true;

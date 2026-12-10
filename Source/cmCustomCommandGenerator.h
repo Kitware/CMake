@@ -5,12 +5,11 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <functional>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmCustomCommandLines.h"
 #include "cmListFileCache.h"
@@ -42,12 +41,12 @@ class cmCustomCommandGenerator
 
   void FillEmulatorsWithArguments();
   std::vector<std::string> GetCrossCompilingEmulator(unsigned int c) const;
-  cm::optional<std::string> GetArgv0Location(unsigned int c) const;
+  std::optional<std::string> GetArgv0Location(unsigned int c) const;
 
 public:
   cmCustomCommandGenerator(
     cmCustomCommand const& cc, std::string config, cmLocalGenerator* lg,
-    bool transformDepfile = true, cm::optional<std::string> crossConfig = {},
+    bool transformDepfile = true, std::optional<std::string> crossConfig = {},
     std::function<std::string(std::string const&, std::string const&)>
       computeInternalDepfile = {});
   cmCustomCommandGenerator(cmCustomCommandGenerator const&) = delete;
@@ -59,7 +58,7 @@ public:
   unsigned int GetNumberOfCommands() const;
   std::string GetCommand(unsigned int c) const;
   void AppendArguments(unsigned int c, std::string& cmd) const;
-  cm::optional<std::string> GetComment() const;
+  std::optional<std::string> GetComment() const;
   std::string GetWorkingDirectory() const;
   std::vector<std::string> const& GetOutputs() const;
   std::vector<std::string> const& GetByproducts() const;

@@ -9,11 +9,11 @@
 #include <functional>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -1236,7 +1236,7 @@ bool cmFindPackageCommand::FindPackage(
   class RestoreVariableOnLeavingScope
   {
     cmMakefile* makefile_;
-    cm::optional<std::string> value_;
+    std::optional<std::string> value_;
 
   public:
     RestoreVariableOnLeavingScope(cmMakefile* makefile)
@@ -2558,9 +2558,9 @@ void cmFindPackageCommand::PushFindPackageRootPathStack()
   if (rootDef && rootDef.IsEmpty()) {
     rootDef = nullptr;
   }
-  cm::optional<std::string> rootEnv = cmSystemTools::GetEnvVar(rootVar);
+  std::optional<std::string> rootEnv = cmSystemTools::GetEnvVar(rootVar);
   if (rootEnv && rootEnv->empty()) {
-    rootEnv = cm::nullopt;
+    rootEnv = std::nullopt;
   }
   switch (this->Makefile->GetPolicyStatus(cmPolicies::CMP0074)) {
     case cmPolicies::WARN:
@@ -2578,7 +2578,7 @@ void cmFindPackageCommand::PushFindPackageRootPathStack()
   // if they are different than <PackageName>_ROOT, and subject to CMP0144.
   std::string const rootVAR = cmSystemTools::UpperCase(rootVar);
   cmValue rootDEF;
-  cm::optional<std::string> rootENV;
+  std::optional<std::string> rootENV;
   if (rootVAR != rootVar) {
     rootDEF = this->Makefile->GetDefinition(rootVAR);
     if (rootDEF && (rootDEF.IsEmpty() || rootDEF == rootDef)) {
@@ -2586,7 +2586,7 @@ void cmFindPackageCommand::PushFindPackageRootPathStack()
     }
     rootENV = cmSystemTools::GetEnvVar(rootVAR);
     if (rootENV && (rootENV->empty() || rootENV == rootEnv)) {
-      rootENV = cm::nullopt;
+      rootENV = std::nullopt;
     }
   }
 
@@ -2597,7 +2597,7 @@ void cmFindPackageCommand::PushFindPackageRootPathStack()
     case cmPolicies::OLD:
       // OLD behavior is to ignore the <PACKAGENAME>_ROOT variables.
       rootDEF = nullptr;
-      rootENV = cm::nullopt;
+      rootENV = std::nullopt;
       break;
     case cmPolicies::NEW: {
       // NEW behavior is to honor the <PACKAGENAME>_ROOT variables.
@@ -3166,8 +3166,8 @@ bool cmFindPackageCommand::CheckVersion(std::string const& config_file)
 
     if (reader && reader->GetName() == this->Name) {
       // Read version information.
-      cm::optional<std::string> cpsVersion = reader->GetVersion();
-      cm::optional<ParsedVersion> const& parsedVersion =
+      std::optional<std::string> cpsVersion = reader->GetVersion();
+      std::optional<ParsedVersion> const& parsedVersion =
         reader->ParseVersion(cpsVersion);
       bool const hasVersion = cpsVersion.has_value();
 
@@ -3189,7 +3189,7 @@ bool cmFindPackageCommand::CheckVersion(std::string const& config_file)
               cmSystemTools::VersionCompareEqual(this->Version, version);
           } else {
             // Do we have a compat_version?
-            cm::optional<std::string> const& compatVersion =
+            std::optional<std::string> const& compatVersion =
               reader->GetCompatVersion();
             if (reader->ParseVersion(compatVersion)) {
               // If yes, the initial result is whether the requested version is

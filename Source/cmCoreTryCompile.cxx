@@ -291,33 +291,33 @@ Arguments cmCoreTryCompile::ParseArgs(
   // For historical reasons, treat some empty-valued keyword
   // arguments as if they were not specified at all.
   if (arguments.OutputVariable && arguments.OutputVariable->empty()) {
-    arguments.OutputVariable = cm::nullopt;
+    arguments.OutputVariable = std::nullopt;
   }
   if (isTryRun) {
     if (arguments.CompileOutputVariable &&
         arguments.CompileOutputVariable->empty()) {
-      arguments.CompileOutputVariable = cm::nullopt;
+      arguments.CompileOutputVariable = std::nullopt;
     }
     if (arguments.RunOutputVariable && arguments.RunOutputVariable->empty()) {
-      arguments.RunOutputVariable = cm::nullopt;
+      arguments.RunOutputVariable = std::nullopt;
     }
     if (arguments.RunOutputStdOutVariable &&
         arguments.RunOutputStdOutVariable->empty()) {
-      arguments.RunOutputStdOutVariable = cm::nullopt;
+      arguments.RunOutputStdOutVariable = std::nullopt;
     }
     if (arguments.RunOutputStdErrVariable &&
         arguments.RunOutputStdErrVariable->empty()) {
-      arguments.RunOutputStdErrVariable = cm::nullopt;
+      arguments.RunOutputStdErrVariable = std::nullopt;
     }
     if (arguments.RunWorkingDirectory &&
         arguments.RunWorkingDirectory->empty()) {
-      arguments.RunWorkingDirectory = cm::nullopt;
+      arguments.RunWorkingDirectory = std::nullopt;
     }
   }
   return arguments;
 }
 
-cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
+std::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
   Arguments& arguments, cm::TargetType targetType)
 {
   this->OutputFile.clear();
@@ -334,7 +334,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         arguments.SourceDirectoryOrFile->empty()) {
       this->Makefile->IssueMessage(MessageType::FATAL_ERROR,
                                    "No <srcdir> specified.");
-      return cm::nullopt;
+      return std::nullopt;
     }
     sourceDirectory = *arguments.SourceDirectoryOrFile;
     projectName = *arguments.ProjectName;
@@ -354,7 +354,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
   if (!arguments.BinaryDirectory || arguments.BinaryDirectory->empty()) {
     this->Makefile->IssueMessage(MessageType::FATAL_ERROR,
                                  "No <bindir> specified.");
-    return cm::nullopt;
+    return std::nullopt;
   }
   if (*arguments.BinaryDirectory == unique_binary_directory) {
     // leave empty until we're ready to create it, so we don't try to remove
@@ -367,7 +367,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         MessageType::FATAL_ERROR,
         cmStrCat("<bindir> is not an absolute path:\n '"_s,
                  *arguments.BinaryDirectory, '\''));
-      return cm::nullopt;
+      return std::nullopt;
     }
     this->BinaryDirectory = *arguments.BinaryDirectory;
     // compute the binary dir when TRY_COMPILE is called with a src file
@@ -399,7 +399,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
                        "IMPORTED LINK_LIBRARIES.  Got "_s,
                        tgt->GetName(), " of type "_s,
                        cmState::GetTargetTypeName(tgt->GetType()), '.'));
-            return cm::nullopt;
+            return std::nullopt;
         }
         if (tgt->IsImported()) {
           targets.emplace_back(i);
@@ -411,28 +411,28 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
   if (arguments.CopyFileTo && arguments.CopyFileTo->empty()) {
     this->Makefile->IssueMessage(MessageType::FATAL_ERROR,
                                  "COPY_FILE must be followed by a file path");
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   if (arguments.CopyFileError && arguments.CopyFileError->empty()) {
     this->Makefile->IssueMessage(
       MessageType::FATAL_ERROR,
       "COPY_FILE_ERROR must be followed by a variable name");
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   if (arguments.CopyFileError && !arguments.CopyFileTo) {
     this->Makefile->IssueMessage(
       MessageType::FATAL_ERROR,
       "COPY_FILE_ERROR may be used only with COPY_FILE");
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   if (arguments.Sources && arguments.Sources->empty()) {
     this->Makefile->IssueMessage(
       MessageType::FATAL_ERROR,
       "SOURCES must be followed by at least one source file");
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   if (this->SrcFileSignature) {
@@ -441,24 +441,24 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
       this->Makefile->IssueMessage(
         MessageType::FATAL_ERROR,
         "SOURCE_FROM_CONTENT requires exactly two arguments");
-      return cm::nullopt;
+      return std::nullopt;
     }
     if (arguments.SourceFromVar && arguments.SourceFromVar->size() % 2) {
       this->Makefile->IssueMessage(
         MessageType::FATAL_ERROR,
         "SOURCE_FROM_VAR requires exactly two arguments");
-      return cm::nullopt;
+      return std::nullopt;
     }
     if (arguments.SourceFromFile && arguments.SourceFromFile->size() % 2) {
       this->Makefile->IssueMessage(
         MessageType::FATAL_ERROR,
         "SOURCE_FROM_FILE requires exactly two arguments");
-      return cm::nullopt;
+      return std::nullopt;
     }
     if (!arguments.SourceTypeError.empty()) {
       this->Makefile->IssueMessage(MessageType::FATAL_ERROR,
                                    arguments.SourceTypeError);
-      return cm::nullopt;
+      return std::nullopt;
     }
   } else {
     // only valid for srcfile signatures
@@ -467,19 +467,19 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         MessageType::FATAL_ERROR,
         cmStrCat(arguments.LangProps.begin()->first,
                  " allowed only in source file signature"_s));
-      return cm::nullopt;
+      return std::nullopt;
     }
     if (!arguments.CompileDefs.empty()) {
       this->Makefile->IssueMessage(
         MessageType::FATAL_ERROR,
         "COMPILE_DEFINITIONS allowed only in source file signature");
-      return cm::nullopt;
+      return std::nullopt;
     }
     if (arguments.CopyFileTo) {
       this->Makefile->IssueMessage(
         MessageType::FATAL_ERROR,
         "COPY_FILE allowed only in source file signature");
-      return cm::nullopt;
+      return std::nullopt;
     }
   }
 
@@ -500,7 +500,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
       cmStrCat("Attempt at a recursive or nested TRY_COMPILE in directory\n"
                "  "_s,
                this->BinaryDirectory, '\n'));
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   std::map<std::string, std::string> cmakeVariables;
@@ -528,7 +528,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         auto const& content = (*arguments.SourceFromContent)[i + 1].first;
         auto out = this->WriteSource(name, content, "SOURCE_FROM_CONTENT");
         if (out.empty()) {
-          return cm::nullopt;
+          return std::nullopt;
         }
         sources.emplace_back(std::move(out),
                              (*arguments.SourceFromContent)[i + 0].second);
@@ -542,7 +542,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         auto const& content = this->Makefile->GetDefinition(var);
         auto out = this->WriteSource(name, content, "SOURCE_FROM_VAR");
         if (out.empty()) {
-          return cm::nullopt;
+          return std::nullopt;
         }
         sources.emplace_back(std::move(out),
                              (*arguments.SourceFromVar)[i + 0].second);
@@ -558,7 +558,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
           auto const& msg =
             cmStrCat("SOURCE_FROM_FILE given invalid filename \""_s, dst, '"');
           this->Makefile->IssueMessage(MessageType::FATAL_ERROR, msg);
-          return cm::nullopt;
+          return std::nullopt;
         }
 
         auto dstPath = cmStrCat(this->BinaryDirectory, '/', dst);
@@ -567,7 +567,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
           auto const& msg = cmStrCat("SOURCE_FROM_FILE failed to copy \""_s,
                                      src, "\": "_s, result.GetString());
           this->Makefile->IssueMessage(MessageType::FATAL_ERROR, msg);
-          return cm::nullopt;
+          return std::nullopt;
         }
 
         sources.emplace_back(std::move(dstPath),
@@ -599,7 +599,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
                    "Currently these are:\n  "_s,
                    cmJoin(langs, " "),
                    "\nSee project() command to enable other languages."_s));
-        return cm::nullopt;
+        return std::nullopt;
       }
     }
 
@@ -624,7 +624,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         cmStrCat("Failed to open\n"
                  "  "_s,
                  outFileName, '\n', cmSystemTools::GetLastSystemError()));
-      return cm::nullopt;
+      return std::nullopt;
     }
 
     cmValue def = this->Makefile->GetDefinition("CMAKE_MODULE_PATH");
@@ -897,7 +897,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         this->Makefile->IssueMessage(MessageType::FATAL_ERROR,
                                      "could not write export file.");
         fclose(fout);
-        return cm::nullopt;
+        return std::nullopt;
       }
       fprintf(fout, "\ninclude(\"${CMAKE_CURRENT_LIST_DIR}/%s\")\n",
               fname.c_str());
@@ -1360,7 +1360,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
         /* clang-format on */
         if (!arguments.CopyFileError) {
           this->Makefile->IssueMessage(MessageType::FATAL_ERROR, err);
-          return cm::nullopt;
+          return std::nullopt;
         }
         copyFileErrorMessage = std::move(err);
       }
@@ -1383,7 +1383,7 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
   result.VariableCached = !arguments.NoCache;
   result.Output = std::move(output);
   result.ExitCode = res;
-  return cm::optional<cmTryCompileResult>(std::move(result));
+  return std::optional<cmTryCompileResult>(std::move(result));
 }
 
 bool cmCoreTryCompile::IsTemporary(std::string const& path)

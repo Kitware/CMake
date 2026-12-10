@@ -3,12 +3,11 @@
 
 #include <array>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmsys/FStream.hxx"
 
@@ -320,12 +319,12 @@ bool testWriteBranches()
   cmLcovTracefile t;
   cmLcovSourceFile& f = t.Files["/x"];
   f.Lines = { { 5, 1 } };
-  f.Branches[{ 7, 0, 1 }] = cm::nullopt;
+  f.Branches[{ 7, 0, 1 }] = std::nullopt;
   f.Branches[{ 5, 1, 1 }] = 0;
   f.Branches[{ 5, 0, 1 }] = 0;
   f.Branches[{ 5, 1, 0 }] = 1;
   f.Branches[{ 5, 0, 0 }] = 2;
-  f.Branches[{ 7, 0, 0 }] = cm::nullopt;
+  f.Branches[{ 7, 0, 0 }] = std::nullopt;
   ASSERT_EQUAL(writeText(t),
                "SF:/x\nFNF:0\nFNH:0\n"
                "BRDA:5,0,0,2\nBRDA:5,0,1,0\nBRDA:5,1,0,1\nBRDA:5,1,1,0\n"
@@ -352,9 +351,9 @@ bool testMergeBranches()
   cmLcovSourceFile& fa = a.Files["/x"];
   fa.Lines = { { 5, 1 } };
   fa.Branches[{ 5, 0, 0 }] = 1;
-  fa.Branches[{ 5, 0, 1 }] = cm::nullopt;
-  fa.Branches[{ 6, 0, 0 }] = cm::nullopt;
-  fa.Branches[{ 6, 0, 1 }] = cm::nullopt;
+  fa.Branches[{ 5, 0, 1 }] = std::nullopt;
+  fa.Branches[{ 6, 0, 0 }] = std::nullopt;
+  fa.Branches[{ 6, 0, 1 }] = std::nullopt;
   fa.Branches[{ 7, 0, 0 }] = 3;
   fa.Branches[{ 7, 0, 1 }] = 0;
   cmLcovTracefile b;
@@ -362,10 +361,10 @@ bool testMergeBranches()
   fb.Lines = { { 5, 1 } };
   fb.Branches[{ 5, 0, 0 }] = 2;
   fb.Branches[{ 5, 0, 1 }] = 0;
-  fb.Branches[{ 6, 0, 0 }] = cm::nullopt;
-  fb.Branches[{ 6, 0, 1 }] = cm::nullopt;
-  fb.Branches[{ 7, 0, 0 }] = cm::nullopt;
-  fb.Branches[{ 7, 0, 1 }] = cm::nullopt;
+  fb.Branches[{ 6, 0, 0 }] = std::nullopt;
+  fb.Branches[{ 6, 0, 1 }] = std::nullopt;
+  fb.Branches[{ 7, 0, 0 }] = std::nullopt;
+  fb.Branches[{ 7, 0, 1 }] = std::nullopt;
   fb.Branches[{ 8, 1, 0 }] = 4;
   a.Merge(b);
   ASSERT_TRUE(writeText(a).find("BRDA:5,0,0,3\nBRDA:5,0,1,0\nBRDA:6,0,0,-\n"

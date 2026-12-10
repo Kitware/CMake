@@ -5,10 +5,10 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 struct cmObjectLocation
@@ -38,7 +38,7 @@ struct cmObjectLocations
 {
   cmObjectLocations() = default;
 
-  cm::optional<cmObjectLocation> ShortLoc;
+  std::optional<cmObjectLocation> ShortLoc;
   cmObjectLocation LongLoc;
   std::map<std::string, cmObjectLocation> InstallLongLoc;
 

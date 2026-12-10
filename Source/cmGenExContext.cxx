@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmGenExContext.h"
 
+#include <optional>
 #include <utility>
-
-#include <cm/optional>
 
 #include "cmLocalGenerator.h"
 #include "cmPolicies.h"

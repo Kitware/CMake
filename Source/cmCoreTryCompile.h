@@ -5,11 +5,11 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmArgumentParser.h"
@@ -27,7 +27,7 @@ enum class TargetType;
 
 struct cmTryCompileResult
 {
-  cm::optional<std::string> LogDescription;
+  std::optional<std::string> LogDescription;
   std::map<std::string, std::string> CMakeVariables;
 
   std::string SourceDirectory;
@@ -70,37 +70,37 @@ public:
       Directory,
     };
 
-    cm::optional<std::string> CompileResultVariable;
-    cm::optional<std::string> BinaryDirectory;
-    cm::optional<std::string> SourceDirectoryOrFile;
-    cm::optional<std::string> ProjectName;
-    cm::optional<std::string> TargetName;
-    cm::optional<ArgumentParser::NonEmpty<
+    std::optional<std::string> CompileResultVariable;
+    std::optional<std::string> BinaryDirectory;
+    std::optional<std::string> SourceDirectoryOrFile;
+    std::optional<std::string> ProjectName;
+    std::optional<std::string> TargetName;
+    std::optional<ArgumentParser::NonEmpty<
       std::vector<std::pair<std::string, SourceType>>>>
       Sources;
-    cm::optional<ArgumentParser::NonEmpty<
+    std::optional<ArgumentParser::NonEmpty<
       std::vector<std::pair<std::string, SourceType>>>>
       SourceFromContent;
-    cm::optional<ArgumentParser::NonEmpty<
+    std::optional<ArgumentParser::NonEmpty<
       std::vector<std::pair<std::string, SourceType>>>>
       SourceFromVar;
-    cm::optional<ArgumentParser::NonEmpty<
+    std::optional<ArgumentParser::NonEmpty<
       std::vector<std::pair<std::string, SourceType>>>>
       SourceFromFile;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> CMakeFlags{
       1, "CMAKE_FLAGS"
     }; // fake argv[0]
     cmList CompileDefs;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
       LinkLibraries;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> LinkOptions;
-    cm::optional<std::string> LinkerLanguage;
+    std::optional<std::string> LinkerLanguage;
     std::map<std::string, std::string> LangProps;
     std::string CMakeInternal;
-    cm::optional<std::string> OutputVariable;
-    cm::optional<std::string> CopyFileTo;
-    cm::optional<std::string> CopyFileError;
-    cm::optional<ArgumentParser::NonEmpty<std::string>> LogDescription;
+    std::optional<std::string> OutputVariable;
+    std::optional<std::string> CopyFileTo;
+    std::optional<std::string> CopyFileError;
+    std::optional<ArgumentParser::NonEmpty<std::string>> LogDescription;
     bool NoCache = false;
     bool NoLog = false;
 
@@ -110,12 +110,13 @@ public:
 
     // Argument for try_run only.
     // Keep in sync with warnings in cmCoreTryCompile::ParseArgs.
-    cm::optional<std::string> CompileOutputVariable;
-    cm::optional<std::string> RunOutputVariable;
-    cm::optional<std::string> RunOutputStdOutVariable;
-    cm::optional<std::string> RunOutputStdErrVariable;
-    cm::optional<std::string> RunWorkingDirectory;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> RunArgs;
+    std::optional<std::string> CompileOutputVariable;
+    std::optional<std::string> RunOutputVariable;
+    std::optional<std::string> RunOutputStdOutVariable;
+    std::optional<std::string> RunOutputStdErrVariable;
+    std::optional<std::string> RunWorkingDirectory;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+      RunArgs;
   };
 
   Arguments ParseArgs(cmRange<std::vector<std::string>::const_iterator> args,
@@ -128,8 +129,8 @@ public:
    * This function requires at least two \p arguments and will crash if given
    * fewer.
    */
-  cm::optional<cmTryCompileResult> TryCompileCode(Arguments& arguments,
-                                                  cm::TargetType targetType);
+  std::optional<cmTryCompileResult> TryCompileCode(Arguments& arguments,
+                                                   cm::TargetType targetType);
 
   /**
    * Returns \c true if \p path resides within a CMake temporary directory,

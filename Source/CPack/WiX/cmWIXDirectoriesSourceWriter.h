@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmCPackGenerator.h"
 #include "cmWIXInstallScope.h"
@@ -28,7 +27,7 @@ public:
 
   void EmitStartupFolder();
 
-  cm::optional<std::string> EmitRemoveFolderComponentOnUserInstall(
+  std::optional<std::string> EmitRemoveFolderComponentOnUserInstall(
     std::string const& directoryId);
 
   struct InstallationPrefixDirectory

@@ -6,11 +6,11 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmVSVersion.h"
@@ -131,7 +131,7 @@ struct Solution final
   };
 
   /** Visual Studio major version number, if known.  */
-  cm::optional<Version> VSVersion;
+  std::optional<Version> VSVersion;
 
   /** Solution-wide target platform.  This is a Windows architecture.  */
   std::string Platform;

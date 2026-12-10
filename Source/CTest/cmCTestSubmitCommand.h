@@ -4,10 +4,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmArgumentParserTypes.h"
 #include "cmCTestHandlerCommand.h"
@@ -30,9 +29,9 @@ protected:
     std::string RetryDelay;
     std::string SubmitURL;
 
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Files;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Files;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> HttpHeaders;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Parts;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Parts;
   };
 
 private:

@@ -287,7 +287,7 @@ bool CxxModuleUsage::AddReference(std::string const& logical,
 }
 
 cm::static_string_view CxxModuleMapExtension(
-  cm::optional<CxxModuleMapFormat> format)
+  std::optional<CxxModuleMapFormat> format)
 {
   if (format) {
     switch (*format) {

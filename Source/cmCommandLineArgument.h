@@ -2,7 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
-#include <cm/optional>
+#include <optional>
+
 #include <cm/string_view>
 
 #include "cmsys/String.h"
@@ -257,7 +258,7 @@ private:
     }
 
     static std::function<bool(std::string const&, CallState...)>
-    generateSetToValue(cm::optional<std::string>& value1)
+    generateSetToValue(std::optional<std::string>& value1)
     {
       return [&value1](std::string const& arg, CallState&&...) -> bool {
         value1 = arg;

@@ -32,7 +32,7 @@ static_assert(validateDiagnosticsSubtree(cmDiagnostics::CMD_NONE, 1) ==
               "Diagnostics are not properly ordered"
               " (hint: LHS is the index of the first misordered diagnostic)");
 
-cm::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
+std::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
 {
   using Map = std::map<cm::string_view, cmDiagnosticCategory>;
   static Map const mapping = {
@@ -49,7 +49,7 @@ cm::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
     }
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 }
 
@@ -84,7 +84,7 @@ cm::string_view cmDiagnostics::GetCategoryString(DiagnosticCategory category)
   return {};
 }
 
-cm::optional<cmDiagnosticAction> cmDiagnostics::GetDiagnosticAction(
+std::optional<cmDiagnosticAction> cmDiagnostics::GetDiagnosticAction(
   cm::string_view name)
 {
   if (name == "IGNORE"_s) {
@@ -100,10 +100,10 @@ cm::optional<cmDiagnosticAction> cmDiagnostics::GetDiagnosticAction(
     return DiagnosticAction::FatalError;
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<cmDiagnosticCategory> cmDiagnostics::GetDiagnosticCategory(
+std::optional<cmDiagnosticCategory> cmDiagnostics::GetDiagnosticCategory(
   cm::string_view name)
 {
   return stringToCategory(name);

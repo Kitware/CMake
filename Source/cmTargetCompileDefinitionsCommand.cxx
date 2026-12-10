@@ -2,9 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmTargetCompileDefinitionsCommand.h"
 
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmListFileCache.h"

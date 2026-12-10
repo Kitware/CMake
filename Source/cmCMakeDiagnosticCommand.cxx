@@ -2,7 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCMakeDiagnosticCommand.h"
 
-#include <cm/optional>
+#include <optional>
+
 #include <cmext/string_view>
 
 #include "cmDiagnostics.h"
@@ -36,7 +37,7 @@ bool HandleAlterMode(std::vector<std::string> const& args,
     }
   }
 
-  cm::optional<cmDiagnosticAction> const action =
+  std::optional<cmDiagnosticAction> const action =
     cmDiagnostics::GetDiagnosticAction(args[2]);
   if (!action) {
     status.SetError(cmStrCat(args[0],
@@ -45,7 +46,7 @@ bool HandleAlterMode(std::vector<std::string> const& args,
     return false;
   }
 
-  cm::optional<cmDiagnosticCategory> const category =
+  std::optional<cmDiagnosticCategory> const category =
     cmDiagnostics::GetDiagnosticCategory(args[1]);
   if (!category) {
     status.SetError(cmStrCat(args[0],
@@ -69,7 +70,7 @@ bool HandleGetMode(std::vector<std::string> const& args,
     return false;
   }
 
-  cm::optional<cmDiagnosticCategory> const category =
+  std::optional<cmDiagnosticCategory> const category =
     cmDiagnostics::GetDiagnosticCategory(args[1]);
   if (!category) {
     status.SetError(cmStrCat(args[0],

@@ -7,11 +7,11 @@
 #include <functional>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/memory>
@@ -1145,7 +1145,7 @@ bool cmGlobalNinjaGenerator::OpenFileStream(
   return true;
 }
 
-cm::optional<std::set<std::string>> cmGlobalNinjaGenerator::ListSubsetWithAll(
+std::optional<std::set<std::string>> cmGlobalNinjaGenerator::ListSubsetWithAll(
   std::set<std::string> const& all, std::set<std::string> const& defaults,
   std::vector<std::string> const& items)
 {
@@ -1156,16 +1156,16 @@ cm::optional<std::set<std::string>> cmGlobalNinjaGenerator::ListSubsetWithAll(
       if (items.size() == 1) {
         result = defaults;
       } else {
-        return cm::nullopt;
+        return std::nullopt;
       }
     } else if (cm::contains(all, item)) {
       result.insert(item);
     } else {
-      return cm::nullopt;
+      return std::nullopt;
     }
   }
 
-  return cm::make_optional(result);
+  return std::make_optional(result);
 }
 
 void cmGlobalNinjaGenerator::CloseBuildFileStreams()
@@ -2735,7 +2735,7 @@ struct cmSourceInfo
   std::vector<std::string> Includes;
 };
 
-cm::optional<cmSourceInfo> cmcmd_cmake_ninja_depends_fortran(
+std::optional<cmSourceInfo> cmcmd_cmake_ninja_depends_fortran(
   std::string const& arg_tdi, std::string const& arg_src,
   std::string const& arg_src_orig);
 }
@@ -2807,7 +2807,7 @@ int cmcmd_cmake_ninja_depends(std::vector<std::string>::const_iterator argBeg,
     return 1;
   }
 
-  cm::optional<cmSourceInfo> info;
+  std::optional<cmSourceInfo> info;
   if (arg_lang == "Fortran") {
     info = cmcmd_cmake_ninja_depends_fortran(arg_tdi, arg_src, arg_src_orig);
   } else {
@@ -2843,11 +2843,11 @@ int cmcmd_cmake_ninja_depends(std::vector<std::string>::const_iterator argBeg,
 
 namespace {
 
-cm::optional<cmSourceInfo> cmcmd_cmake_ninja_depends_fortran(
+std::optional<cmSourceInfo> cmcmd_cmake_ninja_depends_fortran(
   std::string const& arg_tdi, std::string const& arg_src,
   std::string const& arg_src_orig)
 {
-  cm::optional<cmSourceInfo> info;
+  std::optional<cmSourceInfo> info;
   cmFortranCompiler fc;
   std::vector<std::string> includes;
   std::string dir_top_bld;
@@ -3108,7 +3108,7 @@ bool cmGlobalNinjaGenerator::WriteDyndepFile(
     }
   }
 
-  cm::optional<CxxModuleMapFormat> modmap_fmt;
+  std::optional<CxxModuleMapFormat> modmap_fmt;
   if (arg_modmapfmt.empty()) {
     // nothing to do.
   } else if (arg_modmapfmt == "clang") {
@@ -3400,7 +3400,7 @@ bool cmGlobalNinjaGenerator::WriteDyndepFile(
 
   cmDyndepMetadataCallbacks cb;
   cb.ModuleFile =
-    [mod_files](std::string const& name) -> cm::optional<std::string> {
+    [mod_files](std::string const& name) -> std::optional<std::string> {
     auto m = mod_files.find(name);
     if (m != mod_files.end()) {
       return m->second.BmiPath;

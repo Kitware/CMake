@@ -5,10 +5,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 /**
  * Helper class to represent an environment.
@@ -37,7 +36,7 @@ public:
   template <typename F>
   void Modify(std::string const& name, F&& transform)
   {
-    cm::optional<std::string>& val = this->Map[name];
+    std::optional<std::string>& val = this->Map[name];
     if (!val.has_value()) {
       val = std::string{};
     }
@@ -53,7 +52,7 @@ protected:
   {
     bool operator()(std::string const& lhs, std::string const& rhs) const;
   };
-  std::map<std::string, cm::optional<std::string>, EnvNameLess> Map;
+  std::map<std::string, std::optional<std::string>, EnvNameLess> Map;
 };
 
 class cmEnvironmentModification

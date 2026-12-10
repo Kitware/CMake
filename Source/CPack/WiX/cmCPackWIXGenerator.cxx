@@ -606,7 +606,7 @@ bool cmCPackWIXGenerator::CreateWiXSourceFiles()
   auto installationPrefixDirectory =
     directoryDefinitions.BeginInstallationPrefixDirectory(GetRootFolderId(),
                                                           installRoot);
-  cm::optional<std::string> removeFolderComponentId =
+  std::optional<std::string> removeFolderComponentId =
     directoryDefinitions.EmitRemoveFolderComponentOnUserInstall(
       "INSTALL_ROOT");
 
@@ -819,7 +819,7 @@ bool cmCPackWIXGenerator::GenerateMainSourceFileFromTemplate()
   if (cmValue wixtpl = GetOption("CPACK_WIX_TEMPLATE")) {
     wixTemplate = *wixtpl;
   } else {
-    cm::optional<cm::string_view> alt;
+    std::optional<cm::string_view> alt;
     if (this->WixVersion == 3) {
       alt = "WIX-v3/"_s;
     }
@@ -1154,7 +1154,7 @@ void cmCPackWIXGenerator::AddDirectoryAndFileDefinitions(
       directoryDefinitions.AddAttribute("Name", fileName);
       this->Patch->ApplyFragment(subDirectoryId, directoryDefinitions);
 
-      cm::optional<std::string> removeFolderComponentId =
+      std::optional<std::string> removeFolderComponentId =
         directoryDefinitions.EmitRemoveFolderComponentOnUserInstall(
           subDirectoryId);
       if (removeFolderComponentId.has_value()) {

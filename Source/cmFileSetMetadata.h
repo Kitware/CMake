@@ -3,11 +3,11 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/enum_set>
 
@@ -103,7 +103,7 @@ struct FileSetDescriptor
   AttributeSet const Attributes;
 };
 
-cm::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type);
+std::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type);
 DependencyMode GetDependencyMode(cm::string_view type);
 DependencyMode GetDependencyMode(cm::string_view type,
                                  DependencyMode requestedMode);

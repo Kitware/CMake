@@ -4,10 +4,10 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -53,15 +53,15 @@
 static void StorePackageRegistry(cmMakefile& mf, std::string const& package,
                                  char const* content, char const* hash);
 
-static cm::optional<cmExportSet*> GetExportSet(std::string const& name,
-                                               cmGlobalGenerator* generator,
-                                               cmExecutionStatus& status)
+static std::optional<cmExportSet*> GetExportSet(std::string const& name,
+                                                cmGlobalGenerator* generator,
+                                                cmExecutionStatus& status)
 {
   cmExportSetMap& setMap = generator->GetExportSets();
   auto const it = setMap.find(name);
   if (it == setMap.end()) {
     status.SetError(cmStrCat("Export set \""_s, name, "\" not found."_s));
-    return cm::nullopt;
+    return std::nullopt;
   }
   return &it->second;
 }
@@ -112,7 +112,8 @@ static bool HandleTargetsMode(std::vector<std::string> const& args,
 {
   struct Arguments
   {
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Targets;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+      Targets;
     ArgumentParser::NonEmpty<std::string> ExportSetName;
     ArgumentParser::NonEmpty<std::string> Namespace;
     ArgumentParser::NonEmpty<std::string> Filename;
@@ -314,7 +315,7 @@ static bool HandleExportMode(std::vector<std::string> const& args,
     fname = cmStrCat(dir, '/', std::move(fname));
   }
 
-  cm::optional<cmExportSet*> const exportSet =
+  std::optional<cmExportSet*> const exportSet =
     GetExportSet(arguments.ExportSetName, gg, status);
   if (!exportSet) {
     return false;
@@ -382,7 +383,7 @@ static bool HandleSpecialExportMode(std::vector<std::string> const& args,
   }
 
   // Look up the export set
-  cm::optional<cmExportSet*> const exportSet =
+  std::optional<cmExportSet*> const exportSet =
     GetExportSet(arguments.ExportSetName, gg, status);
   if (!exportSet) {
     return false;
@@ -453,7 +454,7 @@ static bool HandleSbomMode(std::vector<std::string> const& args,
   std::vector<cmExportSet*> sets;
   sets.reserve(arguments.ExportSetNames.size());
   for (std::string const& name : arguments.ExportSetNames) {
-    cm::optional<cmExportSet*> const exportSet =
+    std::optional<cmExportSet*> const exportSet =
       GetExportSet(name, gg, status);
     if (!exportSet) {
       return false;

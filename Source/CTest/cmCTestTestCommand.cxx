@@ -7,12 +7,12 @@
 #include <cstdlib>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ratio>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmArgumentParserTypes.h"
@@ -30,7 +30,7 @@
 
 using TestPreset = cmCMakePresetsGraph::TestPreset;
 
-cm::optional<cmCTestTestCommand::ResolvedTestPreset>
+std::optional<cmCTestTestCommand::ResolvedTestPreset>
 cmCTestTestCommand::ResolveTestPreset(cmMakefile& mf,
                                       std::string const& presetArg,
                                       std::string const& presetsFileArg,
@@ -68,7 +68,7 @@ cmCTestTestCommand::ResolveTestPreset(cmMakefile& mf,
                                           resolved.PresetsFile, presetError);
       if (presetCheck == PresetCheckResult::ReadError) {
         status.SetError(cmStrCat('\n', presetError));
-        return cm::nullopt;
+        return std::nullopt;
       }
       if (presetCheck == PresetCheckResult::Found) {
         resolved.EffectivePreset = *v;
@@ -80,7 +80,7 @@ cmCTestTestCommand::ResolveTestPreset(cmMakefile& mf,
   }
 
   if (resolved.EffectivePreset.empty()) {
-    return cm::optional<ResolvedTestPreset>(std::move(resolved));
+    return std::optional<ResolvedTestPreset>(std::move(resolved));
   }
 
   resolved.PresetsGraph = std::make_unique<cmCMakePresetsGraph>();
@@ -89,7 +89,7 @@ cmCTestTestCommand::ResolveTestPreset(cmMakefile& mf,
     status.SetError(cmStrCat(
       "\n Could not read presets from \""_s, resolved.SourceDirectory,
       "\":\n "_s, resolved.PresetsGraph->parseState.GetErrorMessage()));
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   auto resolveResult = resolved.PresetsGraph->ResolvePreset(
@@ -99,11 +99,11 @@ cmCTestTestCommand::ResolveTestPreset(cmMakefile& mf,
     resolveResult.Suggestion, resolved.SourceDirectory);
   if (resolveError) {
     status.SetError(*resolveError);
-    return cm::nullopt;
+    return std::nullopt;
   }
   resolved.ExpandedPreset = resolveResult.Preset;
 
-  return cm::optional<ResolvedTestPreset>(std::move(resolved));
+  return std::optional<ResolvedTestPreset>(std::move(resolved));
 }
 
 bool cmCTestTestCommand::ExecuteHandlerCommand(TestArguments& args,
@@ -146,7 +146,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestTestCommand::InitializeHandler(
   auto& args = static_cast<TestArguments&>(arguments);
 
   assert(this->CachedPresetResolution);
-  cm::optional<ResolvedTestPreset> resolvedPreset =
+  std::optional<ResolvedTestPreset> resolvedPreset =
     std::move(*this->CachedPresetResolution);
   this->CachedPresetResolution.reset();
   if (!resolvedPreset) {

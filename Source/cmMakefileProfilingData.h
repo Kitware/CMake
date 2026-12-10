@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 #include <memory>
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include <cm3p/json/value.h> // IWYU pragma: keep
 
@@ -20,7 +19,7 @@ public:
   cmMakefileProfilingData(std::string const&);
   ~cmMakefileProfilingData() noexcept;
   void StartEntry(std::string const& category, std::string const& name,
-                  cm::optional<Json::Value> args = cm::nullopt);
+                  std::optional<Json::Value> args = std::nullopt);
   void StopEntry();
 
   class RAII
@@ -32,7 +31,7 @@ public:
 
     RAII(cmMakefileProfilingData& data, std::string const& category,
          std::string const& name,
-         cm::optional<Json::Value> args = cm::nullopt);
+         std::optional<Json::Value> args = std::nullopt);
 
     ~RAII();
 

@@ -5,13 +5,13 @@
 
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include <cm/filesystem>
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -43,9 +43,9 @@ struct ImportArguments;
 
 namespace {
 
-cm::optional<std::string> GetPkgConfigBin(cmMakefile& mf)
+std::optional<std::string> GetPkgConfigBin(cmMakefile& mf)
 {
-  cm::optional<std::string> result;
+  std::optional<std::string> result;
 
   auto pkgcfg = mf.GetDefinition("CMAKE_PKG_CONFIG_BIN");
   if (pkgcfg.IsNOTFOUND()) {
@@ -229,10 +229,10 @@ std::vector<std::string> GetPcPath(cmMakefile& mf)
   return {};
 }
 
-cm::optional<std::string> GetPath(cmMakefile& mf, char const* cachevar,
-                                  char const* envvar, char const* desc)
+std::optional<std::string> GetPath(cmMakefile& mf, char const* cachevar,
+                                   char const* envvar, char const* desc)
 {
-  cm::optional<std::string> result;
+  std::optional<std::string> result;
 
   auto def = mf.GetDefinition(cachevar);
   if (def) {
@@ -250,14 +250,14 @@ cm::optional<std::string> GetPath(cmMakefile& mf, char const* cachevar,
   return result;
 }
 
-cm::optional<std::string> GetSysrootDir(cmMakefile& mf)
+std::optional<std::string> GetSysrootDir(cmMakefile& mf)
 {
   return GetPath(mf, "CMAKE_PKG_CONFIG_SYSROOT_DIR", "PKG_CONFIG_SYSROOT_DIR",
                  "System root used for re-rooting package includes and "
                  "library directories");
 }
 
-cm::optional<std::string> GetTopBuildDir(cmMakefile& mf)
+std::optional<std::string> GetTopBuildDir(cmMakefile& mf)
 {
   return GetPath(mf, "CMAKE_PKG_CONFIG_TOP_BUILD_DIR",
                  "PKG_CONFIG_TOP_BUILD_DIR",
@@ -359,15 +359,15 @@ struct CommonArguments : ArgumentParser::ParseResult
     return ArgumentParser::Continue::Yes;
   }
 
-  cm::optional<std::string> Package;
-  cm::optional<std::string> Version;
-  cm::optional<std::string> SysrootDir;
-  cm::optional<std::string> TopBuildDir;
+  std::optional<std::string> Package;
+  std::optional<std::string> Version;
+  std::optional<std::string> SysrootDir;
+  std::optional<std::string> TopBuildDir;
 
-  cm::optional<bool> DisableUninstalled;
+  std::optional<bool> DisableUninstalled;
 
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> PcPath;
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> PcLibdir;
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> PcPath;
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> PcLibdir;
 
   bool CheckArgs(cmExecutionStatus& status) const
   {
@@ -472,7 +472,7 @@ void warn_or_error(std::string const& err, ImportEnv imEnv, ImportState& state)
   state.err = true;
 }
 
-cm::optional<cmPkgConfigDependencySpec> MakeVersionRequirement(
+std::optional<cmPkgConfigDependencySpec> MakeVersionRequirement(
   std::string const& version)
 {
   std::string requirement = cmTrimWhitespace(version);
@@ -504,12 +504,12 @@ cm::optional<cmPkgConfigDependencySpec> MakeVersionRequirement(
   return dependencies.front();
 }
 
-cm::optional<cmPkgConfigResolver> ReadPackage(std::string const& package,
-                                              ImportEnv imEnv,
-                                              cmPkgConfigEnv const& pcEnv,
-                                              ImportState& state)
+std::optional<cmPkgConfigResolver> ReadPackage(std::string const& package,
+                                               ImportEnv imEnv,
+                                               cmPkgConfigEnv const& pcEnv,
+                                               ImportState& state)
 {
-  cm::optional<cmPkgConfigResolver> result;
+  std::optional<cmPkgConfigResolver> result;
   cm::filesystem::path path{ package };
 
   if (path.extension() == ".pc") {
@@ -598,8 +598,8 @@ cm::optional<cmPkgConfigResolver> ReadPackage(std::string const& package,
   return result;
 }
 
-cm::optional<cmPkgConfigResolver> ImportPackage(
-  std::string const& package, cm::optional<std::string> version,
+std::optional<cmPkgConfigResolver> ImportPackage(
+  std::string const& package, std::optional<std::string> version,
   ImportEnv imEnv, cmPkgConfigEnv const& pcEnv, ImportState& state)
 {
   auto result = ReadPackage(package, imEnv, pcEnv, state);
@@ -660,7 +660,7 @@ struct pkgStackEntry
   std::string parent;
 };
 
-cm::optional<cmPkgConfigResolver> ImportPackage(
+std::optional<cmPkgConfigResolver> ImportPackage(
   std::string const& package, std::vector<pkgStackEntry> const& reqs,
   ImportEnv imEnv, cmPkgConfigEnv const& pcEnv, ImportState& state)
 {
@@ -696,7 +696,7 @@ cm::optional<cmPkgConfigResolver> ImportPackage(
   return result;
 }
 
-cm::optional<std::pair<cmPkgConfigEnv, ImportEnv>> HandleCommon(
+std::optional<std::pair<cmPkgConfigEnv, ImportEnv>> HandleCommon(
   CommonArguments& args, cmExecutionStatus& status)
 {
 
@@ -744,12 +744,12 @@ cm::optional<std::pair<cmPkgConfigEnv, ImportEnv>> HandleCommon(
 
 struct ExtractArguments : CommonArguments
 {
-  cm::optional<bool> AllowSystemIncludes;
-  cm::optional<bool> AllowSystemLibs;
+  std::optional<bool> AllowSystemIncludes;
+  std::optional<bool> AllowSystemLibs;
 
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
     SystemIncludeDirs;
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
     SystemLibraryDirs;
 };
 
@@ -947,8 +947,9 @@ bool CheckPackageDependencies(
 
 struct PopulateArguments : CommonArguments
 {
-  cm::optional<std::string> Prefix;
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Providers;
+  std::optional<std::string> Prefix;
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+    Providers;
 };
 
 #define BIND_POPULATE(argtype)                                                \
@@ -1061,7 +1062,7 @@ bool HandlePopulateCommand(std::vector<std::string> const& args,
 
 struct ImportArguments : PopulateArguments
 {
-  cm::optional<std::string> Name;
+  std::optional<std::string> Name;
 };
 
 auto const ImportParser =
@@ -1136,8 +1137,8 @@ bool PkgConfigImportPackageImpl(cmMakefile& mf, cmExecutionStatus& status,
                    CommonArguments::StrictnessType::STRICTNESS_PERMISSIVE };
   ImportState state{ status, false };
 
-  cm::optional<cmPkgConfigResolver> maybePackage =
-    ImportPackage(name, cm::optional<std::string>{}, imEnv, pcEnv, state);
+  std::optional<cmPkgConfigResolver> maybePackage =
+    ImportPackage(name, std::optional<std::string>{}, imEnv, pcEnv, state);
   if (!maybePackage) {
     return false;
   }

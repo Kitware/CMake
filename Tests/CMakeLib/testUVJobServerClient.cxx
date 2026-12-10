@@ -3,9 +3,9 @@
 #include <deque>
 #include <functional>
 #include <iostream>
+#include <optional>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include <cm3p/uv.h>
@@ -81,7 +81,7 @@ struct JobServerSemaphore
 
 struct MakeFlagsGuard
 {
-  cm::optional<std::string> Original = cmSystemTools::GetEnvVar("MAKEFLAGS");
+  std::optional<std::string> Original = cmSystemTools::GetEnvVar("MAKEFLAGS");
 
   ~MakeFlagsGuard()
   {
@@ -126,7 +126,7 @@ struct Job
 struct JobRunner
 {
   cm::uv_loop_ptr Loop;
-  cm::optional<cmUVJobServerClient> JSC;
+  std::optional<cmUVJobServerClient> JSC;
   std::vector<Job> Jobs;
   std::size_t NextJobIndex = 0;
 
@@ -280,7 +280,7 @@ bool ConnectsWithMakeFlags(std::string const& makeFlags)
   if (loop.init(nullptr) != 0) {
     return false;
   }
-  cm::optional<cmUVJobServerClient> client =
+  std::optional<cmUVJobServerClient> client =
     cmUVJobServerClient::Connect(*loop, nullptr, nullptr);
   return client.has_value();
 }
@@ -335,7 +335,7 @@ bool testDeferredImplicitTokenOrdering()
   }
 
   std::size_t deliveries = 0;
-  cm::optional<cmUVJobServerClient> client;
+  std::optional<cmUVJobServerClient> client;
   client = cmUVJobServerClient::Connect(
     *loop,
     [&]() {
@@ -374,7 +374,7 @@ bool testTimerRestartFromCallback()
   }
 
   std::size_t deliveries = 0;
-  cm::optional<cmUVJobServerClient> client;
+  std::optional<cmUVJobServerClient> client;
   client = cmUVJobServerClient::Connect(
     *loop,
     [&]() {
@@ -422,7 +422,7 @@ bool testBoundedTokenDrain()
   }
 
   std::size_t deliveries = 0;
-  cm::optional<cmUVJobServerClient> client =
+  std::optional<cmUVJobServerClient> client =
     cmUVJobServerClient::Connect(*loop, [&]() { ++deliveries; }, nullptr);
   if (!client) {
     return false;
@@ -466,7 +466,7 @@ bool testPendingRequestTeardown()
 
   std::size_t deliveries = 0;
   {
-    cm::optional<cmUVJobServerClient> client =
+    std::optional<cmUVJobServerClient> client =
       cmUVJobServerClient::Connect(*loop, [&]() { ++deliveries; }, nullptr);
     if (!client) {
       return false;

@@ -4,11 +4,11 @@
 
 #include <cstddef>
 #include <limits>
+#include <optional>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -76,7 +76,7 @@ cmSarif::Location LocationFromContext(
   return location;
 }
 
-cm::optional<cmSarif::Location> LastLocation(
+std::optional<cmSarif::Location> LastLocation(
   cmListFileBacktrace backtrace,
   std::vector<std::pair<std::string, std::string>> const& uriBaseIds = {})
 {
@@ -86,7 +86,7 @@ cm::optional<cmSarif::Location> LastLocation(
   return LocationFromContext(backtrace.Top(), uriBaseIds);
 }
 
-cm::optional<cmSarif::Stack> StackFromBacktrace(
+std::optional<cmSarif::Stack> StackFromBacktrace(
   cmListFileBacktrace bt,
   std::vector<std::pair<std::string, std::string>> const& uriBaseIds = {})
 {
@@ -258,7 +258,7 @@ void cmCMakeSarifLogger::RecordDiagnostics(
     result.RuleIndex = ruleInfo.second;
     result.Message = cmSarif::Message{ message.Text };
     result.Location = LastLocation(message.Backtrace, this->UriBaseIds);
-    if (cm::optional<cmSarif::Stack> stack =
+    if (std::optional<cmSarif::Stack> stack =
           StackFromBacktrace(message.Backtrace, this->UriBaseIds)) {
       result.Stacks.emplace_back(std::move(*stack));
     }

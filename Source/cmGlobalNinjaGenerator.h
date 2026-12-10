@@ -7,6 +7,7 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -14,7 +15,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 
 #include "cm_codecvt_Encoding.hxx"
@@ -236,7 +236,7 @@ public:
   char const* GetCleanTargetName() const override { return "clean"; }
 
   bool SupportsCustomCommandDepfile() const override { return true; }
-  cm::optional<cmDepfileFormat> DepfileFormat() const override
+  std::optional<cmDepfileFormat> DepfileFormat() const override
   {
     return cmDepfileFormat::GccDepfile;
   }
@@ -510,7 +510,7 @@ protected:
   bool OpenFileStream(std::unique_ptr<cmGeneratedFileStream>& stream,
                       std::string const& name);
 
-  static cm::optional<std::set<std::string>> ListSubsetWithAll(
+  static std::optional<std::set<std::string>> ListSubsetWithAll(
     std::set<std::string> const& all, std::set<std::string> const& defaults,
     std::vector<std::string> const& items);
 

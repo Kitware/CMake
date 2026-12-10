@@ -10,11 +10,11 @@
 
 #include <cstddef>
 #include <functional>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include <cm3p/uv.h>
@@ -450,7 +450,7 @@ public:
     std::string const& p,
     std::unordered_map<std::string, std::string>* cache = nullptr);
 
-  static cm::optional<std::string> GetEnvVar(std::string const& var);
+  static std::optional<std::string> GetEnvVar(std::string const& var);
   static std::vector<std::string> GetEnvPathNormalized(std::string const& var);
 
   static std::vector<std::string> SplitEnvPath(cm::string_view in);
@@ -512,7 +512,7 @@ public:
 
   private:
     std::string Key;
-    cm::optional<std::string> Original;
+    std::optional<std::string> Original;
   };
 
   /** Setup the environment to enable VS 8 IDE output.  */
@@ -591,8 +591,8 @@ public:
   static std::string const& GetHTMLDoc();
 
   /** Get the CMake config directory **/
-  static cm::optional<std::string> GetSystemConfigDirectory();
-  static cm::optional<std::string> GetCMakeConfigDirectory();
+  static std::optional<std::string> GetSystemConfigDirectory();
+  static std::optional<std::string> GetCMakeConfigDirectory();
 
   static std::string const& GetLogicalWorkingDirectory();
 
@@ -640,7 +640,7 @@ public:
   };
 
   /** Returns nullopt when `dir` is not a valid directory */
-  static cm::optional<DirCase> GetDirCase(std::string const& dir);
+  static std::optional<DirCase> GetDirCase(std::string const& dir);
 
 #ifdef _WIN32
   struct WindowsFileRetry

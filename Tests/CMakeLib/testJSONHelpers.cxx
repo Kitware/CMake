@@ -1,11 +1,11 @@
 #include <list>
 #include <map>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -430,13 +430,13 @@ bool testOptional()
   Json::Value v = "Hello";
   cmJSONState state;
 
-  cm::optional<std::string> str{ "default" };
+  std::optional<std::string> str{ "default" };
   ASSERT_TRUE(OptionalStringHelper(str, &v, &state));
   ASSERT_TRUE(str == "Hello");
 
   str.emplace("default");
   ASSERT_TRUE(OptionalStringHelper(str, nullptr, &state));
-  ASSERT_TRUE(str == cm::nullopt);
+  ASSERT_TRUE(str == std::nullopt);
 
   return true;
 }

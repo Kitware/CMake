@@ -3,11 +3,10 @@
 #pragma once
 
 #include <iosfwd>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmGlobalVisualStudio7Generator.h"
 
@@ -36,9 +35,9 @@ public:
 
   bool SetGeneratorPlatform(std::string const& p, cmMakefile* mf) override;
 
-  cm::optional<std::string> const& GetTargetFrameworkVersion() const;
-  cm::optional<std::string> const& GetTargetFrameworkIdentifier() const;
-  cm::optional<std::string> const& GetTargetFrameworkTargetsVersion() const;
+  std::optional<std::string> const& GetTargetFrameworkVersion() const;
+  std::optional<std::string> const& GetTargetFrameworkIdentifier() const;
+  std::optional<std::string> const& GetTargetFrameworkTargetsVersion() const;
 
   /** Return true if the target project file should have the option
       LinkLibraryDependencies and link to .sln dependencies. */
@@ -72,9 +71,9 @@ protected:
   std::string Name;
   std::string WindowsCEVersion;
 
-  cm::optional<std::string> DefaultTargetFrameworkVersion;
-  cm::optional<std::string> DefaultTargetFrameworkIdentifier;
-  cm::optional<std::string> DefaultTargetFrameworkTargetsVersion;
+  std::optional<std::string> DefaultTargetFrameworkVersion;
+  std::optional<std::string> DefaultTargetFrameworkIdentifier;
+  std::optional<std::string> DefaultTargetFrameworkTargetsVersion;
 
 private:
   bool ParseGeneratorPlatform(std::string const& is, cmMakefile* mf);

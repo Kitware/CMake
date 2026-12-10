@@ -511,7 +511,7 @@ QCMakePropertyList QCMake::properties() const
       if (!p->ToolchainFile.empty()) {
         using CacheVariable = cmCMakePresetsGraph::CacheVariable;
         CacheVariable var{ "FILEPATH", p->ToolchainFile };
-        std::pair<std::string, cm::optional<CacheVariable>> value = {
+        std::pair<std::string, std::optional<CacheVariable>> value = {
           "CMAKE_TOOLCHAIN_FILE", var
         };
         auto prop = cache_to_property(value);
@@ -520,7 +520,7 @@ QCMakePropertyList QCMake::properties() const
       if (!p->InstallDir.empty()) {
         using CacheVariable = cmCMakePresetsGraph::CacheVariable;
         CacheVariable var{ "PATH", p->InstallDir };
-        std::pair<std::string, cm::optional<CacheVariable>> value = {
+        std::pair<std::string, std::optional<CacheVariable>> value = {
           "CMAKE_INSTALL_PREFIX", var
         };
         auto prop = cache_to_property(value);

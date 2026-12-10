@@ -77,12 +77,12 @@ void cmCustomCommand::SetCommandLines(cmCustomCommandLines commandLines)
   this->CommandLines = std::move(commandLines);
 }
 
-cm::optional<std::string> const& cmCustomCommand::GetComment() const
+std::optional<std::string> const& cmCustomCommand::GetComment() const
 {
   return this->Comment;
 }
 
-void cmCustomCommand::SetComment(cm::optional<std::string> comment)
+void cmCustomCommand::SetComment(std::optional<std::string> comment)
 {
   this->Comment = std::move(comment);
 }

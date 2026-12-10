@@ -5,12 +5,12 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>

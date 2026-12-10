@@ -4,8 +4,7 @@
 #include "cmDebuggerThreadManager.h"
 
 #include <algorithm>
-
-#include <cm/optional>
+#include <optional>
 
 #include <cm3p/cppdap/optional.h>
 #include <cm3p/cppdap/protocol.h>
@@ -33,7 +32,7 @@ void cmDebuggerThreadManager::EndThread(
   Threads.remove(thread);
 }
 
-cm::optional<dap::StackTraceResponse>
+std::optional<dap::StackTraceResponse>
 cmDebuggerThreadManager::GetThreadStackTraceResponse(
   dap::StackTraceRequest const& request)
 {

@@ -2,10 +2,10 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmTryRunCommand.h"
 
+#include <optional>
 #include <stdexcept>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmsys/FStream.hxx"
@@ -32,9 +32,9 @@ struct cmTryRunResult
 {
   bool VariableCached = true;
   std::string Variable;
-  cm::optional<std::string> Stdout;
-  cm::optional<std::string> Stderr;
-  cm::optional<std::string> ExitCode;
+  std::optional<std::string> Stdout;
+  std::optional<std::string> Stderr;
+  std::optional<std::string> ExitCode;
 };
 
 #ifndef CMAKE_BOOTSTRAP
@@ -82,12 +82,12 @@ public:
   bool TryRunCode(std::vector<std::string> const& args);
 
   void RunExecutable(std::string const& runArgs,
-                     cm::optional<std::string> const& workDir,
+                     std::optional<std::string> const& workDir,
                      std::string* runOutputContents,
                      std::string* runOutputStdOutContents,
                      std::string* runOutputStdErrContents);
   void DoNotRunExecutable(std::string const& runArgs,
-                          cm::optional<std::string> const& srcFile,
+                          std::optional<std::string> const& srcFile,
                           std::string const& compileResultVariable,
                           std::string* runOutputContents,
                           std::string* runOutputStdOutContents,
@@ -164,7 +164,7 @@ bool TryRunCommandImpl::TryRunCode(std::vector<std::string> const& argv)
   }
 
   // do the try compile
-  cm::optional<cmTryCompileResult> compileResult =
+  std::optional<cmTryCompileResult> compileResult =
     this->TryCompileCode(arguments, cm::TargetType::EXECUTABLE);
 
   cmTryRunResult runResult;
@@ -262,10 +262,9 @@ bool TryRunCommandImpl::TryRunCode(std::vector<std::string> const& argv)
   return true;
 }
 
-void TryRunCommandImpl::RunExecutable(std::string const& runArgs,
-                                      cm::optional<std::string> const& workDir,
-                                      std::string* out, std::string* stdOut,
-                                      std::string* stdErr)
+void TryRunCommandImpl::RunExecutable(
+  std::string const& runArgs, std::optional<std::string> const& workDir,
+  std::string* out, std::string* stdOut, std::string* stdErr)
 {
   int retVal = -1;
 
@@ -306,7 +305,7 @@ void TryRunCommandImpl::RunExecutable(std::string const& runArgs,
  the executable would have produced.
 */
 void TryRunCommandImpl::DoNotRunExecutable(
-  std::string const& runArgs, cm::optional<std::string> const& srcFile,
+  std::string const& runArgs, std::optional<std::string> const& srcFile,
   std::string const& compileResultVariable, std::string* out,
   std::string* stdOut, std::string* stdErr, bool stdOutErrRequired)
 {

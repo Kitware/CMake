@@ -5,12 +5,12 @@
 #include <functional>
 #include <iomanip>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -90,7 +90,7 @@ public:
 
 struct OutputVariable : public ArgumentParser::ParseResult
 {
-  cm::optional<ArgumentParser::NonEmpty<std::string>> Output;
+  std::optional<ArgumentParser::NonEmpty<std::string>> Output;
 };
 // Usable when OUTPUT_VARIABLE is the only option
 class OutputVariableParser
@@ -368,7 +368,7 @@ bool HandleRemoveExtensionCommand(std::vector<std::string> const& args,
 {
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<ArgumentParser::NonEmpty<std::string>> Output;
+    std::optional<ArgumentParser::NonEmpty<std::string>> Output;
     bool LastOnly = false;
   };
 
@@ -411,7 +411,7 @@ bool HandleReplaceExtensionCommand(std::vector<std::string> const& args,
 {
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<ArgumentParser::NonEmpty<std::string>> Output;
+    std::optional<ArgumentParser::NonEmpty<std::string>> Output;
     bool LastOnly = false;
   };
 
@@ -488,8 +488,8 @@ bool HandleTransformPathCommand(
 {
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<ArgumentParser::NonEmpty<std::string>> Output;
-    cm::optional<std::string> BaseDirectory;
+    std::optional<ArgumentParser::NonEmpty<std::string>> Output;
+    std::optional<std::string> BaseDirectory;
     bool Normalize = false;
   };
 

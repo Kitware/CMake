@@ -15,6 +15,7 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stack>
@@ -23,7 +24,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cm/vector>
 #include <cmext/algorithm>
@@ -69,7 +69,7 @@ struct CostEntry
   float cost;
 };
 
-cm::optional<CostEntry> splitCostLine(cm::string_view line)
+std::optional<CostEntry> splitCostLine(cm::string_view line)
 {
   std::string part;
   cm::string_view::size_type pos1 = line.size();
@@ -89,13 +89,13 @@ cm::optional<CostEntry> splitCostLine(cm::string_view line)
 
   // parse the cost
   if (!findNext()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   float cost = static_cast<float>(atof(part.c_str()));
 
   // parse the previous runs
   if (!findNext()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   int prev = atoi(part.c_str());
 
@@ -130,7 +130,7 @@ struct Fixture
   std::map<cmCTestTestHandler::FixtureRepeatMode, int> RequestedModes;
   // The mode CMake recorded as the CMP0224 default, taken from the first
   // setup or cleanup test that carries one.
-  cm::optional<cmCTestTestHandler::FixtureRepeatMode> DefaultMode;
+  std::optional<cmCTestTestHandler::FixtureRepeatMode> DefaultMode;
 };
 
 }
@@ -344,7 +344,7 @@ void cmCTestMultiProcessHandler::AddRepeatGroup(std::set<int> const& tests)
 }
 
 // Set the max number of tests that can be run at the same time.
-void cmCTestMultiProcessHandler::SetParallelLevel(cm::optional<size_t> level)
+void cmCTestMultiProcessHandler::SetParallelLevel(std::optional<size_t> level)
 {
   this->ParallelLevel = level;
 
@@ -354,7 +354,7 @@ void cmCTestMultiProcessHandler::SetParallelLevel(cm::optional<size_t> level)
     info.RunCPUCheck();
     unsigned long processorCount = info.GetNumberOfLogicalCPU();
 
-    if (cm::optional<std::string> fakeProcessorCount =
+    if (std::optional<std::string> fakeProcessorCount =
           cmSystemTools::GetEnvVar(
             "__CTEST_FAKE_PROCESSOR_COUNT_FOR_TESTING")) {
       unsigned long pc = 0;
@@ -1182,7 +1182,7 @@ void cmCTestMultiProcessHandler::UpdateCostData()
         break;
       }
       // Format: <name> <previous_runs> <avg_cost>
-      cm::optional<CostEntry> entry = splitCostLine(line);
+      std::optional<CostEntry> entry = splitCostLine(line);
       if (!entry) {
         break;
       }
@@ -1232,7 +1232,7 @@ void cmCTestMultiProcessHandler::ReadCostData()
       }
 
       // Format: <name> <previous_runs> <avg_cost>
-      cm::optional<CostEntry> entry = splitCostLine(line);
+      std::optional<CostEntry> entry = splitCostLine(line);
 
       // Probably an older version of the file, will be fixed next run
       if (!entry) {

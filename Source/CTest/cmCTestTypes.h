@@ -5,9 +5,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 namespace cmCTestTypes {
@@ -29,7 +29,7 @@ enum class ResourceErrorAction
 
 bool SetTruncationMode(TruncationMode& mode, cm::string_view str);
 
-cm::optional<ResourceErrorAction> GetResourceErrorAction(cm::string_view str);
+std::optional<ResourceErrorAction> GetResourceErrorAction(cm::string_view str);
 std::string ResourceErrorActionToString(ResourceErrorAction action);
 
 } // namespace cmCTestTypes

@@ -2,11 +2,11 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <utility>
 #include <vector>
 
 #include <cm/iterator>
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmAlgorithms.h"
@@ -115,9 +115,9 @@ bool cmVisualStudioGeneratorOptions::UsingDebugInfo() const
   return false;
 }
 
-cm::optional<bool> cmVisualStudioGeneratorOptions::UsingDebugRuntime() const
+std::optional<bool> cmVisualStudioGeneratorOptions::UsingDebugRuntime() const
 {
-  cm::optional<bool> result;
+  std::optional<bool> result;
   if (char const* rtl = this->GetFlag("RuntimeLibrary")) {
     result = strstr(rtl, "Debug") != nullptr;
   }
@@ -134,7 +134,7 @@ bool cmVisualStudioGeneratorOptions::IsManaged() const
   return this->FlagMap.find("CompileAsManaged") != this->FlagMap.end();
 }
 
-cm::optional<cmGeneratorTarget::MsvcCharSet>
+std::optional<cmGeneratorTarget::MsvcCharSet>
 cmVisualStudioGeneratorOptions::GetCharSet() const
 {
   // Look for a project- or user-specified character set definition.
@@ -145,7 +145,7 @@ cmVisualStudioGeneratorOptions::GetCharSet() const
       return charSet;
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 void cmVisualStudioGeneratorOptions::FixCudaCodeGeneration()

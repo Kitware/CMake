@@ -12,12 +12,12 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <unordered_map>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -183,15 +183,15 @@ static std::string EvaluateBodyWithBoundOperand(
 
 // Evaluate `predicateBody` once per element of `list`, binding `$<_0>` to the
 // element (reusing EvaluateBodyWithBoundOperand).  Each result must be exactly
-// "0" or "1".  Returns the per-element boolean mask, or cm::nullopt after
+// "0" or "1".  Returns the per-element boolean mask, or std::nullopt after
 // reporting an error (non-boolean result, or a failure inside the body).
-static cm::optional<std::vector<bool>> EvaluatePredicateMask(
+static std::optional<std::vector<bool>> EvaluatePredicateMask(
   cmGeneratorExpressionEvaluatorVector const& predicateBody,
   cmList const& list, cm::string_view subCommand, cm::GenEx::Evaluation* eval,
   GeneratorExpressionContent const* content,
   cmGeneratorExpressionDAGChecker* dagChecker)
 {
-  cm::optional<std::vector<bool>> result;
+  std::optional<std::vector<bool>> result;
   std::vector<bool> mask;
   mask.reserve(list.size());
   for (auto const& element : list) {
@@ -2062,7 +2062,7 @@ struct TransformActionDescriptor
 };
 
 // Look up a canned TRANSFORM action by name (APPLY is handled separately).
-cm::optional<TransformActionDescriptor> FindTransformActionDescriptor(
+std::optional<TransformActionDescriptor> FindTransformActionDescriptor(
   std::string const& name)
 {
   static std::unordered_map<cm::string_view, TransformActionDescriptor> const
@@ -2076,7 +2076,7 @@ cm::optional<TransformActionDescriptor> FindTransformActionDescriptor(
     };
   auto it = descriptors.find(name);
   if (it == descriptors.end()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   return it->second;
 }
@@ -2084,11 +2084,11 @@ cm::optional<TransformActionDescriptor> FindTransformActionDescriptor(
 // Index in `parameters` at which a TRANSFORM action's selector region begins,
 // or nullopt if this is not a TRANSFORM or the action is unknown.  For the
 // APPLY action the <body> occupies slot 3, so the selector starts at slot 4.
-cm::optional<std::size_t> TransformSelectorStart(
+std::optional<std::size_t> TransformSelectorStart(
   std::vector<std::string> const& parameters)
 {
   if (parameters.size() < 3 || parameters[0] != "TRANSFORM") {
-    return cm::nullopt;
+    return std::nullopt;
   }
   std::string const& action = parameters[2];
   if (action == "APPLY") {
@@ -2097,7 +2097,7 @@ cm::optional<std::size_t> TransformSelectorStart(
   if (auto d = FindTransformActionDescriptor(action)) {
     return std::size_t{ 3 } + static_cast<std::size_t>(d->Arity);
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 // Handle $<LIST:TRANSFORM,...,PREDICATE,<body>>.  `predIndex` is the index of
@@ -4839,7 +4839,7 @@ static const struct TargetPropertyNode : public cmGeneratorExpressionNode
     bool isInterfaceProperty = false;
     cmGeneratorTarget::UseTo usage = cmGeneratorTarget::UseTo::Compile;
 
-    if (cm::optional<cmGeneratorTarget::TransitiveProperty> transitiveProp =
+    if (std::optional<cmGeneratorTarget::TransitiveProperty> transitiveProp =
           target->IsTransitiveProperty(propertyName, eval->Context,
                                        dagCheckerParent)) {
       interfacePropertyName = std::string(transitiveProp->InterfaceName);

@@ -6,8 +6,7 @@
 
 #include <functional>
 #include <memory>
-
-#include <cm/optional>
+#include <optional>
 
 #include <cm3p/uv.h>
 
@@ -88,9 +87,9 @@ public:
    * \param loop          The libuv event loop on which to schedule events.
    * \param onToken       Function to call when a new token is held.
    * \param onDisconnect  Function to call on disconnect, with libuv error.
-   * \returns             Connected instance, or cm::nullopt.
+   * \returns             Connected instance, or std::nullopt.
    */
-  static cm::optional<cmUVJobServerClient> Connect(
+  static std::optional<cmUVJobServerClient> Connect(
     uv_loop_t& loop, std::function<void()> onToken,
     std::function<void(int)> onDisconnect);
 };

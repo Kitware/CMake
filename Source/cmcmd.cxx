@@ -8,8 +8,8 @@
 #include <iomanip>
 #include <iterator>
 #include <limits>
+#include <optional>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -130,12 +130,12 @@ struct Command
   struct Arguments : public std::vector<std::string>
   {
     Arguments(std::vector<std::string> args,
-              cm::optional<cm::StdIo::Console> console)
+              std::optional<cm::StdIo::Console> console)
       : vector(std::move(args))
       , Console(std::move(console))
     {
     }
-    cm::optional<cm::StdIo::Console> Console;
+    std::optional<cm::StdIo::Console> Console;
   };
   int (*Impl)(Arguments);
 
@@ -173,7 +173,7 @@ bool cmTarFilesFrom(std::string const& file, std::vector<std::string>& files)
   return true;
 }
 
-void cmCatFile(cm::optional<std::string> fileToAppend)
+void cmCatFile(std::optional<std::string> fileToAppend)
 {
 #ifdef _WIN32
   _setmode(fileno(stdin), _O_BINARY);
@@ -843,13 +843,13 @@ bool Bin2CFromTemplateFile(std::ostream& sout, std::istream& sin,
                            bool printTrailingComma, bool printSigned,
                            Bin2CBase base)
 {
-  cm::optional<std::uint64_t> length;
+  std::optional<std::uint64_t> length;
   std::string line;
 
   bool hasNewline;
   while (cmSystemTools::GetLineFromStream(*templateFile.TemplateStream, line,
                                           &hasNewline)) {
-    cm::optional<std::size_t> at;
+    std::optional<std::size_t> at;
     for (std::size_t i = 0; i < line.length(); i++) {
       if (line[i] == '@') {
         if (at) {
@@ -892,7 +892,7 @@ bool Bin2CFromTemplateFile(std::ostream& sout, std::istream& sin,
 }
 
 bool Bin2C(std::ostream& sout, std::istream& sin,
-           cm::optional<Bin2CTemplateFile>& templateFile,
+           std::optional<Bin2CTemplateFile>& templateFile,
            bool printTrailingComma, bool printSigned, Bin2CBase base)
 {
   if (templateFile) {
@@ -928,7 +928,7 @@ int RunPreprocessor(std::vector<std::string> const& command,
                     std::string const& intermediate_file);
 int RunLLVMRC(std::vector<std::string> const& args);
 int VisualStudioLink(std::vector<std::string> const& args, int type,
-                     cm::optional<cm::StdIo::Console> console);
+                     std::optional<cm::StdIo::Console> console);
 
 // called when args[0] == "__run_co_compile"
 int HandleCoCompileCommands(std::vector<std::string> const& args)
@@ -1056,7 +1056,7 @@ int _cmake_E_copy(Command::Arguments args)
   using CommandArgument =
     cmCommandLineArgument<bool(std::string const& value)>;
 
-  cm::optional<std::string> targetArg;
+  std::optional<std::string> targetArg;
   std::vector<CommandArgument> argParsers{
     { "-t", CommandArgument::Values::One,
       CommandArgument::setToValue(targetArg) },
@@ -1149,7 +1149,7 @@ int _cmake_E_copy_directory(Command::Arguments args)
   using CommandArgument =
     cmCommandLineArgument<bool(std::string const& value)>;
 
-  cm::optional<std::string> targetArg;
+  std::optional<std::string> targetArg;
   std::vector<CommandArgument> argParsers{
     { "-t", CommandArgument::Values::One,
       CommandArgument::setToValue(targetArg) },
@@ -1848,7 +1848,7 @@ int _cmake_E_cat(Command::Arguments args)
   if (args.size() == 2) {
     // Destroy console buffers to drop cout/cerr encoding transform.
     args.Console.reset();
-    cmCatFile(cm::nullopt);
+    cmCatFile(std::nullopt);
     return 0;
   }
   int return_value = 0;
@@ -1858,7 +1858,7 @@ int _cmake_E_cat(Command::Arguments args)
       doing_options = false;
       // Destroy console buffers to drop cout/cerr encoding transform.
       args.Console.reset();
-      cmCatFile(cm::nullopt);
+      cmCatFile(std::nullopt);
     } else if (doing_options && cmHasPrefix(arg, '-')) {
       if (arg == "--") {
         doing_options = false;
@@ -2670,9 +2670,9 @@ int _cmake_E_bin2c(Command::Arguments args)
 
   std::string inputFile = "-";
   std::string outputFile = "-";
-  cm::optional<std::string> templateFilename;
-  cm::optional<cm::string_view> templateArrayPlaceholder;
-  cm::optional<cm::string_view> templateLengthPlaceholder;
+  std::optional<std::string> templateFilename;
+  std::optional<cm::string_view> templateArrayPlaceholder;
+  std::optional<cm::string_view> templateLengthPlaceholder;
   bool printTrailingComma = false;
   bool printSigned = false;
   auto base = Bin2CBase::Hex;
@@ -2763,7 +2763,7 @@ int _cmake_E_bin2c(Command::Arguments args)
     i++;
   }
 
-  cm::optional<Bin2CTemplateFile> templateFile;
+  std::optional<Bin2CTemplateFile> templateFile;
   cmsys::ifstream templateStream;
   if (templateFilename) {
     templateStream.open(templateFilename->c_str());
@@ -3131,7 +3131,7 @@ int CMakeCommandUsage(std::string const& program)
 namespace cmcmd {
 
 int ExecuteCMakeCommand(std::vector<std::string> args_,
-                        cm::optional<cm::StdIo::Console> console)
+                        std::optional<cm::StdIo::Console> console)
 {
   Command::Arguments args(std::move(args_), std::move(console));
   if (args.size() > 1) {
@@ -3674,7 +3674,7 @@ private:
 // exe and dll's.  This code does that in such a way that incremental linking
 // still works.
 int VisualStudioLink(std::vector<std::string> const& args, int type,
-                     cm::optional<cm::StdIo::Console> console)
+                     std::optional<cm::StdIo::Console> console)
 {
   // MSVC tools print output in the language specified by the VSLANG
   // environment variable, and encoded in the console output code page.
@@ -4029,7 +4029,7 @@ int cmVSLink::LinkNonIncremental()
 #else
     char const pathSep = ':';
 #endif
-    cm::optional<std::string> path = cmSystemTools::GetEnvVar("PATH");
+    std::optional<std::string> path = cmSystemTools::GetEnvVar("PATH");
     if (path) {
       path = cmStrCat(*path, pathSep, rcDir);
     } else {

@@ -5,11 +5,11 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cm/vector>
 #include <cmext/string_view>
@@ -96,7 +96,7 @@ bool cmDependsCompiler::CheckDependencies(
 
       std::vector<std::string> depends;
       if (format == "custom"_s) {
-        cm::optional<cmGccDepfileContent> deps = cmReadGccDepfile(
+        std::optional<cmGccDepfileContent> deps = cmReadGccDepfile(
           depFile.c_str(), this->LocalGenerator->GetCurrentBinaryDirectory());
         if (!deps || deps->empty()) {
           continue;
@@ -130,7 +130,7 @@ bool cmDependsCompiler::CheckDependencies(
             depends.emplace_back(std::move(line));
           }
         } else if (format == "gcc"_s) {
-          cm::optional<cmGccDepfileContent> deps = cmReadGccDepfile(
+          std::optional<cmGccDepfileContent> deps = cmReadGccDepfile(
             depFile.c_str(), this->LocalGenerator->GetCurrentBinaryDirectory(),
             GccDepfilePrependPaths::Deps);
           if (!deps || deps->empty()) {

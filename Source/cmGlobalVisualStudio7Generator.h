@@ -5,12 +5,11 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include <cm3p/json/value.h>
 
@@ -96,9 +95,9 @@ public:
   }
 
   std::string const& GetIntelProjectVersion();
-  virtual cm::optional<std::string> GetPlatformToolsetFortran() const
+  virtual std::optional<std::string> GetPlatformToolsetFortran() const
   {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   bool FindMakeProgram(cmMakefile* mf) override;

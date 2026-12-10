@@ -32,11 +32,11 @@ std::vector<std::string> PlistToJsonCommand(std::string const& filename)
 }
 }
 
-cm::optional<Json::Value> cmParsePlist(std::string const& filename)
+std::optional<Json::Value> cmParsePlist(std::string const& filename)
 {
   std::vector<std::string> command = PlistToJsonCommand(filename);
   if (command.empty()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   cmUVProcessChainBuilder builder;
@@ -48,7 +48,7 @@ cm::optional<Json::Value> cmParsePlist(std::string const& filename)
 
   auto const& status = chain.GetStatus(0);
   if (status.ExitStatus != 0) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   // Buffer plutil's output into a seekable stream. cmJSONState must be able
@@ -62,7 +62,7 @@ cm::optional<Json::Value> cmParsePlist(std::string const& filename)
   Json::Value value;
   cmJSONState parseState(jsonStream, &value, cmJSONState::StrictMode::Relaxed);
   if (!parseState.errors.empty()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
-  return cm::optional<Json::Value>(value);
+  return std::optional<Json::Value>(value);
 }

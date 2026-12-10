@@ -5,10 +5,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 class cmMakefile;
 
@@ -44,6 +43,6 @@ public:
   };
 
   static FeatureData const& DataForFeature(Feature f);
-  static cm::optional<Feature> FeatureByName(std::string const& name);
+  static std::optional<Feature> FeatureByName(std::string const& name);
   static bool HasSupportEnabled(cmMakefile const& mf, Feature f);
 };

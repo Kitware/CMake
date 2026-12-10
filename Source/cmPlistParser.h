@@ -2,12 +2,11 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 namespace Json {
 class Value;
 }
 
-cm::optional<Json::Value> cmParsePlist(std::string const& filename);
+std::optional<Json::Value> cmParsePlist(std::string const& filename);

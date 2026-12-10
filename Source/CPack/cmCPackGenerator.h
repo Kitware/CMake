@@ -5,11 +5,11 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cm_sys_stat.h"
@@ -212,7 +212,7 @@ protected:
                        cm::string_view filename) const;
 
   std::string FindTemplate(cm::string_view name,
-                           cm::optional<cm::string_view> alt = cm::nullopt);
+                           std::optional<cm::string_view> alt = std::nullopt);
   virtual bool ConfigureFile(std::string const& inName,
                              std::string const& outName,
                              bool copyOnly = false);

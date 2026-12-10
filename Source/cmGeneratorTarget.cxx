@@ -9,12 +9,12 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -1112,10 +1112,10 @@ std::string cmGeneratorTarget::GetLocation(std::string const& config) const
   return location;
 }
 
-cm::optional<std::string> cmGeneratorTarget::MaybeGetLocation(
+std::optional<std::string> cmGeneratorTarget::MaybeGetLocation(
   std::string const& config) const
 {
-  cm::optional<std::string> location;
+  std::optional<std::string> location;
   if (cmGeneratorTarget::ImportInfo const* imp = this->GetImportInfo(config)) {
     if (!imp->Location.empty()) {
       location = imp->Location;
@@ -2214,7 +2214,7 @@ std::string cmGeneratorTarget::GetCompilePDBDirectory(
 }
 
 std::vector<std::string> cmGeneratorTarget::GetAppleArchs(
-  std::string const& config, cm::optional<std::string> lang) const
+  std::string const& config, std::optional<std::string> lang) const
 {
   cmList archList;
   if (!this->IsApple()) {
@@ -3816,10 +3816,10 @@ void cmGeneratorTarget::ComputeTargetManifest(std::string const& config) const
   }
 }
 
-cm::optional<cmStandardLevel> cmGeneratorTarget::GetExplicitStandardLevel(
+std::optional<cmStandardLevel> cmGeneratorTarget::GetExplicitStandardLevel(
   std::string const& lang, std::string const& config) const
 {
-  cm::optional<cmStandardLevel> level;
+  std::optional<cmStandardLevel> level;
   std::string key = cmStrCat(cmSystemTools::UpperCase(config), '-', lang);
   auto i = this->ExplicitStandardLevel.find(key);
   if (i != this->ExplicitStandardLevel.end()) {
@@ -3846,7 +3846,7 @@ bool cmGeneratorTarget::ComputeCompileFeatures(std::string const& config)
   for (std::string const& lang :
        this->Makefile->GetState()->GetEnabledLanguages()) {
     if (cmValue languageStd = this->GetLanguageStandard(lang, config)) {
-      if (cm::optional<cmStandardLevel> langLevel =
+      if (std::optional<cmStandardLevel> langLevel =
             standardResolver.LanguageStandardLevel(lang, *languageStd)) {
         this->UpdateExplicitStandardLevel(lang, config, *langLevel);
       }
@@ -3865,7 +3865,7 @@ bool cmGeneratorTarget::ComputeCompileFeatures(std::string const& config)
     std::string key = cmStrCat(cmSystemTools::UpperCase(config), '-', lang);
     cmValue currentLanguageStandard = this->GetLanguageStandard(lang, config);
 
-    cm::optional<cmStandardLevel> featureLevel;
+    std::optional<cmStandardLevel> featureLevel;
     std::string newRequiredStandard;
     if (!standardResolver.GetNewRequiredStandard(
           this->Target->GetName(), f.Value, currentLanguageStandard,
@@ -5658,7 +5658,7 @@ bool CreateCxxStdlibTarget(cmMakefile* makefile, cmLocalGenerator* lg,
 {
 #ifndef CMAKE_BOOTSTRAP
 
-  static cm::optional<cmCxxModuleMetadata> metadata;
+  static std::optional<cmCxxModuleMetadata> metadata;
 
   // Load metadata only when we need to create a target
   if (!metadata) {
@@ -6396,7 +6396,7 @@ cmGeneratorTarget::Cxx20SupportLevel cmGeneratorTarget::HaveCxxModuleSupport(
   cmStandardLevelResolver standardResolver(this->Makefile);
   cmStandardLevel const cxxStd20 =
     *standardResolver.LanguageStandardLevel("CXX", "20");
-  cm::optional<cmStandardLevel> explicitLevel =
+  std::optional<cmStandardLevel> explicitLevel =
     this->GetExplicitStandardLevel("CXX", config);
   if (!explicitLevel || *explicitLevel < cxxStd20) {
     return Cxx20SupportLevel::NoCxx20;

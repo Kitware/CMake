@@ -3,11 +3,11 @@
 #include "cmGlobalVisualStudioVersionedGenerator.h"
 
 #include <cstring>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmsys/FStream.hxx"
@@ -704,7 +704,7 @@ bool cmGlobalVisualStudioVersionedGenerator::ParseGeneratorInstance(
 
 void cmGlobalVisualStudioVersionedGenerator::SetVSVersionVar(cmMakefile* mf)
 {
-  if (cm::optional<std::string> vsVer = this->GetVSInstanceVersion()) {
+  if (std::optional<std::string> vsVer = this->GetVSInstanceVersion()) {
     mf->AddDefinition("CMAKE_VS_VERSION_BUILD_NUMBER", *vsVer);
   }
 }
@@ -725,10 +725,10 @@ bool cmGlobalVisualStudioVersionedGenerator::GetVSInstance(
   return vsSetupAPIHelper.GetVSInstanceInfo(dir);
 }
 
-cm::optional<std::string>
+std::optional<std::string>
 cmGlobalVisualStudioVersionedGenerator::GetVSInstanceVersion() const
 {
-  cm::optional<std::string> result;
+  std::optional<std::string> result;
   std::string vsInstanceVersion;
   if (vsSetupAPIHelper.GetVSInstanceVersion(vsInstanceVersion)) {
     result = vsInstanceVersion;
@@ -746,7 +746,7 @@ bool cmGlobalVisualStudioVersionedGenerator::IsStdOutEncodingSupported() const
     return false;
   }
   static std::string const vsVer16_7_P2 = "16.7.30128.36";
-  cm::optional<std::string> vsVer = this->GetVSInstanceVersion();
+  std::optional<std::string> vsVer = this->GetVSInstanceVersion();
   return (vsVer &&
           cmSystemTools::VersionCompareGreaterEq(*vsVer, vsVer16_7_P2));
 }
@@ -761,7 +761,7 @@ bool cmGlobalVisualStudioVersionedGenerator::IsUtf8EncodingSupported() const
     return false;
   }
   static std::string const vsVer16_10_P2 = "16.10.31213.239";
-  cm::optional<std::string> vsVer = this->GetVSInstanceVersion();
+  std::optional<std::string> vsVer = this->GetVSInstanceVersion();
   return (vsVer &&
           cmSystemTools::VersionCompareGreaterEq(*vsVer, vsVer16_10_P2));
 }
@@ -783,7 +783,7 @@ bool cmGlobalVisualStudioVersionedGenerator::IsScanDependenciesSupported()
     return false;
   }
   static std::string const vsVer17_6_P7 = "17.6.33706.43";
-  cm::optional<std::string> vsVer = this->GetVSInstanceVersion();
+  std::optional<std::string> vsVer = this->GetVSInstanceVersion();
   return (vsVer &&
           cmSystemTools::VersionCompareGreaterEq(*vsVer, vsVer17_6_P7));
 }
@@ -986,7 +986,7 @@ cmGlobalVisualStudioVersionedGenerator::GetWindows10SDKMaxVersionDefault(
   return std::string();
 }
 
-cm::optional<std::string>
+std::optional<std::string>
 cmGlobalVisualStudioVersionedGenerator::FindMSBuildCommandEarly(cmMakefile* mf)
 {
   std::string instance = mf->GetSafeDefinition("CMAKE_GENERATOR_INSTANCE");

@@ -7,10 +7,10 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -263,7 +263,7 @@ public:
 
 std::vector<std::string> const& SelectConfigurations(
   cmInstallCommandArguments const& args,
-  cm::optional<std::vector<std::string>> const& configurations)
+  std::optional<std::vector<std::string>> const& configurations)
 {
   return configurations ? *configurations : args.GetConfigurations();
 }
@@ -272,7 +272,7 @@ std::unique_ptr<cmInstallTargetGenerator> CreateInstallTargetGenerator(
   cmTarget& target, cmInstallCommandArguments const& args, bool impLib,
   cmDiagnosticContext context, std::string const& destination,
   bool forceOpt = false, bool namelink = false,
-  cm::optional<std::vector<std::string>> const& configurations = {})
+  std::optional<std::vector<std::string>> const& configurations = {})
 {
   cmInstallGenerator::MessageLevel message =
     cmInstallGenerator::SelectMessageLevel(target.GetMakefile());
@@ -291,7 +291,7 @@ std::unique_ptr<cmInstallTargetGenerator> CreateInstallTargetGenerator(
 std::unique_ptr<cmInstallTargetGenerator> CreateInstallTargetGenerator(
   cmTarget& target, cmInstallCommandArguments const& args, bool impLib,
   cmDiagnosticContext context, bool forceOpt = false, bool namelink = false,
-  cm::optional<std::vector<std::string>> const& configurations = {})
+  std::optional<std::vector<std::string>> const& configurations = {})
 {
   return CreateInstallTargetGenerator(target, args, impLib, std::move(context),
                                       args.GetDestination(), forceOpt,
@@ -302,7 +302,7 @@ std::unique_ptr<cmInstallFilesGenerator> CreateInstallFilesGenerator(
   cmMakefile* mf, std::vector<std::string> const& absFiles,
   cmInstallCommandArguments const& args, bool programs,
   std::string const& destination, std::vector<std::string> const& buildDepends,
-  cm::optional<std::vector<std::string>> const& configurations = {})
+  std::optional<std::vector<std::string>> const& configurations = {})
 {
   cmInstallGenerator::MessageLevel message =
     cmInstallGenerator::SelectMessageLevel(mf);
@@ -316,7 +316,7 @@ std::unique_ptr<cmInstallFilesGenerator> CreateInstallFilesGenerator(
 std::unique_ptr<cmInstallFileSetGenerator> CreateInstallFileSetGenerator(
   Helper& helper, cmTarget& target,
   cmInstallCommandFileSetArguments const& args,
-  cm::optional<std::vector<std::string>> const& configurations = {})
+  std::optional<std::vector<std::string>> const& configurations = {})
 {
   cmInstallGenerator::MessageLevel message =
     cmInstallGenerator::SelectMessageLevel(helper.Makefile);
@@ -480,7 +480,7 @@ void RegisterInstallComponents(cmMakefile* makefile, InstallContext const& ctx,
 bool CreateInstallGeneratorsForTarget(
   Helper& helper, cmTarget& target, InstallContext const& ctx,
   InstallCategoryFlags& flags, std::string& error,
-  cm::optional<std::vector<std::string>> configurations = {},
+  std::optional<std::vector<std::string>> configurations = {},
   RuntimeOnly runtimeOnly = RuntimeOnly::No)
 {
   cmInstallCommandArguments const& archiveArgs = *ctx.ArchiveArgs;
@@ -1013,7 +1013,7 @@ bool InstallTargetsGroupedByConfig(
 
   auto installDep =
     [&](cmTarget& dep,
-        cm::optional<std::vector<std::string>> configurations) -> bool {
+        std::optional<std::vector<std::string>> configurations) -> bool {
     std::string error;
     if (!CreateInstallGeneratorsForTarget(helper, dep, ctx, flags, error,
                                           configurations, RuntimeOnly::Yes)) {
@@ -1024,7 +1024,7 @@ bool InstallTargetsGroupedByConfig(
   };
 
   for (cmTarget* dep : common) {
-    if (!installDep(*dep, cm::nullopt)) {
+    if (!installDep(*dep, std::nullopt)) {
       return false;
     }
   }
@@ -1079,7 +1079,7 @@ bool HandleScriptMode(std::vector<std::string> const& args,
     }
 
     std::vector<Script> Scripts;
-    cm::optional<ArgumentParser::Maybe<std::string>> Component;
+    std::optional<ArgumentParser::Maybe<std::string>> Component;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> BuildDepends;
     bool ExcludeFromAll = false;
     bool AllComponents = false;
@@ -1186,7 +1186,7 @@ bool HandleTargetsMode(std::vector<std::string> const& args,
   // These generic args also contain the targets and the export stuff
   ArgumentParser::MaybeEmpty<std::vector<std::string>> targetList;
   std::string exports;
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
     runtimeDependenciesArgVector;
   std::string runtimeDependencySetArg;
   bool installTransitiveDependencies = false;
@@ -1948,7 +1948,7 @@ bool HandleDirectoryMode(std::vector<std::string> const& args,
   bool excludeFromAll = false;
   bool messageNever = false;
   std::vector<std::string> dirs;
-  cm::optional<std::string> destination;
+  std::optional<std::string> destination;
   std::string permissionsFile;
   std::string permissionsDir;
   std::vector<std::string> configurations;
@@ -2350,8 +2350,8 @@ bool HandleExportAndroidMKMode(std::vector<std::string> const& args,
 }
 
 #ifndef CMAKE_BOOTSTRAP
-cm::optional<cm::string_view> MatchExport(cm::string_view directive,
-                                          std::string const& exportName)
+std::optional<cm::string_view> MatchExport(cm::string_view directive,
+                                           std::string const& exportName)
 {
   std::string::size_type const l = exportName.size();
   if (directive.substr(0, l) == exportName) {
@@ -2359,7 +2359,7 @@ cm::optional<cm::string_view> MatchExport(cm::string_view directive,
       return directive.substr(l + 1);
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 void AssignValue(std::string& dest, std::string const& value)
@@ -2604,7 +2604,7 @@ bool HandleExportMode(std::vector<std::string> const& args,
     if (cmValue const& piExports = helper.Makefile->GetDefinition(
           "CMAKE_INSTALL_EXPORTS_AS_PACKAGE_INFO")) {
       for (auto const& pie : cmList{ piExports }) {
-        cm::optional<cm::string_view> const directive = MatchExport(pie, exp);
+        std::optional<cm::string_view> const directive = MatchExport(pie, exp);
         if (directive) {
           if (!HandleMappedPackageInfo(exportSet, *directive, helper, ica,
                                        status, message, cxxModulesDirectory)) {

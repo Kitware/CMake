@@ -21,7 +21,7 @@ bool SetTruncationMode(TruncationMode& mode, cm::string_view str)
   return true;
 }
 
-cm::optional<ResourceErrorAction> GetResourceErrorAction(cm::string_view str)
+std::optional<ResourceErrorAction> GetResourceErrorAction(cm::string_view str)
 {
   if (str == "FAIL") {
     return cmCTestTypes::ResourceErrorAction::Fail;

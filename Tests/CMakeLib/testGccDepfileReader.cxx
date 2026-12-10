@@ -1,10 +1,9 @@
 #include <cstddef> // IWYU pragma: keep
 #include <iostream>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmsys/FStream.hxx"
 

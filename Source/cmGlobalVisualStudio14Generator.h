@@ -5,9 +5,8 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <memory>
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmGlobalVisualStudio12Generator.h"
 
@@ -63,5 +62,5 @@ protected:
   std::string GetWindows10SDKVersion(cmMakefile* mf);
 
 private:
-  cm::optional<std::string> GeneratorPlatformVersion;
+  std::optional<std::string> GeneratorPlatformVersion;
 };

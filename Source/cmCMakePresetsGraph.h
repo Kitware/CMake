@@ -7,11 +7,10 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmDiagnostics.h"
 #include "cmJSONState.h"
@@ -81,7 +80,7 @@ public:
     std::shared_ptr<Condition> ConditionEvaluator;
     bool ConditionResult = true;
 
-    std::map<std::string, cm::optional<std::string>> Environment;
+    std::map<std::string, std::optional<std::string>> Environment;
 
     std::string ErrorDetail;
 
@@ -107,28 +106,28 @@ public:
 
     std::string Generator;
     std::string Architecture;
-    cm::optional<ArchToolsetStrategy> ArchitectureStrategy;
+    std::optional<ArchToolsetStrategy> ArchitectureStrategy;
     std::string Toolset;
-    cm::optional<ArchToolsetStrategy> ToolsetStrategy;
+    std::optional<ArchToolsetStrategy> ToolsetStrategy;
     std::string ToolchainFile;
     std::string GraphVizFile;
     std::string BinaryDir;
     std::string InstallDir;
 
-    std::map<std::string, cm::optional<CacheVariable>> CacheVariables;
+    std::map<std::string, std::optional<CacheVariable>> CacheVariables;
 
     std::map<cmDiagnosticCategory, bool> Warnings;
     std::map<cmDiagnosticCategory, bool> Errors;
-    cm::optional<bool> WarnSystemVars;
-    cm::optional<bool> WarnDev;  // Deprecated synonym for Warnings.CMD_AUTHOR
-    cm::optional<bool> ErrorDev; // Deprecated synonym for Errors.CMD_AUTHOR
+    std::optional<bool> WarnSystemVars;
+    std::optional<bool> WarnDev;  // Deprecated synonym for Warnings.CMD_AUTHOR
+    std::optional<bool> ErrorDev; // Deprecated synonym for Errors.CMD_AUTHOR
 
-    cm::optional<bool> DebugOutput;
-    cm::optional<bool> DebugTryCompile;
-    cm::optional<bool> DebugFind;
+    std::optional<bool> DebugOutput;
+    std::optional<bool> DebugTryCompile;
+    std::optional<bool> DebugFind;
 
-    cm::optional<TraceEnableMode> TraceMode;
-    cm::optional<cmTraceEnums::TraceOutputFormat> TraceFormat;
+    std::optional<TraceEnableMode> TraceMode;
+    std::optional<cmTraceEnums::TraceOutputFormat> TraceFormat;
     std::vector<std::string> TraceSource;
     std::string TraceRedirect;
 
@@ -150,14 +149,14 @@ public:
     BuildPreset& operator=(BuildPreset&& /*other*/) = default;
 
     std::string ConfigurePreset;
-    cm::optional<bool> InheritConfigureEnvironment;
-    cm::optional<unsigned int> Jobs;
+    std::optional<bool> InheritConfigureEnvironment;
+    std::optional<unsigned int> Jobs;
     std::vector<std::string> Targets;
     std::string Configuration;
-    cm::optional<bool> CleanFirst;
-    cm::optional<bool> Verbose;
+    std::optional<bool> CleanFirst;
+    std::optional<bool> Verbose;
     std::vector<std::string> NativeToolOptions;
-    cm::optional<PackageResolveMode> ResolvePackageReferences;
+    std::optional<PackageResolveMode> ResolvePackageReferences;
 
     bool VisitPresetInherit(Preset const& parent) override;
     bool VisitPresetAfterInherit(int /* version */,
@@ -185,28 +184,28 @@ public:
         Extra
       };
 
-      cm::optional<bool> ShortProgress;
-      cm::optional<VerbosityEnum> Verbosity;
-      cm::optional<bool> Debug;
-      cm::optional<bool> OutputOnFailure;
-      cm::optional<bool> Quiet;
+      std::optional<bool> ShortProgress;
+      std::optional<VerbosityEnum> Verbosity;
+      std::optional<bool> Debug;
+      std::optional<bool> OutputOnFailure;
+      std::optional<bool> Quiet;
       std::string OutputLogFile;
       std::string OutputJUnitFile;
-      cm::optional<bool> LabelSummary;
-      cm::optional<bool> SubprojectSummary;
-      cm::optional<int> MaxPassedTestOutputSize;
-      cm::optional<int> MaxFailedTestOutputSize;
-      cm::optional<cmCTestTypes::TruncationMode> TestOutputTruncation;
-      cm::optional<int> MaxTestNameWidth;
+      std::optional<bool> LabelSummary;
+      std::optional<bool> SubprojectSummary;
+      std::optional<int> MaxPassedTestOutputSize;
+      std::optional<int> MaxFailedTestOutputSize;
+      std::optional<cmCTestTypes::TruncationMode> TestOutputTruncation;
+      std::optional<int> MaxTestNameWidth;
     };
 
     struct IncludeOptions
     {
       struct IndexOptions
       {
-        cm::optional<int> Start;
-        cm::optional<int> End;
-        cm::optional<int> Stride;
+        std::optional<int> Start;
+        std::optional<int> End;
+        std::optional<int> Stride;
         std::vector<int> SpecificTests;
 
         std::string IndexFile;
@@ -214,8 +213,8 @@ public:
 
       std::string Name;
       std::string Label;
-      cm::optional<IndexOptions> Index;
-      cm::optional<bool> UseUnion;
+      std::optional<IndexOptions> Index;
+      std::optional<bool> UseUnion;
     };
 
     struct ExcludeOptions
@@ -229,13 +228,13 @@ public:
 
       std::string Name;
       std::string Label;
-      cm::optional<FixturesOptions> Fixtures;
+      std::optional<FixturesOptions> Fixtures;
     };
 
     struct FilterOptions
     {
-      cm::optional<IncludeOptions> Include;
-      cm::optional<ExcludeOptions> Exclude;
+      std::optional<IncludeOptions> Include;
+      std::optional<ExcludeOptions> Exclude;
     };
 
     struct ExecutionOptions
@@ -266,28 +265,28 @@ public:
         Ignore
       };
 
-      cm::optional<bool> StopOnFailure;
-      cm::optional<bool> EnableFailover;
-      cm::optional<cm::optional<unsigned int>> Jobs;
+      std::optional<bool> StopOnFailure;
+      std::optional<bool> EnableFailover;
+      std::optional<std::optional<unsigned int>> Jobs;
       std::string ResourceSpecFile;
-      cm::optional<int> TestLoad;
-      cm::optional<ShowOnlyEnum> ShowOnly;
+      std::optional<int> TestLoad;
+      std::optional<ShowOnlyEnum> ShowOnly;
 
-      cm::optional<RepeatOptions> Repeat;
-      cm::optional<bool> InteractiveDebugging;
-      cm::optional<bool> ScheduleRandom;
-      cm::optional<int> Timeout;
-      cm::optional<NoTestsActionEnum> NoTestsAction;
+      std::optional<RepeatOptions> Repeat;
+      std::optional<bool> InteractiveDebugging;
+      std::optional<bool> ScheduleRandom;
+      std::optional<int> Timeout;
+      std::optional<NoTestsActionEnum> NoTestsAction;
       std::vector<std::string> TestPassthroughArguments;
     };
 
     std::string ConfigurePreset;
-    cm::optional<bool> InheritConfigureEnvironment;
+    std::optional<bool> InheritConfigureEnvironment;
     std::string Configuration;
     std::vector<std::string> OverwriteConfigurationFile;
-    cm::optional<OutputOptions> Output;
-    cm::optional<FilterOptions> Filter;
-    cm::optional<ExecutionOptions> Execution;
+    std::optional<OutputOptions> Output;
+    std::optional<FilterOptions> Filter;
+    std::optional<ExecutionOptions> Execution;
 
     bool VisitPresetInherit(Preset const& parent) override;
     bool VisitPresetAfterInherit(int /* version */,
@@ -307,14 +306,14 @@ public:
     PackagePreset& operator=(PackagePreset&& /*other*/) = default;
 
     std::string ConfigurePreset;
-    cm::optional<bool> InheritConfigureEnvironment;
+    std::optional<bool> InheritConfigureEnvironment;
     std::vector<std::string> Generators;
     std::vector<std::string> Configurations;
     std::map<std::string, std::string> Variables;
     std::string ConfigFile;
 
-    cm::optional<bool> DebugOutput;
-    cm::optional<bool> VerboseOutput;
+    std::optional<bool> DebugOutput;
+    std::optional<bool> VerboseOutput;
 
     std::string PackageName;
     std::string PackageVersion;
@@ -364,7 +363,7 @@ public:
   struct PresetPair
   {
     T Unexpanded;
-    cm::optional<T> Expanded;
+    std::optional<T> Expanded;
   };
 
   enum class PresetResolveStatus
@@ -394,9 +393,9 @@ public:
     std::map<std::string, PresetPair<T>> const& presets) const;
 
   // Returns an error message for a preset resolve status,
-  // or cm::nullopt on Success.
+  // or std::nullopt on Success.
   template <class T>
-  static cm::optional<std::string> FormatPresetError(
+  static std::optional<std::string> FormatPresetError(
     PresetResolveStatus status, std::string const& errorPresetName,
     std::string const& suggestion, std::string const& directory);
 
@@ -436,7 +435,7 @@ public:
   std::string GetGeneratorForPreset(std::string const& presetName) const;
 
   using ConfigurePresetUsabilityCheck =
-    std::function<cm::optional<std::string>(ConfigurePreset const&)>;
+    std::function<std::optional<std::string>(ConfigurePreset const&)>;
 
   void PrintConfigurePresetList(
     PresetListMode mode = PresetListMode::Available,
@@ -479,7 +478,7 @@ private:
                     File*& file, std::string& errMsg);
   void ClearPresets();
 
-  cm::optional<std::string> GetWorkflowUnavailableReason(
+  std::optional<std::string> GetWorkflowUnavailableReason(
     WorkflowPreset const& preset,
     ConfigurePresetUsabilityCheck const& configureUsabilityCheck) const;
 
@@ -529,27 +528,27 @@ cmCMakePresetsGraph::ResolvePreset(
            cmCMakePresetsGraph::PresetPair<
              cmCMakePresetsGraph::WorkflowPreset>> const&) const;
 
-extern template cm::optional<std::string>
+extern template std::optional<std::string>
 cmCMakePresetsGraph::FormatPresetError<cmCMakePresetsGraph::ConfigurePreset>(
   cmCMakePresetsGraph::PresetResolveStatus, std::string const&,
   std::string const&, std::string const&);
 
-extern template cm::optional<std::string>
+extern template std::optional<std::string>
 cmCMakePresetsGraph::FormatPresetError<cmCMakePresetsGraph::BuildPreset>(
   cmCMakePresetsGraph::PresetResolveStatus, std::string const&,
   std::string const&, std::string const&);
 
-extern template cm::optional<std::string>
+extern template std::optional<std::string>
 cmCMakePresetsGraph::FormatPresetError<cmCMakePresetsGraph::TestPreset>(
   cmCMakePresetsGraph::PresetResolveStatus, std::string const&,
   std::string const&, std::string const&);
 
-extern template cm::optional<std::string>
+extern template std::optional<std::string>
 cmCMakePresetsGraph::FormatPresetError<cmCMakePresetsGraph::PackagePreset>(
   cmCMakePresetsGraph::PresetResolveStatus, std::string const&,
   std::string const&, std::string const&);
 
-extern template cm::optional<std::string>
+extern template std::optional<std::string>
 cmCMakePresetsGraph::FormatPresetError<cmCMakePresetsGraph::WorkflowPreset>(
   cmCMakePresetsGraph::PresetResolveStatus, std::string const&,
   std::string const&, std::string const&);

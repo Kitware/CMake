@@ -4,9 +4,9 @@
 #include "cmScanDepFormat.h"
 
 #include <cstdio>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -110,7 +110,7 @@ bool cmScanDepFormat_P1689_Parse(std::string const& arg_pp,
     }
 
     for (auto const& rule : rules) {
-      cm::optional<std::string> work_directory;
+      std::optional<std::string> work_directory;
       Json::Value const& workdir = rule["work-directory"];
       if (workdir.isString()) {
         std::string wd;

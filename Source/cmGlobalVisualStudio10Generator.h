@@ -4,11 +4,11 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmGlobalVisualStudio8Generator.h"
@@ -97,7 +97,7 @@ public:
   std::string const& GetPlatformToolsetCudaVSIntegrationSubdirString() const;
 
   /** The fortran toolset name.  */
-  cm::optional<std::string> GetPlatformToolsetFortran() const override;
+  std::optional<std::string> GetPlatformToolsetFortran() const override;
 
   /** Return whether we need to use No/Debug instead of false/true
       for GenerateDebugInformation.  */
@@ -147,11 +147,14 @@ public:
   std::string Encoding() override;
   char const* GetToolsVersion() const;
 
-  virtual cm::optional<std::string> GetVSInstanceVersion() const { return {}; }
+  virtual std::optional<std::string> GetVSInstanceVersion() const
+  {
+    return {};
+  }
 
   bool GetSupportsUnityBuilds() const { return this->SupportsUnityBuilds; }
 
-  virtual cm::optional<std::string> FindMSBuildCommandEarly(cmMakefile* mf);
+  virtual std::optional<std::string> FindMSBuildCommandEarly(cmMakefile* mf);
 
   bool FindMakeProgram(cmMakefile* mf) override;
 
@@ -236,8 +239,8 @@ protected:
   std::string GeneratorToolsetCudaNvccSubdir;
   std::string GeneratorToolsetCudaVSIntegrationFolder;
   std::string GeneratorToolsetCudaVSIntegrationSubdir;
-  cm::optional<std::string> GeneratorToolsetFortran;
-  cm::optional<std::string> DefaultToolsetFortran;
+  std::optional<std::string> GeneratorToolsetFortran;
+  std::optional<std::string> DefaultToolsetFortran;
   std::string DefaultPlatformToolset;
   std::string DefaultPlatformToolsetHostArchitecture;
   std::string DefaultAndroidToolset;
@@ -293,8 +296,8 @@ private:
   std::string GetMasmFlagTableName() const;
   std::string CanonicalToolsetName(std::string const& toolset) const;
 
-  cm::optional<std::string> FindFlagTable(cm::string_view toolsetName,
-                                          cm::string_view table) const;
+  std::optional<std::string> FindFlagTable(cm::string_view toolsetName,
+                                           cm::string_view table) const;
 
   std::string CustomFlagTableDir;
 

@@ -3,10 +3,10 @@
 #include "cmLocalGhsMultiGenerator.h"
 
 #include <map>
+#include <optional>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmGeneratorTarget.h"

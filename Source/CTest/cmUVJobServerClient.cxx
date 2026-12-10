@@ -18,7 +18,8 @@
 #  include <windows.h>
 #endif
 
-#include <cm/optional>
+#include <optional>
+
 #include <cm/string_view>
 
 #include "cmRange.h"
@@ -227,13 +228,13 @@ void ImplPosix::Connect()
     "--jobserver-auth=", "--jobserver-fds=", "-J"
   };
 
-  cm::optional<std::string> makeflags = cmSystemTools::GetEnvVar("MAKEFLAGS");
+  std::optional<std::string> makeflags = cmSystemTools::GetEnvVar("MAKEFLAGS");
   if (!makeflags) {
     return;
   }
 
   // Look for the *last* occurrence of jobserver flags.
-  cm::optional<std::string> auth;
+  std::optional<std::string> auth;
   std::vector<std::string> args;
   cmSystemTools::ParseUnixCommandLine(makeflags->c_str(), args);
   for (cm::string_view arg : cmReverseRange(args)) {
@@ -525,12 +526,12 @@ void ImplWin32::Connect()
     "--jobserver-auth=", "--jobserver-fds=", "-J"
   };
 
-  cm::optional<std::string> makeflags = cmSystemTools::GetEnvVar("MAKEFLAGS");
+  std::optional<std::string> makeflags = cmSystemTools::GetEnvVar("MAKEFLAGS");
   if (!makeflags) {
     return;
   }
 
-  cm::optional<std::string> auth;
+  std::optional<std::string> auth;
   std::vector<std::string> args;
   cmSystemTools::ParseUnixCommandLine(makeflags->c_str(), args);
   for (cm::string_view arg : cmReverseRange(args)) {
@@ -707,7 +708,7 @@ int cmUVJobServerClient::GetNeedTokens() const
   return this->Impl_->NeedTokens;
 }
 
-cm::optional<cmUVJobServerClient> cmUVJobServerClient::Connect(
+std::optional<cmUVJobServerClient> cmUVJobServerClient::Connect(
   uv_loop_t& loop, std::function<void()> onToken,
   std::function<void(int)> onDisconnect)
 {
@@ -726,5 +727,5 @@ cm::optional<cmUVJobServerClient> cmUVJobServerClient::Connect(
     return cmUVJobServerClient(std::move(impl));
   }
 #endif
-  return cm::nullopt;
+  return std::nullopt;
 }

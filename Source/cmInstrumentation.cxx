@@ -6,12 +6,12 @@
 #include <iomanip>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -103,7 +103,7 @@ char const* cmInstrumentation::SnippetTypeToString(SnippetType type)
   return "";
 }
 
-cm::optional<cmInstrumentation::SnippetType>
+std::optional<cmInstrumentation::SnippetType>
 cmInstrumentation::SnippetTypeFromString(std::string const& name)
 {
   for (SnippetTypeInfo const& snippetType : snippetTypes) {
@@ -111,7 +111,7 @@ cmInstrumentation::SnippetTypeFromString(std::string const& name)
       return snippetType.Type;
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 cmInstrumentation::cmInstrumentation(std::string const& binaryDir,
@@ -126,7 +126,7 @@ cmInstrumentation::cmInstrumentation(std::string const& binaryDir,
     cmStrCat(this->BinaryDir, "/.cmake/instrumentation/v1"_s);
   this->CDashDir = cmStrCat(this->TimingDirV1, "/cdash"_s);
   this->DataDir = cmStrCat(this->TimingDirV1, "/data"_s);
-  if (cm::optional<std::string> configDir =
+  if (std::optional<std::string> configDir =
         cmSystemTools::GetCMakeConfigDirectory()) {
     this->UserTimingDirV1 =
       cmStrCat(configDir.value(), "/instrumentation/v1"_s);
@@ -627,8 +627,8 @@ std::string cmInstrumentation::InstrumentTest(
   std::vector<std::string> const& args, int64_t result,
   std::chrono::steady_clock::time_point steadyStart,
   std::chrono::system_clock::time_point systemStart, std::string config,
-  cm::optional<std::string> output,
-  cm::optional<ProcessMetrics> processMetrics)
+  std::optional<std::string> output,
+  std::optional<ProcessMetrics> processMetrics)
 {
   if (this->Disabled) {
     return {};
@@ -689,8 +689,8 @@ void cmInstrumentation::GetPreTestStats()
 int cmInstrumentation::InstrumentCommand(
   SnippetType commandType, std::vector<std::string> const& command,
   std::function<cmInstrumentation::CommandResult()> const& callback,
-  cm::optional<std::map<std::string, std::string>> data,
-  cm::optional<std::map<std::string, std::string>> arrayData,
+  std::optional<std::map<std::string, std::string>> data,
+  std::optional<std::map<std::string, std::string>> arrayData,
   LoadQueriesAfter reloadQueriesAfterCommand)
 {
   if (this->Disabled) {
@@ -986,7 +986,7 @@ std::string cmInstrumentation::ComputeSuffixHash(std::string const& commandStr)
 }
 
 std::string cmInstrumentation::ComputeSuffixTime(
-  cm::optional<std::chrono::system_clock::time_point> time)
+  std::optional<std::chrono::system_clock::time_point> time)
 {
   std::chrono::milliseconds ms =
     std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -1128,10 +1128,10 @@ int cmInstrumentation::CollectTimingAfterBuild(int ppid)
   int ret = this->InstrumentCommand(
     SnippetType::Build, {},
     [waitForBuild]() -> cmInstrumentation::CommandResult {
-      return { waitForBuild(), cm::nullopt, cm::nullopt, cm::nullopt };
+      return { waitForBuild(), std::nullopt, std::nullopt, std::nullopt };
     },
     std::map<std::string, std::string>{ { "buildID", this->GetBuildID() } },
-    cm::nullopt, LoadQueriesAfter::Yes);
+    std::nullopt, LoadQueriesAfter::Yes);
   this->BuildLock.Release();
   this->CollectTimingData(cmInstrumentationQuery::Hook::PostBuild);
   return ret;
@@ -1426,7 +1426,7 @@ Json::Value cmInstrumentation::BuildTraceEvent(std::vector<uint64_t>& workers,
   // Provide a useful trace event name depending on what data is available
   // from the snippet.
   std::string nameSuffix;
-  cm::optional<SnippetType> const snippetType =
+  std::optional<SnippetType> const snippetType =
     cmInstrumentation::SnippetTypeFromString(snippetData["role"].asString());
   bool isEnvelope = false;
   if (snippetType) {

@@ -2,10 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmListFileCache.h"
 
@@ -33,7 +32,7 @@ struct cmXcFrameworkPlistLibrary
   std::string HeadersPath;
   std::vector<std::string> SupportedArchitectures;
   cmXcFrameworkPlistSupportedPlatform SupportedPlatform;
-  cm::optional<cmXcFrameworkPlistSupportedPlatformVariant>
+  std::optional<cmXcFrameworkPlistSupportedPlatformVariant>
     SupportedPlatformVariant;
 };
 
@@ -51,6 +50,6 @@ struct cmXcFrameworkPlist
  * Parses Plist file of .xcframework.
  * Expects normalized path as input
  */
-cm::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
+std::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
   std::string const& xcframeworkPath, cmMakefile const& mf,
   cmListFileBacktrace const& bt = cmListFileBacktrace{});

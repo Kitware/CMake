@@ -1,11 +1,11 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -57,7 +57,7 @@ Json::Value GetJson(Region region);
 struct PhysicalLocation
 {
   ArtifactLocation Artifact;
-  cm::optional<Region> ArtifactRegion;
+  std::optional<Region> ArtifactRegion;
 };
 
 Json::Value GetJson(PhysicalLocation const& physicalLocation);
@@ -91,14 +91,14 @@ struct Location
 {
   PhysicalLocation Physical;
   std::vector<LogicalLocation> Logical;
-  cm::optional<cmSarif::Message> Message;
+  std::optional<cmSarif::Message> Message;
 };
 
 Json::Value GetJson(Location const& location);
 
 struct StackFrame
 {
-  cm::optional<cmSarif::Location> Location;
+  std::optional<cmSarif::Location> Location;
   std::vector<std::string> Parameters;
 };
 
@@ -118,22 +118,22 @@ Json::Value GetJson(Stack const& stack);
 struct Result
 {
   /// @brief The message text of the result (required if no rule index)
-  cm::optional<cmSarif::Message> Message;
+  std::optional<cmSarif::Message> Message;
 
   /// @brief The location of the result (optional)
-  cm::optional<cmSarif::Location> Location;
+  std::optional<cmSarif::Location> Location;
 
   /// @brief Call stacks related to the result (optional)
   std::vector<cmSarif::Stack> Stacks;
 
   /// @brief The severity level of the result (optional)
-  cm::optional<cmSarif::ResultSeverityLevel> Level;
+  std::optional<cmSarif::ResultSeverityLevel> Level;
 
   /// @brief The rule ID of the result (optional)
-  cm::optional<std::string> RuleId;
+  std::optional<std::string> RuleId;
 
   /// @brief The index of the rule in the log's rule array (optional)
-  cm::optional<std::size_t> RuleIndex;
+  std::optional<std::size_t> RuleIndex;
 };
 
 Json::Value GetJson(Result const& result);
@@ -146,7 +146,7 @@ Json::Value GetJson(Result const& result);
 struct ReportingDescriptor
 {
   std::string Id;
-  cm::optional<std::string> Name;
+  std::optional<std::string> Name;
 };
 
 Json::Value GetJson(ReportingDescriptor const& reportingDescriptor);
@@ -173,8 +173,8 @@ struct Invocation
   ArtifactLocation ExecutableLocation;
   std::string StartTimeUtc;
   std::string EndTimeUtc;
-  cm::optional<int> ExitCode;
-  cm::optional<int> ExitSignalNumber;
+  std::optional<int> ExitCode;
+  std::optional<int> ExitSignalNumber;
   bool ExecutionSuccessful;
 };
 

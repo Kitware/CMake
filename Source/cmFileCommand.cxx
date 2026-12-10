@@ -10,12 +10,12 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -1022,8 +1022,8 @@ bool HandleRPathChangeCommand(std::vector<std::string> const& args,
 {
   // Evaluate arguments.
   std::string file;
-  cm::optional<std::string> oldRPath;
-  cm::optional<std::string> newRPath;
+  std::optional<std::string> oldRPath;
+  std::optional<std::string> newRPath;
   bool removeEnvironmentRPath = false;
   cmArgumentParser<void> parser;
   std::vector<std::string> unknownArgs;
@@ -1087,7 +1087,7 @@ bool HandleRPathSetCommand(std::vector<std::string> const& args,
 {
   // Evaluate arguments.
   std::string file;
-  cm::optional<std::string> newRPath;
+  std::optional<std::string> newRPath;
   cmArgumentParser<void> parser;
   std::vector<std::string> unknownArgs;
   parser.Bind("FILE"_s, file).Bind("NEW_RPATH"_s, newRPath);
@@ -1190,7 +1190,7 @@ bool HandleRPathCheckCommand(std::vector<std::string> const& args,
 {
   // Evaluate arguments.
   std::string file;
-  cm::optional<std::string> rpath;
+  std::optional<std::string> rpath;
   cmArgumentParser<void> parser;
   std::vector<std::string> unknownArgs;
   parser.Bind("FILE"_s, file).Bind("RPATH"_s, rpath);
@@ -1302,7 +1302,7 @@ bool HandleRealPathCommand(std::vector<std::string> const& args,
 
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<std::string> BaseDirectory;
+    std::optional<std::string> BaseDirectory;
     bool ExpandTilde = false;
   };
   static auto const parser =
@@ -1903,8 +1903,8 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
   long inactivity_timeout = 0;
   std::string logVar;
   std::string statusVar;
-  cm::optional<std::string> tlsVersionOpt;
-  cm::optional<bool> tlsVerifyOpt;
+  std::optional<std::string> tlsVersionOpt;
+  std::optional<bool> tlsVerifyOpt;
   cmValue cainfo = status.GetMakefile().GetDefinition("CMAKE_TLS_CAINFO");
   std::string netrc_level =
     status.GetMakefile().GetSafeDefinition("CMAKE_NETRC");
@@ -1917,7 +1917,7 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
   std::string userpwd;
 
   std::vector<std::string> curl_headers;
-  std::vector<std::pair<std::string, cm::optional<std::string>>> curl_ranges;
+  std::vector<std::pair<std::string, std::optional<std::string>>> curl_ranges;
 
   while (i != args.end()) {
     if (*i == "TIMEOUT") {
@@ -2044,7 +2044,7 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
         status.SetError("DOWNLOAD missing value for RANGE_START.");
         return false;
       }
-      curl_ranges.emplace_back(*i, cm::nullopt);
+      curl_ranges.emplace_back(*i, std::nullopt);
     } else if (*i == "RANGE_END") {
       ++i;
       if (curl_ranges.empty()) {
@@ -2075,7 +2075,7 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
     }
   }
   if (!tlsVerifyOpt.has_value()) {
-    if (cm::optional<std::string> v =
+    if (std::optional<std::string> v =
           cmSystemTools::GetEnvVar("CMAKE_TLS_VERIFY")) {
       tlsVerifyOpt = cmIsOn(*v);
     }
@@ -2092,7 +2092,7 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
     }
   }
   if (!tlsVersionOpt.has_value()) {
-    if (cm::optional<std::string> v =
+    if (std::optional<std::string> v =
           cmSystemTools::GetEnvVar("CMAKE_TLS_VERSION")) {
       tlsVersionOpt = std::move(v);
     }
@@ -2187,7 +2187,7 @@ bool HandleDownloadCommand(std::vector<std::string> const& args,
   check_curl_result(res, "DOWNLOAD cannot set debug function: ");
 
   if (tlsVersionOpt.has_value()) {
-    if (cm::optional<int> v = cmCurlParseTLSVersion(*tlsVersionOpt)) {
+    if (std::optional<int> v = cmCurlParseTLSVersion(*tlsVersionOpt)) {
       res = ::curl_easy_setopt(curl, CURLOPT_SSLVERSION, *v);
       // If the caller did not explicitly ask for TLS, and libcurl was
       // built without any TLS backend, ignore failure to set our default.
@@ -2413,8 +2413,8 @@ bool HandleUploadCommand(std::vector<std::string> const& args,
   std::string logVar;
   std::string statusVar;
   bool showProgress = false;
-  cm::optional<std::string> tlsVersionOpt;
-  cm::optional<bool> tlsVerifyOpt;
+  std::optional<std::string> tlsVersionOpt;
+  std::optional<bool> tlsVerifyOpt;
   cmValue cainfo = status.GetMakefile().GetDefinition("CMAKE_TLS_CAINFO");
   std::string userpwd;
   std::string netrc_level =
@@ -2526,7 +2526,7 @@ bool HandleUploadCommand(std::vector<std::string> const& args,
     }
   }
   if (!tlsVerifyOpt.has_value()) {
-    if (cm::optional<std::string> v =
+    if (std::optional<std::string> v =
           cmSystemTools::GetEnvVar("CMAKE_TLS_VERIFY")) {
       tlsVerifyOpt = cmIsOn(*v);
     }
@@ -2543,7 +2543,7 @@ bool HandleUploadCommand(std::vector<std::string> const& args,
     }
   }
   if (!tlsVersionOpt.has_value()) {
-    if (cm::optional<std::string> v =
+    if (std::optional<std::string> v =
           cmSystemTools::GetEnvVar("CMAKE_TLS_VERSION")) {
       tlsVersionOpt = std::move(v);
     }
@@ -2599,7 +2599,7 @@ bool HandleUploadCommand(std::vector<std::string> const& args,
   check_curl_result(res, "UPLOAD cannot set debug function: ");
 
   if (tlsVersionOpt.has_value()) {
-    if (cm::optional<int> v = cmCurlParseTLSVersion(*tlsVersionOpt)) {
+    if (std::optional<int> v = cmCurlParseTLSVersion(*tlsVersionOpt)) {
       res = ::curl_easy_setopt(curl, CURLOPT_SSLVERSION, *v);
       // See HandleDownloadCommand for the rationale behind accepting both
       // CURLE_NOT_BUILT_IN and CURLE_UNKNOWN_OPTION here.
@@ -2800,12 +2800,12 @@ bool HandleGenerateCommand(std::vector<std::string> const& args,
 
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<std::string> Output;
-    cm::optional<std::string> Input;
-    cm::optional<std::string> Content;
-    cm::optional<std::string> Condition;
-    cm::optional<std::string> Target;
-    cm::optional<std::string> NewLineStyle;
+    std::optional<std::string> Output;
+    std::optional<std::string> Input;
+    std::optional<std::string> Content;
+    std::optional<std::string> Condition;
+    std::optional<std::string> Target;
+    std::optional<std::string> NewLineStyle;
     bool NoSourcePermissions = false;
     bool UseSourcePermissions = false;
     ArgumentParser::NonEmpty<std::vector<std::string>> FilePermissions;
@@ -3583,8 +3583,8 @@ bool HandleConfigureCommand(std::vector<std::string> const& args,
 {
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<std::string> Output;
-    cm::optional<std::string> Content;
+    std::optional<std::string> Output;
+    std::optional<std::string> Content;
     bool EscapeQuotes = false;
     bool AtOnly = false;
     // "NEWLINE_STYLE" requires one value, but we use a custom check below.
@@ -3987,7 +3987,7 @@ bool HandleArchiveExtractCommand(std::vector<std::string> const& args,
 }
 
 bool ValidateAndConvertPermissions(
-  cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> const&
+  std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> const&
     permissions,
   mode_t& perms, cmExecutionStatus& status)
 {
@@ -4028,11 +4028,11 @@ bool HandleChmodCommandImpl(std::vector<std::string> const& args, bool recurse,
 
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
+    std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
       Permissions;
-    cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
+    std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
       FilePermissions;
-    cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
+    std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>>
       DirectoryPermissions;
   };
 

@@ -8,7 +8,7 @@
 #include "cmSbomSerializer.h"
 
 inline void SerializeIfPresent(cmSbomSerializer& s, std::string const& key,
-                               cm::optional<std::string> const& v)
+                               std::optional<std::string> const& v)
 {
   if (v) {
     s.AddString(key, *v);

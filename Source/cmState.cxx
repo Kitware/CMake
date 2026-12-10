@@ -586,7 +586,7 @@ cmState::Command cmState::GetCommand(std::string const& name) const
 {
   return this->GetCommandByExactName(cmSystemTools::LowerCase(name));
 }
-cm::optional<cmStateEnums::CommandType> cmState::GetCommandType(
+std::optional<cmStateEnums::CommandType> cmState::GetCommandType(
   std::string const& name) const
 {
   return this->GetCommandTypeByExactName(cmSystemTools::LowerCase(name));
@@ -602,13 +602,13 @@ cmState::Command cmState::GetCommandByExactName(std::string const& name) const
 
   return descriptor->Script;
 }
-cm::optional<cmStateEnums::CommandType> cmState::GetCommandTypeByExactName(
+std::optional<cmStateEnums::CommandType> cmState::GetCommandTypeByExactName(
   std::string const& name) const
 {
   CommandDescriptor const* descriptor =
     this->GetCommandDescriptorByExactName(name);
   if (!descriptor) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   return descriptor->Type;

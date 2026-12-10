@@ -2,10 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
 #include <unordered_map>
-
-#include <cm/optional>
 
 #include "cmCPackGenerator.h"
 
@@ -42,12 +41,12 @@ private:
   /**
    * @brief Finds the first installed file by it's name
    */
-  cm::optional<std::string> FindFile(std::string const& filename) const;
+  std::optional<std::string> FindFile(std::string const& filename) const;
 
   /**
    * @brief AppImage format requires a desktop file
    */
-  cm::optional<std::string> FindDesktopFile() const;
+  std::optional<std::string> FindDesktopFile() const;
 
   /**
    * @brief Parses a desktop file [Desktop Entry]

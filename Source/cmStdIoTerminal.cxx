@@ -16,7 +16,7 @@
 #  include <windows.h>
 #endif
 
-#include <cm/optional>
+#include <optional>
 
 #include "cmStdIoStream.h"
 #include "cmSystemTools.h"
@@ -100,36 +100,36 @@ void SetVT100Attrs(std::ostream& os, TermAttrSet const& attrs)
   }
 }
 
-auto const TermEnv = []() -> cm::optional<TermKind> {
+auto const TermEnv = []() -> std::optional<TermKind> {
   /* Disable color according to https://bixense.com/clicolors/ convention. */
-  if (cm::optional<std::string> noColor =
+  if (std::optional<std::string> noColor =
         cmSystemTools::GetEnvVar("NO_COLOR")) {
     if (!noColor->empty() && *noColor != "0"_s) {
       return TermKind::None;
     }
   }
   /* Force color according to https://bixense.com/clicolors/ convention.  */
-  if (cm::optional<std::string> cliColorForce =
+  if (std::optional<std::string> cliColorForce =
         cmSystemTools::GetEnvVar("CLICOLOR_FORCE")) {
     if (!cliColorForce->empty() && *cliColorForce != "0"_s) {
       return TermKind::VT100;
     }
   }
   /* Disable color according to https://bixense.com/clicolors/ convention. */
-  if (cm::optional<std::string> cliColor =
+  if (std::optional<std::string> cliColor =
         cmSystemTools::GetEnvVar("CLICOLOR")) {
     if (*cliColor == "0"_s) {
       return TermKind::None;
     }
   }
   /* GNU make 4.1+ may tell us that its output is destined for a TTY. */
-  if (cm::optional<std::string> makeTermOut =
+  if (std::optional<std::string> makeTermOut =
         cmSystemTools::GetEnvVar("MAKE_TERMOUT")) {
     if (!makeTermOut->empty()) {
       return TermKind::VT100;
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }();
 
 void Print(OStream& os, TermAttrSet const& attrs,

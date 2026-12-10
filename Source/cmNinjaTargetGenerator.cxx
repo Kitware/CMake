@@ -9,12 +9,12 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -644,7 +644,7 @@ namespace {
 std::string GetScanCommand(
   cm::string_view cmakeCmd, cm::string_view tdi, cm::string_view lang,
   cm::string_view srcFile, cm::string_view ddiFile,
-  cm::optional<cm::string_view> srcOrigFile = cm::nullopt)
+  std::optional<cm::string_view> srcOrigFile = std::nullopt)
 {
   return cmStrCat(cmakeCmd, " -E cmake_ninja_depends --tdi="_s, tdi,
                   " --lang="_s, lang, " --src="_s, srcFile,
@@ -2128,7 +2128,7 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   }
 
   cmSwiftCompileMode compileMode;
-  if (cm::optional<cmSwiftCompileMode> optionalCompileMode =
+  if (std::optional<cmSwiftCompileMode> optionalCompileMode =
         this->LocalGenerator->GetSwiftCompileMode(this->GeneratorTarget,
                                                   config)) {
     compileMode = *optionalCompileMode;

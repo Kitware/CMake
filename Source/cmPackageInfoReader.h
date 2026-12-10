@@ -6,10 +6,10 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include <cm3p/json/value.h>
@@ -50,8 +50,8 @@ public:
   static Json::Value ReportCapabilities();
 
   std::string GetName() const;
-  cm::optional<std::string> GetVersion() const;
-  cm::optional<std::string> GetCompatVersion() const;
+  std::optional<std::string> GetVersion() const;
+  std::optional<std::string> GetCompatVersion() const;
 
   // NOTE: The eventual intent is for CPS to support multiple version schemas,
   // and in particular, we expect to want to support "simple", "custom", "rpm",
@@ -68,7 +68,7 @@ public:
     // "simple" schema at this time.
     bool Simple; // "simple" can be represented as a subset of "pep440"
     std::vector<unsigned> ReleaseComponents;
-    cm::optional<std::string> LocalLabel;
+    std::optional<std::string> LocalLabel;
   };
 
   // FIXME: Return a sum type (e.g. {cm,std}::variant) of possible versions
@@ -77,8 +77,8 @@ public:
   /// If the package uses the 'simple' version scheme, parse the provided
   /// version string as a numeric tuple and optional trailing string.  Returns
   /// a disengaged optional for other schemes or if no version is specified.
-  cm::optional<Pep440Version> ParseVersion(
-    cm::optional<std::string> const& version) const;
+  std::optional<Pep440Version> ParseVersion(
+    std::optional<std::string> const& version) const;
 
   /// Requirements declared by this file, excluding inherited requirements.
   std::vector<cmPackageRequirement> const& GetRequirements() const

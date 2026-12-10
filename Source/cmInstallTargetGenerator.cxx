@@ -7,12 +7,12 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmComputeLinkInformation.h"
@@ -54,7 +54,8 @@ void computeFilesToInstall(
   cmInstallTargetGenerator::NamelinkModeType namelinkMode,
   std::string const& fromDirConfig, std::string const& output,
   std::string const& library, std::string const& real,
-  cm::optional<std::function<void(std::string const&)>> GNUToMS = cm::nullopt)
+  std::optional<std::function<void(std::string const&)>> GNUToMS =
+    std::nullopt)
 {
   bool haveNamelink = false;
   auto convert = [&GNUToMS](std::string const& file) {

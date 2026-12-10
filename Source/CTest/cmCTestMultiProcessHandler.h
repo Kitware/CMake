@@ -8,11 +8,11 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmCTest.h"
@@ -70,7 +70,7 @@ public:
   // Set the tests
   bool SetTests(TestMap tests, PropertiesMap properties);
   // Set the max number of tests that can be run at the same time.
-  void SetParallelLevel(cm::optional<size_t> level);
+  void SetParallelLevel(std::optional<size_t> level);
   void SetTestLoad(unsigned long load);
   virtual void RunTests();
   void PrintOutputAsJson();
@@ -181,7 +181,7 @@ private:
   cmCTestResourceSpec ResourceSpec;
   std::string ResourceSpecFile;
   std::string ResourceSpecSetupFixture;
-  cm::optional<std::size_t> ResourceSpecSetupTest;
+  std::optional<std::size_t> ResourceSpecSetupTest;
   bool HasInvalidGeneratedResourceSpec = false;
 
   // Tests that ctest --repeat repeats as a unit because they take part in a
@@ -255,14 +255,14 @@ private:
   size_t GetParallelLevel() const;
 
   // With no '-j' option, default to serial testing.
-  cm::optional<size_t> ParallelLevel = 1;
+  std::optional<size_t> ParallelLevel = 1;
 
   // Fallback parallelism limit when '-j' is given with no value.
   size_t ParallelLevelDefault;
 
   // 'make' jobserver client.  If connected, we acquire a token
   // for each test before running its process.
-  cm::optional<cmUVJobServerClient> JobServerClient;
+  std::optional<cmUVJobServerClient> JobServerClient;
   // List of tests that are queued to run when a token is available.
   std::list<int> JobServerQueuedTests;
   // Callback invoked when a token is received.

@@ -388,7 +388,7 @@ std::string cmGlobalVisualStudio14Generator::GetWindows10SDKVersion(
   }
 
   if (mf->GetPolicyStatus(cmPolicies::CMP0149) == cmPolicies::NEW) {
-    if (cm::optional<std::string> const envVer =
+    if (std::optional<std::string> const envVer =
           cmSystemTools::GetEnvVar("WindowsSDKVersion")) {
       // Look for a SDK exactly matching the environment variable.
       for (std::string const& i : sdks) {

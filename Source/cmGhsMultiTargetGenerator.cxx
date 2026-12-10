@@ -4,12 +4,12 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -428,7 +428,7 @@ void cmGhsMultiTargetGenerator::WriteCustomCommandsHelper(
   cmdLines.push_back("@echo off");
 #endif
   // Echo the custom command's comment text.
-  if (cm::optional<std::string> comment = ccg.GetComment()) {
+  if (std::optional<std::string> comment = ccg.GetComment()) {
     std::string escapedComment = this->LocalGenerator->EscapeForShell(
       *comment, ccg.GetCC().GetEscapeAllowMakeVars());
     std::string echocmd = cmStrCat("echo "_s, escapedComment);

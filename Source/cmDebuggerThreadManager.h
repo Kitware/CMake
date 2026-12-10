@@ -8,9 +8,8 @@
 #include <cstdint>
 #include <list>
 #include <memory>
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 namespace cmDebugger {
 class cmDebuggerThread;
@@ -32,7 +31,7 @@ public:
   cmDebuggerThreadManager() = default;
   std::shared_ptr<cmDebuggerThread> StartThread(std::string const& name);
   void EndThread(std::shared_ptr<cmDebuggerThread> const& thread);
-  cm::optional<dap::StackTraceResponse> GetThreadStackTraceResponse(
+  std::optional<dap::StackTraceResponse> GetThreadStackTraceResponse(
     dap::StackTraceRequest const& request);
 };
 
