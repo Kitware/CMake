@@ -1201,6 +1201,16 @@ t:macos-arm64-xcode:
     needs:
         - t:macos-arm64-ninja
 
+t:macos-arm64-makefiles:
+    extends:
+        - .macos_arm64_makefiles
+        - .cmake_test_macos_external
+        - .macos_arm64_tags
+        - .cmake_junit_artifacts
+        - .rules
+    needs:
+        - t:macos-arm64-ninja
+
 t:macos-arm64-fastbuild:
     extends:
         - .macos_arm64_fastbuild
