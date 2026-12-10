@@ -3,10 +3,8 @@ Unix Makefiles
 
 Generates standard UNIX makefiles.
 
-A hierarchy of UNIX makefiles is generated into the build tree.  Use
-any standard UNIX-style make program to build the project through
-the ``all`` target and install the project through the ``install``
-(or ``install/strip``) target.
+A hierarchy of makefiles compatible with any standard UNIX-style ``make``
+program is generated into the build tree.
 
 For each subdirectory ``sub/dir`` of the project a UNIX makefile will
 be created, containing the following targets:
