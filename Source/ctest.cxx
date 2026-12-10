@@ -217,8 +217,8 @@ int main(int argc, char const* const* argv)
 
   // Dispatch 'ctest --collect-instrumentation' mode directly.
   if (argc == 3 && strcmp(argv[1], "--collect-instrumentation") == 0) {
-    return cmInstrumentation(argv[2]).CollectTimingData(
-      cmInstrumentationQuery::Hook::Manual);
+    return cmInstrumentation(cmSystemTools::ToNormalizedPathOnDisk(argv[2]))
+      .CollectTimingData(cmInstrumentationQuery::Hook::Manual);
   }
 
   if (cmSystemTools::GetLogicalWorkingDirectory().empty()) {

@@ -70,6 +70,13 @@ endif()
 
 json_has_key("${index}" "${contents}" buildDir)
 json_has_key("${index}" "${contents}" dataDir)
+
+# Paths given to callbacks are absolute
+foreach(path_var IN ITEMS index buildDir dataDir)
+  if (NOT IS_ABSOLUTE "${${path_var}}")
+    add_error("Expected absolute ${path_var}, got: ${${path_var}}")
+  endif()
+endforeach()
 json_has_key("${index}" "${contents}" snippets)
 
 string(JSON n_snippets LENGTH "${snippets}")
