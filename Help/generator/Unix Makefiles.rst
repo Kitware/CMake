@@ -18,11 +18,11 @@ be created, containing the following targets:
   Runs the install step in the subdirectory, if any.
 
 ``install/strip``
-  Runs the install step in the subdirectory followed by a ``CMAKE_STRIP`` command,
-  if any.
+  Runs the install step in the subdirectory followed by a :variable:`CMAKE_STRIP`
+  command, if any.
 
-  The ``CMAKE_STRIP`` variable will contain the platform's ``strip`` utility, which
-  removes symbols information from generated binaries.
+  The :variable:`CMAKE_STRIP` variable will contain the platform's ``strip``
+  utility, which removes symbols information from generated binaries.
 
 ``test``
   Runs the test step in the subdirectory, if any.

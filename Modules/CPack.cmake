@@ -518,20 +518,16 @@ The following variables are for advanced uses of CPack:
   .. versionadded:: 3.25
 
   Specify the ``readelf`` executable path used by CPack.
-  The default value will be taken from the ``CMAKE_READELF`` variable, if set,
-  which may be populated CMake when enabling languages.  If ``CMAKE_READELF``
-  is not set, CPack will use :command:`find_program` to determine the
-  ``readelf`` path when needed.
+  CPack defaults to :variable:`CMAKE_READELF` when set. Otherwise, CPack
+  uses :command:`find_program` to locate ``readelf`` when needed.
 
 .. variable:: CPACK_OBJCOPY_EXECUTABLE
 
   .. versionadded:: 3.25
 
   Specify the ``objcopy`` executable path used by CPack.
-  The default value will be taken from the ``CMAKE_OBJCOPY`` variable, if set,
-  which may be populated by CMake when enabling languages.  If ``CMAKE_OBJCOPY``
-  is not set, CPack will use :command:`find_program` to determine the
-  ``objcopy`` path when needed.
+  CPack defaults to :variable:`CMAKE_OBJCOPY` when set. Otherwise, CPack
+  uses :command:`find_program` to locate ``objcopy`` when needed.
 
 .. variable:: CPACK_OBJDUMP_EXECUTABLE
 

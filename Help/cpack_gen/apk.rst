@@ -69,10 +69,11 @@ whose native libraries are linked to it, as those built with
 :variable:`CMAKE_ANDROID_STL_TYPE` set to ``c++_shared`` are, unless the
 project installs one itself.  The libraries linked to it are those whose
 dynamic section, as printed by ``<readelf> -d <library>``, lists it as
-``NEEDED``.  :variable:`CPACK_READELF_EXECUTABLE`, which defaults to
-``CMAKE_READELF``, the ``llvm-readelf`` of the NDK when cross-compiling for
-Android, is used for that; when it is not set, the ``llvm-readelf`` of the
-NDK is, found like the ``llvm-strip`` of
+``NEEDED``. The generator checks these entries with
+:variable:`CPACK_READELF_EXECUTABLE`, which defaults to
+:variable:`CMAKE_READELF`. When cross-compiling for Android, this is the NDK's
+``llvm-readelf``. If no executable is set, CPack finds the NDK's
+``llvm-readelf`` the same way it finds ``llvm-strip`` for
 :variable:`CPACK_APK_STRIP_EXECUTABLE`.  The runtime is taken from the
 sysroot of that same NDK, or else of the NDK the ``llvm-strip`` or the
 ``llvm-readelf`` belongs to.  The generator warns when it finds no
@@ -322,7 +323,7 @@ directory cpack runs in.
   when stripping a library fails, that one is, with a warning as well.
   A tool set explicitly that does not exist is an error.
 
-  :Default: ``CMAKE_STRIP`` when cross-compiling for Android, otherwise
+  :Default: :variable:`CMAKE_STRIP` when cross-compiling for Android, otherwise
             the ``llvm-strip`` of the
             NDK of :variable:`CPACK_APK_NDK_ROOT`, of the ``ANDROID_NDK_ROOT``,
             ``ANDROID_NDK_HOME`` or ``ANDROID_NDK`` environment variables,

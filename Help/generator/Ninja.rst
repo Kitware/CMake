@@ -19,10 +19,10 @@ Built-In Targets
 
   .. versionadded:: 3.7
 
-    Runs the install followed by a ``CMAKE_STRIP`` command, if any.
+    Runs the install followed by a :variable:`CMAKE_STRIP` command, if any.
 
-    The ``CMAKE_STRIP`` variable will contain the platform's ``strip`` utility, which
-    removes symbols information from generated binaries.
+    The :variable:`CMAKE_STRIP` variable will contain the platform's ``strip``
+    utility, which removes symbols information from generated binaries.
 
 ``install/parallel``
 
@@ -109,8 +109,8 @@ are generated:
 
   .. versionadded:: 3.7
 
-    Runs the install step in the subdirectory followed by a ``CMAKE_STRIP`` command,
-    if any.
+    Runs the install step in the subdirectory followed by a
+    :variable:`CMAKE_STRIP` command, if any.
 
 ``sub/dir/test``
 
