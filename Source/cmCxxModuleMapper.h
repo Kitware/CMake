@@ -6,11 +6,11 @@
 
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 enum class LookupMethod;
@@ -37,7 +37,7 @@ private:
   CxxBmiLocation();
   CxxBmiLocation(std::string path);
 
-  cm::optional<std::string> BmiLocation;
+  std::optional<std::string> BmiLocation;
 };
 
 struct CxxModuleLocations
@@ -93,7 +93,7 @@ enum class CxxModuleMapMode
 
 // Return the extension to use for a given modulemap format.
 cm::static_string_view CxxModuleMapExtension(
-  cm::optional<CxxModuleMapFormat> format);
+  std::optional<CxxModuleMapFormat> format);
 
 // Fill in module usage information for internal usages.
 //

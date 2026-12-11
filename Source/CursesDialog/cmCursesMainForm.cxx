@@ -376,7 +376,7 @@ void cmCursesMainForm::PrintKeys(int process /* = 0 */)
 
 // Print the key of the current entry and the CMake version
 // on the status bar. Designed for a width of 80 chars.
-void cmCursesMainForm::UpdateStatusBar(cm::optional<std::string> message)
+void cmCursesMainForm::UpdateStatusBar(std::optional<std::string> message)
 {
   int x;
   int y;

@@ -7,11 +7,11 @@
 #include <functional>
 #include <iosfwd>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmDiagnostics.h"
@@ -250,6 +250,6 @@ extern template void cmExportFileGenerator::SetImportLinkProperty<cmLinkItem>(
     install-prefix substitution and error reporting themselves. This is used
     by the cmExportFileGenerator hierarchy, as well as the cmSbomBuilder
     hierarchy.  */
-cm::optional<std::string> cmResolveTargetsInGeneratorExpression(
+std::optional<std::string> cmResolveTargetsInGeneratorExpression(
   std::string& input,
   std::function<bool(std::string& name)> const& addTargetNamespace);

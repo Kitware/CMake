@@ -35,7 +35,7 @@
 #include "cmValue.h"
 
 #if !defined(CMAKE_BOOTSTRAP)
-#  include <cm/optional>
+#  include <optional>
 
 #  include <cm3p/json/value.h>
 
@@ -620,7 +620,7 @@ public:
 
 #ifndef CMAKE_BOOTSTRAP
   /// Get the file path for SARIF logging if enabled by cache variable.
-  cm::optional<std::string> GetProjectSarifFile() const
+  std::optional<std::string> GetProjectSarifFile() const
   {
     if (this->State->GetRole() == cmState::Role::Project) {
       if (this->GetCacheDefinition("CMAKE_EXPORT_SARIF").IsOn()) {
@@ -628,7 +628,7 @@ public:
                         "/.cmake/sarif/cmake.sarif"_s);
       }
     }
-    return cm::nullopt;
+    return std::nullopt;
   }
 #endif
 
@@ -702,22 +702,22 @@ public:
   cmMakefileProfilingData& GetProfilingOutput();
   bool IsProfilingEnabled() const;
 
-  cm::optional<cmMakefileProfilingData::RAII> CreateProfilingEntry(
+  std::optional<cmMakefileProfilingData::RAII> CreateProfilingEntry(
     std::string const& category, std::string const& name)
   {
     return this->CreateProfilingEntry(
-      category, name, []() -> cm::nullopt_t { return cm::nullopt; });
+      category, name, []() -> std::nullopt_t { return std::nullopt; });
   }
 
   template <typename ArgsFunc>
-  cm::optional<cmMakefileProfilingData::RAII> CreateProfilingEntry(
+  std::optional<cmMakefileProfilingData::RAII> CreateProfilingEntry(
     std::string const& category, std::string const& name, ArgsFunc&& argsFunc)
   {
     if (this->IsProfilingEnabled()) {
-      return cm::make_optional<cmMakefileProfilingData::RAII>(
+      return std::make_optional<cmMakefileProfilingData::RAII>(
         this->GetProfilingOutput(), category, name, argsFunc());
     }
-    return cm::nullopt;
+    return std::nullopt;
   }
 #endif
 
@@ -765,8 +765,8 @@ protected:
   std::string GeneratorInstance;
   std::string GeneratorPlatform;
   std::string GeneratorToolset;
-  cm::optional<std::string> IntermediateDirStrategy;
-  cm::optional<std::string> AutogenIntermediateDirStrategy;
+  std::optional<std::string> IntermediateDirStrategy;
+  std::optional<std::string> AutogenIntermediateDirStrategy;
   bool GeneratorInstanceSet = false;
   bool GeneratorPlatformSet = false;
   bool GeneratorToolsetSet = false;
@@ -843,11 +843,11 @@ private:
   std::string GraphVizFile;
   InstalledFilesMap InstalledFiles;
 #ifndef CMAKE_BOOTSTRAP
-  std::map<std::string, cm::optional<cmCMakePresetsGraph::CacheVariable>>
+  std::map<std::string, std::optional<cmCMakePresetsGraph::CacheVariable>>
     UnprocessedPresetVariables;
-  std::map<std::string, cm::optional<std::string>>
+  std::map<std::string, std::optional<std::string>>
     UnprocessedPresetEnvironment;
-  std::map<std::string, cm::optional<cmCMakePresetsGraph::CacheVariable>>
+  std::map<std::string, std::optional<cmCMakePresetsGraph::CacheVariable>>
     InitialPresetVariables;
 #endif
 
@@ -919,7 +919,7 @@ private:
   std::string DebuggerDapLogFile;
 #endif
 
-  cm::optional<int> ScriptModeExitCode;
+  std::optional<int> ScriptModeExitCode;
 
 public:
   bool HasScriptModeExitCode() const { return ScriptModeExitCode.has_value(); }

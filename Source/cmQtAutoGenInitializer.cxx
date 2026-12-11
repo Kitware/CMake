@@ -12,6 +12,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream> // for basic_ios, istringstream
 #include <string>
@@ -19,7 +20,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>

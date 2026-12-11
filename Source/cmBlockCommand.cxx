@@ -5,9 +5,9 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/enum_set>
 #include <cmext/string_view>
@@ -150,7 +150,7 @@ bool cmBlockCommand(std::vector<std::string> const& args,
 {
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> ScopeFor;
+    std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> ScopeFor;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> Propagate;
   };
   static auto const parser = cmArgumentParser<Arguments>{}

@@ -24,7 +24,6 @@ set(CMakeLib_TESTS
   testListFileCoverage.cxx
   testRST.cxx
   testRange.cxx
-  testOptional.cxx
   testOutputConverter.cxx
   testPathResolver.cxx
   testScriptGenerator.cxx

@@ -5,10 +5,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmPkgConfigParser.h"
 
@@ -29,16 +28,16 @@ struct cmPkgConfigLibsResult
 
 struct cmPkgConfigEnv
 {
-  cm::optional<std::vector<std::string>> Path;
-  cm::optional<std::vector<std::string>> LibDirs;
-  cm::optional<std::vector<std::string>> SysCflags;
-  cm::optional<std::vector<std::string>> SysLibs;
+  std::optional<std::vector<std::string>> Path;
+  std::optional<std::vector<std::string>> LibDirs;
+  std::optional<std::vector<std::string>> SysCflags;
+  std::optional<std::vector<std::string>> SysLibs;
 
-  cm::optional<std::string> SysrootDir;
-  cm::optional<std::string> TopBuildDir;
+  std::optional<std::string> SysrootDir;
+  std::optional<std::string> TopBuildDir;
   std::vector<std::string> search;
 
-  cm::optional<bool> DisableUninstalled;
+  std::optional<bool> DisableUninstalled;
 
   bool AllowSysCflags = true;
   bool AllowSysLibs = true;
@@ -57,15 +56,15 @@ public:
   cmPkgConfigResolver(cmPkgConfigParser parser, cmPkgConfigEnv const& env,
                       std::string const& pcFileDir);
 
-  static cm::optional<cmPkgConfigResolver> Resolve(
+  static std::optional<cmPkgConfigResolver> Resolve(
     cmPkgConfigParser parser, cmPkgConfigEnv const& env, Strictness strictness,
     std::string const& pcFileDir);
 
-  static cm::optional<cmPkgConfigResolver> ResolveStrict(
+  static std::optional<cmPkgConfigResolver> ResolveStrict(
     cmPkgConfigParser parser, cmPkgConfigEnv const& env,
     std::string const& pcFileDir);
 
-  static cm::optional<cmPkgConfigResolver> ResolvePermissive(
+  static std::optional<cmPkgConfigResolver> ResolvePermissive(
     cmPkgConfigParser parser, cmPkgConfigEnv const& env,
     std::string const& pcFileDir);
 

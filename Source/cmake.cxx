@@ -13,11 +13,11 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #if defined(_WIN32) && !defined(__CYGWIN__) && !defined(CMAKE_BOOT_MINGW)
 #  include <cm/iterator>
@@ -617,7 +617,7 @@ bool cmake::SetCacheArgs(std::vector<std::string> const& args)
   static std::string const kCMAKE_POLICY_VERSION_MINIMUM =
     "CMAKE_POLICY_VERSION_MINIMUM";
   if (!this->State->GetInitializedCacheValue(kCMAKE_POLICY_VERSION_MINIMUM)) {
-    cm::optional<std::string> policyVersion =
+    std::optional<std::string> policyVersion =
       cmSystemTools::GetEnvVar(kCMAKE_POLICY_VERSION_MINIMUM);
     if (policyVersion && !policyVersion->empty()) {
       this->AddCacheEntry(
@@ -667,7 +667,7 @@ bool cmake::SetCacheArgs(std::vector<std::string> const& args)
       return false;
     }
 
-    cm::optional<cmDiagnosticCategory> category;
+    std::optional<cmDiagnosticCategory> category;
     if (cname == "dev"_s) {
       warnDeprecated(
         option,
@@ -2244,10 +2244,10 @@ cmake::CreateConfigurePresetUsabilityCheck() const
   }
 
   return [generatorNames](cmCMakePresetsGraph::ConfigurePreset const& preset)
-           -> cm::optional<std::string> {
+           -> std::optional<std::string> {
     if (preset.Generator.empty() ||
         cm::contains(generatorNames, preset.Generator)) {
-      return cm::nullopt;
+      return std::nullopt;
     }
     return cmStrCat("generator \""_s, preset.Generator,
                     "\" is not available"_s);
@@ -2290,7 +2290,7 @@ void cmake::SetHomeDirectory(std::string const& dir)
   if (this->State->GetIsTryCompile() == cmState::TryCompile::No) {
     this->Messenger->SetTopSource(this->GetHomeDirectory());
   } else {
-    this->Messenger->SetTopSource(cm::nullopt);
+    this->Messenger->SetTopSource(std::nullopt);
   }
 }
 
@@ -2507,9 +2507,9 @@ int cmake::Configure()
       std::string::size_type n = item.find('=');
       if (n != std::string::npos) {
         cm::string_view v = item;
-        cm::optional<cmDiagnosticCategory> const& category =
+        std::optional<cmDiagnosticCategory> const& category =
           cmDiagnostics::GetDiagnosticCategory(v.substr(0, n));
-        cm::optional<cmDiagnosticAction> const& action =
+        std::optional<cmDiagnosticAction> const& action =
           cmDiagnostics::GetDiagnosticAction(v.substr(n + 1));
 
         if (category && action) {
@@ -2809,7 +2809,7 @@ int cmake::ActualConfigure()
   }
 
   if (!this->State->GetInitializedCacheValue("CMAKE_TEST_LAUNCHER")) {
-    cm::optional<std::string> testLauncher =
+    std::optional<std::string> testLauncher =
       cmSystemTools::GetEnvVar("CMAKE_TEST_LAUNCHER");
     if (testLauncher && !testLauncher->empty()) {
       std::string message = "Test launcher to run tests executable.";
@@ -2820,7 +2820,7 @@ int cmake::ActualConfigure()
 
   if (!this->State->GetInitializedCacheValue(
         "CMAKE_CROSSCOMPILING_EMULATOR")) {
-    cm::optional<std::string> emulator =
+    std::optional<std::string> emulator =
       cmSystemTools::GetEnvVar("CMAKE_CROSSCOMPILING_EMULATOR");
     if (emulator && !emulator->empty()) {
       std::string message =
@@ -2832,7 +2832,7 @@ int cmake::ActualConfigure()
 
   if (!this->State->GetInitializedCacheValue(
         "CMAKE_DISABLE_PRECOMPILE_HEADERS")) {
-    cm::optional<std::string> disablePrecompileHeaders =
+    std::optional<std::string> disablePrecompileHeaders =
       cmSystemTools::GetEnvVar("CMAKE_DISABLE_PRECOMPILE_HEADERS");
     if (disablePrecompileHeaders && !disablePrecompileHeaders->empty()) {
       std::string message =
@@ -2878,9 +2878,9 @@ int cmake::ActualConfigure()
   int ret = this->Instrumentation->InstrumentCommand(
     cmInstrumentation::SnippetType::Configure, this->cmdArgs,
     [doConfigure]() -> cmInstrumentation::CommandResult {
-      return { doConfigure(), cm::nullopt, cm::nullopt, cm::nullopt };
+      return { doConfigure(), std::nullopt, std::nullopt, std::nullopt };
     },
-    cm::nullopt, cm::nullopt,
+    std::nullopt, std::nullopt,
     this->GetIsInTryCompile() ? cmInstrumentation::LoadQueriesAfter::No
                               : cmInstrumentation::LoadQueriesAfter::Yes);
   if (ret != 0) {
@@ -3386,7 +3386,7 @@ int cmake::Generate()
   int ret = this->Instrumentation->InstrumentCommand(
     cmInstrumentation::SnippetType::Generate, this->cmdArgs,
     [doGenerate]() -> cmInstrumentation::CommandResult {
-      return { doGenerate(), cm::nullopt, cm::nullopt, cm::nullopt };
+      return { doGenerate(), std::nullopt, std::nullopt, std::nullopt };
     });
   if (ret != 0) {
     return ret;
@@ -4335,7 +4335,7 @@ int cmake::Build(cmBuildArgs buildArgs, std::vector<std::string> targets,
         return instrumentation.InstrumentCommand(
           cmInstrumentation::SnippetType::CMakeBuild, args,
           [&doBuild]() -> cmInstrumentation::CommandResult {
-            return { doBuild(), cm::nullopt, cm::nullopt, cm::nullopt };
+            return { doBuild(), std::nullopt, std::nullopt, std::nullopt };
           });
       });
   int buildresult = buildOutcome.ExitCode;

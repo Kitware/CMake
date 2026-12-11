@@ -6,11 +6,11 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unordered_map>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -136,13 +136,13 @@ bool cmSourceGroupCommand(std::vector<std::string> const& args,
 
   struct Arguments : public ArgumentParser::ParseResult
   {
-    cm::optional<std::string> GroupName;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Files;
-    cm::optional<std::string> Regex;
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
+    std::optional<std::string> GroupName;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Files;
+    std::optional<std::string> Regex;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>>
       FileSets;
-    cm::optional<ArgumentParser::MaybeEmpty<std::string>> Tree;
-    cm::optional<ArgumentParser::MaybeEmpty<std::string>> Prefix;
+    std::optional<ArgumentParser::MaybeEmpty<std::string>> Tree;
+    std::optional<ArgumentParser::MaybeEmpty<std::string>> Prefix;
 
     std::map<std::string, std::set<std::string>> FileSetsPerTarget;
   };

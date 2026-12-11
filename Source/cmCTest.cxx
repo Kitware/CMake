@@ -14,12 +14,12 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ratio>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -163,9 +163,9 @@ struct cmCTest::Private
   // Longest width of all test names (does not take any override into account).
   int LongestTestNameWidth = 30;
   // Override from the command line or profile for the maximum width.
-  cm::optional<int> MaxTestNameWidthOverride;
+  std::optional<int> MaxTestNameWidthOverride;
 
-  cm::optional<size_t> ParallelLevel = 1;
+  std::optional<size_t> ParallelLevel = 1;
   bool ParallelLevelSetInCli = false;
 
   unsigned long TestLoad = 0;
@@ -190,7 +190,7 @@ struct cmCTest::Private
 
   // Default for the current mode; an explicit user choice takes precedence.
   bool InteractiveDebugMode = true;
-  cm::optional<bool> InteractiveDebugModeCli;
+  std::optional<bool> InteractiveDebugModeCli;
 
   bool ShortDateFormat = true;
 
@@ -207,7 +207,7 @@ struct cmCTest::Private
   int SubmitIndex = 0;
 
   std::unique_ptr<cmGeneratedFileStream> OutputLogFile;
-  cm::optional<cmCTest::LogType> OutputLogFileLastTag;
+  std::optional<cmCTest::LogType> OutputLogFileLastTag;
 
   bool OutputTestOutputOnTestFailure = false;
 
@@ -373,12 +373,12 @@ cmCTest::cmCTest()
 
 cmCTest::~cmCTest() = default;
 
-cm::optional<size_t> cmCTest::GetParallelLevel() const
+std::optional<size_t> cmCTest::GetParallelLevel() const
 {
   return this->Impl->ParallelLevel;
 }
 
-void cmCTest::SetParallelLevel(cm::optional<size_t> level)
+void cmCTest::SetParallelLevel(std::optional<size_t> level)
 {
   this->Impl->ParallelLevel = level;
 }
@@ -387,12 +387,12 @@ bool cmCTest::UpdateStateFromEnvironment()
 {
   // handle CTEST_PARALLEL_LEVEL environment variable
   if (!this->Impl->ParallelLevelSetInCli) {
-    if (cm::optional<std::string> parallelEnv =
+    if (std::optional<std::string> parallelEnv =
           cmSystemTools::GetEnvVar("CTEST_PARALLEL_LEVEL")) {
       if (parallelEnv->empty() ||
           parallelEnv->find_first_not_of(" \t") == std::string::npos) {
         // An empty value tells ctest to choose a default.
-        this->SetParallelLevel(cm::nullopt);
+        this->SetParallelLevel(std::nullopt);
       } else {
         // A non-empty value must be a non-negative integer.
         // Otherwise, ignore it.
@@ -834,7 +834,7 @@ int cmCTest::ProcessSteps()
           cmCMakePresetsGraph::ConfigurePreset>
           resolveResult = presetsGraph.ResolvePreset(
             configurePresetName, presetsGraph.ConfigurePresets);
-        cm::optional<std::string> resolveError =
+        std::optional<std::string> resolveError =
           cmCMakePresetsGraph::FormatPresetError<
             cmCMakePresetsGraph::ConfigurePreset>(
             resolveResult.StatusCode, resolveResult.ErrorPresetName,
@@ -1803,11 +1803,11 @@ bool cmCTest::SetArgsFromPreset(cmCMakePresetsArgs const& args)
       expandedPreset->Execution->EnableFailover.value_or(false);
 
     if (expandedPreset->Execution->Jobs) {
-      cm::optional<unsigned int> jobs = *expandedPreset->Execution->Jobs;
+      std::optional<unsigned int> jobs = *expandedPreset->Execution->Jobs;
       if (jobs.has_value()) {
         this->SetParallelLevel(static_cast<size_t>(jobs.value()));
       } else {
-        this->SetParallelLevel(cm::nullopt);
+        this->SetParallelLevel(std::nullopt);
       }
       this->Impl->ParallelLevelSetInCli = true;
     }
@@ -2002,7 +2002,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
   };
   auto const dashJ = [this](cm::string_view arg,
                             std::string const& j) -> bool {
-    cm::optional<size_t> parallelLevel;
+    std::optional<size_t> parallelLevel;
     // No value or an empty value tells ctest to choose a default.
     if (!j.empty()) {
       // A non-empty value must be a non-negative integer.
@@ -2612,19 +2612,19 @@ int cmCTest::Run(std::vector<std::string> const& args)
   // nothing if no entry matches, or the result of parsing otherwise.
   auto const tryParse = [&args](std::vector<CommandArgument> const& table,
                                 std::string const& arg,
-                                size_t& i) -> cm::optional<bool> {
+                                size_t& i) -> std::optional<bool> {
     for (auto const& m : table) {
       if (m.matches(arg)) {
         return m.parse(arg, i, args);
       }
     }
-    return cm::nullopt;
+    return std::nullopt;
   };
 
   // Process command line arguments for presets first, since other arguments
   // can override those settings.
   for (size_t i = 1; i < args.size(); ++i) {
-    cm::optional<bool> const parsed = tryParse(presetArguments, args[i], i);
+    std::optional<bool> const parsed = tryParse(presetArguments, args[i], i);
     if (parsed && !parsed.value()) {
       return 1;
     }
@@ -2655,7 +2655,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
       break;
     }
 
-    cm::optional<bool> const parsed = tryParse(arguments, arg, i);
+    std::optional<bool> const parsed = tryParse(arguments, arg, i);
     if (parsed && !parsed.value()) {
       return 1;
     }
@@ -2858,7 +2858,8 @@ int cmCTest::ExecuteTests(std::vector<std::string> const& args)
         return instrumentation.InstrumentCommand(
           cmInstrumentation::SnippetType::CTest, args,
           [&processHandler]() -> cmInstrumentation::CommandResult {
-            return { processHandler(), cm::nullopt, cm::nullopt, cm::nullopt };
+            return { processHandler(), std::nullopt, std::nullopt,
+                     std::nullopt };
           },
           data);
       });
@@ -2962,7 +2963,7 @@ void cmCTest::SetStopTime(std::string const& time_str)
   }
 }
 
-cm::optional<unsigned int> cmCTest::GetRandomSeed() const
+std::optional<unsigned int> cmCTest::GetRandomSeed() const
 {
   return this->Impl->TestOptions.ScheduleRandomSeed;
 }

@@ -13,10 +13,10 @@
 #include <cstdlib>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -128,7 +128,7 @@ bool cmForEachFunctionBlocker::ReplayItems(
 
   // At end of for each execute recorded commands
   // store the old value
-  cm::optional<std::string> oldDef;
+  std::optional<std::string> oldDef;
   if (mf.GetPolicyStatus(cmPolicies::CMP0124) != cmPolicies::NEW) {
     oldDef = mf.GetSafeDefinition(this->Args.front());
   } else if (mf.IsNormalDefinitionSet(this->Args.front())) {
@@ -217,7 +217,7 @@ bool cmForEachFunctionBlocker::ReplayZipLists(
   assert("Sanity check" && iterationVars.size() == values.size());
 
   // Store old values for iteration variables
-  std::map<std::string, cm::optional<std::string>> oldDefs;
+  std::map<std::string, std::optional<std::string>> oldDefs;
   for (auto i = 0u; i < values.size(); ++i) {
     auto const& varName = iterationVars[i];
     if (mf.GetPolicyStatus(cmPolicies::CMP0124) != cmPolicies::NEW) {
@@ -225,7 +225,7 @@ bool cmForEachFunctionBlocker::ReplayZipLists(
     } else if (mf.IsNormalDefinitionSet(varName)) {
       oldDefs.emplace(varName, *mf.GetDefinition(varName));
     } else {
-      oldDefs.emplace(varName, cm::nullopt);
+      oldDefs.emplace(varName, std::nullopt);
     }
   }
 

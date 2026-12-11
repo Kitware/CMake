@@ -3,11 +3,10 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmPolicies.h"
 
@@ -34,7 +33,7 @@ struct Context final
   std::string const& GetBoundOperand(std::size_t index = 0) const;
 
 private:
-  cm::optional<cmPolicies::PolicyStatus> CMP0189;
+  std::optional<cmPolicies::PolicyStatus> CMP0189;
   std::vector<std::string> BoundOperands;
 };
 

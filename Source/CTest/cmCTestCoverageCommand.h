@@ -4,10 +4,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmArgumentParserTypes.h" // IWYU pragma: keep
 #include "cmCTestHandlerCommand.h"
@@ -20,7 +19,7 @@ public:
 protected:
   struct CoverageArguments : HandlerArguments
   {
-    cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Labels;
+    std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> Labels;
   };
 
 private:

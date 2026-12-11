@@ -5,10 +5,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmGlobalVisualStudio10Generator.h"
 #include "cmTransformDepfile.h"
@@ -25,7 +24,7 @@ public:
 
   bool SupportsCustomCommandDepfile() const override { return true; }
 
-  cm::optional<cmDepfileFormat> DepfileFormat() const override
+  std::optional<cmDepfileFormat> DepfileFormat() const override
   {
     return cmDepfileFormat::MSBuildAdditionalInputs;
   }

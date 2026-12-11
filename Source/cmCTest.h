@@ -9,11 +9,11 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -108,8 +108,8 @@ public:
   cmDuration GetGlobalTimeout() const;
 
   /** how many test to run at the same time */
-  cm::optional<size_t> GetParallelLevel() const;
-  void SetParallelLevel(cm::optional<size_t> level);
+  std::optional<size_t> GetParallelLevel() const;
+  void SetParallelLevel(std::optional<size_t> level);
 
   /**
    * Check environment variables controlling CTest's behavior and update state
@@ -218,7 +218,7 @@ public:
   std::string GetScheduleType() const;
   void SetScheduleType(std::string const& type);
 
-  cm::optional<unsigned int> GetRandomSeed() const;
+  std::optional<unsigned int> GetRandomSeed() const;
 
   /** The max output width with overrides taken into account */
   int GetMaxTestNameWidth() const;

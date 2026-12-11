@@ -7,8 +7,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 // https://github.com/include-what-you-use/include-what-you-use/issues/1934
@@ -98,11 +98,11 @@ public:
   static cm::string_view GetCategoryString(DiagnosticCategory);
 
   //! Convert a string action into an identifier
-  static cm::optional<DiagnosticAction> GetDiagnosticAction(
+  static std::optional<DiagnosticAction> GetDiagnosticAction(
     cm::string_view name);
 
   //! Convert a string category into an identifier
-  static cm::optional<DiagnosticCategory> GetDiagnosticCategory(
+  static std::optional<DiagnosticCategory> GetDiagnosticCategory(
     cm::string_view name);
 
   /** Represent a set of diagnostic category actions.  */

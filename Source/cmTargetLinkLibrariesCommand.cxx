@@ -5,11 +5,11 @@
 #include <cassert>
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -132,7 +132,7 @@ bool cmTargetLinkLibrariesCommand(std::vector<std::string> const& args,
   // Accumulate consecutive non-keyword arguments into one entry in
   // order to handle unquoted generator expressions containing ';'.
   std::size_t genexNesting = 0;
-  cm::optional<std::string> currentEntry;
+  std::optional<std::string> currentEntry;
   auto processCurrentEntry = [&]() -> bool {
     // FIXME: Warn about partial genex if genexNesting > 0?
     genexNesting = 0;
@@ -142,7 +142,7 @@ bool cmTargetLinkLibrariesCommand(std::vector<std::string> const& args,
                              GENERAL_LibraryType)) {
         return false;
       }
-      currentEntry = cm::nullopt;
+      currentEntry = std::nullopt;
     }
     return true;
   };

@@ -7,13 +7,13 @@
 #include <cassert>
 #include <cstddef>
 #include <iterator>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -452,7 +452,7 @@ struct StandardLevelComputer
 
   bool GetNewRequiredStandard(cmMakefile* makefile,
                               std::string const& targetName,
-                              cm::optional<cmStandardLevel> featureLevel,
+                              std::optional<cmStandardLevel> featureLevel,
                               cmValue currentLangStandardValue,
                               std::string& newRequiredStandard,
                               std::string* error) const
@@ -550,18 +550,18 @@ struct StandardLevelComputer
       return false;
     }
 
-    cm::optional<cmStandardLevel> needed =
+    std::optional<cmStandardLevel> needed =
       this->CompileFeatureStandardLevel(makefile, feature);
 
     return !needed ||
       (this->Levels.begin() + needed->Index()) <= existingLevelIter;
   }
 
-  cm::optional<cmStandardLevel> CompileFeatureStandardLevel(
+  std::optional<cmStandardLevel> CompileFeatureStandardLevel(
     cmMakefile* makefile, std::string const& feature) const
   {
     std::string prefix = cmStrCat("CMAKE_"_s, this->Language);
-    cm::optional<cmStandardLevel> maxLevel;
+    std::optional<cmStandardLevel> maxLevel;
     for (size_t i = 0; i < this->Levels.size(); ++i) {
       if (cmValue prop = makefile->GetDefinition(cmStrCat(
             prefix, this->LevelsAsStrings[i], "_COMPILE_FEATURES"_s))) {
@@ -574,10 +574,10 @@ struct StandardLevelComputer
     return maxLevel;
   }
 
-  cm::optional<cmStandardLevel> LanguageStandardLevel(
+  std::optional<cmStandardLevel> LanguageStandardLevel(
     std::string const& standardStr) const
   {
-    cm::optional<cmStandardLevel> langLevel;
+    std::optional<cmStandardLevel> langLevel;
     auto const& stds = this->Levels;
     auto stdIt =
       std::find(std::cbegin(stds), std::cend(stds), ParseStd(standardStr));
@@ -816,7 +816,7 @@ bool cmStandardLevelResolver::AddRequiredTargetFeature(
   // should be done purely at generate time based on whatever the project
   // code put in these properties explicitly.  That is mostly true now,
   // but for compatibility we need to continue updating the property here.
-  cm::optional<cmStandardLevel> featureLevel;
+  std::optional<cmStandardLevel> featureLevel;
   std::string newRequiredStandard;
   bool succeeded = this->GetNewRequiredStandard(
     target->GetName(), feature,
@@ -920,23 +920,23 @@ bool cmStandardLevelResolver::CompileFeatureKnown(
   return false;
 }
 
-cm::optional<cmStandardLevel>
+std::optional<cmStandardLevel>
 cmStandardLevelResolver::CompileFeatureStandardLevel(
   std::string const& lang, std::string const& feature) const
 {
   auto mapping = StandardComputerMapping.find(lang);
   if (mapping == std::cend(StandardComputerMapping)) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   return mapping->second.CompileFeatureStandardLevel(this->Makefile, feature);
 }
 
-cm::optional<cmStandardLevel> cmStandardLevelResolver::LanguageStandardLevel(
+std::optional<cmStandardLevel> cmStandardLevelResolver::LanguageStandardLevel(
   std::string const& lang, std::string const& standardStr) const
 {
   auto mapping = StandardComputerMapping.find(lang);
   if (mapping == std::cend(StandardComputerMapping)) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   return mapping->second.LanguageStandardLevel(standardStr);
 }
@@ -981,7 +981,7 @@ cmValue cmStandardLevelResolver::CompileFeaturesAvailable(
 bool cmStandardLevelResolver::GetNewRequiredStandard(
   std::string const& targetName, std::string const& feature,
   cmValue currentLangStandardValue,
-  cm::optional<cmStandardLevel>& featureLevel,
+  std::optional<cmStandardLevel>& featureLevel,
   std::string& newRequiredStandard, std::string* error) const
 {
   std::string lang;

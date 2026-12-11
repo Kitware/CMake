@@ -6,10 +6,9 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 class cmGeneratorTarget;
 
@@ -20,7 +19,7 @@ public:
   {
     std::string WorkDirectory;
     std::string Source;
-    cm::optional<std::string> Object;
+    std::optional<std::string> Object;
     std::vector<std::string> Requires;
     std::map<std::string, std::string> Provides;
     std::vector<std::string> BaselineArguments;

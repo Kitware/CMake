@@ -5,9 +5,8 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <iosfwd>
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmExportInstallFileGenerator.h"
 #include "cmExportPackageInfoGenerator.h"
@@ -70,16 +69,16 @@ protected:
 
   std::string GetCxxModulesDirectory() const override;
 
-  static cm::optional<std::string> GetFileSetDirectory(
+  static std::optional<std::string> GetFileSetDirectory(
     cmGeneratorTarget const* target, cmTargetExport const* targetExport,
     cmGeneratorFileSet const* fileSet,
-    cm::optional<std::string> const& config = {});
+    std::optional<std::string> const& config = {});
 
   bool GenerateFileSetProperties(Json::Value& component,
                                  cmGeneratorTarget* gte,
                                  cmTargetExport const* te,
                                  std::string const& packagePath,
-                                 cm::optional<std::string> config = {});
+                                 std::optional<std::string> config = {});
 
   using cmExportPackageInfoGenerator::GenerateTargetFileSets;
   void GenerateTargetFileSets(Json::Value& fileSets,

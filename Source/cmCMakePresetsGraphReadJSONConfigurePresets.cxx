@@ -3,11 +3,11 @@
 #include <cassert>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -33,11 +33,11 @@ using JSONHelperBuilder = cmJSONHelperBuilder;
 using TraceEnableMode = cmCMakePresetsGraph::TraceEnableMode;
 using TraceOutputFormat = cmTraceEnums::TraceOutputFormat;
 
-bool ArchToolsetStrategyHelper(cm::optional<ArchToolsetStrategy>& out,
+bool ArchToolsetStrategyHelper(std::optional<ArchToolsetStrategy>& out,
                                Json::Value const* value, cmJSONState* state)
 {
   if (!value) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
 
@@ -63,7 +63,7 @@ bool ArchToolsetStrategyHelper(cm::optional<ArchToolsetStrategy>& out,
 std::function<bool(ConfigurePreset&, Json::Value const*, cmJSONState*)>
 ArchToolsetHelper(
   std::string ConfigurePreset::*valueField,
-  cm::optional<ArchToolsetStrategy> ConfigurePreset::*strategyField)
+  std::optional<ArchToolsetStrategy> ConfigurePreset::*strategyField)
 {
   auto const objectHelper =
     JSONHelperBuilder::Object<ConfigurePreset>(JsonErrors::INVALID_OBJECT,
@@ -76,13 +76,13 @@ ArchToolsetHelper(
                         cmJSONState* state) -> bool {
     if (!value) {
       (out.*valueField).clear();
-      out.*strategyField = cm::nullopt;
+      out.*strategyField = std::nullopt;
       return true;
     }
 
     if (value->isString()) {
       out.*valueField = value->asString();
-      out.*strategyField = cm::nullopt;
+      out.*strategyField = std::nullopt;
       return true;
     }
 
@@ -100,11 +100,11 @@ auto const ArchitectureHelper = ArchToolsetHelper(
 auto const ToolsetHelper = ArchToolsetHelper(
   &ConfigurePreset::Toolset, &ConfigurePreset::ToolsetStrategy);
 
-bool TraceEnableModeHelper(cm::optional<TraceEnableMode>& out,
+bool TraceEnableModeHelper(std::optional<TraceEnableMode>& out,
                            Json::Value const* value, cmJSONState* state)
 {
   if (!value) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
 
@@ -127,11 +127,11 @@ bool TraceEnableModeHelper(cm::optional<TraceEnableMode>& out,
   return true;
 }
 
-bool TraceOutputFormatHelper(cm::optional<TraceOutputFormat>& out,
+bool TraceOutputFormatHelper(std::optional<TraceOutputFormat>& out,
                              Json::Value const* value, cmJSONState* state)
 {
   if (!value) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
 
@@ -176,8 +176,8 @@ auto const VariableObjectHelper =
     .Bind("type"_s, &CacheVariable::Type, VariableStringHelper, false)
     .Bind("value"_s, &CacheVariable::Value, VariableValueHelper);
 
-bool VariableHelper(cm::optional<CacheVariable>& out, Json::Value const* value,
-                    cmJSONState* state)
+bool VariableHelper(std::optional<CacheVariable>& out,
+                    Json::Value const* value, cmJSONState* state)
 {
   if (value->isBool()) {
     out = CacheVariable{
@@ -198,7 +198,7 @@ bool VariableHelper(cm::optional<CacheVariable>& out, Json::Value const* value,
     return VariableObjectHelper(*out, value, state);
   }
   if (value->isNull()) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
   cmCMakePresetsErrors::INVALID_VARIABLE(value, state);
@@ -206,7 +206,7 @@ bool VariableHelper(cm::optional<CacheVariable>& out, Json::Value const* value,
 }
 
 auto const VariablesHelper =
-  JSONHelperBuilder::Map<cm::optional<CacheVariable>>(
+  JSONHelperBuilder::Map<std::optional<CacheVariable>>(
     cmCMakePresetsErrors::INVALID_PRESET, VariableHelper);
 
 template <cmDiagnosticCategory C>

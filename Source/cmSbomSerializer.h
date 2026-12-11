@@ -2,10 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 class cmSbomObject;
 class cmSbomSerializer

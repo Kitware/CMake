@@ -8,11 +8,10 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include <cm3p/json/value.h>
 #include <stddef.h>
@@ -51,7 +50,7 @@ public:
     CMakeInstall,
   };
   static char const* SnippetTypeToString(SnippetType type);
-  static cm::optional<SnippetType> SnippetTypeFromString(
+  static std::optional<SnippetType> SnippetTypeFromString(
     std::string const& name);
 
   enum class LoadQueriesAfter
@@ -91,24 +90,24 @@ public:
   struct CommandResult
   {
     int ExitCode;
-    cm::optional<std::string> StdOut;
-    cm::optional<std::string> StdErr;
-    cm::optional<ProcessMetrics> ChildResourceUsage;
+    std::optional<std::string> StdOut;
+    std::optional<std::string> StdErr;
+    std::optional<ProcessMetrics> ChildResourceUsage;
   };
 
   int InstrumentCommand(
     SnippetType commandType, std::vector<std::string> const& command,
     std::function<CommandResult()> const& callback,
-    cm::optional<std::map<std::string, std::string>> data = cm::nullopt,
-    cm::optional<std::map<std::string, std::string>> arrayData = cm::nullopt,
+    std::optional<std::map<std::string, std::string>> data = std::nullopt,
+    std::optional<std::map<std::string, std::string>> arrayData = std::nullopt,
     LoadQueriesAfter reloadQueriesAfterCommand = LoadQueriesAfter::No);
   std::string InstrumentTest(
     std::string const& name, int index, std::string const& command,
     std::vector<std::string> const& args, int64_t result,
     std::chrono::steady_clock::time_point steadyStart,
     std::chrono::system_clock::time_point systemStart, std::string config,
-    cm::optional<std::string> output = cm::nullopt,
-    cm::optional<ProcessMetrics> processMetrics = cm::nullopt);
+    std::optional<std::string> output = std::nullopt,
+    std::optional<ProcessMetrics> processMetrics = std::nullopt);
   void GetPreTestStats();
   bool HasQuery() const;
   bool HasOption(cmInstrumentationQuery::Option option) const;
@@ -167,7 +166,7 @@ private:
   static std::string GetCommandStr(std::vector<std::string> const& args);
   static std::string ComputeSuffixHash(std::string const& commandStr);
   static std::string ComputeSuffixTime(
-    cm::optional<std::chrono::system_clock::time_point> time = cm::nullopt);
+    std::optional<std::chrono::system_clock::time_point> time = std::nullopt);
   static bool IsInstrumentableTargetType(cm::TargetType type);
   static Json::Value ResourceUsageToJSON(ProcessMetrics const& usage);
   void PrepareDataForCDash(std::string const& dataDir,

@@ -6,6 +6,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <type_traits>
@@ -13,8 +14,6 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include <assert.h>
 
@@ -445,9 +444,9 @@ public:
     cmStateDirectory const& /* stateDir */) const override;
 
   bool SupportsCustomCommandDepfile() const override { return true; }
-  cm::optional<cmDepfileFormat> DepfileFormat() const override
+  std::optional<cmDepfileFormat> DepfileFormat() const override
   {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   static std::string Quote(std::string const& str,
@@ -588,7 +587,7 @@ public:
 
   static std::string GetExternalShellExecutable();
   std::string GetTargetName(cmGeneratorTarget const* GeneratorTarget) const;
-  cm::optional<FastbuildTarget> GetTargetByOutputName(
+  std::optional<FastbuildTarget> GetTargetByOutputName(
     std::string const& output) const;
   void AskCMakeToMakeRebuildBFFUpToDate(std::string const& workingDir) const;
   void ExecuteFastbuildTarget(

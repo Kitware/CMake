@@ -4,10 +4,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include <cmsys/SystemInformation.hxx>
 
@@ -62,7 +61,7 @@ private:
   void HandleRealArg(char const* arg);
   std::string MetricsFile;
 
-  cm::optional<cmsys::SystemInformation::ProcessResourceUsage>
+  std::optional<cmsys::SystemInformation::ProcessResourceUsage>
     ChildResourceUsage;
   // On Windows, a job object containing this process and the child's tree.
   void* ProcessTreeJob = nullptr;

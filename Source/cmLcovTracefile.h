@@ -7,10 +7,9 @@
 #include <functional>
 #include <iosfwd>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 /** \brief Hit count of one function in an lcov tracefile.  */
 struct cmLcovFunction
@@ -46,8 +45,8 @@ struct cmLcovSourceFile
   std::map<long, unsigned long long> Lines;
   // FN records: definition line -> data.
   std::map<long, cmLcovFunction> Functions;
-  // BRDA records.  cm::nullopt is "-": the decision was never evaluated.
-  std::map<cmLcovBranchId, cm::optional<unsigned long long>> Branches;
+  // BRDA records.  std::nullopt is "-": the decision was never evaluated.
+  std::map<cmLcovBranchId, std::optional<unsigned long long>> Branches;
 };
 
 /** \class cmLcovTracefile

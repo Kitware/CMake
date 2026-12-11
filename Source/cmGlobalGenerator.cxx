@@ -11,10 +11,10 @@
 #include <initializer_list>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -3610,7 +3610,7 @@ bool cmGlobalGenerator::AreInstallPrepTargetsEnabled() const
 // This is where we change the path to point to the framework directory.
 // .tbd files also can be located in SDK frameworks (they are
 // placeholders for actual libraries shipped with the OS)
-cm::optional<cmGlobalGenerator::FrameworkDescriptor>
+std::optional<cmGlobalGenerator::FrameworkDescriptor>
 cmGlobalGenerator::SplitFrameworkPath(std::string const& path,
                                       FrameworkFormat format) const
 {
@@ -3628,10 +3628,10 @@ cmGlobalGenerator::SplitFrameworkPath(std::string const& path,
     auto libname =
       cmSystemTools::GetFilenameWithoutExtension(frameworkPath.match(7));
     if (format == FrameworkFormat::Strict && libname.empty()) {
-      return cm::nullopt;
+      return std::nullopt;
     }
     if (!libname.empty() && !cmHasPrefix(libname, name)) {
-      return cm::nullopt;
+      return std::nullopt;
     }
 
     if (libname.empty() || name.size() == libname.size()) {
@@ -3653,7 +3653,7 @@ cmGlobalGenerator::SplitFrameworkPath(std::string const& path,
     return FrameworkDescriptor{ fwDir, name };
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 namespace {
@@ -4584,7 +4584,7 @@ std::set<std::string> const& cmGlobalGenerator::GetDirectoryContent(
           loadTime.GetTime() - mt.GetTime() >= 3 * cmFileTime::UtPerS) {
         dc.LastDiskTime = mt;
       } else {
-        dc.LastDiskTime = cm::nullopt;
+        dc.LastDiskTime = std::nullopt;
       }
     }
   }
@@ -4990,10 +4990,10 @@ bool cmGlobalGenerator::ShouldWarnExperimental(cm::string_view featureName,
     .second;
 }
 
-cm::optional<cmXcFrameworkPlist> cmGlobalGenerator::GetXcFrameworkPListContent(
-  std::string const& path) const
+std::optional<cmXcFrameworkPlist>
+cmGlobalGenerator::GetXcFrameworkPListContent(std::string const& path) const
 {
-  cm::optional<cmXcFrameworkPlist> result;
+  std::optional<cmXcFrameworkPlist> result;
   auto i = this->XcFrameworkPListContentMap.find(path);
   if (i != this->XcFrameworkPListContentMap.end()) {
     result = i->second;

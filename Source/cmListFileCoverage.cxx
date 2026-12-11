@@ -6,9 +6,9 @@
 #include <array>
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -49,7 +49,7 @@ bool cmListFileCoverage::Start(std::string& error)
   if (Instance) {
     return true;
   }
-  cm::optional<std::string> const value =
+  std::optional<std::string> const value =
     cmSystemTools::GetEnvVar("CMAKE_LISTFILE_COVERAGE_DIR");
   if (!value || value->empty()) {
     return true;
@@ -142,8 +142,8 @@ void cmListFileCoverage::FileParsed(
     file.Lines.emplace(line, 0);
   }
   for (long line : DecisionLines(functions)) {
-    file.Branches.emplace(cmLcovBranchId{ line, 0, 0 }, cm::nullopt);
-    file.Branches.emplace(cmLcovBranchId{ line, 0, 1 }, cm::nullopt);
+    file.Branches.emplace(cmLcovBranchId{ line, 0, 0 }, std::nullopt);
+    file.Branches.emplace(cmLcovBranchId{ line, 0, 1 }, std::nullopt);
   }
   for (cmListFileFunction const& lff : functions) {
     std::string const& name = lff.LowerCaseName();

@@ -5,12 +5,12 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -463,7 +463,7 @@ std::vector<std::string> cmGeneratorFileSet::EvaluateDirectoryEntries(
   struct DirCacheEntry
   {
     std::string collapsedDir;
-    cm::optional<cmSystemTools::FileId> fileId;
+    std::optional<cmSystemTools::FileId> fileId;
   };
 
   std::unordered_map<std::string, DirCacheEntry> dirCache;
@@ -485,8 +485,9 @@ std::vector<std::string> cmGeneratorFileSet::EvaluateDirectoryEntries(
         cmSystemTools::FileId fileId;
         auto isFileIdValid = cmSystemTools::GetFileId(dir, fileId);
         dirCacheEntry.collapsedDir = cmSystemTools::CollapseFullPath(dir);
-        dirCacheEntry.fileId =
-          isFileIdValid ? cm::optional<decltype(fileId)>(fileId) : cm::nullopt;
+        dirCacheEntry.fileId = isFileIdValid
+          ? std::optional<decltype(fileId)>(fileId)
+          : std::nullopt;
       }
 
       for (auto const& priorDir : result) {

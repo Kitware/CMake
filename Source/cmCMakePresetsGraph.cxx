@@ -90,8 +90,8 @@ void InheritString(std::string& child, std::string const& parent)
 }
 
 template <typename T>
-void InheritOptionalValue(cm::optional<T>& child,
-                          cm::optional<T> const& parent)
+void InheritOptionalValue(std::optional<T>& child,
+                          std::optional<T> const& parent)
 {
   if (!child) {
     child = parent;
@@ -252,12 +252,12 @@ template <typename T>
 class EnvironmentMacroExpander : public MacroExpander
 {
   std::map<std::string, CycleStatus>& EnvCycles;
-  cm::optional<T>& Out;
+  std::optional<T>& Out;
   MacroExpanderVector& MacroExpanders;
 
 public:
   EnvironmentMacroExpander(MacroExpanderVector& macroExpanders,
-                           cm::optional<T>& out,
+                           std::optional<T>& out,
                            std::map<std::string, CycleStatus>& envCycles)
     : EnvCycles(envCycles)
     , Out(out)
@@ -286,7 +286,7 @@ public:
       if (macroName.empty()) {
         return ExpandMacroResult::Error;
       }
-      if (cm::optional<std::string> value =
+      if (std::optional<std::string> value =
             cmSystemTools::GetEnvVar(macroName)) {
         macroOut += *value;
       }
@@ -298,7 +298,7 @@ public:
 };
 
 bool CheckExpandMacros(ConfigurePreset const& preset,
-                       cm::optional<ConfigurePreset>& out,
+                       std::optional<ConfigurePreset>& out,
                        MacroExpanderVector const& macroExpanders,
                        cmCMakePresetsGraph const* graph = nullptr)
 {
@@ -360,7 +360,7 @@ bool CheckExpandMacros(ConfigurePreset const& preset,
 }
 
 bool CheckExpandMacros(BuildPreset const& preset,
-                       cm::optional<BuildPreset>& out,
+                       std::optional<BuildPreset>& out,
                        MacroExpanderVector const& macroExpanders,
                        cmCMakePresetsGraph const* graph = nullptr)
 {
@@ -377,7 +377,8 @@ bool CheckExpandMacros(BuildPreset const& preset,
   return true;
 }
 
-bool CheckExpandMacros(TestPreset const& preset, cm::optional<TestPreset>& out,
+bool CheckExpandMacros(TestPreset const& preset,
+                       std::optional<TestPreset>& out,
                        MacroExpanderVector const& macroExpanders,
                        cmCMakePresetsGraph const* graph = nullptr)
 {
@@ -427,7 +428,7 @@ bool CheckExpandMacros(TestPreset const& preset, cm::optional<TestPreset>& out,
 }
 
 bool CheckExpandMacros(PackagePreset const& preset,
-                       cm::optional<PackagePreset>& out,
+                       std::optional<PackagePreset>& out,
                        MacroExpanderVector const& macroExpanders,
                        cmCMakePresetsGraph const* graph = nullptr)
 {
@@ -447,7 +448,7 @@ bool CheckExpandMacros(PackagePreset const& preset,
 }
 
 bool CheckExpandMacros(WorkflowPreset const& /*preset*/,
-                       cm::optional<WorkflowPreset>& /*out*/,
+                       std::optional<WorkflowPreset>& /*out*/,
                        MacroExpanderVector const& /*macroExpanders*/,
                        cmCMakePresetsGraph const* /*graph*/ = nullptr)
 {
@@ -456,7 +457,7 @@ bool CheckExpandMacros(WorkflowPreset const& /*preset*/,
 
 template <typename T>
 bool ExpandMacros(cmCMakePresetsGraph* graph, T const& preset,
-                  cm::optional<T>& out)
+                  std::optional<T>& out)
 {
   out.emplace(preset);
 
@@ -494,7 +495,7 @@ bool ExpandMacros(cmCMakePresetsGraph* graph, T const& preset,
   }
 
   if (preset.ConditionEvaluator) {
-    cm::optional<bool> result;
+    std::optional<bool> result;
     if (!preset.ConditionEvaluator->Evaluate(
           macroExpanders, graph->GetVersion(preset), result)) {
       cmCMakePresetsErrors::INVALID_PRESET_NAMED(
@@ -534,7 +535,7 @@ ExpandMacroResult VisitEnv(std::string& value, CycleStatus& status,
 struct PresetListEntry
 {
   cmCMakePresetsGraph::Preset const* Preset;
-  cm::optional<std::string> UnavailableReason;
+  std::optional<std::string> UnavailableReason;
 };
 
 void PrintPresets(std::vector<PresetListEntry> const& presets)
@@ -572,7 +573,7 @@ void PrintPresets(std::vector<PresetListEntry> const& presets)
 }
 
 template <typename PresetType>
-cm::optional<std::string> GetUnavailableReason(
+std::optional<std::string> GetUnavailableReason(
   cmCMakePresetsGraph::PresetPair<PresetType> const& preset)
 {
   if (preset.Unexpanded.Hidden) {
@@ -590,11 +591,11 @@ cm::optional<std::string> GetUnavailableReason(
                       ? ""
                       : cmStrCat(": "_s, condition->ConditionJson));
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 template <typename PresetType>
-cm::optional<std::string> GetUnavailableReason(
+std::optional<std::string> GetUnavailableReason(
   std::string const& name,
   std::map<std::string, PresetPair<PresetType>> const& presets)
 {
@@ -605,12 +606,12 @@ cm::optional<std::string> GetUnavailableReason(
   }
   auto reason = GetUnavailableReason(preset->second);
   if (!reason) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   return cmStrCat(PresetType::kind(), " preset \""_s, name, "\": "_s, *reason);
 }
 
-cm::optional<std::string> GetUnavailableReason(
+std::optional<std::string> GetUnavailableReason(
   std::string const& name,
   std::map<std::string, PresetPair<ConfigurePreset>> const& presets,
   cmCMakePresetsGraph::ConfigurePresetUsabilityCheck const&
@@ -626,7 +627,7 @@ cm::optional<std::string> GetUnavailableReason(
     reason = additionalUsabilityCheck(*preset->second.Expanded);
   }
   if (!reason) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   return cmStrCat("configure preset \""_s, name, "\": "_s, *reason);
 }
@@ -675,7 +676,7 @@ bool cmCMakePresetsGraphInternal::ExpandImmediateMacros(T& preset)
   MacroExpanderVector macroExpanders{};
   macroExpanders.push_back(
     std::make_unique<ImmediateMacroExpander<T>>(preset));
-  cm::optional<T> out = preset;
+  std::optional<T> out = preset;
   bool result = CheckExpandMacros(preset, out, macroExpanders);
   if (out.has_value()) {
     preset = out.value();
@@ -890,7 +891,7 @@ ExpandMacroResult BaseMacroExpander::operator()(
 
 bool cmCMakePresetsGraphInternal::EqualsCondition::Evaluate(
   MacroExpanderVector const& expanders, int version,
-  cm::optional<bool>& out) const
+  std::optional<bool>& out) const
 {
   std::string lhs = this->Lhs;
   CHECK_EXPAND(out, lhs, expanders, version);
@@ -904,7 +905,7 @@ bool cmCMakePresetsGraphInternal::EqualsCondition::Evaluate(
 
 bool cmCMakePresetsGraphInternal::InListCondition::Evaluate(
   MacroExpanderVector const& expanders, int version,
-  cm::optional<bool>& out) const
+  std::optional<bool>& out) const
 {
   std::string str = this->String;
   CHECK_EXPAND(out, str, expanders, version);
@@ -923,7 +924,7 @@ bool cmCMakePresetsGraphInternal::InListCondition::Evaluate(
 
 bool cmCMakePresetsGraphInternal::MatchesCondition::Evaluate(
   MacroExpanderVector const& expanders, int version,
-  cm::optional<bool>& out) const
+  std::optional<bool>& out) const
 {
   std::string str = this->String;
   CHECK_EXPAND(out, str, expanders, version);
@@ -941,10 +942,10 @@ bool cmCMakePresetsGraphInternal::MatchesCondition::Evaluate(
 
 bool cmCMakePresetsGraphInternal::AnyAllOfCondition::Evaluate(
   MacroExpanderVector const& expanders, int version,
-  cm::optional<bool>& out) const
+  std::optional<bool>& out) const
 {
   for (auto const& condition : this->Conditions) {
-    cm::optional<bool> result;
+    std::optional<bool> result;
     if (!condition->Evaluate(expanders, version, result)) {
       out.reset();
       return false;
@@ -967,7 +968,7 @@ bool cmCMakePresetsGraphInternal::AnyAllOfCondition::Evaluate(
 
 bool cmCMakePresetsGraphInternal::NotCondition::Evaluate(
   MacroExpanderVector const& expanders, int version,
-  cm::optional<bool>& out) const
+  std::optional<bool>& out) const
 {
   out.reset();
   if (!this->SubCondition->Evaluate(expanders, version, out)) {
@@ -1514,9 +1515,9 @@ void cmCMakePresetsGraph::PrintConfigurePresetList(
   ConfigurePresetUsabilityCheck const& usabilityCheck) const
 {
   auto check = [&usabilityCheck](
-                 ConfigurePreset const& preset) -> cm::optional<std::string> {
+                 ConfigurePreset const& preset) -> std::optional<std::string> {
     if (!usabilityCheck) {
-      return cm::nullopt;
+      return std::nullopt;
     }
     return usabilityCheck(preset);
   };
@@ -1580,7 +1581,7 @@ void cmCMakePresetsGraph::PrintPackagePresetList(
     if (configureReason) {
       return configureReason;
     }
-    cm::optional<std::string> generatorReason;
+    std::optional<std::string> generatorReason;
     if (!packageGeneratorsPresent(preset)) {
       generatorReason = "one or more package generators are not available";
     }
@@ -1604,7 +1605,7 @@ void cmCMakePresetsGraph::PrintWorkflowPresetList(
                                   mode, usabilityCheck);
 }
 
-cm::optional<std::string> cmCMakePresetsGraph::GetWorkflowUnavailableReason(
+std::optional<std::string> cmCMakePresetsGraph::GetWorkflowUnavailableReason(
   WorkflowPreset const& preset,
   ConfigurePresetUsabilityCheck const& configureUsabilityCheck) const
 {
@@ -1613,7 +1614,7 @@ cm::optional<std::string> cmCMakePresetsGraph::GetWorkflowUnavailableReason(
   std::size_t stepNumber = 0;
   for (auto const& step : preset.Steps) {
     ++stepNumber;
-    cm::optional<std::string> reason;
+    std::optional<std::string> reason;
     switch (step.PresetType) {
       case Type::Configure:
         reason = GetUnavailableReason(step.PresetName, this->ConfigurePresets,
@@ -1633,5 +1634,5 @@ cm::optional<std::string> cmCMakePresetsGraph::GetWorkflowUnavailableReason(
       return cmStrCat("step "_s, stepNumber, ": "_s, *reason);
     }
   }
-  return cm::nullopt;
+  return std::nullopt;
 }

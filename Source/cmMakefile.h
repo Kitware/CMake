@@ -9,6 +9,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stack>
 #include <string>
@@ -16,7 +17,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
@@ -818,7 +818,7 @@ public:
    * succeeded or false if it failed.
    */
   bool ExecuteCommand(cmListFileFunction const& lff, cmExecutionStatus& status,
-                      cm::optional<std::string> deferId = {});
+                      std::optional<std::string> deferId = {});
 
   //! Enable support for named language, if nil then all languages are
   /// enabled.
@@ -1188,9 +1188,9 @@ public:
   bool GetDebugFindPkgMode() const;
 
   void MaybeWarnCMP0074(std::string const& rootVar, cmValue rootDef,
-                        cm::optional<std::string> const& rootEnv);
+                        std::optional<std::string> const& rootEnv);
   void MaybeWarnCMP0144(std::string const& rootVAR, cmValue rootDEF,
-                        cm::optional<std::string> const& rootENV);
+                        std::optional<std::string> const& rootENV);
   void MaybeWarnUninitialized(std::string const& variable,
                               char const* sourceFilename) const;
   bool IsProjectFile(char const* filename) const;
@@ -1203,8 +1203,8 @@ public:
   std::string NewDeferId() const;
   bool DeferCall(std::string id, std::string fileName, cmListFileFunction lff);
   bool DeferCancelCall(std::string const& id);
-  cm::optional<std::string> DeferGetCallIds() const;
-  cm::optional<std::string> DeferGetCall(std::string const& id) const;
+  std::optional<std::string> DeferGetCallIds() const;
+  std::optional<std::string> DeferGetCall(std::string const& id) const;
 
   //! Check CMP0219 policy status for the given callee and arguments.
   //! Returns the effective policy status: OLD, NEW, or WARN (only on

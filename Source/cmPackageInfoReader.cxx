@@ -437,11 +437,11 @@ void AddDefinitions(cmMakefile* makefile, cmTarget* target,
   }
 }
 
-cm::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
+std::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
   std::string const& version)
 {
   if (version.empty()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   cmPackageInfoReader::Pep440Version result;
@@ -453,7 +453,7 @@ cm::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
     std::string::size_type const n = remnant.find_first_of(".+-"_s);
     if (n == 0) {
       // The part is an empty string.
-      return cm::nullopt;
+      return std::nullopt;
     }
 
     // Extract the part as a number.
@@ -462,7 +462,7 @@ cm::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
     if (!cmsysString_isdigit(part[0]) || !cmStrToULong(part, &value) ||
         value > std::numeric_limits<unsigned>::max()) {
       // The part was not a valid number or is too big.
-      return cm::nullopt;
+      return std::nullopt;
     }
     result.ReleaseComponents.push_back(static_cast<unsigned>(value));
 
@@ -483,7 +483,7 @@ cm::optional<cmPackageInfoReader::Pep440Version> ParseSimpleVersion(
     // We just consumed a '.'; check that there's more.
     if (remnant.empty()) {
       // A trailing part separator is not allowed.
-      return cm::nullopt;
+      return std::nullopt;
     }
 
     // Continue with the remaining input.
@@ -598,31 +598,31 @@ std::string cmPackageInfoReader::GetName() const
   return ToString(this->Data["name"]);
 }
 
-cm::optional<std::string> cmPackageInfoReader::GetVersion() const
+std::optional<std::string> cmPackageInfoReader::GetVersion() const
 {
   Json::Value const& version = this->Data["version"];
   if (version.isString()) {
     return version.asString();
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<std::string> cmPackageInfoReader::GetCompatVersion() const
+std::optional<std::string> cmPackageInfoReader::GetCompatVersion() const
 {
   Json::Value const& version = this->Data["compat_version"];
   if (version.isString()) {
     return version.asString();
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 
-cm::optional<cmPackageInfoReader::Pep440Version>
+std::optional<cmPackageInfoReader::Pep440Version>
 cmPackageInfoReader::ParseVersion(
-  cm::optional<std::string> const& version) const
+  std::optional<std::string> const& version) const
 {
   // Check that we have a version.
   if (!version) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   // Check if we know how to parse the version.
@@ -631,7 +631,7 @@ cmPackageInfoReader::ParseVersion(
     return ParseSimpleVersion(*version);
   }
 
-  return cm::nullopt;
+  return std::nullopt;
 }
 
 void cmPackageInfoReader::ReadRequirements()

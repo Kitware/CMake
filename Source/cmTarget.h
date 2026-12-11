@@ -7,13 +7,13 @@
 #include <cstddef>
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmAlgorithms.h"
@@ -220,7 +220,7 @@ public:
   }
   void AppendProperty(
     std::string const& prop, std::string const& value,
-    cm::optional<cmListFileBacktrace> const& bt = cm::nullopt,
+    std::optional<cmListFileBacktrace> const& bt = std::nullopt,
     bool asString = false);
   //! Might return a nullptr if the property is not set or invalid
   cmValue GetProperty(std::string const& prop) const;

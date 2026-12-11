@@ -81,7 +81,7 @@ cmExperimental::FeatureData const& cmExperimental::DataForFeature(Feature f)
   return ::DataForFeature(f);
 }
 
-cm::optional<cmExperimental::Feature> cmExperimental::FeatureByName(
+std::optional<cmExperimental::Feature> cmExperimental::FeatureByName(
   std::string const& name)
 {
   size_t idx = 0;

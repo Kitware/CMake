@@ -223,7 +223,7 @@ bool cmGlobalVisualStudio10Generator::SetGeneratorToolset(
                  *this->GeneratorToolsetFortran,
                  "\n"
                  "but the value is not \"ifx\" or \"ifort\"."_s));
-      this->GeneratorToolsetFortran = cm::nullopt;
+      this->GeneratorToolsetFortran = std::nullopt;
     }
   }
 
@@ -349,7 +349,7 @@ bool cmGlobalVisualStudio10Generator::SetGeneratorToolset(
   if (char const* cudaDir = this->GetPlatformToolsetCudaCustomDir()) {
     mf->AddDefinition("CMAKE_VS_PLATFORM_TOOLSET_CUDA_CUSTOM_DIR", cudaDir);
   }
-  if (cm::optional<std::string> fortran = this->GetPlatformToolsetFortran()) {
+  if (std::optional<std::string> fortran = this->GetPlatformToolsetFortran()) {
     mf->AddDefinition("CMAKE_VS_PLATFORM_TOOLSET_FORTRAN", *fortran);
   }
   if (char const* vcTargetsDir = this->GetCustomVCTargetsPath()) {
@@ -819,7 +819,7 @@ std::string const& cmGlobalVisualStudio10Generator::
   return this->GeneratorToolsetCudaVSIntegrationSubdir;
 }
 
-cm::optional<std::string>
+std::optional<std::string>
 cmGlobalVisualStudio10Generator::GetPlatformToolsetFortran() const
 {
   if (this->GeneratorToolsetFortran) {
@@ -853,7 +853,7 @@ std::string const& cmGlobalVisualStudio10Generator::GetMSBuildCommand()
   return this->MSBuildCommand;
 }
 
-cm::optional<std::string>
+std::optional<std::string>
 cmGlobalVisualStudio10Generator::FindMSBuildCommandEarly(cmMakefile*)
 {
   return this->GetMSBuildCommand();
@@ -1362,7 +1362,7 @@ static unsigned int cmLoadFlagTableSpecial(Json::Value entry,
 namespace {
 
 cmIDEFlagTable const* cmLoadFlagTableJson(std::string const& flagJsonPath,
-                                          cm::optional<std::string> vsVer)
+                                          std::optional<std::string> vsVer)
 {
   cmIDEFlagTable* ret = nullptr;
   auto savedFlagIterator = loadedFlagJsonFiles.find(flagJsonPath);
@@ -1404,7 +1404,7 @@ cmIDEFlagTable const* cmLoadFlagTableJson(std::string const& flagJsonPath,
 }
 }
 
-cm::optional<std::string> cmGlobalVisualStudio10Generator::FindFlagTable(
+std::optional<std::string> cmGlobalVisualStudio10Generator::FindFlagTable(
   cm::string_view toolsetName, cm::string_view table) const
 {
   if (!this->CustomFlagTableDir.empty()) {
@@ -1438,7 +1438,7 @@ cmIDEFlagTable const* cmGlobalVisualStudio10Generator::LoadFlagTable(
 
   std::string filename;
   if (!toolSpecificName.empty()) {
-    if (cm::optional<std::string> found =
+    if (std::optional<std::string> found =
           this->FindFlagTable(toolSpecificName, table)) {
       filename = std::move(*found);
     } else {
@@ -1451,7 +1451,7 @@ cmIDEFlagTable const* cmGlobalVisualStudio10Generator::LoadFlagTable(
   } else {
     std::string const& genericName =
       this->CanonicalToolsetName(this->GetPlatformToolsetString());
-    cm::optional<std::string> found = this->FindFlagTable(genericName, table);
+    std::optional<std::string> found = this->FindFlagTable(genericName, table);
     if (!found) {
       found = this->FindFlagTable(defaultName, table);
     }
@@ -1466,7 +1466,7 @@ cmIDEFlagTable const* cmGlobalVisualStudio10Generator::LoadFlagTable(
     }
   }
 
-  cm::optional<std::string> vsVer = this->GetVSInstanceVersion();
+  std::optional<std::string> vsVer = this->GetVSInstanceVersion();
   if (cmIDEFlagTable const* ret = cmLoadFlagTableJson(filename, vsVer)) {
     return ret;
   }
@@ -1545,7 +1545,7 @@ bool cmGlobalVisualStudio10Generator::IsMsBuildRestoreSupported() const
   }
 
   static std::string const vsVer15_7_5 = "15.7.27703.2042";
-  cm::optional<std::string> vsVer = this->GetVSInstanceVersion();
+  std::optional<std::string> vsVer = this->GetVSInstanceVersion();
   return (vsVer &&
           cmSystemTools::VersionCompareGreaterEq(*vsVer, vsVer15_7_5));
 }
@@ -1557,7 +1557,7 @@ bool cmGlobalVisualStudio10Generator::IsBuildInParallelSupported() const
   }
 
   static std::string const vsVer15_8_0 = "15.8.27705.0";
-  cm::optional<std::string> vsVer = this->GetVSInstanceVersion();
+  std::optional<std::string> vsVer = this->GetVSInstanceVersion();
   return (vsVer &&
           cmSystemTools::VersionCompareGreaterEq(*vsVer, vsVer15_8_0));
 }

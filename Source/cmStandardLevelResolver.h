@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmValue.h"
 
@@ -49,10 +48,10 @@ public:
                            std::string const& feature, std::string& lang,
                            std::string* error) const;
 
-  cm::optional<cmStandardLevel> CompileFeatureStandardLevel(
+  std::optional<cmStandardLevel> CompileFeatureStandardLevel(
     std::string const& lang, std::string const& feature) const;
 
-  cm::optional<cmStandardLevel> LanguageStandardLevel(
+  std::optional<cmStandardLevel> LanguageStandardLevel(
     std::string const& lang, std::string const& standardStr) const;
 
   cmValue CompileFeaturesAvailable(std::string const& lang,
@@ -61,7 +60,7 @@ public:
   bool GetNewRequiredStandard(std::string const& targetName,
                               std::string const& feature,
                               cmValue currentLangStandardValue,
-                              cm::optional<cmStandardLevel>& featureLevel,
+                              std::optional<cmStandardLevel>& featureLevel,
                               std::string& newRequiredStandard,
                               std::string* error = nullptr) const;
 

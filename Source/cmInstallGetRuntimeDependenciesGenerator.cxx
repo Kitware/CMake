@@ -3,13 +3,13 @@
 #include "cmInstallGetRuntimeDependenciesGenerator.h"
 
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -34,7 +34,7 @@ void WriteMultiArgument(std::ostream& os, cm::string_view keyword,
 {
   bool first = true;
   for (auto const& item : list) {
-    cm::optional<std::string> result = transform(item);
+    std::optional<std::string> result = transform(item);
     if (result) {
       if (first) {
         os << indent << "  " << keyword << "\n";
@@ -65,10 +65,10 @@ void WriteGenexEvaluatorArgument(std::ostream& os, cm::string_view keyword,
 {
   WriteMultiArgument(
     os, keyword, genexes, indent,
-    [config, lg](std::string const& genex) -> cm::optional<std::string> {
+    [config, lg](std::string const& genex) -> std::optional<std::string> {
       std::string result = cmGeneratorExpression::Evaluate(genex, lg, config);
       if (result.empty()) {
-        return cm::nullopt;
+        return std::nullopt;
       }
       return cmOutputConverter::EscapeForCMake(result);
     });

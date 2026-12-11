@@ -6,12 +6,12 @@
 #include <initializer_list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -488,7 +488,8 @@ cmSbomBuilder::LinkInfo cmSbomBuilder::NoteLinkedTarget(
   }
 
   if (linkedTarget->IsImported()) {
-    using Package = cm::optional<std::pair<std::string, cmPackageInformation>>;
+    using Package =
+      std::optional<std::pair<std::string, cmPackageInformation>>;
     auto pkgInfo = [](cmTarget const* t) -> Package {
       cmFindPackageStack const& pkgStack = t->GetFindPackageStack();
       if (!pkgStack.Empty()) {
@@ -497,7 +498,7 @@ cmSbomBuilder::LinkInfo cmSbomBuilder::NoteLinkedTarget(
       }
       std::string pkgName = t->GetProperty("EXPORT_FIND_PACKAGE_NAME");
       if (pkgName.empty()) {
-        return cm::nullopt;
+        return std::nullopt;
       }
       return std::make_pair(std::move(pkgName), cmPackageInformation{});
     }(linkedTarget->Target);

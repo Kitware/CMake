@@ -9,13 +9,13 @@
 #include <initializer_list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -127,7 +127,7 @@ bool cmGeneratorTarget::AddHeaderSetVerification()
       return false;
     }
 
-    cm::optional<cm::optional<std::string>> defaultLanguage;
+    std::optional<std::optional<std::string>> defaultLanguage;
 
     // First, collect all verification stubs before creating the target,
     // so we know whether to create an OBJECT library or not.
@@ -167,7 +167,7 @@ bool cmGeneratorTarget::AddHeaderSetVerification()
 
         for (auto const& files : filesPerDir) {
           for (auto const& file : files.second) {
-            cm::optional<std::string> filenameOpt =
+            std::optional<std::string> filenameOpt =
               this->GenerateHeaderSetVerificationFile(
                 *this->Makefile->GetOrCreateSource(file), files.first,
                 verifyTargetName, defaultLanguage);
@@ -303,19 +303,20 @@ bool cmGeneratorTarget::AddHeaderSetVerification()
   return true;
 }
 
-cm::optional<std::string> cmGeneratorTarget::GenerateHeaderSetVerificationFile(
+std::optional<std::string>
+cmGeneratorTarget::GenerateHeaderSetVerificationFile(
   cmSourceFile& source, std::string const& dir,
   std::string const& verifyTargetName,
-  cm::optional<cm::optional<std::string>>& defaultLanguage) const
+  std::optional<std::optional<std::string>>& defaultLanguage) const
 {
   if (source.GetPropertyAsBool("SKIP_LINTING")) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
-  cm::optional<std::string> language =
+  std::optional<std::string> language =
     this->ResolveHeaderLanguage(source, defaultLanguage);
   if (!language) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   std::string headerFilename = dir;
@@ -328,9 +329,9 @@ cm::optional<std::string> cmGeneratorTarget::GenerateHeaderSetVerificationFile(
                                        verifyTargetName, source);
 }
 
-cm::optional<std::string> cmGeneratorTarget::ResolveHeaderLanguage(
+std::optional<std::string> cmGeneratorTarget::ResolveHeaderLanguage(
   cmSourceFile& source,
-  cm::optional<cm::optional<std::string>>& defaultLanguage) const
+  std::optional<std::optional<std::string>>& defaultLanguage) const
 {
   static constexpr std::array<cm::static_string_view, 5> supportedLangs{ {
     "C"_s,
@@ -348,9 +349,9 @@ cm::optional<std::string> cmGeneratorTarget::ResolveHeaderLanguage(
   std::string language = source.GetOrDetermineLanguage();
   if (!language.empty()) {
     if (!isSupported(language)) {
-      return cm::nullopt;
+      return std::nullopt;
     }
-    return cm::optional<std::string>(std::move(language));
+    return std::optional<std::string>(std::move(language));
   }
 
   /*
@@ -379,7 +380,7 @@ cm::optional<std::string> cmGeneratorTarget::ResolveHeaderLanguage(
       }
     }
 
-    cm::optional<std::string> resolved;
+    std::optional<std::string> resolved;
     if (cm::contains(langs, "OBJCXX") ||
         ((cm::contains(langs, "CXX") || cm::contains(langs, "SYCL")) &&
          cm::contains(langs, "OBJC"))) {
@@ -399,7 +400,7 @@ cm::optional<std::string> cmGeneratorTarget::ResolveHeaderLanguage(
   return *defaultLanguage;
 }
 
-cm::optional<std::string> cmGeneratorTarget::GenerateStubForLanguage(
+std::optional<std::string> cmGeneratorTarget::GenerateStubForLanguage(
   std::string const& language, std::string const& headerFilename,
   std::string const& verifyTargetName, cmSourceFile& source) const
 {
@@ -419,7 +420,7 @@ cm::optional<std::string> cmGeneratorTarget::GenerateStubForLanguage(
                    return p.first == language;
                  });
   if (it == langToExt.end()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   std::string filename =
@@ -446,5 +447,5 @@ cm::optional<std::string> cmGeneratorTarget::GenerateStubForLanguage(
     << "#include <" << headerFilename << "> /* IWYU pragma: associated */\n";
   fout.close();
 
-  return cm::optional<std::string>(std::move(filename));
+  return std::optional<std::string>(std::move(filename));
 }

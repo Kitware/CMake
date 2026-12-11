@@ -8,11 +8,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include <cm3p/uv.h>
 
@@ -56,7 +55,7 @@ public:
     TimeoutReason Reason;
     cmDuration Duration;
   };
-  cm::optional<ComputedTimeout> GetComputedTimeout() const;
+  std::optional<ComputedTimeout> GetComputedTimeout() const;
 
   enum class State
   {
@@ -111,8 +110,8 @@ public:
   Termination GetTerminationStyle() const { return this->TerminationStyle; }
 
 private:
-  cm::optional<cmDuration> StopTimeout;
-  cm::optional<cmDuration> Timeout;
+  std::optional<cmDuration> StopTimeout;
+  std::optional<cmDuration> Timeout;
   TimeoutReason TimeoutReason_ = TimeoutReason::Normal;
   std::chrono::steady_clock::time_point StartTime;
   std::chrono::system_clock::time_point SystemStartTime;

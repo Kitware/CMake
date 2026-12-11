@@ -6,11 +6,11 @@
 #include <algorithm>
 #include <cstring>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmsys/String.h"
@@ -106,7 +106,7 @@ cmPkgConfigResolver::cmPkgConfigResolver(cmPkgConfigParser parser,
   this->ConfigureParser(pcFileDir);
 }
 
-cm::optional<cmPkgConfigResolver> cmPkgConfigResolver::Resolve(
+std::optional<cmPkgConfigResolver> cmPkgConfigResolver::Resolve(
   cmPkgConfigParser parser, cmPkgConfigEnv const& env, Strictness strictness,
   std::string const& pcFileDir)
 {
@@ -120,14 +120,14 @@ cm::optional<cmPkgConfigResolver> cmPkgConfigResolver::Resolve(
   return resolver;
 }
 
-cm::optional<cmPkgConfigResolver> cmPkgConfigResolver::ResolveStrict(
+std::optional<cmPkgConfigResolver> cmPkgConfigResolver::ResolveStrict(
   cmPkgConfigParser parser, cmPkgConfigEnv const& env,
   std::string const& pcFileDir)
 {
   return Resolve(std::move(parser), env, Strictness::Strict, pcFileDir);
 }
 
-cm::optional<cmPkgConfigResolver> cmPkgConfigResolver::ResolvePermissive(
+std::optional<cmPkgConfigResolver> cmPkgConfigResolver::ResolvePermissive(
   cmPkgConfigParser parser, cmPkgConfigEnv const& env,
   std::string const& pcFileDir)
 {

@@ -6,10 +6,10 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <set>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmsys/RegularExpression.hxx"
@@ -476,7 +476,7 @@ bool cmFindLibraryHelper::CheckDirectoryForName(std::string const& path,
   unsigned int bestMinor = 0;
 
   // Search for a file matching the library name regex.
-  cm::optional<cmSystemTools::DirCase> dirCase =
+  std::optional<cmSystemTools::DirCase> dirCase =
     cmSystemTools::GetDirCase(path).value_or(
       cmSystemTools::DirCase::Sensitive);
   cmsys::RegularExpression& regex =

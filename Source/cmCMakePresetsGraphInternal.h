@@ -4,10 +4,10 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -65,7 +65,7 @@ public:
 
   virtual bool Evaluate(
     cmCMakePresetsGraphInternal::MacroExpanderVector const& expanders,
-    int version, cm::optional<bool>& out) const = 0;
+    int version, std::optional<bool>& out) const = 0;
   virtual bool IsNull() const { return false; }
 };
 
@@ -73,7 +73,7 @@ namespace cmCMakePresetsGraphInternal {
 class BaseMacroExpander : public MacroExpander
 {
   cmCMakePresetsGraph const& Graph;
-  cm::optional<std::string> File;
+  std::optional<std::string> File;
 
 public:
   BaseMacroExpander(cmCMakePresetsGraph const& graph)
@@ -219,7 +219,7 @@ extern template bool ExpandImmediateMacros<
 class NullCondition : public cmCMakePresetsGraph::Condition
 {
   bool Evaluate(MacroExpanderVector const& /*expanders*/, int /*version*/,
-                cm::optional<bool>& out) const override
+                std::optional<bool>& out) const override
   {
     out = true;
     return true;
@@ -232,7 +232,7 @@ class ConstCondition : public cmCMakePresetsGraph::Condition
 {
 public:
   bool Evaluate(MacroExpanderVector const& /*expanders*/, int /*version*/,
-                cm::optional<bool>& out) const override
+                std::optional<bool>& out) const override
   {
     out = this->Value;
     return true;
@@ -245,7 +245,7 @@ class EqualsCondition : public cmCMakePresetsGraph::Condition
 {
 public:
   bool Evaluate(MacroExpanderVector const& expanders, int version,
-                cm::optional<bool>& out) const override;
+                std::optional<bool>& out) const override;
 
   std::string Lhs;
   std::string Rhs;
@@ -255,7 +255,7 @@ class InListCondition : public cmCMakePresetsGraph::Condition
 {
 public:
   bool Evaluate(MacroExpanderVector const& expanders, int version,
-                cm::optional<bool>& out) const override;
+                std::optional<bool>& out) const override;
 
   std::string String;
   std::vector<std::string> List;
@@ -265,7 +265,7 @@ class MatchesCondition : public cmCMakePresetsGraph::Condition
 {
 public:
   bool Evaluate(MacroExpanderVector const& expanders, int version,
-                cm::optional<bool>& out) const override;
+                std::optional<bool>& out) const override;
 
   std::string String;
   std::string Regex;
@@ -275,7 +275,7 @@ class AnyAllOfCondition : public cmCMakePresetsGraph::Condition
 {
 public:
   bool Evaluate(MacroExpanderVector const& expanders, int version,
-                cm::optional<bool>& out) const override;
+                std::optional<bool>& out) const override;
 
   std::vector<std::unique_ptr<Condition>> Conditions;
   bool StopValue;
@@ -285,7 +285,7 @@ class NotCondition : public cmCMakePresetsGraph::Condition
 {
 public:
   bool Evaluate(MacroExpanderVector const& expanders, int version,
-                cm::optional<bool>& out) const override;
+                std::optional<bool>& out) const override;
 
   std::unique_ptr<Condition> SubCondition;
 };
@@ -301,14 +301,14 @@ bool PresetVectorStringHelper(std::vector<std::string>& out,
 
 bool PresetBoolHelper(bool& out, Json::Value const* value, cmJSONState* state);
 
-bool PresetOptionalBoolHelper(cm::optional<bool>& out,
+bool PresetOptionalBoolHelper(std::optional<bool>& out,
                               Json::Value const* value, cmJSONState* state);
 
 template <typename K>
 bool PresetMapToBoolHelper(std::map<K, bool>& out, Json::Value const* value,
                            K key, cmJSONState* state)
 {
-  cm::optional<bool> temp;
+  std::optional<bool> temp;
   if (!PresetOptionalBoolHelper(temp, value, state)) {
     return false;
   }
@@ -322,13 +322,13 @@ bool PresetMapToBoolHelper(std::map<K, bool>& out, Json::Value const* value,
 
 bool PresetIntHelper(int& out, Json::Value const* value, cmJSONState* state);
 
-bool PresetOptionalIntHelper(cm::optional<int>& out, Json::Value const* value,
+bool PresetOptionalIntHelper(std::optional<int>& out, Json::Value const* value,
                              cmJSONState* state);
 
 bool PresetUIntHelper(unsigned int& out, Json::Value const* value,
                       cmJSONState* state);
 
-bool PresetOptionalUIntHelper(cm::optional<unsigned int>& out,
+bool PresetOptionalUIntHelper(std::optional<unsigned int>& out,
                               Json::Value const* value, cmJSONState* state);
 
 bool PresetVectorIntHelper(std::vector<int>& out, Json::Value const* value,
@@ -364,7 +364,7 @@ bool PresetVectorOneOrMoreStringHelper(std::vector<std::string>& out,
                                        cmJSONState* state);
 
 bool EnvironmentMapHelper(
-  std::map<std::string, cm::optional<std::string>>& out,
+  std::map<std::string, std::optional<std::string>>& out,
   Json::Value const* value, cmJSONState* state);
 
 cmJSONHelper<std::nullptr_t> SchemaHelper();

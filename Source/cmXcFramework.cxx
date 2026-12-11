@@ -121,12 +121,12 @@ auto const PlistHelper =
       JsonErrors::EXPECTED_TYPE("array"), PlistLibraryHelper));
 }
 
-cm::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
+std::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
   std::string const& xcframeworkPath, cmMakefile const& mf,
   cmListFileBacktrace const& bt)
 {
   cmGlobalGenerator* gen = mf.GetGlobalGenerator();
-  if (cm::optional<cmXcFrameworkPlist> cached =
+  if (std::optional<cmXcFrameworkPlist> cached =
         gen->GetXcFrameworkPListContent(xcframeworkPath)) {
     return cached;
   }
@@ -138,7 +138,7 @@ cm::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
     mf.GetCMakeInstance()->IssueMessage(
       MessageType::FATAL_ERROR,
       cmStrCat("Unable to parse plist file:\n  "_s, plistPath), bt);
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   cmJSONState state;
@@ -148,7 +148,7 @@ cm::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
     mf.GetCMakeInstance()->IssueMessage(
       MessageType::FATAL_ERROR,
       cmStrCat("Invalid xcframework .plist file:\n  "_s, plistPath), bt);
-    return cm::nullopt;
+    return std::nullopt;
   }
   if (metadata.CFBundlePackageType != "XFWK"_s ||
       metadata.XCFrameworkFormatVersion != "1.0"_s) {
@@ -158,7 +158,7 @@ cm::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
                "\nto have CFBundlePackageType \"XFWK\" and "
                "XCFrameworkFormatVersion \"1.0\""_s),
       bt);
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   cmXcFrameworkPlist plist;
@@ -166,18 +166,18 @@ cm::optional<cmXcFrameworkPlist> cmParseXcFrameworkPlist(
     mf.GetCMakeInstance()->IssueMessage(
       MessageType::FATAL_ERROR,
       cmStrCat("Invalid xcframework .plist file:\n  "_s, plistPath), bt);
-    return cm::nullopt;
+    return std::nullopt;
   }
   plist.Path = plistPath;
   gen->SetXcFrameworkPListContent(xcframeworkPath, plist);
-  return cm::optional<cmXcFrameworkPlist>(plist);
+  return std::optional<cmXcFrameworkPlist>(plist);
 }
 
 cmXcFrameworkPlistLibrary const* cmXcFrameworkPlist::SelectSuitableLibrary(
   cmMakefile const& mf, cmListFileBacktrace const& bt) const
 {
   auto systemName = mf.GetSafeDefinition("CMAKE_SYSTEM_NAME");
-  cm::optional<cmXcFrameworkPlistSupportedPlatformVariant> systemVariant;
+  std::optional<cmXcFrameworkPlistSupportedPlatformVariant> systemVariant;
   if (mf.PlatformIsAppleSimulator()) {
     systemVariant = cmXcFrameworkPlistSupportedPlatformVariant::simulator;
   }

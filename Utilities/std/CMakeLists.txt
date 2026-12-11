@@ -6,7 +6,6 @@ set(CMAKE_CXX_EXTENSIONS FALSE)
 # source files for CMake std library
 set(SRCS cm/bits/fs_path.cxx
          cm/filesystem
-         cm/optional
          cm/string_view
          cm/utility
          cmext/string_view)

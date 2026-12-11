@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -17,7 +18,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -524,12 +524,12 @@ bool cmGeneratorTarget::IsLinkLookupScope(std::string const& n,
   return false;
 }
 
-cm::optional<cmLinkItem> cmGeneratorTarget::LookupLinkItem(
+std::optional<cmLinkItem> cmGeneratorTarget::LookupLinkItem(
   std::string const& n, cmListFileBacktrace const& bt,
   std::string const& linkFeature, LookupLinkItemScope* scope,
   LookupSelf lookupSelf) const
 {
-  cm::optional<cmLinkItem> maybeItem;
+  std::optional<cmLinkItem> maybeItem;
   if (this->IsLinkLookupScope(n, scope->LG)) {
     return maybeItem;
   }
@@ -589,7 +589,7 @@ void cmGeneratorTarget::ExpandLinkItems(std::string const& prop,
         continue;
       }
 
-      if (cm::optional<cmLinkItem> maybeItem = this->LookupLinkItem(
+      if (std::optional<cmLinkItem> maybeItem = this->LookupLinkItem(
             lib, cge->GetBacktrace(), linkFeature, &scope,
             field == LinkInterfaceField::Libraries ? LookupSelf::No
                                                    : LookupSelf::Yes)) {
@@ -928,7 +928,7 @@ cmLinkInterface const* cmGeneratorTarget::GetImportLinkInterface(
         continue;
       }
 
-      if (cm::optional<cmLinkItem> maybeItem = this->LookupLinkItem(
+      if (std::optional<cmLinkItem> maybeItem = this->LookupLinkItem(
             dep, cmListFileBacktrace(), linkFeature, &scope, LookupSelf::No)) {
         iface.SharedDeps.emplace_back(std::move(*maybeItem));
       }

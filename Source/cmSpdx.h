@@ -1,10 +1,9 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmSbomObject.h"
 
@@ -16,34 +15,34 @@ using SemVer = std::string;
 
 struct cmSpdxExternalIdentifier
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> ExternalIdentifierType;
-  cm::optional<std::string> Identifier;
-  cm::optional<std::string> Comment;
-  cm::optional<std::string> IdentifierLocation;
-  cm::optional<std::string> IssuingAuthority;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> ExternalIdentifierType;
+  std::optional<std::string> Identifier;
+  std::optional<std::string> Comment;
+  std::optional<std::string> IdentifierLocation;
+  std::optional<std::string> IssuingAuthority;
 
   void Serialize(cmSbomSerializer&) const;
 };
 
 struct cmSpdxExternalRef
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> ExternalRefType;
-  cm::optional<std::string> Locator;
-  cm::optional<std::string> ContentType;
-  cm::optional<std::string> Comment;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> ExternalRefType;
+  std::optional<std::string> Locator;
+  std::optional<std::string> ContentType;
+  std::optional<std::string> Comment;
 
   void Serialize(cmSbomSerializer&) const;
 };
 
 struct cmSpdxCreationInfo
 {
-  cm::optional<std::string> Id;
-  cm::optional<std::string> SpdxId;
-  cm::optional<SemVer> SpecVersion;
-  cm::optional<std::string> Comment;
-  cm::optional<Datetime> Created;
+  std::optional<std::string> Id;
+  std::optional<std::string> SpdxId;
+  std::optional<SemVer> SpecVersion;
+  std::optional<std::string> Comment;
+  std::optional<Datetime> Created;
   std::vector<std::string> CreatedBy;
   std::vector<cmSbomObject> CreatedUsing;
 
@@ -52,8 +51,8 @@ struct cmSpdxCreationInfo
 
 struct cmSpdxIntegrityMethod
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> Comment;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> Comment;
 
   enum HashAlgorithmId
   {
@@ -88,7 +87,7 @@ struct cmSpdxIntegrityMethod
 
 struct cmSpdxChecksum
 {
-  cm::optional<std::string> SpdxId;
+  std::optional<std::string> SpdxId;
   cmSpdxIntegrityMethod::HashAlgorithmId Algorithm;
   std::string ChecksumValue;
 
@@ -97,16 +96,16 @@ struct cmSpdxChecksum
 
 struct cmSpdxElement
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> Name;
-  cm::optional<std::string> Summary;
-  cm::optional<std::string> Description;
-  cm::optional<std::string> Comment;
-  cm::optional<cmSbomObject> CreationInfo;
-  cm::optional<cmSbomObject> VerifiedUsing;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> Name;
+  std::optional<std::string> Summary;
+  std::optional<std::string> Description;
+  std::optional<std::string> Comment;
+  std::optional<cmSbomObject> CreationInfo;
+  std::optional<cmSbomObject> VerifiedUsing;
   std::vector<cmSbomObject> ExternalRef;
   std::vector<cmSbomObject> ExternalIdentifier;
-  cm::optional<cmSbomObject> Extension;
+  std::optional<cmSbomObject> Extension;
 
   cmSpdxElement() = default;
   cmSpdxElement(cmSpdxElement const&) = default;
@@ -145,9 +144,9 @@ struct cmSpdxSoftwareAgent final : cmSpdxAgent
 
 struct cmSpdxPositiveIntegerRange
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> BeginIntegerRange;
-  cm::optional<std::string> EndIntegerRange;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> BeginIntegerRange;
+  std::optional<std::string> EndIntegerRange;
 
   void Serialize(cmSbomSerializer&) const;
 };
@@ -163,11 +162,11 @@ struct cmSpdxRelationship : cmSpdxElement
     OTHER
   };
 
-  cm::optional<cmSbomObject> From;
+  std::optional<cmSbomObject> From;
   std::vector<cmSbomObject> To;
-  cm::optional<RelationshipTypeId> RelationshipType;
-  cm::optional<Datetime> StartTime;
-  cm::optional<Datetime> EndTime;
+  std::optional<RelationshipTypeId> RelationshipType;
+  std::optional<Datetime> StartTime;
+  std::optional<Datetime> EndTime;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -182,7 +181,7 @@ struct cmSpdxLifecycleScopedRelationship final : cmSpdxRelationship
     TEST
   };
 
-  cm::optional<ScopeId> Scope;
+  std::optional<ScopeId> Scope;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -197,12 +196,12 @@ struct cmSpdxArtifact : cmSpdxElement
   };
 
   std::vector<cmSbomObject> OriginatedBy;
-  cm::optional<cmSbomObject> SuppliedBy;
-  cm::optional<Datetime> BuiltTime;
-  cm::optional<Datetime> ReleaseTime;
-  cm::optional<Datetime> ValidUntilTime;
-  cm::optional<std::string> StandardName;
-  cm::optional<SupportTypeId> Support;
+  std::optional<cmSbomObject> SuppliedBy;
+  std::optional<Datetime> BuiltTime;
+  std::optional<Datetime> ReleaseTime;
+  std::optional<Datetime> ValidUntilTime;
+  std::optional<std::string> StandardName;
+  std::optional<SupportTypeId> Support;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -220,30 +219,30 @@ struct cmSpdxAnnotation final : cmSpdxElement
     OTHER
   };
 
-  cm::optional<AnnotationTypeId> AnnotationType;
-  cm::optional<MediaType> ContentType;
-  cm::optional<std::string> Statement;
-  cm::optional<cmSbomObject> Element;
+  std::optional<AnnotationTypeId> AnnotationType;
+  std::optional<MediaType> ContentType;
+  std::optional<std::string> Statement;
+  std::optional<cmSbomObject> Element;
 
   void Serialize(cmSbomSerializer&) const override;
 };
 
 struct cmSpdxExternalMap
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> ExternalSpdxId;
-  cm::optional<cmSbomObject> VerifiedUsing;
-  cm::optional<std::string> LocationHistory;
-  cm::optional<cmSbomObject> DefiningArtifact;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> ExternalSpdxId;
+  std::optional<cmSbomObject> VerifiedUsing;
+  std::optional<std::string> LocationHistory;
+  std::optional<cmSbomObject> DefiningArtifact;
 
   void Serialize(cmSbomSerializer&) const;
 };
 
 struct cmSpdxNamespaceMap
 {
-  cm::optional<std::string> SpdxId;
-  cm::optional<std::string> Prefix;
-  cm::optional<std::string> Namespace;
+  std::optional<std::string> SpdxId;
+  std::optional<std::string> Prefix;
+  std::optional<std::string> Namespace;
 
   void Serialize(cmSbomSerializer&) const;
 };
@@ -259,9 +258,9 @@ struct cmSpdxElementCollection : cmSpdxElement
 
 struct cmSpdxPackageVerificationCode final : cmSpdxIntegrityMethod
 {
-  cm::optional<HashAlgorithmId> Algorithm;
-  cm::optional<std::string> HashValue;
-  cm::optional<std::string> PackageVerificationCodeExcludedFile;
+  std::optional<HashAlgorithmId> Algorithm;
+  std::optional<std::string> HashValue;
+  std::optional<std::string> PackageVerificationCodeExcludedFile;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -276,7 +275,7 @@ struct cmSpdxHash final : cmSpdxIntegrityMethod
 
 struct cmSpdxBundle : cmSpdxElementCollection
 {
-  cm::optional<std::string> Context;
+  std::optional<std::string> Context;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -299,8 +298,8 @@ struct cmSpdxSbom final : cmSpdxBom
     TEST
   };
 
-  cm::optional<std::vector<TypeId>> Types;
-  cm::optional<TypeId> LifecycleScope;
+  std::optional<std::vector<TypeId>> Types;
+  std::optional<TypeId> LifecycleScope;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -323,23 +322,23 @@ struct cmSpdxSoftwareArtifact : cmSpdxArtifact
     SOURCE
   };
 
-  cm::optional<PurposeId> PrimaryPurpose;
-  cm::optional<std::vector<PurposeId>> AdditionalPurpose;
-  cm::optional<std::string> CopyrightText;
-  cm::optional<std::string> AttributionText;
-  cm::optional<cmSbomObject> ContentIdentifier;
-  cm::optional<std::string> ArtifactSize;
+  std::optional<PurposeId> PrimaryPurpose;
+  std::optional<std::vector<PurposeId>> AdditionalPurpose;
+  std::optional<std::string> CopyrightText;
+  std::optional<std::string> AttributionText;
+  std::optional<cmSbomObject> ContentIdentifier;
+  std::optional<std::string> ArtifactSize;
 
   void Serialize(cmSbomSerializer&) const override;
 };
 
 struct cmSpdxPackage final : cmSpdxSoftwareArtifact
 {
-  cm::optional<std::string> DownloadLocation;
-  cm::optional<std::string> Homepage;
-  cm::optional<std::string> PackageVersion;
-  cm::optional<std::string> PackageUrl;
-  cm::optional<std::string> SourceInfo;
+  std::optional<std::string> DownloadLocation;
+  std::optional<std::string> Homepage;
+  std::optional<std::string> PackageVersion;
+  std::optional<std::string> PackageUrl;
+  std::optional<std::string> SourceInfo;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -351,24 +350,24 @@ struct cmSpdxAnyLicenseInfo : cmSpdxElement
 
 struct cmSpdxLicenseExpression final : cmSpdxAnyLicenseInfo
 {
-  cm::optional<std::string> LicenseExpression;
+  std::optional<std::string> LicenseExpression;
 
   void Serialize(cmSbomSerializer&) const override;
 };
 
 struct cmSpdxDocument final : cmSpdxElementCollection
 {
-  cm::optional<cmSbomObject> ExternalMap;
-  cm::optional<cmSbomObject> NamespaceMap;
-  cm::optional<cmSbomObject> DataLicense;
+  std::optional<cmSbomObject> ExternalMap;
+  std::optional<cmSbomObject> NamespaceMap;
+  std::optional<cmSbomObject> DataLicense;
 
   void Serialize(cmSbomSerializer& serializer) const override;
 };
 
 struct cmSpdxContentIdentifier final : cmSpdxIntegrityMethod
 {
-  cm::optional<std::string> ContentIdentifierType;
-  cm::optional<std::string> ContentValue;
+  std::optional<std::string> ContentIdentifierType;
+  std::optional<std::string> ContentValue;
 
   void Serialize(cmSbomSerializer&) const override;
 };
@@ -380,24 +379,24 @@ struct cmSpdxFile final : cmSpdxArtifact
     DIRECTORY,
     FILE
   };
-  cm::optional<MediaType> ContentType;
-  cm::optional<FileKindId> FileType;
+  std::optional<MediaType> ContentType;
+  std::optional<FileKindId> FileType;
 
   void Serialize(cmSbomSerializer&) const override;
 };
 
 struct cmSpdxSnippet final : cmSpdxSoftwareArtifact
 {
-  cm::optional<std::string> ByteRange;
-  cm::optional<std::string> LineRange;
-  cm::optional<cmSbomObject> SnippetFromFile;
+  std::optional<std::string> ByteRange;
+  std::optional<std::string> LineRange;
+  std::optional<cmSbomObject> SnippetFromFile;
 
   void Serialize(cmSbomSerializer&) const override;
 };
 
 struct cmSbomDocument
 {
-  cm::optional<std::string> Context;
+  std::optional<std::string> Context;
   std::vector<cmSbomObject> Graph;
 
   void Serialize(cmSbomSerializer&) const;

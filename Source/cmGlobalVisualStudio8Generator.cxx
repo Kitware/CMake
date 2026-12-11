@@ -76,17 +76,17 @@ bool cmGlobalVisualStudio8Generator::SetGeneratorPlatform(std::string const& p,
 
   // FIXME: Add CMAKE_GENERATOR_PLATFORM field to set the framework.
   // For now, just report the generator's default, if any.
-  if (cm::optional<std::string> const& targetFrameworkVersion =
+  if (std::optional<std::string> const& targetFrameworkVersion =
         this->GetTargetFrameworkVersion()) {
     mf->AddDefinition("CMAKE_VS_TARGET_FRAMEWORK_VERSION",
                       *targetFrameworkVersion);
   }
-  if (cm::optional<std::string> const& targetFrameworkIdentifier =
+  if (std::optional<std::string> const& targetFrameworkIdentifier =
         this->GetTargetFrameworkIdentifier()) {
     mf->AddDefinition("CMAKE_VS_TARGET_FRAMEWORK_IDENTIFIER",
                       *targetFrameworkIdentifier);
   }
-  if (cm::optional<std::string> const& targetFrameworkTargetsVersion =
+  if (std::optional<std::string> const& targetFrameworkTargetsVersion =
         this->GetTargetFrameworkTargetsVersion()) {
     mf->AddDefinition("CMAKE_VS_TARGET_FRAMEWORK_TARGETS_VERSION",
                       *targetFrameworkTargetsVersion);
@@ -178,19 +178,19 @@ bool cmGlobalVisualStudio8Generator::ProcessGeneratorPlatformField(
   return false;
 }
 
-cm::optional<std::string> const&
+std::optional<std::string> const&
 cmGlobalVisualStudio8Generator::GetTargetFrameworkVersion() const
 {
   return this->DefaultTargetFrameworkVersion;
 }
 
-cm::optional<std::string> const&
+std::optional<std::string> const&
 cmGlobalVisualStudio8Generator::GetTargetFrameworkIdentifier() const
 {
   return this->DefaultTargetFrameworkIdentifier;
 }
 
-cm::optional<std::string> const&
+std::optional<std::string> const&
 cmGlobalVisualStudio8Generator::GetTargetFrameworkTargetsVersion() const
 {
   return this->DefaultTargetFrameworkTargetsVersion;

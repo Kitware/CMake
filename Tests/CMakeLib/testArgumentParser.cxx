@@ -2,12 +2,12 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -32,31 +32,31 @@ struct Result : ArgumentParser::ParseResult
   bool Option2 = false;
 
   std::string String1;
-  cm::optional<std::string> String2;
-  cm::optional<std::string> String3;
+  std::optional<std::string> String2;
+  std::optional<std::string> String3;
   ArgumentParser::Maybe<std::string> String4;
   ArgumentParser::NonEmpty<std::string> String5;
   ArgumentParser::NonEmpty<std::string> String6;
 
   ArgumentParser::NonEmpty<std::vector<std::string>> List1;
   ArgumentParser::NonEmpty<std::vector<std::string>> List2;
-  cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> List3;
-  cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> List4;
-  cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> List5;
-  cm::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> List6;
+  std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> List3;
+  std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> List4;
+  std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> List5;
+  std::optional<ArgumentParser::MaybeEmpty<std::vector<std::string>>> List6;
 
   ArgumentParser::MaybeEmpty<std::vector<std::vector<std::string>>> Multi1;
   ArgumentParser::MaybeEmpty<std::vector<std::vector<std::string>>> Multi2;
-  cm::optional<
+  std::optional<
     ArgumentParser::MaybeEmpty<std::vector<std::vector<std::string>>>>
     Multi3;
-  cm::optional<
+  std::optional<
     ArgumentParser::MaybeEmpty<std::vector<std::vector<std::string>>>>
     Multi4;
 
-  cm::optional<std::string> Pos0;
-  cm::optional<std::string> Pos1;
-  cm::optional<std::string> Pos2;
+  std::optional<std::string> Pos0;
+  std::optional<std::string> Pos1;
+  std::optional<std::string> Pos2;
   ArgumentParser::MaybeEmpty<std::vector<std::string>> TrailingPos;
 
   bool Func0_ = false;
@@ -96,7 +96,7 @@ struct Result : ArgumentParser::ParseResult
                             : ArgumentParser::Continue::No;
   }
 
-  cm::optional<SubResult> Sub;
+  std::optional<SubResult> Sub;
   ArgumentParser::NonEmpty<std::string> Parent;
 
   ArgumentParser::Maybe<std::string> UnboundMaybe{ 'u', 'n', 'b', 'o',
@@ -160,8 +160,8 @@ struct ResultTrailingPos : public ArgumentParser::ParseResult
   bool Option1 = false;
   ArgumentParser::NonEmpty<std::vector<std::string>> List1;
 
-  cm::optional<std::string> Pos0;
-  cm::optional<std::string> Pos1;
+  std::optional<std::string> Pos0;
+  std::optional<std::string> Pos1;
   ArgumentParser::NonEmpty<std::vector<std::string>> TrailingPos;
 };
 

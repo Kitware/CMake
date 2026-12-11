@@ -55,7 +55,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestSubmitCommand::InitializeHandler(
         *tlsVersionVar, '\n');
       this->CTest->SetCTestConfiguration("TLSVersion", *tlsVersionVar,
                                          args.Quiet);
-    } else if (cm::optional<std::string> tlsVersionEnv =
+    } else if (std::optional<std::string> tlsVersionEnv =
                  cmSystemTools::GetEnvVar("CMAKE_TLS_VERSION")) {
       cmCTestOptionalLog(
         this->CTest, HANDLER_VERBOSE_OUTPUT, args.Quiet,
@@ -74,7 +74,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestSubmitCommand::InitializeHandler(
         *tlsVerifyVar, '\n');
       this->CTest->SetCTestConfiguration("TLSVerify", *tlsVerifyVar,
                                          args.Quiet);
-    } else if (cm::optional<std::string> tlsVerifyEnv =
+    } else if (std::optional<std::string> tlsVerifyEnv =
                  cmSystemTools::GetEnvVar("CMAKE_TLS_VERIFY")) {
       cmCTestOptionalLog(
         this->CTest, HANDLER_VERBOSE_OUTPUT, args.Quiet,

@@ -3,9 +3,9 @@
 #include "cmCTestBuildCommand.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h"

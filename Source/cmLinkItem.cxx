@@ -2,9 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmLinkItem.h"
 
+#include <optional>
 #include <utility> // IWYU pragma: keep
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -75,7 +75,7 @@ namespace {
 cm::string_view const LL_BEGIN = "<LINK_LIBRARY:"_s;
 cm::string_view const LL_END = "</LINK_LIBRARY:"_s;
 }
-cm::optional<std::string> ParseLinkFeature(std::string const& item)
+std::optional<std::string> ParseLinkFeature(std::string const& item)
 {
   if (cmHasPrefix(item, LL_BEGIN) && cmHasSuffix(item, '>')) {
     return item.substr(LL_BEGIN.length(),
@@ -84,5 +84,5 @@ cm::optional<std::string> ParseLinkFeature(std::string const& item)
   if (cmHasPrefix(item, LL_END) && cmHasSuffix(item, '>')) {
     return cmLinkItem::DEFAULT;
   }
-  return cm::nullopt;
+  return std::nullopt;
 }

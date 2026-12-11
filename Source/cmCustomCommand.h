@@ -4,11 +4,10 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmCustomCommandLines.h"
 #include "cmListFileCache.h"
@@ -62,8 +61,8 @@ public:
   void SetCommandLines(cmCustomCommandLines commandLines);
 
   /** Get the comment string for the command.  */
-  cm::optional<std::string> const& GetComment() const;
-  void SetComment(cm::optional<std::string> comment);
+  std::optional<std::string> const& GetComment() const;
+  void SetComment(std::optional<std::string> comment);
 
   /** Get a value indicating if the command uses UTF-8 output pipes. */
   bool GetStdPipesUTF8() const { return this->StdPipesUTF8; }
@@ -150,7 +149,7 @@ private:
   cmListFileBacktrace Backtrace;
   cmImplicitDependsList ImplicitDepends;
   std::string Target;
-  cm::optional<std::string> Comment;
+  std::optional<std::string> Comment;
   std::string WorkingDirectory;
   std::string Depfile;
   std::string JobPool;

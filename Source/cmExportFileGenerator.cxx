@@ -6,9 +6,9 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -468,7 +468,7 @@ void cmExportFileGenerator::ResolveTargetsInGeneratorExpressions(
   }
 }
 
-cm::optional<std::string> cmResolveTargetsInGeneratorExpression(
+std::optional<std::string> cmResolveTargetsInGeneratorExpression(
   std::string& input,
   std::function<bool(std::string& name)> const& addTargetNamespace)
 {
@@ -499,7 +499,7 @@ cm::optional<std::string> cmResolveTargetsInGeneratorExpression(
     lastPos = nameStartPos + targetName.size() + 1;
   }
 
-  cm::optional<std::string> errorString;
+  std::optional<std::string> errorString;
   pos = 0;
   lastPos = pos;
   while ((pos = input.find("$<TARGET_NAME:", lastPos)) != std::string::npos) {

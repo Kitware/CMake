@@ -5,11 +5,11 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -46,7 +46,7 @@ bool cmAddCustomCommandCommand(std::vector<std::string> const& args,
   std::string depfile;
   std::string job_pool;
   std::string job_server_aware;
-  cm::optional<std::string> comment;
+  std::optional<std::string> comment;
   std::vector<std::string> depends;
   std::vector<std::string> outputs;
   std::vector<std::string> output;

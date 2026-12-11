@@ -9,9 +9,9 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -275,7 +275,7 @@ void cmCTestLaunch::RunChild()
     return;
   }
 
-  this->ChildResourceUsage = cm::nullopt;
+  this->ChildResourceUsage = std::nullopt;
 
   this->CapturedStdOut.clear();
   this->CapturedStdErr.clear();
@@ -408,7 +408,7 @@ int cmCTestLaunch::Run()
   std::map<std::string, std::string> arrayOptions;
   arrayOptions["outputs"] = this->Reporter.OptionOutput;
   arrayOptions["targetLabels"] = this->Reporter.OptionTargetLabels;
-  cm::optional<cmInstrumentation::SnippetType> commandType =
+  std::optional<cmInstrumentation::SnippetType> commandType =
     cmInstrumentation::SnippetTypeFromString(
       this->Reporter.OptionRole.empty() ? this->Reporter.OptionCommandType
                                         : this->Reporter.OptionRole);

@@ -10,10 +10,10 @@
 #include <functional>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmsys/RegularExpression.hxx"
@@ -103,7 +103,7 @@ void RequireFunction(cmMakefile const& makefile,
                      std::string const& functionName,
                      std::string const& errorPrefix)
 {
-  cm::optional<cmStateEnums::CommandType> type =
+  std::optional<cmStateEnums::CommandType> type =
     makefile.GetState()->GetCommandType(functionName);
   if (!type) {
     throw cmList::transform_error(
@@ -144,7 +144,7 @@ public:
                              std::move(funcArgs) };
 
 #ifndef CMAKE_BOOTSTRAP
-    cm::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
+    std::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
     if (cmListFileCoverage::Get()) {
       syntheticScope.emplace(func);
     }
@@ -221,7 +221,7 @@ public:
                              std::move(funcArgs) };
 
 #ifndef CMAKE_BOOTSTRAP
-    cm::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
+    std::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
     if (cmListFileCoverage::Get()) {
       syntheticScope.emplace(func);
     }
@@ -846,7 +846,7 @@ protected:
                              std::move(funcArgs) };
 
 #ifndef CMAKE_BOOTSTRAP
-    cm::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
+    std::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
     if (cmListFileCoverage::Get()) {
       syntheticScope.emplace(func);
     }

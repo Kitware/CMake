@@ -8,13 +8,13 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 #include <cmext/type_traits>
@@ -241,9 +241,9 @@ public:
       ExpectAtLeast{ 1 });
   }
 
-  // cm::optional<> records the presence the keyword to which it binds.
+  // std::optional<> records the presence the keyword to which it binds.
   template <typename T>
-  void Bind(cm::optional<T>& optVal)
+  void Bind(std::optional<T>& optVal)
   {
     if (!optVal) {
       optVal.emplace();
@@ -252,7 +252,7 @@ public:
   }
 
   template <typename T, typename U>
-  void Bind(cm::optional<T>& optVal, U const& context)
+  void Bind(std::optional<T>& optVal, U const& context)
   {
     if (!optVal) {
       optVal.emplace();
@@ -402,7 +402,7 @@ public:
   }
 
   cmArgumentParser& Bind(std::size_t position,
-                         cm::optional<std::string> Result::*member)
+                         std::optional<std::string> Result::*member)
   {
     this->Base::Bind(
       position,
@@ -439,7 +439,7 @@ public:
   template <typename T, typename U>
   cmArgumentParser& BindSubParser(cm::static_string_view name,
                                   cmArgumentParser<T>& parser,
-                                  cm::optional<T> U::*member)
+                                  std::optional<T> U::*member)
   {
 
     this->Base::Bind(name, [name, parser, member](Instance& instance) {
@@ -537,7 +537,7 @@ public:
     return *this;
   }
 
-  cmArgumentParser& Bind(std::size_t position, cm::optional<std::string>& ref)
+  cmArgumentParser& Bind(std::size_t position, std::optional<std::string>& ref)
   {
     this->Base::Bind(position,
                      [&ref](Instance&, std::size_t, cm::string_view arg) {
@@ -564,7 +564,7 @@ public:
   template <typename T, typename U>
   cmArgumentParser& BindSubParser(cm::static_string_view name,
                                   cmArgumentParser<T>& parser,
-                                  cm::optional<U>& subResult)
+                                  std::optional<U>& subResult)
   {
     this->Base::Bind(name, [name, parser, &subResult](Instance& instance) {
       subResult.emplace(U());

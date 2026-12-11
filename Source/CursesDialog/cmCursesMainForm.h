@@ -6,10 +6,9 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmCursesForm.h"
 #include "cmCursesStandardIncludes.h"
@@ -70,8 +69,8 @@ public:
    * exception is during a resize. The optional argument specifies the
    * string to be displayed in the status bar.
    */
-  void UpdateStatusBar() override { this->UpdateStatusBar(cm::nullopt); }
-  void UpdateStatusBar(cm::optional<std::string> message);
+  void UpdateStatusBar() override { this->UpdateStatusBar(std::nullopt); }
+  void UpdateStatusBar(std::optional<std::string> message);
 
   /**
    * Display current commands and their keys on the toolbar.  This

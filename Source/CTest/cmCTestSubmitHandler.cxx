@@ -5,10 +5,10 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string>
 #include <cm/string_view>
 #include <cmext/algorithm>
@@ -155,7 +155,7 @@ bool cmCTestSubmitHandler::SubmitUsingHTTP(
     if (curl) {
       cmCurlSetCAInfo(curl);
       if (curlOpts.TLSVersionOpt.has_value()) {
-        cm::optional<std::string> tlsVersionStr =
+        std::optional<std::string> tlsVersionStr =
           cmCurlPrintTLSVersion(*curlOpts.TLSVersionOpt);
         cmCTestOptionalLog(this->CTest, HANDLER_VERBOSE_OUTPUT, this->Quiet,
                            "  Set CURLOPT_SSLVERSION to "_s,

@@ -12,10 +12,9 @@
 #include <functional>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <utility>
-
-#include <cm/optional>
 
 #include <cm3p/cppdap/io.h> // IWYU pragma: keep
 #include <cm3p/cppdap/protocol.h>
@@ -99,15 +98,15 @@ cmDebuggerAdapter::cmDebuggerAdapter(
   std::string const& dapLogPath)
   : cmDebuggerAdapter(std::move(connection),
                       dapLogPath.empty()
-                        ? cm::nullopt
-                        : cm::optional<std::shared_ptr<dap::Writer>>(
+                        ? std::nullopt
+                        : std::optional<std::shared_ptr<dap::Writer>>(
                             dap::file(dapLogPath.c_str())))
 {
 }
 
 cmDebuggerAdapter::cmDebuggerAdapter(
   std::shared_ptr<cmDebuggerConnection> connection,
-  cm::optional<std::shared_ptr<dap::Writer>> logger)
+  std::optional<std::shared_ptr<dap::Writer>> logger)
   : Connection(std::move(connection))
   , SessionActive(true)
   , DisconnectEvent(std::make_unique<SyncEvent>())
@@ -185,7 +184,7 @@ cmDebuggerAdapter::cmDebuggerAdapter(
                              -> dap::ResponseOrError<dap::StackTraceResponse> {
     std::unique_lock<std::mutex> lock(Mutex);
 
-    cm::optional<dap::StackTraceResponse> response =
+    std::optional<dap::StackTraceResponse> response =
       ThreadManager->GetThreadStackTraceResponse(request);
     if (response.has_value()) {
       return response.value();
@@ -454,7 +453,7 @@ void cmDebuggerAdapter::OnEndFileParse()
 
 void cmDebuggerAdapter::OnMessageOutput(MessageType t, std::string const& text)
 {
-  cm::optional<dap::StoppedEvent> stoppedEvent =
+  std::optional<dap::StoppedEvent> stoppedEvent =
     ExceptionManager->RaiseExceptionIfAny(t, text);
   if (stoppedEvent.has_value()) {
     stoppedEvent->threadId = DefaultThread->GetId();

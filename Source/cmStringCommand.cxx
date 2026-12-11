@@ -10,12 +10,12 @@
 #include <cstdlib>
 #include <exception>
 #include <limits>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
 
 #include <cm/iterator>
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -806,14 +806,14 @@ class json_error : public std::runtime_error
 {
 public:
   json_error(std::string const& message,
-             cm::optional<Args> errorPath = cm::nullopt)
+             std::optional<Args> errorPath = std::nullopt)
     : std::runtime_error(message)
     , ErrorPath{
       std::move(errorPath) // NOLINT(performance-move-const-arg)
     }
   {
   }
-  cm::optional<Args> ErrorPath;
+  std::optional<Args> ErrorPath;
 };
 
 std::string const& Args::PopFront(cm::string_view error)
@@ -858,7 +858,7 @@ cm::string_view JsonTypeToString(Json::ValueType type)
 }
 
 int ParseIndex(
-  std::string const& str, cm::optional<Args> const& progress = cm::nullopt,
+  std::string const& str, std::optional<Args> const& progress = std::nullopt,
   Json::ArrayIndex max = std::numeric_limits<Json::ArrayIndex>::max())
 {
   unsigned long lindex;

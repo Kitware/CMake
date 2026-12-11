@@ -6,10 +6,9 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 class cmGeneratorTarget;
 struct cmScanDepInfo;
@@ -29,7 +28,8 @@ struct cmDyndepGeneratorCallbacks
 
 struct cmDyndepMetadataCallbacks
 {
-  std::function<cm::optional<std::string>(std::string const& name)> ModuleFile;
+  std::function<std::optional<std::string>(std::string const& name)>
+    ModuleFile;
 };
 
 struct cmCxxModuleExportInfo;

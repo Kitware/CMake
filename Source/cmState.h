@@ -7,14 +7,13 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmCommandTypes.h"
 #include "cmDefinitions.h"
@@ -170,13 +169,13 @@ public:
 
   // Returns a command from its name, case insensitive, or nullptr
   Command GetCommand(std::string const& name) const;
-  // Returns a command type from its name, case insensitive, or cm::nullopt
-  cm::optional<cmStateEnums::CommandType> GetCommandType(
+  // Returns a command type from its name, case insensitive, or std::nullopt
+  std::optional<cmStateEnums::CommandType> GetCommandType(
     std::string const& name) const;
   // Returns a command from its name, or nullptr
   Command GetCommandByExactName(std::string const& name) const;
-  // Returns a command type from its name, or cm::nullopt
-  cm::optional<cmStateEnums::CommandType> GetCommandTypeByExactName(
+  // Returns a command type from its name, or std::nullopt
+  std::optional<cmStateEnums::CommandType> GetCommandTypeByExactName(
     std::string const& name) const;
 
   void AddBuiltinCommand(std::string const& name, Command command);
@@ -249,7 +248,7 @@ public:
   {
     this->DependencyProvider = std::move(provider);
   }
-  cm::optional<cmDependencyProvider> const& GetDependencyProvider() const
+  std::optional<cmDependencyProvider> const& GetDependencyProvider() const
   {
     return this->DependencyProvider;
   }
@@ -280,7 +279,7 @@ public:
 
   struct ParsedListFile
   {
-    cm::optional<cmFileTime> Time;
+    std::optional<cmFileTime> Time;
     std::vector<cmListFileFunction> Functions;
   };
   ParsedListFile& GetParsedListFile(std::string const& path);
@@ -363,7 +362,7 @@ private:
   bool FastbuildMake = false;
   Role StateRole = Role::Internal;
   TryCompile IsTryCompile = TryCompile::No;
-  cm::optional<cmDependencyProvider> DependencyProvider;
+  std::optional<cmDependencyProvider> DependencyProvider;
   bool ProcessingTopLevelIncludes = false;
   std::map<std::string, std::string> DeleteCacheChangeVars;
   bool Reconfiguring = false;

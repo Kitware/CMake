@@ -47,7 +47,7 @@ public:
 
   cmXCOFF::Mode GetMode() const { return this->Mode; }
 
-  virtual cm::optional<cm::string_view> GetLibPath() = 0;
+  virtual std::optional<cm::string_view> GetLibPath() = 0;
 
   virtual bool SetLibPath(cm::string_view libPath) = 0;
   virtual bool RemoveLibPath() = 0;
@@ -162,7 +162,7 @@ public:
   Impl(cmXCOFF* external, std::unique_ptr<std::iostream> fin,
        cmXCOFF::Mode mode, IsArchive IsBigArchive, int nextEvenBytePos);
 
-  cm::optional<cm::string_view> GetLibPath() override;
+  std::optional<cm::string_view> GetLibPath() override;
   bool SetLibPath(cm::string_view libPath) override;
   bool RemoveLibPath() override;
 
@@ -269,9 +269,9 @@ Impl<XCOFF>::Impl(cmXCOFF* external, std::unique_ptr<std::iostream> fin,
 }
 
 template <typename XCOFF>
-cm::optional<cm::string_view> Impl<XCOFF>::GetLibPath()
+std::optional<cm::string_view> Impl<XCOFF>::GetLibPath()
 {
-  cm::optional<cm::string_view> result;
+  std::optional<cm::string_view> result;
   auto end = std::find(this->LoaderImportFileTable.begin(),
                        this->LoaderImportFileTable.end(), '\0');
   if (end != this->LoaderImportFileTable.end()) {
@@ -480,9 +480,9 @@ bool cmXCOFF::Valid() const
   return this->Internal && this->ErrorMessage.empty();
 }
 
-cm::optional<cm::string_view> cmXCOFF::GetLibPath() const
+std::optional<cm::string_view> cmXCOFF::GetLibPath() const
 {
-  cm::optional<cm::string_view> result;
+  std::optional<cm::string_view> result;
   if (this->Valid()) {
     result = this->Internal->GetLibPath();
   }

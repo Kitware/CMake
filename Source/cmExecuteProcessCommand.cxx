@@ -7,10 +7,10 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -96,7 +96,7 @@ bool cmExecuteProcessCommand(std::vector<std::string> const& args,
     bool ErrorStripTrailingWhitespace = false;
     bool EchoOutputVariable = false;
     bool EchoErrorVariable = false;
-    cm::optional<std::string> Encoding;
+    std::optional<std::string> Encoding;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> Environment;
     ArgumentParser::MaybeEmpty<std::vector<std::string>> EnvModification;
     std::string CommandErrorIsFatal;
@@ -365,7 +365,7 @@ bool cmExecuteProcessCommand(std::vector<std::string> const& args,
     ? cmProcessOutput::Auto
     : cmProcessOutput::UTF8;
   if (arguments.Encoding) {
-    if (cm::optional<cmProcessOutput::Encoding> maybeEncoding =
+    if (std::optional<cmProcessOutput::Encoding> maybeEncoding =
           cmProcessOutput::FindEncoding(*arguments.Encoding)) {
       encoding = *maybeEncoding;
     } else {

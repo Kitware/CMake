@@ -37,9 +37,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmExecutionStatus.h"
 #include "cmGlobalGenerator.h"
@@ -106,8 +105,8 @@ void Consume(cmPackageInfoReader const& reader)
 {
   (void)reader.GetName();
 
-  cm::optional<std::string> const version = reader.GetVersion();
-  cm::optional<std::string> const compatVersion = reader.GetCompatVersion();
+  std::optional<std::string> const version = reader.GetVersion();
+  std::optional<std::string> const compatVersion = reader.GetCompatVersion();
   (void)reader.ParseVersion(version);
   (void)reader.ParseVersion(compatVersion);
 

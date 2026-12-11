@@ -62,7 +62,7 @@ features from more recent C++ standards are supported through a compatibility
 layer.  These features are defined under the namespace ``cm`` and headers
 are accessible under the ``cm/`` directory.  The headers under ``cm/`` can
 be used in place of the standard ones when extended features are needed.
-For example ``<cm/optional>`` can be used in place of ``<optional>``.
+For example ``<cm/array>`` can be used in place of ``<array>``.
 
 The class ``cm::filesystem::path``, from the ``<cm/filesystem>`` header, is
 fully compatible with the class ``std::filesystem::path`` regarding the API but
@@ -75,10 +75,6 @@ Available features are:
 
   * ``<cm/filesystem>``:
     ``cm::filesystem::path``
-
-  * ``<cm/optional>``:
-    ``cm::nullopt_t``, ``cm::nullopt``, ``cm::optional``,
-    ``cm::make_optional``, ``cm::bad_optional_access``
 
   * ``<cm/string_view>``:
     ``cm::string_view``

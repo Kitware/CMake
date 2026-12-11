@@ -7,12 +7,12 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmFileSetMetadata.h"
@@ -64,8 +64,8 @@ public:
                                                 std::string const& file) const;
   cmGeneratorFileSet const* GetFileSetForSource(std::string const& config,
                                                 cmSourceFile const* sf) const;
-  cm::optional<std::string> GetLanguageForSource(std::string const& config,
-                                                 cmSourceFile const* sf) const;
+  std::optional<std::string> GetLanguageForSource(
+    std::string const& config, cmSourceFile const* sf) const;
   bool HasSyclHeaders(std::string const& config) const;
 
   std::vector<std::unique_ptr<TargetPropertyEntry>> GetSources(

@@ -6,10 +6,9 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 class cmInstallExportGenerator;
 class cmLocalGenerator;
@@ -60,8 +59,8 @@ public:
     PackageDependencyExportEnabled Enabled =
       PackageDependencyExportEnabled::Auto;
     std::vector<std::string> ExtraArguments;
-    cm::optional<unsigned int> SpecifiedIndex;
-    cm::optional<unsigned int> FindPackageIndex;
+    std::optional<unsigned int> SpecifiedIndex;
+    std::optional<unsigned int> FindPackageIndex;
   };
 
   PackageDependency& GetPackageDependencyForSetup(std::string const& name);

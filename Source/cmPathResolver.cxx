@@ -5,10 +5,10 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -123,8 +123,8 @@ protected:
   std::string GetWorkingDirectoryOnDrive(char letter);
   Control ResolveRootRelative();
 #endif
-  cm::optional<std::string> ReadSymlink(std::string const& path,
-                                        cmsys::Status& status);
+  std::optional<std::string> ReadSymlink(std::string const& path,
+                                         cmsys::Status& status);
   Control ResolveSymlink(Root root, std::string::size_type slash,
                          std::string::size_type next_slash,
                          std::string symlink_target);
@@ -201,10 +201,10 @@ Control ImplBase::ResolveRootRelative()
 }
 #endif
 
-cm::optional<std::string> ImplBase::ReadSymlink(std::string const& path,
-                                                cmsys::Status& status)
+std::optional<std::string> ImplBase::ReadSymlink(std::string const& path,
+                                                 cmsys::Status& status)
 {
-  cm::optional<std::string> result;
+  std::optional<std::string> result;
   std::string target;
   status = this->OS.ReadSymlink(path, target);
   if (status && ++this->SymlinkDepth >= MAX_SYMBOLIC_LINKS) {
@@ -360,7 +360,7 @@ Control Impl<Policy>::ResolveComponent(Root root,
       if (Policy::Symlinks == Options::Symlinks::Lazy) {
         cmsys::Status status;
         std::string path = P.substr(0, next_slash);
-        if (cm::optional<std::string> maybe_symlink_target =
+        if (std::optional<std::string> maybe_symlink_target =
               this->ReadSymlink(path, status)) {
           return this->ResolveSymlink(root, slash, next_slash,
                                       std::move(*maybe_symlink_target));
@@ -386,7 +386,7 @@ Control Impl<Policy>::ResolveComponent(Root root,
   if (Policy::Symlinks == Options::Symlinks::Eager) {
     cmsys::Status status;
     std::string path = P.substr(0, next_slash);
-    if (cm::optional<std::string> maybe_symlink_target =
+    if (std::optional<std::string> maybe_symlink_target =
           this->ReadSymlink(path, status)) {
       return this->ResolveSymlink(root, slash, next_slash,
                                   std::move(*maybe_symlink_target));

@@ -6,9 +6,9 @@
 
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <string>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #if !defined(CMake_USE_XCOFF_PARSER)
@@ -47,7 +47,7 @@ public:
   explicit operator bool() const { return this->Valid(); }
 
   /** Get the LIBPATH (RPATH) parsed from the file, if any.  */
-  cm::optional<cm::string_view> GetLibPath() const;
+  std::optional<cm::string_view> GetLibPath() const;
 
   /** Set the LIBPATH (RPATH).
       Works only if cmXCOFF was constructed with Mode::ReadWrite.  */

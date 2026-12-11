@@ -5,11 +5,11 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -221,10 +221,10 @@ std::string cmExportInstallPackageInfoGenerator::GetCxxModulesDirectory() const
   return IEGen->GetCxxModuleDirectory();
 }
 
-cm::optional<std::string>
+std::optional<std::string>
 cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
   cmGeneratorTarget const* target, cmTargetExport const* targetExport,
-  cmGeneratorFileSet const* fileSet, cm::optional<std::string> const& config)
+  cmGeneratorFileSet const* fileSet, std::optional<std::string> const& config)
 {
   cmInstallFileSetGenerator const* const fsg =
     targetExport->FileSetGenerators.at(fileSet->GetName());
@@ -235,8 +235,8 @@ cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
     return {};
   }
 
-  // Use cm::optional here to enable NRVO.
-  cm::optional<std::string> dest = cmOutputConverter::EscapeForCMake(
+  // Use std::optional here to enable NRVO.
+  std::optional<std::string> dest = cmOutputConverter::EscapeForCMake(
     result.UnescapedDestination, cmOutputConverter::WrapQuotes::NoWrap);
 
   if (!cmSystemTools::FileIsFullPath(result.UnescapedDestination)) {
@@ -248,7 +248,7 @@ cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
 
 bool cmExportInstallPackageInfoGenerator::GenerateFileSetProperties(
   Json::Value& component, cmGeneratorTarget* gte, cmTargetExport const* te,
-  std::string const& packagePath, cm::optional<std::string> config)
+  std::string const& packagePath, std::optional<std::string> config)
 {
   bool hasModules = false;
   std::set<std::string> seenIncludeDirectories;
@@ -264,7 +264,7 @@ bool cmExportInstallPackageInfoGenerator::GenerateFileSetProperties(
       return false;
     }
 
-    cm::optional<std::string> const& fileSetDirectory =
+    std::optional<std::string> const& fileSetDirectory =
       cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
         gte, te, fileSet, config);
 
@@ -299,7 +299,7 @@ void cmExportInstallPackageInfoGenerator::GenerateTargetFileSets(
   cmGeneratorFileSet const* fileSet, cmTargetExport const* targetExport,
   std::string const& type) const
 {
-  cm::optional<std::string> dest =
+  std::optional<std::string> dest =
     cmExportInstallPackageInfoGenerator::GetFileSetDirectory(
       target, targetExport, fileSet);
   if (!dest) {

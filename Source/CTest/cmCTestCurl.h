@@ -4,10 +4,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include <cm3p/curl/curl.h>
 
@@ -16,8 +15,8 @@ class cmCTest;
 struct cmCTestCurlOpts
 {
   cmCTestCurlOpts(cmCTest* ctest);
-  cm::optional<int> TLSVersionOpt;
-  cm::optional<bool> TLSVerifyOpt;
+  std::optional<int> TLSVersionOpt;
+  std::optional<bool> TLSVerifyOpt;
   bool VerifyHostOff = false;
 };
 

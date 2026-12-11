@@ -4,10 +4,9 @@
 
 #include <cmConfigure.h> // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 class cmMakefile;
 
@@ -67,6 +66,6 @@ private:
   bool BreakInvoked = false;
   bool ContinueInvoked = false;
   bool NestedError = false;
-  cm::optional<int> ExitCode;
+  std::optional<int> ExitCode;
   std::vector<std::string> Variables;
 };

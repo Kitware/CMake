@@ -5,11 +5,10 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmConstStack.h"
 
@@ -26,12 +25,12 @@ enum class PackageDomain;
 class cmPackageInformation
 {
 public:
-  cm::optional<std::string> Directory;
-  cm::optional<std::string> Version;
-  cm::optional<std::string> Description;
-  cm::optional<std::string> License;
-  cm::optional<std::string> Website;
-  cm::optional<std::string> PackageUrl;
+  std::optional<std::string> Directory;
+  std::optional<std::string> Version;
+  std::optional<std::string> Description;
+  std::optional<std::string> License;
+  std::optional<std::string> Website;
+  std::optional<std::string> PackageUrl;
   std::set<std::string> Components;
   std::vector<cm::PackageDomain> Domains;
 };

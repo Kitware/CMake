@@ -7,11 +7,11 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmDocumentationEntry.h"
@@ -122,7 +122,7 @@ public:
    * Used to determine if this generator supports DEPFILE option.
    */
   bool SupportsCustomCommandDepfile() const override { return true; }
-  cm::optional<cmDepfileFormat> DepfileFormat() const override
+  std::optional<cmDepfileFormat> DepfileFormat() const override
   {
     return this->XcodeBuildSystem == BuildSystem::One
       ? cmDepfileFormat::MakeDepfile

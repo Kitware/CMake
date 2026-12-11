@@ -8,13 +8,13 @@
 #include <initializer_list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -90,7 +90,7 @@ struct Defer
 
 bool cmCMakeLanguageCommandCALL(std::vector<cmListFileArgument> const& args,
                                 std::string const& callCommand,
-                                size_t startArg, cm::optional<Defer> defer,
+                                size_t startArg, std::optional<Defer> defer,
                                 cmExecutionStatus& status)
 {
   // ensure specified command is valid
@@ -140,7 +140,7 @@ bool cmCMakeLanguageCommandCALL(std::vector<cmListFileArgument> const& args,
     return true;
   }
 #ifndef CMAKE_BOOTSTRAP
-  cm::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
+  std::optional<cmListFileCoverage::SyntheticCommandScope> syntheticScope;
   if (cmListFileCoverage::Get()) {
     syntheticScope.emplace(func);
   }
@@ -181,7 +181,7 @@ bool cmCMakeLanguageCommandDEFER(Defer const& defer,
     if (arg != args.size()) {
       return FatalError(status, "DEFER GET_CALL_IDS given too many arguments");
     }
-    cm::optional<std::string> ids = deferMakefile->DeferGetCallIds();
+    std::optional<std::string> ids = deferMakefile->DeferGetCallIds();
     if (!ids) {
       return FatalError(
         status,
@@ -212,7 +212,7 @@ bool cmCMakeLanguageCommandDEFER(Defer const& defer,
       return FatalError(status,
                         cmStrCat("DEFER GET_CALL unknown argument:\n "_s, id));
     }
-    cm::optional<std::string> call = deferMakefile->DeferGetCall(id);
+    std::optional<std::string> call = deferMakefile->DeferGetCall(id);
     if (!call) {
       return FatalError(
         status,
@@ -395,7 +395,7 @@ bool cmCMakeLanguageCommandGET_EXPERIMENTAL_FEATURE_ENABLED(
 
 struct PrintTargetsArgs : public ArgumentParser::ParseResult
 {
-  cm::optional<std::string> Regex;
+  std::optional<std::string> Regex;
   bool ImportedOnly = false;
   bool NoImported = false;
   bool IgnoreCase = false;
@@ -454,7 +454,7 @@ bool cmCMakeLanguageCommandPRINT_TARGETS(
 
   // Compile the optional REGEX up front so a bad pattern fails fast.  With
   // IGNORE_CASE the pattern and the candidate names are both lower-cased.
-  cm::optional<cmsys::RegularExpression> regex;
+  std::optional<cmsys::RegularExpression> regex;
   if (parsedArgs.Regex) {
     cmsys::RegularExpression re;
     std::string const pat = parsedArgs.IgnoreCase
@@ -543,8 +543,8 @@ struct PrintVariablesArgs : public ArgumentParser::ParseResult
 {
   bool All = false;
   ArgumentParser::NonEmpty<std::vector<std::string>> Named;
-  cm::optional<std::string> NameRegex;
-  cm::optional<std::string> ValueRegex;
+  std::optional<std::string> NameRegex;
+  std::optional<std::string> ValueRegex;
   bool IgnoreCase = false;
   // Internal: set by the deprecated cmake_print_variables() module wrapper to
   // request the historical flush single-line output (no banner, undefined
@@ -607,8 +607,8 @@ void PrintVariablesNamed(cmMakefile& makefile,
 bool PrintVariablesAll(cmMakefile& makefile, PrintVariablesArgs const& parsed,
                        cmExecutionStatus& status)
 {
-  cm::optional<cmsys::RegularExpression> nameRegex;
-  cm::optional<cmsys::RegularExpression> valueRegex;
+  std::optional<cmsys::RegularExpression> nameRegex;
+  std::optional<cmsys::RegularExpression> valueRegex;
   if (parsed.NameRegex) {
     cmsys::RegularExpression re;
     std::string const pat = parsed.IgnoreCase
@@ -873,8 +873,8 @@ enum class HeaderSuffix
 void EmitBlockHeader(
   std::string& out, std::string const& entityName,
   std::string const& entityType, BlockKind kind, HeaderSuffix suffix,
-  cm::optional<std::string> const& nameRegexStr = cm::nullopt,
-  cm::optional<std::string> const& valueRegexStr = cm::nullopt)
+  std::optional<std::string> const& nameRegexStr = std::nullopt,
+  std::optional<std::string> const& valueRegexStr = std::nullopt)
 {
   out = cmStrCat(std::move(out), ' ',
                  (kind == BlockKind::All ? "All properties" : "Properties"),
@@ -903,8 +903,8 @@ void EmitBlockHeader(
 // standard "CMake Warning at <file>:<line>" framing.
 std::string EmptyMatchWarningMessage(
   std::string const& entityName, std::string const& entityType,
-  cm::optional<std::string> const& nameRegexStr,
-  cm::optional<std::string> const& valueRegexStr)
+  std::optional<std::string> const& nameRegexStr,
+  std::optional<std::string> const& valueRegexStr)
 {
   std::string msg = cmStrCat("No properties for "_s, entityType, ' ',
                              entityName, " matching"_s);
@@ -977,13 +977,13 @@ bool GetPropertyHelper(cmExecutionStatus& status, EntityKind kind,
 // Emit one ALL-mode block: prints all properties matching the specified
 // regexes for a head target (`targets[0]`) and optionally any reachable
 // dependencies (`targets[1]` and on).
-bool EmitAllPropertiesBlock(std::string& out, std::string const& headerName,
-                            std::vector<cmTarget*> const& targets,
-                            HeaderSuffix suffix,
-                            cm::optional<cmsys::RegularExpression>& nameRegex,
-                            cm::optional<cmsys::RegularExpression>& valueRegex,
-                            cm::optional<std::string> const& nameRegexStr,
-                            cm::optional<std::string> const& valueRegexStr)
+bool EmitAllPropertiesBlock(
+  std::string& out, std::string const& headerName,
+  std::vector<cmTarget*> const& targets, HeaderSuffix suffix,
+  std::optional<cmsys::RegularExpression>& nameRegex,
+  std::optional<cmsys::RegularExpression>& valueRegex,
+  std::optional<std::string> const& nameRegexStr,
+  std::optional<std::string> const& valueRegexStr)
 {
   std::string groupBuf;
   bool groupEmitted = false;
@@ -1069,10 +1069,10 @@ NamedBlockResult EmitNamedPropertiesBlock(
 bool PrintPropertiesConfigureTime(
   cmExecutionStatus& status, std::vector<std::string> const& namedProperties,
   bool all, std::vector<std::string> const& entityNames, EntityKind kind,
-  cm::optional<std::string> const& propertyNameRegexStr,
-  cm::optional<std::string> const& propertyValueRegexStr,
-  cm::optional<cmsys::RegularExpression>& propertyNameRegex,
-  cm::optional<cmsys::RegularExpression>& propertyValueRegex,
+  std::optional<std::string> const& propertyNameRegexStr,
+  std::optional<std::string> const& propertyValueRegexStr,
+  std::optional<cmsys::RegularExpression>& propertyNameRegex,
+  std::optional<cmsys::RegularExpression>& propertyValueRegex,
   std::string const& messagePrefix)
 {
   cmMakefile& makefile = status.GetMakefile();
@@ -1139,10 +1139,10 @@ bool PrintPropertiesConfigureTime(
 bool PrintTargetPropertiesDeferred(
   std::vector<std::string> targetNames,
   std::vector<std::string> namedProperties, bool all,
-  cm::optional<std::string> propertyNameRegexStr,
-  cm::optional<std::string> propertyValueRegexStr,
-  cm::optional<cmsys::RegularExpression> propertyNameRegex,
-  cm::optional<cmsys::RegularExpression> propertyValueRegex,
+  std::optional<std::string> propertyNameRegexStr,
+  std::optional<std::string> propertyValueRegexStr,
+  std::optional<cmsys::RegularExpression> propertyNameRegex,
+  std::optional<cmsys::RegularExpression> propertyValueRegex,
   bool followDependencies, std::string messagePrefix,
   cmExecutionStatus& status)
 {
@@ -1223,8 +1223,8 @@ bool cmCMakeLanguageCommandPRINT_PROPERTIES(
   {
     bool All = false;
     ArgumentParser::NonEmpty<std::vector<std::string>> Named;
-    cm::optional<std::string> PropertyNameRegex;
-    cm::optional<std::string> PropertyValueRegex;
+    std::optional<std::string> PropertyNameRegex;
+    std::optional<std::string> PropertyValueRegex;
     // Internal: set by the deprecated cmake_print_properties() module wrapper
     // to select the historical leading-blank-line output instead of the
     // banner.  Not part of the public interface.
@@ -1411,8 +1411,8 @@ bool cmCMakeLanguageCommandPRINT_PROPERTIES(
   // Compile regexes once up front so syntax errors are reported here rather
   // than from inside helpers (in particular, from the deferred lambda at
   // generate time).
-  cm::optional<cmsys::RegularExpression> propertyNameRegex;
-  cm::optional<cmsys::RegularExpression> propertyValueRegex;
+  std::optional<cmsys::RegularExpression> propertyNameRegex;
+  std::optional<cmsys::RegularExpression> propertyValueRegex;
   if (parsedArgs.PropertyNameRegex) {
     cmsys::RegularExpression re;
     if (!re.compile(*parsedArgs.PropertyNameRegex)) {
@@ -1513,7 +1513,7 @@ bool cmCMakeLanguageCommand(std::vector<cmListFileArgument> const& args,
     return cmCMakeLanguageCommandSET_DEPENDENCY_PROVIDER(expArgs, status);
   }
 
-  cm::optional<Defer> maybeDefer;
+  std::optional<Defer> maybeDefer;
   if (expArgs[expArg] == "DEFER"_s) {
     ++expArg; // Consume "DEFER".
 

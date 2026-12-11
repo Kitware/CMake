@@ -8,11 +8,10 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
-
-#include <cm/optional>
 
 #include <cm3p/cppdap/io.h> // IWYU pragma: keep
 
@@ -52,7 +51,7 @@ public:
   cmDebuggerAdapter(std::shared_ptr<cmDebuggerConnection> connection,
                     std::string const& dapLogPath);
   cmDebuggerAdapter(std::shared_ptr<cmDebuggerConnection> connection,
-                    cm::optional<std::shared_ptr<dap::Writer>> logger);
+                    std::optional<std::shared_ptr<dap::Writer>> logger);
   ~cmDebuggerAdapter();
 
   void ReportExitCode(int exitCode);

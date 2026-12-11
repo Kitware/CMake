@@ -777,7 +777,7 @@ cmComputeLinkDepends::AllocateLinkEntry(cmLinkItem const& item)
 }
 
 std::pair<size_t, bool> cmComputeLinkDepends::AddLinkEntry(
-  cmLinkItem const& item, cm::optional<size_t> groupIndex)
+  cmLinkItem const& item, std::optional<size_t> groupIndex)
 {
   // Allocate a spot for the item entry.
   auto lei = this->AllocateLinkEntry(item);
@@ -948,7 +948,7 @@ void cmComputeLinkDepends::HandleSharedDependency(SharedDepEntry const& dep)
 }
 
 void cmComputeLinkDepends::AddVarLinkEntries(
-  cm::optional<size_t> depender_index, char const* value)
+  std::optional<size_t> depender_index, char const* value)
 {
   // This is called to add the dependencies named by
   // <item>_LIB_DEPENDS.  The variable contains a semicolon-separated
@@ -1006,25 +1006,25 @@ void cmComputeLinkDepends::AddDirectLinkEntries()
   // Add direct link dependencies in this configuration.
   cmLinkImplementation const* impl = this->Target->GetLinkImplementation(
     this->Config, cmGeneratorTarget::UseTo::Link);
-  this->AddLinkEntries(cm::nullopt, impl->Libraries);
+  this->AddLinkEntries(std::nullopt, impl->Libraries);
   this->AddLinkObjects(impl->Objects);
 
   for (auto const& language : impl->Languages) {
     auto runtimeEntries = impl->LanguageRuntimeLibraries.find(language);
     if (runtimeEntries != impl->LanguageRuntimeLibraries.end()) {
-      this->AddLinkEntries(cm::nullopt, runtimeEntries->second);
+      this->AddLinkEntries(std::nullopt, runtimeEntries->second);
     }
   }
 }
 
 template <typename T>
-void cmComputeLinkDepends::AddLinkEntries(cm::optional<size_t> depender_index,
+void cmComputeLinkDepends::AddLinkEntries(std::optional<size_t> depender_index,
                                           std::vector<T> const& libs)
 {
   // Track inferred dependency sets implied by this list.
   std::map<size_t, DependSet> dependSets;
 
-  cm::optional<std::pair<size_t, bool>> group;
+  std::optional<std::pair<size_t, bool>> group;
   std::vector<size_t> groupItems;
 
   // Loop over the libraries linked directly by the depender.
@@ -1060,7 +1060,7 @@ void cmComputeLinkDepends::AddLinkEntries(cm::optional<size_t> depender_index,
 
     if (cmHasPrefix(item.AsStr(), LG_BEGIN) &&
         cmHasSuffix(item.AsStr(), '>')) {
-      group = this->AddLinkEntry(item, cm::nullopt);
+      group = this->AddLinkEntry(item, std::nullopt);
       if (group->second) {
         LinkEntry& entry = this->EntryList[group->first];
         entry.Feature = ExtractGroupFeature(item.AsStr());
@@ -1087,7 +1087,7 @@ void cmComputeLinkDepends::AddLinkEntries(cm::optional<size_t> depender_index,
       if (group->second) {
         this->GroupItems.emplace(group->first, std::move(groupItems));
       }
-      group = cm::nullopt;
+      group = std::nullopt;
       groupItems.clear();
       continue;
     }
@@ -1115,7 +1115,7 @@ void cmComputeLinkDepends::AddLinkEntries(cm::optional<size_t> depender_index,
 
     // Add a link entry for this item.
     auto ale = this->AddLinkEntry(
-      item, group ? cm::optional<size_t>(group->first) : cm::nullopt);
+      item, group ? std::optional<size_t>(group->first) : std::nullopt);
     dependee_index = ale.first;
     LinkEntry& entry = this->EntryList[dependee_index];
     bool supportedItem = true;
@@ -1320,7 +1320,7 @@ void cmComputeLinkDepends::AddLinkObjects(std::vector<cmLinkItem> const& objs)
 }
 
 cmLinkItem cmComputeLinkDepends::ResolveLinkItem(
-  cm::optional<size_t> depender_index, std::string const& name)
+  std::optional<size_t> depender_index, std::string const& name)
 {
   // Look for a target in the scope of the depender.
   cmGeneratorTarget const* from = this->Target;

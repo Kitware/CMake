@@ -4,10 +4,9 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmGeneratorTarget.h"
 #include "cmGlobalGenerator.h"

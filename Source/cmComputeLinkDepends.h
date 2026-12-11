@@ -7,13 +7,12 @@
 #include <cstddef>
 #include <map>
 #include <memory>
+#include <optional>
 #include <queue>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmGraphAdjacencyList.h"
 #include "cmLinkItem.h"
@@ -105,16 +104,16 @@ private:
   std::pair<std::map<cmLinkItem, size_t>::iterator, bool> AllocateLinkEntry(
     cmLinkItem const& item);
   std::pair<size_t, bool> AddLinkEntry(cmLinkItem const& item,
-                                       cm::optional<size_t> groupIndex);
+                                       std::optional<size_t> groupIndex);
   void AddLinkObject(cmLinkItem const& item);
-  void AddVarLinkEntries(cm::optional<size_t> depender_index,
+  void AddVarLinkEntries(std::optional<size_t> depender_index,
                          char const* value);
   void AddDirectLinkEntries();
   template <typename T>
-  void AddLinkEntries(cm::optional<size_t> depender_index,
+  void AddLinkEntries(std::optional<size_t> depender_index,
                       std::vector<T> const& libs);
   void AddLinkObjects(std::vector<cmLinkItem> const& objs);
-  cmLinkItem ResolveLinkItem(cm::optional<size_t> depender_index,
+  cmLinkItem ResolveLinkItem(std::optional<size_t> depender_index,
                              std::string const& name);
 
   // One entry for each unique item.
@@ -128,7 +127,7 @@ private:
   struct BFSEntry
   {
     size_t Index;
-    cm::optional<size_t> GroupIndex;
+    std::optional<size_t> GroupIndex;
     char const* LibDepends;
   };
   std::queue<BFSEntry> BFSQueue;

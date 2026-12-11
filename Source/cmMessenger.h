@@ -6,10 +6,9 @@
 
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 #include "cmDiagnosticContext.h"
 #include "cmDiagnostics.h"
@@ -45,7 +44,7 @@ public:
                       std::string const& text,
                       cmListFileBacktrace const& backtrace);
 
-  void SetTopSource(cm::optional<std::string> topSource);
+  void SetTopSource(std::optional<std::string> topSource);
 
   // Whether author diagnostics end with a note on how to suppress them.
   void SetSuppressionHint(SuppressionHint hint)
@@ -78,7 +77,7 @@ public:
   }
 
 private:
-  cm::optional<std::string> TopSource;
+  std::optional<std::string> TopSource;
   SuppressionHint SuppressionHintMode = SuppressionHint::Show;
 
   std::vector<Message> DisplayedMessages;

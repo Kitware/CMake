@@ -256,7 +256,7 @@ std::unique_ptr<cmBuildDatabase> cmBuildDatabase::Load(std::string const& path)
 
         TranslationUnit TranslationUnit_;
 
-        cm::optional<std::string> work_directory;
+        std::optional<std::string> work_directory;
         Json::Value const& workdir = translation_unit["work-directory"];
         if (workdir.isString()) {
           PARSE_BLOB(workdir, TranslationUnit_.WorkDirectory);

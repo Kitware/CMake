@@ -6,11 +6,11 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/enum_set>
 #include <cmext/string_view>
@@ -205,18 +205,18 @@ cmGeneratorFileSet const* cmGeneratorFileSets::GetFileSetForSource(
   return this->GetFileSetForSource(config, sf->GetFullPath());
 }
 
-cm::optional<std::string> cmGeneratorFileSets::GetLanguageForSource(
+std::optional<std::string> cmGeneratorFileSets::GetLanguageForSource(
   std::string const& config, cmSourceFile const* sf) const
 {
   this->BuildInfoCache(config);
   auto const& languages = this->Configs[config].LanguageCache;
   // Avoid hashing the path if map is empty.
   if (languages.empty()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   auto const language = languages.find(sf->GetFullPath());
   if (language == languages.end()) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   return language->second;
 }

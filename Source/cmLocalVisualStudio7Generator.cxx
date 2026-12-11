@@ -6,10 +6,10 @@
 #include <cstring>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -598,7 +598,7 @@ public:
   {
     cmCustomCommandGenerator ccg(cc, this->Config, this->LG);
     if (this->First) {
-      if (cm::optional<std::string> comment = ccg.GetComment()) {
+      if (std::optional<std::string> comment = ccg.GetComment()) {
         this->Stream << "\nDescription=\"" << this->LG->EscapeForXML(*comment)
                      << "\"";
       }
@@ -807,7 +807,7 @@ void cmLocalVisualStudio7Generator::WriteConfiguration(
       target->GetType() == cm::TargetType::OBJECT_LIBRARY
       ? ".lib"
       : cmSystemTools::GetFilenameLastExtension(targetNameFull);
-    if (cm::optional<std::string> fortran = gg->GetPlatformToolsetFortran()) {
+    if (std::optional<std::string> fortran = gg->GetPlatformToolsetFortran()) {
       fout << "\t\t\tUseCompiler=\"" << *fortran << "Compiler\"\n";
     }
     /* clang-format off */
@@ -818,7 +818,7 @@ void cmLocalVisualStudio7Generator::WriteConfiguration(
     /* clang-format on */
   }
 
-  cm::optional<cmGeneratorTarget::MsvcCharSet> const charSet =
+  std::optional<cmGeneratorTarget::MsvcCharSet> const charSet =
     targetOptions.GetCharSet();
 
   // If unicode is enabled change the character set to unicode, if not

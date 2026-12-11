@@ -1464,7 +1464,7 @@ char const* cmCPackGenerator::GetPackagingInstallPrefix()
 }
 
 std::string cmCPackGenerator::FindTemplate(cm::string_view name,
-                                           cm::optional<cm::string_view> alt)
+                                           std::optional<cm::string_view> alt)
 {
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
                 "Look for template: " << name << std::endl);

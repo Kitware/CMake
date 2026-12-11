@@ -9,12 +9,12 @@
 #include <functional>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include <cm3p/json/value.h>
@@ -437,9 +437,9 @@ struct cmJSONHelperBuilder
   }
 
   template <typename T, typename F>
-  static cmJSONHelper<cm::optional<T>> Optional(F func)
+  static cmJSONHelper<std::optional<T>> Optional(F func)
   {
-    return [func](cm::optional<T>& out, Json::Value const* value,
+    return [func](std::optional<T>& out, Json::Value const* value,
                   cmJSONState* state) -> bool {
       if (!value) {
         out.reset();

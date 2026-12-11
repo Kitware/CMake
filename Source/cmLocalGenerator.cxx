@@ -10,12 +10,12 @@
 #include <initializer_list>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -1877,7 +1877,7 @@ std::vector<BT<std::string>> cmLocalGenerator::GetTargetCompileFlags(
                       this->GetTargetFortranFlags(target, config));
   } else if (lang == "Swift") {
     // Only set the compile mode if CMP0157 is set
-    if (cm::optional<cmSwiftCompileMode> swiftCompileMode =
+    if (std::optional<cmSwiftCompileMode> swiftCompileMode =
           this->GetSwiftCompileMode(target, config)) {
       std::string swiftCompileModeFlag;
       switch (*swiftCompileMode) {
@@ -2569,7 +2569,7 @@ void cmLocalGenerator::AddLanguageFlags(std::string& flags,
   }
 
   // Add MSVC debug information format flags if CMP0141 is NEW.
-  if (cm::optional<std::string> msvcDebugInformationFormat =
+  if (std::optional<std::string> msvcDebugInformationFormat =
         this->GetMSVCDebugFormatName(config, target)) {
     if (!msvcDebugInformationFormat->empty()) {
       if (cmValue msvcDebugInformationFormatOptions =
@@ -3229,7 +3229,7 @@ bool cmLocalGenerator::AddPchDependencies(cmGeneratorTarget* target)
 
           bool editAndContinueDebugInfo = false;
           bool programDatabaseDebugInfo = false;
-          cm::optional<std::string> msvcDebugInformationFormat =
+          std::optional<std::string> msvcDebugInformationFormat =
             this->GetMSVCDebugFormatName(config, target);
           if (msvcDebugInformationFormat &&
               !msvcDebugInformationFormat->empty()) {
@@ -3271,7 +3271,7 @@ bool cmLocalGenerator::AddPchDependencies(cmGeneratorTarget* target)
           target->Target->AppendProperty(
             cmStrCat(linkerProperty, configUpper),
             cmStrCat(' ', this->ConvertToOutputFormat(pchSourceObj, SHELL)),
-            cm::nullopt, true);
+            std::nullopt, true);
         } else if (reuseTarget->GetType() == cm::TargetType::OBJECT_LIBRARY) {
           target->Target->AppendProperty("INTERFACE_LINK_LIBRARIES",
                                          cmStrCat("$<$<CONFIG:"_s, config,
@@ -3414,12 +3414,12 @@ void cmLocalGenerator::CopyPchCompilePdb(
   }
 }
 
-cm::optional<std::string> cmLocalGenerator::GetMSVCDebugFormatName(
+std::optional<std::string> cmLocalGenerator::GetMSVCDebugFormatName(
   std::string const& config, cmGeneratorTarget const* target)
 {
   // MSVC debug information format selection is activated by the presence
   // of a default whether or not it is overridden by a property.
-  cm::optional<std::string> msvcDebugInformationFormat;
+  std::optional<std::string> msvcDebugInformationFormat;
   cmValue msvcDebugInformationFormatDefault = this->Makefile->GetDefinition(
     "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT_DEFAULT");
   if (cmNonempty(msvcDebugInformationFormatDefault)) {
@@ -3435,7 +3435,7 @@ cm::optional<std::string> cmLocalGenerator::GetMSVCDebugFormatName(
   return msvcDebugInformationFormat;
 }
 
-cm::optional<cmSwiftCompileMode> cmLocalGenerator::GetSwiftCompileMode(
+std::optional<cmSwiftCompileMode> cmLocalGenerator::GetSwiftCompileMode(
   cmGeneratorTarget const* target, std::string const& config)
 {
   cmMakefile const* mf = this->GetMakefile();
@@ -3498,7 +3498,7 @@ cmLocalGenerator::UnitySource cmLocalGenerator::WriteUnitySource(
 
   bool perConfig = false;
   for (UnityBatchedSource const& ubs : sources) {
-    cm::optional<std::string> cond;
+    std::optional<std::string> cond;
     if (ubs.Configs.size() != configs.size()) {
       perConfig = true;
       cond = std::string();
@@ -3520,7 +3520,7 @@ cmLocalGenerator::UnitySource cmLocalGenerator::WriteUnitySource(
 
 void cmLocalGenerator::WriteUnitySourceInclude(
   std::ostream& unity_file, std::string const& lang,
-  cm::optional<std::string> const& cond, std::string const& sf_full_path,
+  std::optional<std::string> const& cond, std::string const& sf_full_path,
   cmValue beforeInclude, cmValue afterInclude, cmValue uniqueIdName,
   UnityPathMode pathMode, std::string const& unityFileDirectory) const
 {
@@ -3816,8 +3816,8 @@ void cmLocalGenerator::AddUnityBuild(cmGeneratorTarget* target)
   };
 
   auto filterSources = [&](std::string const& lang,
-                           cm::optional<FortranFixed> fortranFixed =
-                             cm::nullopt) {
+                           std::optional<FortranFixed> fortranFixed =
+                             std::nullopt) {
     std::vector<UnityBatchedSource> filtered_sources;
     std::copy_if(
       unitySources.begin(), unitySources.end(),
@@ -4535,7 +4535,7 @@ std::string cmLocalGenerator::ConstructComment(
   cmCustomCommandGenerator const& ccg, char const* default_comment) const
 {
   // Check for a comment provided with the command.
-  if (cm::optional<std::string> comment = ccg.GetComment()) {
+  if (std::optional<std::string> comment = ccg.GetComment()) {
     return *comment;
   }
 

@@ -383,7 +383,7 @@ struct CxxModuleFileSet
   std::string Type;
   cm::FileSetMetadata::Visibility Visibility =
     cm::FileSetMetadata::Visibility::Private;
-  cm::optional<std::string> Destination;
+  std::optional<std::string> Destination;
   std::vector<std::string> IncludeDirectories;
   std::vector<std::string> Definitions;
   std::vector<std::string> CompileOptions;
@@ -429,8 +429,8 @@ struct cmCxxModuleExportInfo
 {
   std::map<std::string, SourceInfo> ObjectToSource;
   std::map<std::string, CxxModuleFileSet> ObjectToFileSet;
-  cm::optional<CxxModuleDatabaseInfo> DatabaseInfo;
-  cm::optional<CxxModuleBmiInstall> BmiInstallation;
+  std::optional<CxxModuleDatabaseInfo> DatabaseInfo;
+  std::optional<CxxModuleBmiInstall> BmiInstallation;
   std::vector<CxxModuleExport> Exports;
   std::string Config;
 };

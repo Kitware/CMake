@@ -3,8 +3,8 @@
 #include "cmSetCommand.h"
 
 #include <algorithm>
+#include <optional>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -105,7 +105,7 @@ bool cmSetCommand(std::vector<std::string> const& args,
         return ArgumentParser::Continue::No;
       }
       cmStateEnums::CacheEntryType Type = cmStateEnums::UNINITIALIZED;
-      cm::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> Help;
+      std::optional<ArgumentParser::NonEmpty<std::vector<std::string>>> Help;
       bool Force = false;
     };
     static auto const optionsParser =

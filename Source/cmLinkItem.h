@@ -5,12 +5,12 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <map>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 
 #include "cmListFileCache.h"
@@ -155,4 +155,4 @@ inline cmTargetLinkLibraryType ComputeLinkType(
 }
 
 // Parse LINK_LIBRARY genex markers.
-cm::optional<std::string> ParseLinkFeature(std::string const& item);
+std::optional<std::string> ParseLinkFeature(std::string const& item);

@@ -5,11 +5,11 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 
 #include "cmDiagnosticContext.h"
@@ -68,7 +68,7 @@ public:
   /** If this export contains `target`, return a record identifying it
    *  (export set name + namespace).  Used by cmGlobalGenerator to assemble
    *  a project-wide view of where targets are exported.  */
-  cm::optional<ExportRecord> FindRecordForTarget(
+  std::optional<ExportRecord> FindRecordForTarget(
     cmGeneratorTarget const* target) const;
 
   /** Set the name of the C++ module directory.  */

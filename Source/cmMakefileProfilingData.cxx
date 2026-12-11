@@ -46,7 +46,7 @@ cmMakefileProfilingData::~cmMakefileProfilingData() noexcept
 
 void cmMakefileProfilingData::StartEntry(std::string const& category,
                                          std::string const& name,
-                                         cm::optional<Json::Value> args)
+                                         std::optional<Json::Value> args)
 {
   /* Do not try again if we previously failed to write to output. */
   if (!this->ProfileStream.good()) {
@@ -111,7 +111,7 @@ void cmMakefileProfilingData::StopEntry()
 cmMakefileProfilingData::RAII::RAII(cmMakefileProfilingData& data,
                                     std::string const& category,
                                     std::string const& name,
-                                    cm::optional<Json::Value> args)
+                                    std::optional<Json::Value> args)
   : Data(&data)
 {
   this->Data->StartEntry(category, name, std::move(args));

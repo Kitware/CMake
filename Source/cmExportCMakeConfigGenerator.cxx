@@ -4,12 +4,12 @@
 
 #include <algorithm>
 #include <cassert>
+#include <optional>
 #include <sstream>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -612,7 +612,7 @@ struct FileSetInformation
   cm::string_view CMakeVersion;
 };
 
-cm::optional<FileSetInformation> GetFileSetInformation(cm::string_view type)
+std::optional<FileSetInformation> GetFileSetInformation(cm::string_view type)
 {
   static std::unordered_map<cm::string_view, FileSetInformation>
     fileSetsInformation{

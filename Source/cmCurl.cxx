@@ -60,7 +60,7 @@ static_assert(CURL_SSLVERSION_LAST == 8,
   // curl 7.56.0 introduced curl_global_sslset.
 #if defined(__APPLE__) && defined(CMAKE_USE_SYSTEM_CURL) &&                   \
   defined(LIBCURL_VERSION_NUM) && LIBCURL_VERSION_NUM >= 0x073800
-  cm::optional<std::string> curl_ssl_backend =
+  std::optional<std::string> curl_ssl_backend =
     cmSystemTools::GetEnvVar("CURL_SSL_BACKEND");
   if (!curl_ssl_backend || curl_ssl_backend->empty()) {
     curl_version_info_data* cv = curl_version_info(CURLVERSION_FIRST);
@@ -90,9 +90,9 @@ static_assert(CURL_SSLVERSION_LAST == 8,
   return ::curl_global_init(flags);
 }
 
-cm::optional<int> cmCurlParseTLSVersion(cm::string_view tls_version)
+std::optional<int> cmCurlParseTLSVersion(cm::string_view tls_version)
 {
-  cm::optional<int> v;
+  std::optional<int> v;
   if (tls_version == "1.0"_s) {
     v = CURL_SSLVERSION_TLSv1_0;
   } else if (tls_version == "1.1"_s) {
@@ -105,9 +105,9 @@ cm::optional<int> cmCurlParseTLSVersion(cm::string_view tls_version)
   return v;
 }
 
-cm::optional<std::string> cmCurlPrintTLSVersion(int curl_tls_version)
+std::optional<std::string> cmCurlPrintTLSVersion(int curl_tls_version)
 {
-  cm::optional<std::string> s;
+  std::optional<std::string> s;
   switch (curl_tls_version) {
     case CURL_SSLVERSION_TLSv1_0:
       s = "CURL_SSLVERSION_TLSv1_0"_s;

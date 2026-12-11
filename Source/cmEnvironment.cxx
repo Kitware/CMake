@@ -41,13 +41,13 @@ void cmEnvironment::PutEnv(std::string const& env)
   if (pos != std::string::npos) {
     this->Map[env.substr(0, pos)] = env.substr(pos + 1);
   } else {
-    this->Map[env] = cm::nullopt;
+    this->Map[env] = std::nullopt;
   }
 }
 
 void cmEnvironment::UnPutEnv(std::string const& env)
 {
-  this->Map[env] = cm::nullopt;
+  this->Map[env] = std::nullopt;
 }
 
 void cmEnvironment::Update(cmEnvironment&& other)

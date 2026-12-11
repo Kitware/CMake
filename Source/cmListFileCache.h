@@ -6,12 +6,12 @@
 
 #include <iosfwd>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmConstStack.h"
@@ -110,7 +110,7 @@ public:
   std::string FilePath;
   long Line = 0;
   static long const DeferPlaceholderLine = -1;
-  cm::optional<std::string> DeferId;
+  std::optional<std::string> DeferId;
 
   cmListFileContext() = default;
   // This move constructor is marked `noexcept` yet `clang-tidy` 14 reports it
@@ -143,7 +143,7 @@ public:
 
   static cmListFileContext FromListFileFunction(
     cmListFileFunction const& lff, std::string const& fileName,
-    cm::optional<std::string> deferId = {})
+    std::optional<std::string> deferId = {})
   {
     cmListFileContext lfc;
     lfc.FilePath = fileName;

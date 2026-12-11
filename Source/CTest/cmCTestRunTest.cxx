@@ -9,11 +9,11 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <ratio>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/string_view>
 
@@ -726,7 +726,7 @@ void cmCTestRunTest::ComputeArguments()
   this->Arguments.clear(); // reset because this might be a rerun
   this->InstrumentationCommand.clear();
   this->InstrumentationArguments.clear();
-  this->ProcessResourceUsage = cm::nullopt;
+  this->ProcessResourceUsage = std::nullopt;
   auto j = this->TestProperties->Args.begin();
   ++j; // skip test name
   // find the test executable
@@ -846,7 +846,7 @@ bool cmCTestRunTest::ForkProcess()
   this->TestProcess->SetCommand(this->ActualCommand);
   this->TestProcess->SetCommandArguments(this->Arguments);
 
-  cm::optional<cmDuration> timeout;
+  std::optional<cmDuration> timeout;
 
   // Check TIMEOUT test property.
   if (this->TestProperties->Timeout &&
@@ -857,7 +857,7 @@ bool cmCTestRunTest::ForkProcess()
   // An explicit TIMEOUT=0 test property means "no timeout".
   if (timeout) {
     if (*timeout == std::chrono::duration<double>::zero()) {
-      timeout = cm::nullopt;
+      timeout = std::nullopt;
     }
   } else {
     // Check --timeout.
@@ -1341,7 +1341,7 @@ void cmCTestRunTest::FinalizeTest(TestStartStatus startStatus)
         cmSystemTools::RemoveFile(metricsFile);
       }
     }
-    cm::optional<cmInstrumentation::ProcessMetrics> processMetrics;
+    std::optional<cmInstrumentation::ProcessMetrics> processMetrics;
     if (this->ProcessResourceUsage) {
       cmInstrumentation::ProcessMetrics metrics;
       metrics.ru_maxrss = this->ProcessResourceUsage->ru_maxrss;

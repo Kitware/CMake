@@ -5,10 +5,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 /** \class cmProcessOutput
  * \brief Decode text data to internal encoding.
@@ -33,7 +32,7 @@ public:
    * \param name a encoding name.
    * \return encoding enum value or Auto if \a name was not found.
    */
-  static cm::optional<Encoding> FindEncoding(std::string const& name);
+  static std::optional<Encoding> FindEncoding(std::string const& name);
 
   /// The code page that is used as internal encoding to which we will encode.
   static unsigned int defaultCodepage;

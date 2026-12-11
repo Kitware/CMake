@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #pragma once
 
+#include <optional>
 #include <string>
-
-#include <cm/optional>
 
 #include "cmCMakePresetsGraph.h"
 
@@ -78,7 +77,7 @@ public:
     return true;
   }
 
-  cm::optional<PresetListMode> ListPresetsMode;
+  std::optional<PresetListMode> ListPresetsMode;
 };
 
 class cmCMakePresetsConfigureArgs : public cmCMakePresetsArgsBase

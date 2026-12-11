@@ -10,11 +10,11 @@
 #include <cstring>
 #include <functional>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -147,7 +147,7 @@ cmCMakeSarifLogger cmSarifLogger;
 #endif
 
 int do_command(int ac, char const* const* av,
-               cm::optional<cm::StdIo::Console> console)
+               std::optional<cm::StdIo::Console> console)
 {
   std::vector<std::string> args;
   args.reserve(ac - 1);
@@ -276,7 +276,7 @@ int do_cmake(int ac, char const* const* av)
   std::string filter_var_name;
   bool view_only = false;
 #ifndef CMAKE_BOOTSTRAP
-  cm::optional<std::string> sarif_output_path;
+  std::optional<std::string> sarif_output_path;
   bool check_build_system = false;
 #endif
   cmState::Role role = cmState::Role::Project;
@@ -1090,7 +1090,7 @@ int do_install(int ac, char const* const* av)
         return instrumentation.InstrumentCommand(
           cmInstrumentation::SnippetType::CMakeInstall, cmd,
           [&doInstall]() -> cmInstrumentation::CommandResult {
-            return { doInstall(), cm::nullopt, cm::nullopt, cm::nullopt };
+            return { doInstall(), std::nullopt, std::nullopt, std::nullopt };
           });
       });
   ret = installOutcome.ExitCode;
@@ -1265,7 +1265,7 @@ int main(int ac, char const* const* av)
     std::chrono::system_clock::now();
 #endif
 
-  cm::optional<cm::StdIo::Console> console = cm::StdIo::Console();
+  std::optional<cm::StdIo::Console> console = cm::StdIo::Console();
 
   cmsys::Encoding::CommandLineArguments args =
     cmsys::Encoding::CommandLineArguments::Main(ac, av);

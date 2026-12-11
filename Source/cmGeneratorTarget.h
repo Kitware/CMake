@@ -8,6 +8,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -15,7 +16,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 
@@ -78,7 +78,7 @@ public:
   std::string GetLocation(std::string const& config) const;
 
   /** Get the full path to the target's main artifact, if known.  */
-  cm::optional<std::string> MaybeGetLocation(std::string const& config) const;
+  std::optional<std::string> MaybeGetLocation(std::string const& config) const;
 
   std::vector<cmCustomCommand> const& GetPreBuildCommands() const;
   std::vector<cmCustomCommand> const& GetPreLinkCommands() const;
@@ -568,8 +568,8 @@ public:
       holding object files for the given configuration.  */
   std::string GetObjectDirectory(std::string const& config) const;
 
-  std::vector<std::string> GetAppleArchs(std::string const& config,
-                                         cm::optional<std::string> lang) const;
+  std::vector<std::string> GetAppleArchs(
+    std::string const& config, std::optional<std::string> lang) const;
 
   // The classification of the flag.
   enum class FlagClassification
@@ -1113,7 +1113,7 @@ public:
   static std::map<cm::string_view, TransitiveProperty> const
     BuiltinTransitiveProperties;
 
-  cm::optional<TransitiveProperty> IsTransitiveProperty(
+  std::optional<TransitiveProperty> IsTransitiveProperty(
     cm::string_view prop, cm::GenEx::Context const& context,
     cmGeneratorExpressionDAGChecker const* dagChecker) const;
 
@@ -1190,16 +1190,16 @@ public:
   void AddSystemIncludeDirectory(std::string const& inc,
                                  std::string const& lang);
   bool AddHeaderSetVerification();
-  cm::optional<std::string> GenerateHeaderSetVerificationFile(
+  std::optional<std::string> GenerateHeaderSetVerificationFile(
     cmSourceFile& source, std::string const& dir,
     std::string const& verifyTargetName,
-    cm::optional<cm::optional<std::string>>& defaultLanguage) const;
+    std::optional<std::optional<std::string>>& defaultLanguage) const;
 
-  cm::optional<std::string> ResolveHeaderLanguage(
+  std::optional<std::string> ResolveHeaderLanguage(
     cmSourceFile& source,
-    cm::optional<cm::optional<std::string>>& defaultLanguage) const;
+    std::optional<std::optional<std::string>>& defaultLanguage) const;
 
-  cm::optional<std::string> GenerateStubForLanguage(
+  std::optional<std::string> GenerateStubForLanguage(
     std::string const& language, std::string const& headerFilename,
     std::string const& verifyTargetName, cmSourceFile& source) const;
 
@@ -1492,11 +1492,11 @@ private:
     No,
     Yes,
   };
-  cm::optional<cmLinkItem> LookupLinkItem(std::string const& n,
-                                          cmListFileBacktrace const& bt,
-                                          std::string const& linkFeature,
-                                          LookupLinkItemScope* scope,
-                                          LookupSelf lookupSelf) const;
+  std::optional<cmLinkItem> LookupLinkItem(std::string const& n,
+                                           cmListFileBacktrace const& bt,
+                                           std::string const& linkFeature,
+                                           LookupLinkItemScope* scope,
+                                           LookupSelf lookupSelf) const;
 
   std::vector<BT<std::string>>& ResolvePrefixWrapper(
     std::vector<BT<std::string>>& result, cm::string_view prefix,
@@ -1564,7 +1564,7 @@ private:
 
   std::map<std::string, BTs<std::string>> LanguageStandardMap;
 
-  cm::optional<cmStandardLevel> GetExplicitStandardLevel(
+  std::optional<cmStandardLevel> GetExplicitStandardLevel(
     std::string const& lang, std::string const& config) const;
   void UpdateExplicitStandardLevel(std::string const& lang,
                                    std::string const& config,

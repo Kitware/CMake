@@ -4,10 +4,9 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
-
-#include <cm/optional>
 
 namespace cm::StdIo {
 class Console;
@@ -19,5 +18,5 @@ namespace cmcmd {
  * as echo, remove file etc.
  */
 int ExecuteCMakeCommand(std::vector<std::string> args,
-                        cm::optional<cm::StdIo::Console> console);
+                        std::optional<cm::StdIo::Console> console);
 }

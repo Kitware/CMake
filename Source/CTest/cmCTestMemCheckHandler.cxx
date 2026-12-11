@@ -7,10 +7,10 @@
 #include <cstring>
 #include <iostream>
 #include <iterator>
+#include <optional>
 #include <sstream>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -30,7 +30,7 @@ namespace {
 constexpr cm::string_view ValgrindLogFile = "MemoryChecker.%p.log"_s;
 constexpr cm::string_view ValgrindLogGlob = "MemoryChecker.*.log"_s;
 
-cm::optional<std::vector<std::string>> FindValgrindLogs(
+std::optional<std::vector<std::string>> FindValgrindLogs(
   cmCTest* const ctest, std::string const& logDirectory)
 {
   cmsys::Directory dir;
@@ -39,7 +39,7 @@ cm::optional<std::vector<std::string>> FindValgrindLogs(
     cmCTestLog(ctest, ERROR_MESSAGE, "Cannot read Valgrind log directory: "_s,
                logDirectory, ": "_s, cmTrimWhitespace(status.GetString()),
                '\n');
-    return cm::nullopt;
+    return std::nullopt;
   }
 
   static cmsys::RegularExpression const name(
@@ -204,7 +204,7 @@ bool cmCTestMemCheckHandler::PrepareValgrindLogDirectory(int test)
     return false;
   }
 
-  cm::optional<std::vector<std::string>> const files =
+  std::optional<std::vector<std::string>> const files =
     FindValgrindLogs(this->CTest, logDirectory);
   if (!files) {
     return false;
@@ -1310,7 +1310,7 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
 void cmCTestMemCheckHandler::PostProcessValgrindTest(
   cmCTestTestResult& res, std::string const& logDirectory)
 {
-  cm::optional<std::vector<std::string>> files =
+  std::optional<std::vector<std::string>> files =
     FindValgrindLogs(this->CTest, logDirectory);
   if (!files) {
     return;

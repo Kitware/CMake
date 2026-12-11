@@ -205,11 +205,11 @@ struct UsageRequirementProperty
 
   template <typename ValueType>
   bool Write(cmTargetInternals const* impl,
-             cm::optional<cmListFileBacktrace> const& bt,
+             std::optional<cmListFileBacktrace> const& bt,
              std::string const& prop, ValueType value, Action action);
   template <typename ValueType>
   void WriteDirect(cmTargetInternals const* impl,
-                   cm::optional<cmListFileBacktrace> const& bt,
+                   std::optional<cmListFileBacktrace> const& bt,
                    ValueType value, Action action);
   void WriteDirect(BT<std::string> value, Action action);
   std::pair<bool, cmValue> Read(std::string const& prop) const;
@@ -299,7 +299,7 @@ struct TargetProperty
   cm::static_string_view const Name;
   // Explicit initialization is needed for AppleClang in Xcode 8 and below
   // NOLINTNEXTLINE(readability-redundant-member-init)
-  cm::optional<cm::static_string_view> const Default = {};
+  std::optional<cm::static_string_view> const Default = {};
   InitCondition const InitConditional = InitCondition::Always;
   Repetition const Repeat = Repetition::Once;
 };
@@ -735,7 +735,7 @@ public:
                           cm::string_view fileSetType) const;
 
   cmListFileBacktrace GetBacktrace(
-    cm::optional<cmListFileBacktrace> const& bt) const
+    std::optional<cmListFileBacktrace> const& bt) const
   {
     return bt ? *bt : this->Makefile->GetBacktrace();
   }
@@ -966,7 +966,7 @@ void FileSetRule::AddFileSet(std::string const& name,
 
 template <typename ValueType>
 bool UsageRequirementProperty::Write(
-  cmTargetInternals const* impl, cm::optional<cmListFileBacktrace> const& bt,
+  cmTargetInternals const* impl, std::optional<cmListFileBacktrace> const& bt,
   std::string const& prop, ValueType value, Action action)
 {
   if (prop == this->Name) {
@@ -978,7 +978,7 @@ bool UsageRequirementProperty::Write(
 
 template <typename ValueType>
 void UsageRequirementProperty::WriteDirect(
-  cmTargetInternals const* impl, cm::optional<cmListFileBacktrace> const& bt,
+  cmTargetInternals const* impl, std::optional<cmListFileBacktrace> const& bt,
   ValueType value, Action action)
 {
   if (action == Action::Set) {
@@ -2233,7 +2233,7 @@ struct ReadOnlyProperty
   }
 
   ReadOnlyCondition Condition;
-  cm::optional<cmPolicies::PolicyID> Policy;
+  std::optional<cmPolicies::PolicyID> Policy;
 
   std::string message(std::string const& prop, cmTarget* target) const
   {
@@ -2453,7 +2453,7 @@ void cmTarget::SetProperty(std::string const& prop, cmValue value)
 
 void cmTarget::AppendProperty(std::string const& prop,
                               std::string const& value,
-                              cm::optional<cmListFileBacktrace> const& bt,
+                              std::optional<cmListFileBacktrace> const& bt,
                               bool asString)
 {
   if (!IsSettableProperty(this->impl->Makefile, this, prop)) {

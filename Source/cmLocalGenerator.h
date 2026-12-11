@@ -8,6 +8,7 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -15,7 +16,6 @@
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 
 #include "cmCustomCommandTypes.h"
@@ -677,7 +677,7 @@ public:
                               std::string const& config);
 
   // Return Swift_COMPILATION_MODE value if CMP0157 is NEW.
-  cm::optional<cmSwiftCompileMode> GetSwiftCompileMode(
+  std::optional<cmSwiftCompileMode> GetSwiftCompileMode(
     cmGeneratorTarget const* target, std::string const& config);
 
   // Can we build Swift with a separate object build and link step
@@ -810,7 +810,7 @@ private:
                          std::vector<std::string> const& extensions);
 
   // Returns MSVC_DEBUG_INFORMATION_FORMAT value if CMP0141 is NEW.
-  cm::optional<std::string> GetMSVCDebugFormatName(
+  std::optional<std::string> GetMSVCDebugFormatName(
     std::string const& config, cmGeneratorTarget const* target);
 
   struct UnityBatchedSource
@@ -847,7 +847,7 @@ private:
     std::string const& unityFileDirectory, UnityPathMode pathMode) const;
   void WriteUnitySourceInclude(std::ostream& unity_file,
                                std::string const& lang,
-                               cm::optional<std::string> const& cond,
+                               std::optional<std::string> const& cond,
                                std::string const& sf_full_path,
                                cmValue beforeInclude, cmValue afterInclude,
                                cmValue uniqueIdName, UnityPathMode pathMode,

@@ -3,11 +3,11 @@
 #include "cmExportPackageInfoGenerator.h"
 
 #include <memory>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -393,7 +393,8 @@ bool cmExportPackageInfoGenerator::NoteLinkedTarget(
 
   if (linkedTarget->IsImported()) {
     // Target is imported from a found package.
-    using Package = cm::optional<std::pair<std::string, cmPackageInformation>>;
+    using Package =
+      std::optional<std::pair<std::string, cmPackageInformation>>;
     auto pkgInfo = [](cmTarget* t) -> Package {
       cmFindPackageStack const& pkgStack = t->GetFindPackageStack();
       if (!pkgStack.Empty()) {
@@ -403,7 +404,7 @@ bool cmExportPackageInfoGenerator::NoteLinkedTarget(
 
       std::string pkgName = t->GetProperty("EXPORT_FIND_PACKAGE_NAME");
       if (pkgName.empty()) {
-        return cm::nullopt;
+        return std::nullopt;
       }
 
       return std::make_pair(std::move(pkgName), cmPackageInformation{});

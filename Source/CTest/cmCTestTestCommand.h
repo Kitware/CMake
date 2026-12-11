@@ -5,11 +5,11 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h"
@@ -52,7 +52,7 @@ protected:
     std::string ExcludeFixture;
     std::string ExcludeFixtureSetup;
     std::string ExcludeFixtureCleanup;
-    cm::optional<ArgumentParser::Maybe<std::string>> ParallelLevel;
+    std::optional<ArgumentParser::Maybe<std::string>> ParallelLevel;
     std::string Repeat;
     std::string ScheduleRandom;
     std::string ScheduleRandomSeed;
@@ -113,14 +113,14 @@ private:
     cmCMakePresetsGraph::TestPreset const* ExpandedPreset = nullptr;
   };
 
-  cm::optional<ResolvedTestPreset> ResolveTestPreset(
+  std::optional<ResolvedTestPreset> ResolveTestPreset(
     cmMakefile& mf, std::string const& presetArg,
     std::string const& presetsFileArg, cmExecutionStatus& status) const;
 
   // Set by ExecuteHandlerCommand() (resolves the preset once, up
   // front) and consumed by InitializeHandler() to avoid parsing the presets
   // file (and emitting error messages, etc.) more than once.
-  mutable cm::optional<cm::optional<ResolvedTestPreset>>
+  mutable std::optional<std::optional<ResolvedTestPreset>>
     CachedPresetResolution;
 
   virtual std::unique_ptr<cmCTestTestHandler> InitializeActualHandler(

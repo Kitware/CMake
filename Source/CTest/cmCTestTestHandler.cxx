@@ -616,7 +616,7 @@ bool cmCTestTestHandler::ProcessOptions()
   if (auto parallelLevel = this->ParallelLevel) {
     if (parallelLevel->empty()) {
       // An empty value tells ctest to choose a default.
-      this->CTest->SetParallelLevel(cm::nullopt);
+      this->CTest->SetParallelLevel(std::nullopt);
     } else {
       // A non-empty value must be a non-negative integer.
       unsigned long plevel = 0;
@@ -1465,7 +1465,7 @@ bool cmCTestTestHandler::ProcessDirectory(std::vector<std::string>& passed,
 
   bool randomSchedule = this->CTest->GetScheduleType() == "Random";
   if (randomSchedule) {
-    cm::optional<unsigned int> scheduleRandomSeed =
+    std::optional<unsigned int> scheduleRandomSeed =
       this->CTest->GetRandomSeed();
     if (!scheduleRandomSeed.has_value()) {
       scheduleRandomSeed = static_cast<unsigned int>(time(nullptr));
@@ -2136,10 +2136,10 @@ void cmCTestTestHandler::ExpandTestsToRunInformationForRerunFailed()
   }
 }
 
-cm::optional<std::set<std::string>> cmCTestTestHandler::ReadTestListFile(
+std::optional<std::set<std::string>> cmCTestTestHandler::ReadTestListFile(
   std::string const& testListFileName) const
 {
-  cm::optional<std::set<std::string>> result;
+  std::optional<std::set<std::string>> result;
   cmsys::ifstream ifs(testListFileName.c_str());
   if (ifs) {
     std::set<std::string> testNames;
@@ -2322,7 +2322,7 @@ std::string cmCTestTestHandler::cmCTestTestProperties::GetStampFile()
 }
 
 namespace {
-cm::optional<cmCTestTestHandler::FixtureRepeatMode> ParseFixtureRepeatMode(
+std::optional<cmCTestTestHandler::FixtureRepeatMode> ParseFixtureRepeatMode(
   cmCTestTestHandler::cmCTestTestProperties& rt, std::string const& val)
 {
   using Mode = cmCTestTestHandler::FixtureRepeatMode;
@@ -2338,7 +2338,7 @@ cm::optional<cmCTestTestHandler::FixtureRepeatMode> ParseFixtureRepeatMode(
   rt.AppendError(cmStrCat("FIXTURE_REPEAT_MODE \""_s, val,
                           "\" not recognized. Must be AROUND_ALL_REPEATS, "
                           "AROUND_EACH_REPEAT, or EACH_TEST_SEPARATELY."_s));
-  return cm::nullopt;
+  return std::nullopt;
 }
 }
 

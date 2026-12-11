@@ -65,7 +65,7 @@ void cmWIXDirectoriesSourceWriter::EmitStartupFolder()
   EndElement_StandardDirectory();
 }
 
-cm::optional<std::string>
+std::optional<std::string>
 cmWIXDirectoriesSourceWriter::EmitRemoveFolderComponentOnUserInstall(
   std::string const& directoryId)
 {

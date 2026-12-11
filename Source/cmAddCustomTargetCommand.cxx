@@ -3,9 +3,9 @@
 #include "cmAddCustomTargetCommand.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include "cmCustomCommand.h"
@@ -53,7 +53,7 @@ bool cmAddCustomTargetCommand(std::vector<std::string> const& args,
   bool verbatim = false;
   bool uses_terminal = false;
   bool command_expand_lists = false;
-  cm::optional<std::string> comment;
+  std::optional<std::string> comment;
   std::vector<std::string> sources;
   std::string job_pool;
   std::string job_server_aware;

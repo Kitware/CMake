@@ -1,10 +1,10 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include <cm/optional>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -20,11 +20,11 @@ namespace {
 using BuildPreset = cmCMakePresetsGraph::BuildPreset;
 using JSONHelperBuilder = cmJSONHelperBuilder;
 
-bool PackageResolveModeHelper(cm::optional<PackageResolveMode>& out,
+bool PackageResolveModeHelper(std::optional<PackageResolveMode>& out,
                               Json::Value const* value, cmJSONState* state)
 {
   if (!value) {
-    out = cm::nullopt;
+    out = std::nullopt;
     return true;
   }
 

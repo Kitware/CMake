@@ -7,10 +7,10 @@
 #include <cstring>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 
-#include <cm/optional>
 #include <cm/string_view>
 #include <cm/vector>
 #include <cmext/algorithm>
@@ -590,10 +590,10 @@ void cmVisualStudio10TargetGenerator::WriteClassicMsBuildProjectFile(
       cmValue projLabel = this->GeneratorTarget->GetProperty("PROJECT_LABEL");
       e1.Element("ProjectName", projLabel ? *projLabel : this->Name);
       {
-        cm::optional<std::string> targetFramework;
-        cm::optional<std::string> targetFrameworkVersion;
-        cm::optional<std::string> targetFrameworkIdentifier;
-        cm::optional<std::string> targetFrameworkTargetsVersion;
+        std::optional<std::string> targetFramework;
+        std::optional<std::string> targetFrameworkVersion;
+        std::optional<std::string> targetFrameworkIdentifier;
+        std::optional<std::string> targetFrameworkTargetsVersion;
         if (cmValue tf =
               this->GeneratorTarget->GetProperty("DOTNET_TARGET_FRAMEWORK")) {
           targetFramework = *tf;
@@ -1670,7 +1670,7 @@ void cmVisualStudio10TargetGenerator::WriteMSToolConfigurationValuesCommon(
     e1.Element("PlatformToolset", toolset);
   }
 
-  cm::optional<bool> maybeUseDebugLibraries;
+  std::optional<bool> maybeUseDebugLibraries;
   if (cmValue useDebugLibrariesProp =
         this->GeneratorTarget->GetProperty("VS_USE_DEBUG_LIBRARIES")) {
     // The project explicitly specified a value for this target.
@@ -3841,7 +3841,7 @@ bool cmVisualStudio10TargetGenerator::ComputeClOptions(
     }
   }
 
-  if (cm::optional<MsvcCharSet> charSet = clOptions.GetCharSet()) {
+  if (std::optional<MsvcCharSet> charSet = clOptions.GetCharSet()) {
     this->CharSet.emplace(configName, *charSet);
   }
 
@@ -4257,7 +4257,7 @@ bool cmVisualStudio10TargetGenerator::ComputeCudaOptions(
     cudaOptions.AddFlag("CudaRuntime", "None");
   }
 
-  if (cm::optional<MsvcCharSet> charSet = cudaOptions.GetCharSet()) {
+  if (std::optional<MsvcCharSet> charSet = cudaOptions.GetCharSet()) {
     this->CharSet.emplace(configName, *charSet);
   }
 

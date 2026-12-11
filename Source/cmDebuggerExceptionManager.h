@@ -7,10 +7,9 @@
 #include <cstddef>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_map>
-
-#include <cm/optional>
 
 #include <cm3p/cppdap/protocol.h>
 
@@ -52,7 +51,7 @@ class cmDebuggerExceptionManager
   std::unordered_map<std::string, bool> RaiseExceptions;
   std::unordered_map<MessageType, cmDebuggerExceptionFilter, MessageTypeHash>
     ExceptionMap;
-  cm::optional<cmDebuggerException> TheException;
+  std::optional<cmDebuggerException> TheException;
 
   dap::SetExceptionBreakpointsResponse HandleSetExceptionBreakpointsRequest(
     dap::SetExceptionBreakpointsRequest const& request);
@@ -62,8 +61,8 @@ class cmDebuggerExceptionManager
 public:
   cmDebuggerExceptionManager(dap::Session* dapSession);
   void HandleInitializeRequest(dap::CMakeInitializeResponse& response);
-  cm::optional<dap::StoppedEvent> RaiseExceptionIfAny(MessageType t,
-                                                      std::string const& text);
+  std::optional<dap::StoppedEvent> RaiseExceptionIfAny(
+    MessageType t, std::string const& text);
   void ClearAll();
 };
 

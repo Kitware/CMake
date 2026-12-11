@@ -26,7 +26,8 @@
 #  include <unordered_map>
 #endif
 
-#include <cm/optional>
+#include <optional>
+
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -159,7 +160,7 @@ cmSystemTools::OutputCallback s_StdoutCallback;
 std::string ResolveTildePath(std::string p)
 {
   if (!p.empty() && p[0] == '~') {
-    cm::optional<std::string> home;
+    std::optional<std::string> home;
     std::string::size_type last = p.find_first_of("/\\");
     if (last == std::string::npos) {
       last = p.size();
@@ -539,9 +540,9 @@ namespace {
 struct WindowsCommandLineParser
 {
   char const* Input = nullptr;
-  cm::optional<std::string> Next();
+  std::optional<std::string> Next();
 };
-cm::optional<std::string> WindowsCommandLineParser::Next()
+std::optional<std::string> WindowsCommandLineParser::Next()
 {
   // See the MSDN document "Parsing C Command-Line Arguments" at
   // http://msdn2.microsoft.com/en-us/library/a1y7w461.aspx for rules
@@ -553,7 +554,7 @@ cm::optional<std::string> WindowsCommandLineParser::Next()
   }
   if (!*c) {
     this->Input = c;
-    return cm::nullopt;
+    return std::nullopt;
   }
   // Parse one command-line argument until an unquoted space.
   bool in_quotes = false;
@@ -592,7 +593,7 @@ cm::optional<std::string> WindowsCommandLineParser::Next()
   }
   arg.append(backslashes, '\\');
   this->Input = c;
-  return cm::make_optional<std::string>(std::move(arg));
+  return std::make_optional<std::string>(std::move(arg));
 }
 }
 
@@ -600,7 +601,7 @@ void cmSystemTools::ParseWindowsCommandLine(char const* command,
                                             std::vector<std::string>& args)
 {
   WindowsCommandLineParser parser{ command };
-  while (cm::optional<std::string> arg = parser.Next()) {
+  while (std::optional<std::string> arg = parser.Next()) {
     args.emplace_back(std::move(*arg));
   }
 }
@@ -742,9 +743,9 @@ namespace {
 struct UnixCommandLineParser
 {
   char const* Input = nullptr;
-  cm::optional<std::string> Next();
+  std::optional<std::string> Next();
 };
-cm::optional<std::string> UnixCommandLineParser::Next()
+std::optional<std::string> UnixCommandLineParser::Next()
 {
   char const* c = this->Input;
   // Skip leading whitespace.
@@ -753,7 +754,7 @@ cm::optional<std::string> UnixCommandLineParser::Next()
   }
   if (!*c) {
     this->Input = c;
-    return cm::nullopt;
+    return std::nullopt;
   }
   // Parse one command-line argument until an unquoted space.
   bool in_escape = false;
@@ -790,9 +791,9 @@ cm::optional<std::string> UnixCommandLineParser::Next()
   }
   this->Input = c;
   if (!in_single && !in_escape && !in_double) {
-    return cm::make_optional<std::string>(std::move(arg));
+    return std::make_optional<std::string>(std::move(arg));
   }
-  return cm::nullopt;
+  return std::nullopt;
 }
 }
 
@@ -812,7 +813,7 @@ bool cmSystemTools::SplitUnixProgramFromArgs(std::string const& command,
                                              std::string& args)
 {
   UnixCommandLineParser parser{ command.c_str() };
-  if (cm::optional<std::string> argv0 = parser.Next()) {
+  if (std::optional<std::string> argv0 = parser.Next()) {
     program = std::move(*argv0);
     // The remainder of the command line holds unparsed arguments.
     args = parser.Input;
@@ -826,7 +827,7 @@ bool cmSystemTools::SplitWindowsProgramFromArgs(std::string const& command,
                                                 std::string& args)
 {
   WindowsCommandLineParser parser{ command.c_str() };
-  if (cm::optional<std::string> argv0 = parser.Next()) {
+  if (std::optional<std::string> argv0 = parser.Next()) {
     program = std::move(*argv0);
     // The remainder of the command line holds unparsed arguments.
     args = parser.Input;
@@ -2175,9 +2176,9 @@ std::string cmSystemTools::GetActualCaseForPath(
 #endif
 }
 
-cm::optional<std::string> cmSystemTools::GetEnvVar(std::string const& var)
+std::optional<std::string> cmSystemTools::GetEnvVar(std::string const& var)
 {
-  cm::optional<std::string> result;
+  std::optional<std::string> result;
   {
     std::string value;
     if (cmSystemTools::GetEnv(var, value)) {
@@ -2191,7 +2192,7 @@ std::vector<std::string> cmSystemTools::GetEnvPathNormalized(
   std::string const& var)
 {
   std::vector<std::string> result;
-  if (cm::optional<std::string> env = cmSystemTools::GetEnvVar(var)) {
+  if (std::optional<std::string> env = cmSystemTools::GetEnvVar(var)) {
     std::vector<std::string> p = cmSystemTools::SplitEnvPathNormalized(*env);
     std::move(p.begin(), p.end(), std::back_inserter(result));
   }
@@ -3530,13 +3531,13 @@ std::string const& cmSystemTools::GetHTMLDoc()
   return cmSystemToolsHTMLDoc;
 }
 
-cm::optional<std::string> cmSystemTools::GetSystemConfigDirectory()
+std::optional<std::string> cmSystemTools::GetSystemConfigDirectory()
 {
 #if defined(_WIN32)
   // Prefer %LOCALAPPDATA%, which Windows sets from the same known folder at
   // logon.  SHGetKnownFolderPath loads shell32 and its dependencies, which
   // costs several milliseconds in every process that looks up this directory.
-  if (cm::optional<std::string> env =
+  if (std::optional<std::string> env =
         cmSystemTools::GetEnvVar("LOCALAPPDATA")) {
     if (cmSystemTools::FileIsFullPath(*env)) {
       cmSystemTools::ConvertToUnixSlashes(*env);
@@ -3545,7 +3546,7 @@ cm::optional<std::string> cmSystemTools::GetSystemConfigDirectory()
   }
   LPWSTR lpwstr;
   if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, NULL, &lpwstr))) {
-    return cm::nullopt;
+    return std::nullopt;
   }
   std::wstring wstr = std::wstring(lpwstr);
   CoTaskMemFree(lpwstr);
@@ -3568,7 +3569,7 @@ cm::optional<std::string> cmSystemTools::GetSystemConfigDirectory()
 #endif
 }
 
-cm::optional<std::string> cmSystemTools::GetCMakeConfigDirectory()
+std::optional<std::string> cmSystemTools::GetCMakeConfigDirectory()
 {
   auto config = cmSystemTools::GetEnvVar("CMAKE_CONFIG_DIR");
   if (!config.has_value()) {
@@ -3691,12 +3692,12 @@ struct cmSystemToolsRPathInfo
 
 using EmptyCallback = std::function<bool(std::string*, cmELF const&)>;
 using AdjustCallback = std::function<bool(
-  cm::optional<std::string>&, std::string const&, char const*, std::string*)>;
+  std::optional<std::string>&, std::string const&, char const*, std::string*)>;
 
-cm::optional<bool> AdjustRPathELF(std::string const& file,
-                                  EmptyCallback const& emptyCallback,
-                                  AdjustCallback const& adjustCallback,
-                                  std::string* emsg, bool* changed)
+std::optional<bool> AdjustRPathELF(std::string const& file,
+                                   EmptyCallback const& emptyCallback,
+                                   AdjustCallback const& adjustCallback,
+                                   std::string* emsg, bool* changed)
 {
   if (changed) {
     *changed = false;
@@ -3708,7 +3709,7 @@ cm::optional<bool> AdjustRPathELF(std::string const& file,
     // Parse the ELF binary.
     cmELF elf(file.c_str());
     if (!elf) {
-      return cm::nullopt; // Not a valid ELF file.
+      return std::nullopt; // Not a valid ELF file.
     }
 
     if (!elf.HasDynamicSection()) {
@@ -3746,7 +3747,7 @@ cm::optional<bool> AdjustRPathELF(std::string const& file,
       rp[rp_count].Name = se_name[i];
 
       // Adjust the rpath.
-      cm::optional<std::string> outRPath;
+      std::optional<std::string> outRPath;
       if (!adjustCallback(outRPath, se[i]->Value, se_name[i], emsg)) {
         return false;
       }
@@ -3859,14 +3860,14 @@ std::function<bool(std::string*, cmELF const&)> MakeEmptyCallback(
 }
 }
 
-static cm::optional<bool> ChangeRPathELF(std::string const& file,
-                                         std::string const& oldRPath,
-                                         std::string const& newRPath,
-                                         bool removeEnvironmentRPath,
-                                         std::string* emsg, bool* changed)
+static std::optional<bool> ChangeRPathELF(std::string const& file,
+                                          std::string const& oldRPath,
+                                          std::string const& newRPath,
+                                          bool removeEnvironmentRPath,
+                                          std::string* emsg, bool* changed)
 {
   auto adjustCallback = [oldRPath, newRPath, removeEnvironmentRPath](
-                          cm::optional<std::string>& outRPath,
+                          std::optional<std::string>& outRPath,
                           std::string const& inRPath, char const* se_name,
                           std::string* emsg2) -> bool {
     // Make sure the current rpath contains the old rpath.
@@ -3916,11 +3917,11 @@ static cm::optional<bool> ChangeRPathELF(std::string const& file,
                         emsg, changed);
 }
 
-static cm::optional<bool> SetRPathELF(std::string const& file,
-                                      std::string const& newRPath,
-                                      std::string* emsg, bool* changed)
+static std::optional<bool> SetRPathELF(std::string const& file,
+                                       std::string const& newRPath,
+                                       std::string* emsg, bool* changed)
 {
-  auto adjustCallback = [newRPath](cm::optional<std::string>& outRPath,
+  auto adjustCallback = [newRPath](std::optional<std::string>& outRPath,
                                    std::string const& inRPath,
                                    char const* /*se_name*/, std::string*
                                    /*emsg*/) -> bool {
@@ -3933,11 +3934,11 @@ static cm::optional<bool> SetRPathELF(std::string const& file,
   return AdjustRPathELF(file, MakeEmptyCallback(newRPath), adjustCallback,
                         emsg, changed);
 }
-static cm::optional<bool> ChangeRPathXCOFF(std::string const& file,
-                                           std::string const& oldRPath,
-                                           std::string const& newRPath,
-                                           bool removeEnvironmentRPath,
-                                           std::string* emsg, bool* changed)
+static std::optional<bool> ChangeRPathXCOFF(std::string const& file,
+                                            std::string const& oldRPath,
+                                            std::string const& newRPath,
+                                            bool removeEnvironmentRPath,
+                                            std::string* emsg, bool* changed)
 {
   if (changed) {
     *changed = false;
@@ -3948,14 +3949,14 @@ static cm::optional<bool> ChangeRPathXCOFF(std::string const& file,
   (void)newRPath;
   (void)removeEnvironmentRPath;
   (void)emsg;
-  return cm::nullopt;
+  return std::nullopt;
 #else
   bool chg = false;
   cmXCOFF xcoff(file.c_str(), cmXCOFF::Mode::ReadWrite);
   if (!xcoff) {
-    return cm::nullopt; // Not a valid XCOFF file
+    return std::nullopt; // Not a valid XCOFF file
   }
-  if (cm::optional<cm::string_view> maybeLibPath = xcoff.GetLibPath()) {
+  if (std::optional<cm::string_view> maybeLibPath = xcoff.GetLibPath()) {
     cm::string_view libPath = *maybeLibPath;
     // Make sure the current rpath contains the old rpath.
     std::string::size_type pos = cmSystemToolsFindRPath(libPath, oldRPath);
@@ -4013,12 +4014,12 @@ static cm::optional<bool> ChangeRPathXCOFF(std::string const& file,
 #endif
 }
 
-static cm::optional<bool> SetRPathXCOFF(std::string const& /*file*/,
-                                        std::string const& /*newRPath*/,
-                                        std::string* /*emsg*/,
-                                        bool* /*changed*/)
+static std::optional<bool> SetRPathXCOFF(std::string const& /*file*/,
+                                         std::string const& /*newRPath*/,
+                                         std::string* /*emsg*/,
+                                         bool* /*changed*/)
 {
-  return cm::nullopt; // Not implemented.
+  return std::nullopt; // Not implemented.
 }
 
 bool cmSystemTools::ChangeRPath(std::string const& file,
@@ -4027,11 +4028,11 @@ bool cmSystemTools::ChangeRPath(std::string const& file,
                                 bool removeEnvironmentRPath, std::string* emsg,
                                 bool* changed)
 {
-  if (cm::optional<bool> result = ChangeRPathELF(
+  if (std::optional<bool> result = ChangeRPathELF(
         file, oldRPath, newRPath, removeEnvironmentRPath, emsg, changed)) {
     return result.value();
   }
-  if (cm::optional<bool> result = ChangeRPathXCOFF(
+  if (std::optional<bool> result = ChangeRPathXCOFF(
         file, oldRPath, newRPath, removeEnvironmentRPath, emsg, changed)) {
     return result.value();
   }
@@ -4050,10 +4051,11 @@ bool cmSystemTools::SetRPath(std::string const& file,
                              std::string const& newRPath, std::string* emsg,
                              bool* changed)
 {
-  if (cm::optional<bool> result = SetRPathELF(file, newRPath, emsg, changed)) {
+  if (std::optional<bool> result =
+        SetRPathELF(file, newRPath, emsg, changed)) {
     return result.value();
   }
-  if (cm::optional<bool> result =
+  if (std::optional<bool> result =
         SetRPathXCOFF(file, newRPath, emsg, changed)) {
     return result.value();
   }
@@ -4235,8 +4237,8 @@ int cmSystemTools::strverscmp(std::string const& lhs, std::string const& rhs)
   return cm_strverscmp(lhs.c_str(), rhs.c_str());
 }
 
-static cm::optional<bool> RemoveRPathELF(std::string const& file,
-                                         std::string* emsg, bool* removed)
+static std::optional<bool> RemoveRPathELF(std::string const& file,
+                                          std::string* emsg, bool* removed)
 {
   if (removed) {
     *removed = false;
@@ -4250,7 +4252,7 @@ static cm::optional<bool> RemoveRPathELF(std::string const& file,
     // Parse the ELF binary.
     cmELF elf(file.c_str());
     if (!elf) {
-      return cm::nullopt; // Not a valid ELF file.
+      return std::nullopt; // Not a valid ELF file.
     }
 
     // Get the RPATH and RUNPATH entries from it and sort them by index
@@ -4391,8 +4393,8 @@ static cm::optional<bool> RemoveRPathELF(std::string const& file,
   return true;
 }
 
-static cm::optional<bool> RemoveRPathXCOFF(std::string const& file,
-                                           std::string* emsg, bool* removed)
+static std::optional<bool> RemoveRPathXCOFF(std::string const& file,
+                                            std::string* emsg, bool* removed)
 {
   if (removed) {
     *removed = false;
@@ -4400,7 +4402,7 @@ static cm::optional<bool> RemoveRPathXCOFF(std::string const& file,
 #if !defined(CMake_USE_XCOFF_PARSER)
   (void)file;
   (void)emsg;
-  return cm::nullopt; // Cannot handle XCOFF files.
+  return std::nullopt; // Cannot handle XCOFF files.
 #else
   bool rm = false;
 
@@ -4412,7 +4414,7 @@ static cm::optional<bool> RemoveRPathXCOFF(std::string const& file,
   {
     cmXCOFF xcoff(file.c_str(), cmXCOFF::Mode::ReadWrite);
     if (!xcoff) {
-      return cm::nullopt; // Not a valid XCOFF file.
+      return std::nullopt; // Not a valid XCOFF file.
     }
     rm = xcoff.RemoveLibPath();
     if (!xcoff) {
@@ -4436,10 +4438,10 @@ static cm::optional<bool> RemoveRPathXCOFF(std::string const& file,
 bool cmSystemTools::RemoveRPath(std::string const& file, std::string* emsg,
                                 bool* removed)
 {
-  if (cm::optional<bool> result = RemoveRPathELF(file, emsg, removed)) {
+  if (std::optional<bool> result = RemoveRPathELF(file, emsg, removed)) {
     return result.value();
   }
-  if (cm::optional<bool> result = RemoveRPathXCOFF(file, emsg, removed)) {
+  if (std::optional<bool> result = RemoveRPathXCOFF(file, emsg, removed)) {
     return result.value();
   }
   // The file format is not recognized.  Assume it has no RPATH.
@@ -4475,7 +4477,7 @@ bool cmSystemTools::CheckRPath(std::string const& file,
   // Parse the XCOFF binary.
   cmXCOFF xcoff(file.c_str());
   if (xcoff) {
-    if (cm::optional<cm::string_view> libPath = xcoff.GetLibPath()) {
+    if (std::optional<cm::string_view> libPath = xcoff.GetLibPath()) {
       if (cmSystemToolsFindRPath(*libPath, newRPath) != std::string::npos) {
         return true;
       }
@@ -4535,11 +4537,11 @@ std::string cmSystemTools::EncodeURL(std::string const& in, bool escapeSlashes)
   return out;
 }
 
-cm::optional<cmSystemTools::DirCase> cmSystemTools::GetDirCase(
+std::optional<cmSystemTools::DirCase> cmSystemTools::GetDirCase(
   std::string const& dir)
 {
   if (!cmSystemTools::FileIsDirectory(dir)) {
-    return cm::nullopt;
+    return std::nullopt;
   }
 #if defined(_WIN32) || defined(__APPLE__)
   return DirCase::Insensitive;
