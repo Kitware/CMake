@@ -72,6 +72,10 @@ FASTBuild Generator
 
    /generator/FASTBuild
 
+.. N.B. Preserve compatibility with existing links to the former section here
+   on Visual Studio Generators.
+
+.. _visual-studio-generators:
 .. _`IDE Build Tool Generators`:
 
 IDE Build Tool Generators
@@ -81,36 +85,12 @@ These generators support Integrated Development Environment (IDE)
 project files.  Since the IDEs configure their own environment
 one may launch CMake from any environment.
 
-.. _`Visual Studio Generators`:
-
-Visual Studio Generators
-^^^^^^^^^^^^^^^^^^^^^^^^
-
 .. toctree::
    :maxdepth: 1
 
-   /generator/Visual Studio 6
-   /generator/Visual Studio 7
-   /generator/Visual Studio 7 .NET 2003
-   /generator/Visual Studio 8 2005
-   /generator/Visual Studio 9 2008
-   /generator/Visual Studio 10 2010
-   /generator/Visual Studio 11 2012
-   /generator/Visual Studio 12 2013
-   /generator/Visual Studio 14 2015
-   /generator/Visual Studio 15 2017
-   /generator/Visual Studio 16 2019
-   /generator/Visual Studio 17 2022
-   /generator/Visual Studio 18 2026
-
-Other Generators
-^^^^^^^^^^^^^^^^
-
-.. toctree::
-   :maxdepth: 1
-
-   /generator/Green Hills MULTI
+   /generator/Visual Studio
    /generator/Xcode
+   /generator/Green Hills MULTI
 
 .. _`Extra Generators`:
 
