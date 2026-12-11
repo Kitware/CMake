@@ -1151,6 +1151,7 @@ b:macos-x86_64-makefiles:
         - .macos_x86_64_tags
         - .rules
     variables:
+        CMAKE_CI_JOB_NO_MR: "true"
         CMAKE_CI_JOB_RUN_MANUALLY: "true"
     needs: []
 
@@ -1162,6 +1163,8 @@ t:macos-x86_64-makefiles:
         - .rules
     needs:
         - b:macos-x86_64-makefiles
+    variables:
+        CMAKE_CI_JOB_NO_MR: "true"
 
 t:macos-arm64-ninja-multi:
     extends:
@@ -1191,6 +1194,16 @@ t:macos-x86_64-xcode:
 t:macos-arm64-xcode:
     extends:
         - .macos_arm64_xcode
+        - .cmake_test_macos_external
+        - .macos_arm64_tags
+        - .cmake_junit_artifacts
+        - .rules
+    needs:
+        - t:macos-arm64-ninja
+
+t:macos-arm64-makefiles:
+    extends:
+        - .macos_arm64_makefiles
         - .cmake_test_macos_external
         - .macos_arm64_tags
         - .cmake_junit_artifacts
