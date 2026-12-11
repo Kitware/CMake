@@ -405,6 +405,8 @@ add_library(
   cmInstrumentationCommand.cxx
   cmInstrumentationQuery.h
   cmInstrumentationQuery.cxx
+  cmInternedString.cxx
+  cmInternedString.h
   cmJSONHelpers.cxx
   cmJSONHelpers.h
   cmJSONState.cxx
