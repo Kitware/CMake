@@ -69,6 +69,8 @@ project-wide convenience targets.
   and ``package_source`` when the generator provides that target. See
   :ref:`packaging targets` section of the :module:`CPack` module for more
   details.
+* CMake reserves ``codegen``, even if the project has no custom commands marked
+  with ``CODEGEN``. See policy :policy:`CMP0171`.
 * Generators may also create their own convenience targets, such as
   ``install/parallel`` with the :ref:`Ninja Generators`.  See the
   :manual:`cmake-generators(7)` manual for the target names documented by
