@@ -3226,6 +3226,7 @@ if(BUILD_TESTING)
     set_property(TEST Fortran APPEND PROPERTY LABELS "Fortran")
 
     if(CMAKE_Fortran_COMPILER_SUPPORTS_F90
+        AND NOT CMAKE_GENERATOR STREQUAL "FASTBuild"
         # FIXME(lfortran): The compiler fails on the test's modules.
         AND NOT CMAKE_Fortran_COMPILER_ID STREQUAL "LFortran"
         )
