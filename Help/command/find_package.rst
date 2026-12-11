@@ -350,10 +350,8 @@ If the package configuration file cannot be found, CMake will generate
 an error describing the problem unless the ``QUIET`` argument is
 specified.  If ``REQUIRED`` is specified and the package is not found, a
 fatal error is generated and the configure step stops executing.  If
-``<PackageName>_DIR`` has been set to a directory not containing a
-configuration file, or if the requested version is not compatible
-with the package found in that directory (see :ref:`version selection`),
-CMake will ignore it and search from scratch.
+``<PackageName>_DIR`` has been set, CMake will consider a configuration file
+in that location (if one exists) before searching other locations.
 
 Package maintainers providing package configuration files are encouraged to
 name and install them such that the :ref:`search procedure` outlined below
@@ -611,6 +609,26 @@ of the above locations to be ignored.
 Paths are searched in the order described above.  The first viable package
 configuration file found is used, even if a newer version of the package
 resides later in the list of search paths.
+
+By default, when CMake encounters a package configuration file which is
+unsuitable (e.g., does not satisfy the version or component requirements),
+and can determine said unsuitability without executing arbitrary script or
+altering CMake's state, CMake will continue looking for a suitable package.
+Otherwise, an unsuitable package (e.g., a CMake-script package configuration
+file which cannot be parsed, or which encounters an error during execution)
+will cause `find_package` to fail.
+
+.. note::
+  CMake-script package configuration files resolve component requirements by
+  executing the package configuration script.  As a result, missing components
+  are an unrecoverable failure.  |CPS| (CPS) allows CMake to check component
+  requirements earlier, which allows CMake to continue searching if a candidate
+  CPS package description does not satisfy component requirements.
+
+.. versionadded:: 4.6
+  The :variable:`CMAKE_FIND_PACKAGE_SEARCH_INTERRUPTS` variable may be used to
+  instruct CMake to stop searching if an unsuitable package is rejected for
+  one of the reasons enumerated in that variable's value.
 
 For search paths which contain glob expressions (``*``), directories matching
 the glob are searched in natural, descending order by default. This behavior

@@ -1,0 +1,13 @@
+CMake Warning at SearchInterrupt\.cmake:[0-9]+ \(find_package\):
+  Could not find a configuration file for package "Retry" that is compatible
+  with requested version ""\.
+
+  The following configuration files were considered but not accepted:
+
+    [^
+]*/Tests/RunCMake/find_package/Try1/cps/[Rr]etry\.cps, version: unknown
+      The package description file could not be read\.
+
+  Search was aborted due to CMAKE_FIND_PACKAGE_SEARCH_INTERRUPTS\.
+Call Stack \(most recent call first\):
+  CMakeLists\.txt:3 \(include\)

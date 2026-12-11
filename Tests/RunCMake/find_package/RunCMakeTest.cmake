@@ -116,6 +116,8 @@ run_cmake(ParentVariable)
 run_cmake(OptionalIsQuiet)
 run_cmake(ConfigExecutedTwice)
 run_cmake(ConfigAndModuleBothExecuted)
+run_cmake(SearchRetry)
+run_cmake(SearchInterrupt)
 
 if(CMAKE_HOST_WIN32 AND MINGW)
   run_cmake(MSYSTEM_PREFIX)

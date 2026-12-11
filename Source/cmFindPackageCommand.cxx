@@ -626,6 +626,8 @@ void cmFindPackageCommand::InheritOptions(cmFindPackageCommand* other)
   this->SearchPathSuffixes = other->SearchPathSuffixes;
 
   this->Quiet = other->Quiet;
+
+  this->InterruptMode = other->InterruptMode;
 }
 
 std::vector<std::string> cmFindPackageCommand::BuildProviderArgs() const
@@ -821,6 +823,14 @@ bool cmFindPackageCommand::InitialPass(std::vector<std::string> const& args)
   if (cmValue const sd =
         this->Makefile->GetDefinition("CMAKE_FIND_PACKAGE_SORT_DIRECTION")) {
     this->SortDirection = (*sd == "DEC") ? Dec : Asc;
+  }
+
+  // Check if unsuitable packages should interrupt search.
+  if (cmValue const si = this->Makefile->GetDefinition(
+        "CMAKE_FIND_PACKAGE_SEARCH_INTERRUPTS")) {
+    if (*si == "ERROR") {
+      this->InterruptMode.set(SearchResult::Error);
+    }
   }
 
   // Find what search path locations have been enabled/disable.
@@ -1811,7 +1821,7 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
   }
 
   // Search for the config file if it is not already found.
-  if (def.IsOff() || !fileFound) {
+  if (this->Failure == FailureMode::None && (def.IsOff() || !fileFound)) {
     fileFound = this->FindConfig();
   }
 
@@ -1835,7 +1845,6 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
   // configuration file.
   bool result = true;
   bool found = false;
-  bool configFileSetFOUNDFalse = false;
   std::vector<std::string> missingTargets;
 
   if (fileFound) {
@@ -1876,7 +1885,7 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
         // FALSE. If that happens, we should not (potentially) look for a find
         // module also.
         found = false;
-        configFileSetFOUNDFalse = true;
+        this->Failure = FailureMode::ScriptedAbort;
         notFoundMessage =
           this->Makefile->GetSafeDefinition(notFoundMessageVar);
       }
@@ -1903,7 +1912,8 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
     }
   }
 
-  if (result && !found && !configFileSetFOUNDFalse && this->UseFindModules &&
+  bool const aborted = this->Failure != FailureMode::None;
+  if (result && !found && !aborted && this->UseFindModules &&
       fallbackMode == Fallback::Module) {
     // Config mode failed.
     this->SetFoundVariables(false);
@@ -1925,8 +1935,11 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
     // was not explicitly optional. In the latter case, we also filter on
     // whether there is a reportable error. Reportable errors are:
     // - We were allowed to use Modules but didn't find the package.
-    // - We tried one or more package configuration files, and either
-    //   encountered errors or they were rejected.
+    // - We found one or more candidate packages, but none were suitable.
+    // - Search was abnormally terminated, either because we found and tried
+    //   to use a package configuration file, but it explicitly marked the
+    //   package as not found, or because we found an unsuitable package and
+    //   our retry mode did not permit us to continue searching.
     //
     // A separate branch handles the case when no package configuration file
     // was found when it is not required, but we are not quiet and the package
@@ -1934,13 +1947,13 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
     bool const required = this->IsRequired();
     bool const quiet =
       (this->Quiet || (this->Required == RequiredStatus::OptionalExplicit));
-    bool const problem = (this->UseFindModules || configFileSetFOUNDFalse ||
-                          !this->ConsideredConfigs.empty());
+    bool const problem =
+      (this->UseFindModules || aborted || !this->ConsideredConfigs.empty());
     if (required || (!quiet && problem)) {
       // The variable is not set.
       std::ostringstream e;
       std::ostringstream aw;
-      if (configFileSetFOUNDFalse) {
+      if (this->Failure == FailureMode::ScriptedAbort) {
         e << "Found package configuration file:\n"
              "  "
           << this->FileFound
@@ -1978,6 +1991,10 @@ bool cmFindPackageCommand::FindPackageUsingConfigMode(Fallback fallbackMode)
              cmMakeRange(this->ConsideredConfigs.cbegin(), duplicate_end)) {
           e << "  " << info.filename << ", version: " << info.version
             << "\n    " << info.message << '\n';
+        }
+        if (this->Failure == FailureMode::UnsuitablePackage) {
+          e << "Search was aborted due to "
+               "CMAKE_FIND_PACKAGE_SEARCH_INTERRUPTS.";
         }
       } else {
         std::string requestedVersionString;
@@ -2089,6 +2106,7 @@ bool cmFindPackageCommand::FindConfig()
 
   // Look for the project's configuration file.
   bool found = false;
+  auto halt = [&] { return found || this->Failure != FailureMode::None; };
   if (this->DebugModeEnabled()) {
     this->DebugBuffer = cmStrCat(this->DebugBuffer,
                                  "find_package considered the following "
@@ -2096,32 +2114,32 @@ bool cmFindPackageCommand::FindConfig()
                                  this->Name, "'s Config module:\n"_s);
   }
 
-  if (!found && this->UseCpsFiles) {
+  if (!halt() && this->UseCpsFiles) {
     found = this->FindEnvironmentConfig();
   }
 
   // Search for frameworks.
-  if (!found && (this->SearchFrameworkFirst || this->SearchFrameworkOnly)) {
+  if (!halt() && (this->SearchFrameworkFirst || this->SearchFrameworkOnly)) {
     found = this->FindFrameworkConfig();
   }
 
   // Search for apps.
-  if (!found && (this->SearchAppBundleFirst || this->SearchAppBundleOnly)) {
+  if (!halt() && (this->SearchAppBundleFirst || this->SearchAppBundleOnly)) {
     found = this->FindAppBundleConfig();
   }
 
   // Search prefixes.
-  if (!found && !(this->SearchFrameworkOnly || this->SearchAppBundleOnly)) {
+  if (!halt() && !(this->SearchFrameworkOnly || this->SearchAppBundleOnly)) {
     found = this->FindPrefixedConfig();
   }
 
   // Search for frameworks.
-  if (!found && this->SearchFrameworkLast) {
+  if (!halt() && this->SearchFrameworkLast) {
     found = this->FindFrameworkConfig();
   }
 
   // Search for apps.
-  if (!found && this->SearchAppBundleLast) {
+  if (!halt() && this->SearchAppBundleLast) {
     found = this->FindAppBundleConfig();
   }
 
@@ -3092,6 +3110,11 @@ bool cmFindPackageCommand::CheckDirectory(std::string const& dir,
 {
   assert(!dir.empty() && dir.back() == '/');
 
+  if (this->Failure != FailureMode::None) {
+    // Search was aborted
+    return false;
+  }
+
   std::string const d = dir.substr(0, dir.size() - 1);
   if (cm::contains(this->IgnoredPaths, d)) {
     this->ConsideredPaths.emplace_back(
@@ -3134,10 +3157,16 @@ bool cmFindPackageCommand::FindConfigFile(std::string const& dir,
         foundMode = cmFindPackageCommand::FoundMode(config.Type);
         return true;
       }
+      // Record the unsuitable config.
+      SearchResult result = this->ConsideredConfigs.back().result;
       this->ConsideredPaths.emplace_back(
-        file, cmFindPackageCommand::FoundMode(type),
-        this->ConsideredConfigs.back().result,
+        file, cmFindPackageCommand::FoundMode(type), result,
         this->ConsideredConfigs.back().message);
+      // If not allowed to keep trying, abort search.
+      if (this->InterruptMode.contains(result)) {
+        this->Failure = FailureMode::UnsuitablePackage;
+        return false;
+      }
     } else {
       this->ConsideredPaths.emplace_back(
         file, cmFindPackageCommand::FoundMode(type), SearchResult::NoExist);
