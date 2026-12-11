@@ -69,22 +69,43 @@ project-wide convenience targets.
   and ``package_source`` when the generator provides that target. See
   :ref:`packaging targets` section of the :module:`CPack` module for more
   details.
-* CMake reserves ``codegen``, even if the project has no custom commands marked
-  with ``CODEGEN``. See policy :policy:`CMP0171`.
+
+* .. versionadded:: 3.31
+
+    CMake reserves ``codegen``, even if the project has no custom commands
+    marked with ``CODEGEN``. See policy :policy:`CMP0171`.
+
 * Generators may also create their own convenience targets, such as
-  ``install/parallel`` with the :ref:`Ninja Generators`.  See the
-  :manual:`cmake-generators(7)` manual for the target names documented by
-  each generator.
+  ``install/strip``. See the :manual:`cmake-generators(7)` manual for the
+  target names documented by each generator.
+
+  .. versionadded:: 3.30
+
+    The :ref:`Ninja Generators` can create ``install/parallel``.
 
 Some convenience targets derive their names from other names in the project:
 
-* The ``test_prep/<name>`` targets use test names, which have their own
-  representability rules beyond those above.  The :ref:`Makefile Generators` do
-  not allow ``:``.  See also :ref:`Test Preparation Targets`.
-* The ``install_prep/<component>`` targets use install component names.
-  A component name may contain the characters allowed in target names above,
-  plus ``:`` and ``/``.  The :ref:`Makefile Generators` do not allow ``:``.
-  See also :ref:`Install Preparation Targets`.
+* .. versionadded:: 4.4
+
+    The :ref:`Ninja Generators` gained test preparation targets. The
+    ``test_prep/<name>`` targets use test names, which have their own
+    representability rules beyond those above. See
+    :ref:`Test Preparation Targets`.
+
+  .. versionchanged:: 4.5
+
+    Test preparation targets became enabled by default, unless
+    :variable:`CMAKE_SKIP_TEST_PREP_TARGETS` is enabled. Also, the
+    :ref:`Makefile Generators` and :generator:`FASTBuild` gained support for
+    test preparation targets. Note that the Makefile generators do not allow
+    ``:`` in target names.
+
+* .. versionadded:: 4.5
+
+    The ``install_prep/<component>`` targets use install component names.
+    A component name may contain the characters allowed in target names above,
+    plus ``:`` and ``/``. Note that the :ref:`Makefile Generators` do not
+    allow ``:`` in target names. See also :ref:`Install Preparation Targets`.
 
 .. _`Executables`:
 
