@@ -601,6 +601,15 @@ if(CMake_TEST_UseSWIG)
   add_RunCMake_test(UseSWIG -DCMake_TEST_FindPython2=${CMake_TEST_FindPython2}
                             -DCMake_TEST_FindPython3=${CMake_TEST_FindPython3})
 endif()
+if(CMAKE_Fortran_COMPILER
+    AND CMAKE_Fortran_COMPILER_SUPPORTS_F90
+    AND NOT CMAKE_GENERATOR STREQUAL "FASTBuild"
+  )
+  add_RunCMake_test(Fortran
+    -DCMake_TEST_Fortran90=${CMAKE_Fortran_COMPILER_SUPPORTS_F90}
+    )
+  set_property(TEST RunCMake.Fortran APPEND PROPERTY LABELS "Fortran")
+endif()
 if(NOT CMAKE_C_COMPILER_ID MATCHES "Watcom")
   add_RunCMake_test(GenerateExportHeader)
 endif()

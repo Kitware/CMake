@@ -2911,7 +2911,7 @@ cm::optional<cmSourceInfo> cmcmd_cmake_ninja_depends_fortran(
   cmFortranSourceInfo finfo;
   std::set<std::string> defines;
   cmFortranParser parser(fc, includes, defines, finfo);
-  if (!cmFortranParser_FilePush(&parser, arg_src.c_str())) {
+  if (!cmFortranParser_FilePush(&parser, arg_src)) {
     cmSystemTools::Error(
       cmStrCat("-E cmake_ninja_depends failed to open "_s, arg_src));
     return info;

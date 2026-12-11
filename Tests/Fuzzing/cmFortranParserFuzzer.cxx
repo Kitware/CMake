@@ -69,7 +69,7 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size)
   std::set<std::string> const defines;
 
   cmFortranParser parser(compiler, includes, defines, info);
-  if (cmFortranParser_FilePush(&parser, source.c_str())) {
+  if (cmFortranParser_FilePush(&parser, source)) {
     cmFortran_yyparse(parser.Scanner);
   }
 

@@ -1,5 +1,6 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <set>
@@ -87,22 +88,23 @@ std::string cmFortranParser_s::SModName(std::string const& mod_name,
   return cmStrCat(mod_name, this->Compiler.SModSep, sub_name, SModExt);
 }
 
-bool cmFortranParser_FilePush(cmFortranParser* parser, char const* fname)
+bool cmFortranParser_FilePush(cmFortranParser* parser, std::string filePath)
 {
-  // Do not revisit already processed files; treat them as non-existing.
+  // Do not revisit currently open files; treat them as non-existing.
   // Avoids infinite recursion caused by misinterpreted include guards.
-  if (parser->VisitedFilePaths.insert(fname).second) {
+  if (std::find_if(parser->FileStack.cbegin(), parser->FileStack.cend(),
+                   [&filePath](cmFortranFile const& openFile) {
+                     return filePath == openFile.FilePath;
+                   }) == parser->FileStack.cend()) {
     // Open the new file and push it onto the stack.  Save the old
     // buffer with it on the stack.
-    if (FILE* file = cmsys::SystemTools::Fopen(fname, "rb")) {
+    if (FILE* file = cmsys::SystemTools::Fopen(filePath, "rb")) {
       YY_BUFFER_STATE current =
         cmFortranLexer_GetCurrentBuffer(parser->Scanner);
-      std::string dir = cmSystemTools::GetParentDirectory(fname);
-      cmFortranFile f(file, current, dir);
       YY_BUFFER_STATE buffer =
         cmFortran_yy_create_buffer(nullptr, 16384, parser->Scanner);
       cmFortran_yy_switch_to_buffer(buffer, parser->Scanner);
-      parser->FileStack.push(f);
+      parser->FileStack.emplace_back(file, current, std::move(filePath));
       return true;
     }
   }
@@ -116,8 +118,8 @@ bool cmFortranParser_FilePop(cmFortranParser* parser)
   if (parser->FileStack.empty()) {
     return false;
   }
-  cmFortranFile f = parser->FileStack.top();
-  parser->FileStack.pop();
+  cmFortranFile f = parser->FileStack.back();
+  parser->FileStack.pop_back();
   fclose(f.File);
   YY_BUFFER_STATE current = cmFortranLexer_GetCurrentBuffer(parser->Scanner);
   cmFortran_yy_delete_buffer(current, parser->Scanner);
@@ -131,7 +133,7 @@ int cmFortranParser_Input(cmFortranParser* parser, char* buffer,
   // Read from the file on top of the stack.  If the stack is empty,
   // the end of the translation unit has been reached.
   if (!parser->FileStack.empty()) {
-    cmFortranFile& ff = parser->FileStack.top();
+    cmFortranFile& ff = parser->FileStack.back();
     FILE* file = ff.File;
     size_t n = fread(buffer, 1, bufferSize, file);
     if (n > 0) {
@@ -252,7 +254,8 @@ void cmFortranParser_RuleInclude(cmFortranParser* parser, char const* name)
   // Get the directory containing the source in which the include
   // statement appears.  This is always the first search location for
   // Fortran include files.
-  std::string dir = parser->FileStack.top().Directory;
+  std::string dir =
+    cmSystemTools::GetParentDirectory(parser->FileStack.back().FilePath);
 
   // Find the included file.  If it cannot be found just ignore the
   // problem because either the source will not compile or the user
@@ -263,7 +266,7 @@ void cmFortranParser_RuleInclude(cmFortranParser* parser, char const* name)
     parser->Info.Includes.insert(fullName);
 
     // Parse it immediately to translate the source inline.
-    cmFortranParser_FilePush(parser, fullName.c_str());
+    cmFortranParser_FilePush(parser, std::move(fullName));
   }
 }
 
