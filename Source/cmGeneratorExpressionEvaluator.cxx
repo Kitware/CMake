@@ -140,6 +140,13 @@ std::string GeneratorExpressionContent::Evaluate(
         args.push_back(param);
       }
     }
+    if (args.size() != parameters.size()) {
+      this->CheckParameterCount(node->NumExpectedParameters(), args.size(),
+                                identifier, eval);
+      if (eval->HadError) {
+        return std::string();
+      }
+    }
     parameters = std::move(args);
   }
 

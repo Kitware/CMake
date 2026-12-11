@@ -23,3 +23,9 @@ comma-separated list as expected by many generator expressions.
 
   ## correct way to proceed
   $<CONFIG:$<ARGS:$<GLOBAL_PROPERTY:DEBUG_CONFIGURATIONS>>>
+
+The enclosing generator expression's argument count requirements apply both
+before and after ``$<ARGS>`` expansion. For example,
+:genex:`$\<VERSION_EQUAL:v1,v2\> <VERSION_EQUAL>` requires exactly two
+arguments. If list expansion leaves it with a different number, CMake reports
+an error.

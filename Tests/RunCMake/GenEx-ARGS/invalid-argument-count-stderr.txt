@@ -1,0 +1,2 @@
+\$<VERSION_EQUAL> expression requires 2 comma separated parameters, but got
+  1 instead\.
