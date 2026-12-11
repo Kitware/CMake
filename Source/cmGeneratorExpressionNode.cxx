@@ -2558,16 +2558,14 @@ static const struct ListNode : public cmGeneratorExpressionNode
         content->GetParamChildren()[3];
       std::vector<std::string> const selectorTokens(parameters.begin() + 4,
                                                     parameters.end());
-      std::unique_ptr<cmList::TransformSelector> selector =
-        ParseTransformSelector(selectorTokens, eval, content);
-      if (!selector) {
-        return std::string();
-      }
-      // selector->Makefile is left unset: the REGEX/AT/FOR selectors never
-      // consult it, and the only one that does (list()'s PREDICATE) cannot
-      // reach here.
       std::vector<bool> selected;
       try {
+        std::unique_ptr<cmList::TransformSelector> selector =
+          ParseTransformSelector(selectorTokens, eval, content);
+        if (!selector) {
+          return std::string();
+        }
+        // The REGEX/AT/FOR selectors do not need a Makefile.
         selected = list.GetTransformSelection(*selector);
       } catch (cmList::transform_error& e) {
         reportError(eval, content->GetOriginalExpression(), e.what());
