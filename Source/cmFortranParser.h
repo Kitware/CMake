@@ -6,18 +6,18 @@
 #  include "cmConfigure.h" // IWYU pragma: keep
 
 #  include <set>
-#  include <string>
 #  include <utility>
 #  include <vector>
 #endif
 
 #include <cstddef> /* size_t */
+#include <string>
 
 /* Forward declare parser object type.  */
 using cmFortranParser = struct cmFortranParser_s;
 
 /* Functions to enter/exit #include'd files in order.  */
-bool cmFortranParser_FilePush(cmFortranParser* parser, char const* fname);
+bool cmFortranParser_FilePush(cmFortranParser* parser, std::string filePath);
 bool cmFortranParser_FilePop(cmFortranParser* parser);
 
 /* Callbacks for lexer.  */
@@ -119,15 +119,15 @@ int cmFortran_yyparse(yyscan_t);
 // Define parser object internal structure.
 struct cmFortranFile
 {
-  cmFortranFile(FILE* file, YY_BUFFER_STATE buffer, std::string dir)
+  cmFortranFile(FILE* file, YY_BUFFER_STATE buffer, std::string filePath)
     : File(file)
     , Buffer(buffer)
-    , Directory(std::move(dir))
+    , FilePath(std::move(filePath))
   {
   }
   FILE* File;
   YY_BUFFER_STATE Buffer;
-  std::string Directory;
+  std::string FilePath;
   bool LastCharWasNewline = false;
 };
 
@@ -163,11 +163,8 @@ struct cmFortranParser_s
   // Lexical scanner instance.
   yyscan_t Scanner;
 
-  // List of full paths to already processed files.
-  std::set<std::string> VisitedFilePaths;
-
   // Stack of open files in the translation unit.
-  std::stack<cmFortranFile> FileStack;
+  std::vector<cmFortranFile> FileStack;
 
   // Buffer for string literals.
   std::string TokenString;
