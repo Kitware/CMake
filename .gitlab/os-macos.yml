@@ -150,6 +150,14 @@
         CMAKE_CONFIGURATION: macos_x86_64_ninja_ub
         CMAKE_CI_JOB_NIGHTLY_IGNORE_DEPS: "true"
 
+.macos_arm64_makefiles:
+    extends: .macos_tart
+
+    variables:
+        CMAKE_CONFIGURATION: macos_arm64_makefiles
+        CMAKE_GENERATOR: "Unix Makefiles"
+        CMAKE_CI_JOB_NIGHTLY_IGNORE_DEPS: "true"
+
 .macos_arm64_fastbuild:
     extends: .macos_tart
 
