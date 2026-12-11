@@ -163,7 +163,7 @@ std::string GeneratorExpressionContent::Evaluate(
   }
 }
 
-std::string GeneratorExpressionContent::EvaluateParameters(
+void GeneratorExpressionContent::EvaluateParameters(
   cmGeneratorExpressionNode const* node, std::string const& identifier,
   cm::GenEx::Evaluation* eval, cmGeneratorExpressionDAGChecker* dagChecker,
   std::vector<std::string>& parameters) const
@@ -179,14 +179,14 @@ std::string GeneratorExpressionContent::EvaluateParameters(
       if (acceptsArbitraryContent && counter == numExpected) {
         parameters.push_back(this->ProcessArbitraryContent(
           node, identifier, eval, dagChecker, pit));
-        return std::string();
+        return;
       }
       std::string parameter;
       if (node->ShouldEvaluateNextParameter(parameters, parameter)) {
         for (auto const& pExprEval : *pit) {
           parameter += pExprEval->Evaluate(eval, dagChecker);
           if (eval->HadError) {
-            return std::string();
+            return;
           }
         }
       }
@@ -194,8 +194,15 @@ std::string GeneratorExpressionContent::EvaluateParameters(
     }
   }
 
-  if ((numExpected > cmGeneratorExpressionNode::DynamicParameters &&
-       static_cast<unsigned int>(numExpected) != parameters.size())) {
+  this->CheckParameterCount(numExpected, parameters.size(), identifier, eval);
+}
+
+void GeneratorExpressionContent::CheckParameterCount(
+  int numExpected, std::size_t count, std::string const& identifier,
+  cm::GenEx::Evaluation* eval) const
+{
+  if (numExpected > cmGeneratorExpressionNode::DynamicParameters &&
+      static_cast<std::size_t>(numExpected) != count) {
     if (numExpected == 0) {
       reportError(eval, this->GetOriginalExpression(),
                   cmStrCat("$<"_s, identifier,
@@ -206,30 +213,28 @@ std::string GeneratorExpressionContent::EvaluateParameters(
                            "> expression requires "
                            "exactly one parameter."_s));
     } else {
-      std::string e =
-        cmStrCat("$<"_s, identifier, "> expression requires "_s, numExpected,
-                 " comma separated parameters, but got "_s, parameters.size(),
-                 " instead."_s);
+      std::string e = cmStrCat(
+        "$<"_s, identifier, "> expression requires "_s, numExpected,
+        " comma separated parameters, but got "_s, count, " instead."_s);
       reportError(eval, this->GetOriginalExpression(), e);
     }
-    return std::string();
+    return;
   }
 
   if (numExpected == cmGeneratorExpressionNode::OneOrMoreParameters &&
-      parameters.empty()) {
+      count == 0) {
     reportError(eval, this->GetOriginalExpression(),
                 cmStrCat("$<"_s, identifier,
                          "> expression requires at least one parameter."_s));
   } else if (numExpected == cmGeneratorExpressionNode::TwoOrMoreParameters &&
-             parameters.size() < 2) {
+             count < 2) {
     reportError(eval, this->GetOriginalExpression(),
                 cmStrCat("$<"_s, identifier,
                          "> expression requires at least two parameters."_s));
   } else if (numExpected == cmGeneratorExpressionNode::OneOrZeroParameters &&
-             parameters.size() > 1) {
+             count > 1) {
     reportError(eval, this->GetOriginalExpression(),
                 cmStrCat("$<"_s, identifier,
                          "> expression requires one or zero parameters."_s));
   }
-  return std::string();
 }
