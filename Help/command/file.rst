@@ -83,6 +83,11 @@ Reading
   If the ``HEX`` option is specified, letters in the output
   (``a`` through ``f``) are in lowercase.
 
+  .. versionchanged:: 4.6
+    It is an error if ``<filename>`` is a directory.  CMake 4.5 and earlier
+    silently read a directory on some platforms, returning empty content
+    or a single newline.
+
 .. signature::
   file(STRINGS <filename> <variable> <options>...)
 
@@ -142,6 +147,10 @@ Reading
 
   stores a list in the variable ``myfile`` in which each item is a line
   from the input file.
+
+  .. versionchanged:: 4.6
+    It is an error if ``<filename>`` is a directory.  CMake 4.5 and earlier
+    silently returned an empty list for a directory on some platforms.
 
 .. signature::
   file(<HASH> <filename> <variable>)
@@ -240,6 +249,11 @@ Writing
       .. versionchanged:: 3.10
         A relative path is treated with respect to the value of
         :variable:`CMAKE_CURRENT_SOURCE_DIR`.  See policy :policy:`CMP0070`.
+
+      .. versionchanged:: 4.6
+        It is an error if ``<input-file>`` is a directory.  CMake 4.5 and
+        earlier silently generated a file containing a single newline on
+        some platforms.
 
     ``OUTPUT <output-file>``
       Specify the output file name to generate.  Use generator expressions

@@ -1,0 +1,7 @@
+CMake Error at Directory\.cmake:[0-9]+ \(file\):
+  file STRINGS given a directory, not a file:
+
+    [^
+]*/Tests/RunCMake/file-STRINGS
+Call Stack \(most recent call first\):
+  CMakeLists\.txt:[0-9]+ \(include\)

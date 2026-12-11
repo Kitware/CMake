@@ -156,6 +156,12 @@ void cmGeneratorExpressionEvaluationFile::Generate(cmLocalGenerator* lg)
   } else {
     std::string const inputFileName = this->GetInputFileName(lg);
     lg->GetMakefile()->AddCMakeDependFile(inputFileName);
+    if (cmSystemTools::FileIsDirectory(inputFileName)) {
+      lg->IssueMessage(MessageType::FATAL_ERROR,
+                       cmStrCat("Evaluation file\n  "_s, inputFileName,
+                                "\nis a directory, not a file."_s));
+      return;
+    }
     if (!this->Permissions) {
       cmSystemTools::GetPermissions(inputFileName.c_str(), this->Permissions);
     }
