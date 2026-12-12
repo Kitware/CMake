@@ -29,9 +29,7 @@ set(CMAKE_APPLE_IMPORT_FILE_PREFIX "lib")
 set(CMAKE_APPLE_IMPORT_FILE_SUFFIX ".tbd")
 set(CMAKE_MODULE_EXISTS 1)
 set(CMAKE_DL_LIBS "")
-if(NOT (DEFINED _CMAKE_HOST_OSX_VERSION AND _CMAKE_HOST_OSX_VERSION VERSION_LESS "10.5"))
-  set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
-endif()
+set(CMAKE_SHARED_LIBRARY_RUNTIME_C_FLAG "-Wl,-rpath,")
 
 cmake_policy(GET CMP0210 _CMP0210)
 foreach(lang C CXX OBJC OBJCXX)
@@ -62,14 +60,6 @@ endif()
 
 # Enable shared library versioning.
 set(CMAKE_SHARED_LIBRARY_SONAME_C_FLAG "-install_name")
-
-if(DEFINED _CMAKE_HOST_OSX_VERSION AND _CMAKE_HOST_OSX_VERSION VERSION_LESS "10.5")
-  # Need to list dependent shared libraries on link line.  When building
-  # with -isysroot (for universal binaries), the linker always looks for
-  # dependent libraries under the sysroot.  Listing them on the link
-  # line works around the problem.
-  set(CMAKE_LINK_DEPENDENT_LIBRARY_FILES 1)
-endif()
 
 foreach(lang C CXX Fortran OBJC OBJCXX)
   set(CMAKE_${lang}_CREATE_SHARED_LIBRARY
@@ -134,12 +124,6 @@ if(_CMAKE_OSX_SYSROOT_PATH)
   # Treat some paths as implicit so we do not override the SDK versions.
   list(APPEND CMAKE_PLATFORM_IMPLICIT_LINK_FRAMEWORK_DIRECTORIES
     /System/Library/Frameworks)
-endif()
-
-if(DEFINED _CMAKE_HOST_OSX_VERSION AND _CMAKE_HOST_OSX_VERSION VERSION_LESS "10.5")
-  # Older OS X tools had more implicit paths.
-  list(APPEND CMAKE_PLATFORM_IMPLICIT_LINK_FRAMEWORK_DIRECTORIES
-    ${_CMAKE_OSX_SYSROOT_PATH}/Network/Library/Frameworks)
 endif()
 
 # set up the default search directories for frameworks
@@ -228,14 +212,9 @@ unset(_apps_paths)
 include(Platform/UnixPaths)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-  execute_process(
-    COMMAND brew --prefix
-    OUTPUT_VARIABLE _cmake_homebrew_prefix
-    RESULT_VARIABLE _brew_result
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-  )
-  if (_brew_result EQUAL 0 AND IS_DIRECTORY "${_cmake_homebrew_prefix}")
-    list(PREPEND CMAKE_SYSTEM_PREFIX_PATH "${_cmake_homebrew_prefix}")
+  # Platform/Darwin-Determine ran brew.
+  if(_CMAKE_HOMEBREW_PREFIX)
+    list(PREPEND CMAKE_SYSTEM_PREFIX_PATH "${_CMAKE_HOMEBREW_PREFIX}")
   elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
     list(PREPEND CMAKE_SYSTEM_PREFIX_PATH
       /opt/homebrew # Brew on Apple Silicon
@@ -245,8 +224,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
       /usr/local # Brew on Intel
       )
   endif()
-  unset(_cmake_homebrew_prefix)
-  unset(_brew_result)
 endif()
 
 if(_CMAKE_OSX_SYSROOT_PATH)
