@@ -1,0 +1,1 @@
+sub-command TRANSFORM, selector REGEX failed to compile regex "\)"\.
