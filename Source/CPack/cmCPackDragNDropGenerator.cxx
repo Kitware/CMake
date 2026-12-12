@@ -309,6 +309,17 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
   cmValue cpack_dmg_ds_store_setup_script =
     this->GetOption("CPACK_DMG_DS_STORE_SETUP_SCRIPT");
 
+  cmValue cpack_dmg_ds_store_setup_cmake_script =
+    this->GetOption("CPACK_DMG_DS_STORE_SETUP_CMAKE_SCRIPT");
+  if (!cpack_dmg_ds_store_setup_cmake_script->empty() &&
+      !cpack_dmg_ds_store_setup_script->empty()) {
+    cmCPackLogger(cmCPackLog::LOG_ERROR,
+                  "CPACK_DMG_DS_STORE_SETUP_CMAKE_SCRIPT and "
+                  "CPACK_DMG_DS_STORE_SETUP_SCRIPT cannot both be set."
+                    << std::endl);
+    return 0;
+  }
+
   bool const cpack_dmg_disable_applications_symlink =
     this->IsOn("CPACK_DMG_DISABLE_APPLICATIONS_SYMLINK");
 
@@ -393,8 +404,9 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
     }
   }
 
-  bool remount_image =
-    !cpack_package_icon->empty() || !cpack_dmg_ds_store_setup_script->empty();
+  bool remount_image = !cpack_package_icon->empty() ||
+    !cpack_dmg_ds_store_setup_script->empty() ||
+    !cpack_dmg_ds_store_setup_cmake_script->empty();
 
   std::string temp_image_format = "UDZO";
 
@@ -457,10 +469,10 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
     // before we exit.
     bool had_error = false;
 
-    auto attach_command = cmStrCat(this->GetOption("CPACK_COMMAND_HDIUTIL"),
-                                   " attach"
-                                   " \""_s,
-                                   temp_image, '"');
+    auto attach_command = cmStrCat(
+      this->GetOption("CPACK_COMMAND_HDIUTIL"), " attach"_s,
+      cpack_dmg_ds_store_setup_cmake_script->empty() ? "" : " -nobrowse",
+      " \""_s, temp_image, '"');
 
     std::string attach_output;
     if (!this->RunCommand(attach_command, &attach_output)) {
@@ -520,6 +532,31 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
                         << std::endl
                         << error << std::endl);
 
+        had_error = true;
+      }
+    }
+
+    if (!had_error && !cpack_dmg_ds_store_setup_cmake_script->empty()) {
+      std::vector<std::string> const setup_command = {
+        cmSystemTools::GetCMakeCommand(),
+        cmStrCat("-DCPACK_DMG_MOUNT_POINT="_s, temp_mount), "-P",
+        cmSystemTools::CollapseFullPath(*cpack_dmg_ds_store_setup_cmake_script)
+      };
+      std::string output;
+      if (!cmSystemTools::RunSingleCommand(
+            setup_command, &output, &output, nullptr,
+            this->GetOption("CPACK_TOPLEVEL_DIRECTORY")->c_str(),
+            this->GeneratorVerbose, cmDuration::zero())) {
+        cmCPackLogger(cmCPackLog::LOG_ERROR,
+                      "Error executing CMake setup script on disk image."
+                        << std::endl
+                        << output << std::endl);
+        had_error = true;
+      } else if (!cmSystemTools::FileExists(
+                   cmStrCat(temp_mount, "/.DS_Store"_s), true)) {
+        cmCPackLogger(cmCPackLog::LOG_ERROR,
+                      "CMake setup script did not create .DS_Store."
+                        << std::endl);
         had_error = true;
       }
     }

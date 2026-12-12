@@ -235,6 +235,11 @@ if(CMake_BUILD_WIX_CUSTOM_ACTION)
   endif()
 endif()
 
+if(APPLE)
+  configure_file("${CMake_SOURCE_DIR}/Packaging/CMakeDMGSetup.cmake.in"
+    "${CMake_BINARY_DIR}/Packaging/CMakeDMGSetup.cmake" @ONLY)
+endif()
+
 # Set the options file that needs to be included inside CMakeCPackOptions.cmake
 set(QT_DIALOG_CPACK_OPTIONS_FILE ${CMake_BINARY_DIR}/Source/QtDialog/QtDialogCPack.cmake)
 configure_file("${CMake_SOURCE_DIR}/CMakeCPackOptions.cmake.in"
