@@ -104,11 +104,15 @@ struct GeneratorExpressionContent : public cmGeneratorExpressionEvaluator
   ~GeneratorExpressionContent() override;
 
 private:
-  std::string EvaluateParameters(cmGeneratorExpressionNode const* node,
-                                 std::string const& identifier,
-                                 cm::GenEx::Evaluation* eval,
-                                 cmGeneratorExpressionDAGChecker* dagChecker,
-                                 std::vector<std::string>& parameters) const;
+  void EvaluateParameters(cmGeneratorExpressionNode const* node,
+                          std::string const& identifier,
+                          cm::GenEx::Evaluation* eval,
+                          cmGeneratorExpressionDAGChecker* dagChecker,
+                          std::vector<std::string>& parameters) const;
+
+  void CheckParameterCount(int numExpected, std::size_t count,
+                           std::string const& identifier,
+                           cm::GenEx::Evaluation* eval) const;
 
   std::string ProcessArbitraryContent(
     cmGeneratorExpressionNode const* node, std::string const& identifier,
