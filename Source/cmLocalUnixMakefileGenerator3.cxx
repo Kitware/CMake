@@ -1267,7 +1267,7 @@ void cmLocalUnixMakefileGenerator3::AppendDirectoryCleanCommand(
 std::string cmLocalUnixMakefileGenerator3::TrimLongCommand(
   std::string cmd, std::string& line) const
 {
-  cm::static_string_view longCommandFinalizer = "..."_s;
+  constexpr cm::static_string_view longCommandFinalizer = "..."_s;
 
   size_t commandLineLimit = cmSystemTools::CalculateCommandLineLengthLimit();
 

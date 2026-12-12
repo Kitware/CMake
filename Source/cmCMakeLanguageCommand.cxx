@@ -63,7 +63,7 @@ bool FatalError(cmExecutionStatus& status, std::string const& error)
   return false;
 }
 
-std::array<cm::static_string_view, 14> InvalidCommands{
+constexpr std::array<cm::static_string_view, 14> InvalidCommands{
   { // clang-format off
   "function"_s, "endfunction"_s,
   "macro"_s, "endmacro"_s,
@@ -74,7 +74,7 @@ std::array<cm::static_string_view, 14> InvalidCommands{
   } // clang-format on
 };
 
-std::array<cm::static_string_view, 1> InvalidDeferCommands{
+constexpr std::array<cm::static_string_view, 1> InvalidDeferCommands{
   {
     // clang-format off
   "return"_s,
@@ -554,7 +554,7 @@ struct PrintVariablesArgs : public ArgumentParser::ParseResult
 
 // Banner opening a cmake_language(PRINT_VARIABLES) status message.  Suppressed
 // in the deprecated cmake_print_variables() (legacy) path.
-cm::static_string_view const PrintVariablesBanner =
+cm::static_string_view constexpr PrintVariablesBanner =
   "Printing variables...\n"_s;
 
 // NAMED mode.  By default (matching cmake_language(PRINT_PROPERTIES)) this

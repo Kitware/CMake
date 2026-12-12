@@ -4687,9 +4687,9 @@ std::string_view cmSystemTools::GetFilenameNameView(std::string_view filename)
 {
 // implementation mostly taken from cmsys::SystemTools
 #if defined(_WIN32) || defined(KWSYS_SYSTEMTOOLS_SUPPORT_WINDOWS_SLASHES)
-  cm::static_string_view separators = "/\\"_s;
+  constexpr cm::static_string_view separators = "/\\"_s;
 #else
-  char separators = '/';
+  constexpr char separators = '/';
 #endif
   std::string::size_type slash_pos = filename.find_last_of(separators);
   if (slash_pos == std::string::npos) {
