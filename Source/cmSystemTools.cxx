@@ -2698,6 +2698,30 @@ std::string_view const kArchiveSignatureLz4Legacy = "\x02\x21\x4c\x18"_s;
 // archive is being unpacked into, so such entries are dropped.  A quoted
 // entry is dropped for the same reason it is not used by the operating
 // system itself.
+// Whether a PATH entry names a directory that cannot be resolved against any
+// of the process's current directories.  cmSystemTools::FileIsFullPath() is
+// not strict enough to decide that here: on Windows it accepts "C:programs",
+// which the operating system resolves against the current directory of drive
+// C:, and a name beginning with a single separator, which it resolves against
+// the root of the current drive.  This matches what libarchive itself treats
+// as an absolute directory.
+bool ArchiveFilterDirIsAbsolute(std::string const& dir)
+{
+#  if defined(_WIN32) && !defined(__CYGWIN__)
+  // A drive letter, a colon and a separator, as in "C:/bin".
+  if (dir.size() >= 3 &&
+      ((dir[0] >= 'A' && dir[0] <= 'Z') || (dir[0] >= 'a' && dir[0] <= 'z')) &&
+      dir[1] == ':' && (dir[2] == '/' || dir[2] == '\\')) {
+    return true;
+  }
+  // Two separators, as in a UNC or extended-length path.
+  return dir.size() >= 2 && (dir[0] == '/' || dir[0] == '\\') &&
+    (dir[1] == '/' || dir[1] == '\\');
+#  else
+  return !dir.empty() && dir[0] == '/';
+#  endif
+}
+
 std::vector<std::string> GetArchiveFilterSearchPath()
 {
   std::vector<std::string> envPath;
@@ -2705,7 +2729,7 @@ std::vector<std::string> GetArchiveFilterSearchPath()
   std::vector<std::string> searchPath;
   searchPath.reserve(envPath.size());
   for (std::string const& dir : envPath) {
-    if (!dir.empty() && cmSystemTools::FileIsFullPath(dir)) {
+    if (ArchiveFilterDirIsAbsolute(dir)) {
       searchPath.push_back(dir);
     }
   }
