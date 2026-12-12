@@ -7,8 +7,7 @@
 #include <memory>
 #include <optional>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmGlobalVisualStudio10Generator.h"
 #include "cmGlobalVisualStudio14Generator.h"

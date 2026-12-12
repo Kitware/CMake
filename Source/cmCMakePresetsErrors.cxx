@@ -247,14 +247,14 @@ void TEST_OUTPUT_TRUNCATION_UNSUPPORTED(cmJSONState* state)
 }
 
 namespace {
-std::string WorkflowStepLabel(cm::string_view stepType,
+std::string WorkflowStepLabel(std::string_view stepType,
                               std::string const& stepName)
 {
   return cmStrCat("of type \""_s, stepType, "\" named \""_s, stepName, '"');
 }
 }
 
-void INVALID_WORKFLOW_STEPS(cm::string_view stepType,
+void INVALID_WORKFLOW_STEPS(std::string_view stepType,
                             std::string const& stepName, cmJSONState* state)
 {
   state->AddError(cmStrCat("Invalid workflow step "_s,
@@ -287,7 +287,7 @@ void NO_WORKFLOW_STEPS(std::string const& presetName, cmJSONState* state)
     cmStrCat("No workflow steps specified for \""_s, presetName, '"'));
 }
 
-void FIRST_WORKFLOW_STEP_NOT_CONFIGURE(cm::string_view stepType,
+void FIRST_WORKFLOW_STEP_NOT_CONFIGURE(std::string_view stepType,
                                        std::string const& stepName,
                                        cmJSONState* state)
 {
@@ -296,7 +296,7 @@ void FIRST_WORKFLOW_STEP_NOT_CONFIGURE(cm::string_view stepType,
                            " must be a configure step"_s));
 }
 
-void CONFIGURE_WORKFLOW_STEP_NOT_FIRST(cm::string_view stepType,
+void CONFIGURE_WORKFLOW_STEP_NOT_FIRST(std::string_view stepType,
                                        std::string const& stepName,
                                        cmJSONState* state)
 {
@@ -305,7 +305,7 @@ void CONFIGURE_WORKFLOW_STEP_NOT_FIRST(cm::string_view stepType,
                            " must be the first step"_s));
 }
 
-void WORKFLOW_STEP_UNREACHABLE_FROM_FILE(cm::string_view stepType,
+void WORKFLOW_STEP_UNREACHABLE_FROM_FILE(std::string_view stepType,
                                          std::string const& stepName,
                                          cmJSONState* state)
 {
@@ -411,7 +411,7 @@ void SCHEMA_UNSUPPORTED(cmJSONState* state)
   state->AddError("File version must be 8 or higher for $schema support");
 }
 
-void DIAGNOSTIC_UNSUPPORTED(cm::string_view name, cm::string_view context,
+void DIAGNOSTIC_UNSUPPORTED(std::string_view name, std::string_view context,
                             int version, cmJSONState* state)
 {
   state->AddError(cmStrCat("File version must be "_s, std::to_string(version),
@@ -419,7 +419,7 @@ void DIAGNOSTIC_UNSUPPORTED(cm::string_view name, cm::string_view context,
                            " support"_s));
 }
 
-void DIAGNOSTIC_REMOVED(cm::string_view name, cm::string_view context,
+void DIAGNOSTIC_REMOVED(std::string_view name, std::string_view context,
                         int version, cmJSONState* state)
 {
   state->AddError(cmStrCat("File version must be "_s, std::to_string(version),

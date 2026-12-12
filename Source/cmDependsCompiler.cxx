@@ -7,10 +7,10 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cm/vector>
 #include <cmext/string_view>
 
@@ -196,7 +196,7 @@ void cmDependsCompiler::WriteDependencies(
                                  this->LocalGenerator->GetGlobalGenerator())
                                  ->SupportsLongLineDependencies();
   cmDepends::DependencyMap makeDependencies(dependencies);
-  std::unordered_set<cm::string_view> phonyTargets;
+  std::unordered_set<std::string_view> phonyTargets;
 
   // external dependencies file
   for (auto& node : makeDependencies) {

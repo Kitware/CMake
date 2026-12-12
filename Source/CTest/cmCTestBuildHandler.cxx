@@ -6,9 +6,9 @@
 #include <cstdlib>
 #include <memory>
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -699,14 +699,14 @@ void cmCTestBuildHandler::GenerateXMLFooter(cmXMLWriter& xml,
   this->CTest->EndXML(xml);
 }
 
-bool cmCTestBuildHandler::IsLaunchedErrorFile(cm::string_view fname)
+bool cmCTestBuildHandler::IsLaunchedErrorFile(std::string_view fname)
 {
   // error-{hash}.xml
   return (cmHasLiteralPrefix(fname, "error-") &&
           cmHasLiteralSuffix(fname, ".xml"));
 }
 
-bool cmCTestBuildHandler::IsLaunchedWarningFile(cm::string_view fname)
+bool cmCTestBuildHandler::IsLaunchedWarningFile(std::string_view fname)
 {
   // warning-{hash}.xml
   return (cmHasLiteralPrefix(fname, "warning-") &&
@@ -1143,10 +1143,10 @@ void cmCTestBuildHandler::ProcessBuffer(char const* data, size_t length,
 
   // And if this is verbose output, display the content of the chunk
   cmCTestLog(this->CTest, HANDLER_VERBOSE_OUTPUT,
-             cm::string_view(data, length));
+             std::string_view(data, length));
 
   // Always store the chunk to the file
-  ofs << cm::string_view(data, length);
+  ofs << std::string_view(data, length);
 }
 
 int cmCTestBuildHandler::ProcessSingleLine(char const* data)

@@ -9,9 +9,8 @@
 #include <deque>
 #include <iosfwd>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
 
@@ -88,8 +87,8 @@ private:
   void GenerateXMLLogScraped(cmXMLWriter& xml);
   void GenerateInstrumentationXML(cmXMLWriter& xml);
   void GenerateXMLFooter(cmXMLWriter& xml, cmDuration elapsed_build_time);
-  bool IsLaunchedErrorFile(cm::string_view fname);
-  bool IsLaunchedWarningFile(cm::string_view fname);
+  bool IsLaunchedErrorFile(std::string_view fname);
+  bool IsLaunchedWarningFile(std::string_view fname);
 
   std::string StartBuild;
   std::string EndBuild;

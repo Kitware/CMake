@@ -171,19 +171,19 @@ bool IsSettableProperty(cmMakefile* context, cmTarget* target,
   return true;
 }
 
-cm::string_view const BASE_DIRS = "BASE_DIRS"_s;
-cm::string_view const SOURCES = "SOURCES"_s;
-cm::string_view const INTERFACE_SOURCES = "INTERFACE_SOURCES"_s;
-cm::string_view const INCLUDE_DIRECTORIES = "INCLUDE_DIRECTORIES"_s;
-cm::string_view const INTERFACE_INCLUDE_DIRECTORIES =
+std::string_view const BASE_DIRS = "BASE_DIRS"_s;
+std::string_view const SOURCES = "SOURCES"_s;
+std::string_view const INTERFACE_SOURCES = "INTERFACE_SOURCES"_s;
+std::string_view const INCLUDE_DIRECTORIES = "INCLUDE_DIRECTORIES"_s;
+std::string_view const INTERFACE_INCLUDE_DIRECTORIES =
   "INTERFACE_INCLUDE_DIRECTORIES"_s;
-cm::string_view const COMPILE_DEFINITIONS = "COMPILE_DEFINITIONS"_s;
-cm::string_view const INTERFACE_COMPILE_DEFINITIONS =
+std::string_view const COMPILE_DEFINITIONS = "COMPILE_DEFINITIONS"_s;
+std::string_view const INTERFACE_COMPILE_DEFINITIONS =
   "INTERFACE_COMPILE_DEFINITIONS"_s;
-cm::string_view const COMPILE_OPTIONS = "COMPILE_OPTIONS"_s;
-cm::string_view const INTERFACE_COMPILE_OPTIONS =
+std::string_view const COMPILE_OPTIONS = "COMPILE_OPTIONS"_s;
+std::string_view const INTERFACE_COMPILE_OPTIONS =
   "INTERFACE_COMPILE_OPTIONS"_s;
-cm::string_view const LANGUAGE = "LANGUAGE"_s;
+std::string_view const LANGUAGE = "LANGUAGE"_s;
 }
 
 void cmFileSet::SetProperty(std::string const& prop, cmValue value)

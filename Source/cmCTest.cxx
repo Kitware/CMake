@@ -17,10 +17,10 @@
 #include <optional>
 #include <ratio>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -81,7 +81,7 @@
 #endif
 
 namespace {
-cm::string_view const kVT100_EraseLine = "\x1B[K"_s;
+std::string_view const kVT100_EraseLine = "\x1B[K"_s;
 }
 
 struct tm;
@@ -1624,7 +1624,7 @@ void cmCTest::ErrorMessageUnknownDashDValue(std::string const& val)
              "  ctest -D <var>:<type>=<value>\n"_s);
 }
 
-bool cmCTest::CheckArgument(std::string const& arg, cm::string_view varg1,
+bool cmCTest::CheckArgument(std::string const& arg, std::string_view varg1,
                             char const* varg2)
 {
   return (arg == varg1) || (varg2 && arg == varg2);
@@ -2000,7 +2000,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
     }
     return true;
   };
-  auto const dashJ = [this](cm::string_view arg,
+  auto const dashJ = [this](std::string_view arg,
                             std::string const& j) -> bool {
     std::optional<size_t> parallelLevel;
     // No value or an empty value tells ctest to choose a default.
@@ -2740,7 +2740,7 @@ int cmCTest::Run(std::vector<std::string> const& args)
   if (!runScripts.empty()) {
     // A dashboard script states these itself, so the options never reach
     // ctest_start().  Warn rather than let them be dropped silently.
-    auto const warnIgnored = [this](cm::string_view opt, cm::string_view var,
+    auto const warnIgnored = [this](std::string_view opt, std::string_view var,
                                     std::string const& value) {
       if (!value.empty()) {
         cmCTestLog(this, WARNING, opt,

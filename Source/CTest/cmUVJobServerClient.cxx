@@ -19,8 +19,7 @@
 #endif
 
 #include <optional>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmRange.h"
 #include "cmStringAlgorithms.h"
@@ -224,7 +223,7 @@ void ImplPosix::Connect()
   // --jobserver-auth= for gnu make versions >= 4.2
   // --jobserver-fds= for gnu make versions < 4.2
   // -J for bsd make
-  static std::vector<cm::string_view> const prefixes = {
+  static std::vector<std::string_view> const prefixes = {
     "--jobserver-auth=", "--jobserver-fds=", "-J"
   };
 
@@ -237,8 +236,8 @@ void ImplPosix::Connect()
   std::optional<std::string> auth;
   std::vector<std::string> args;
   cmSystemTools::ParseUnixCommandLine(makeflags->c_str(), args);
-  for (cm::string_view arg : cmReverseRange(args)) {
-    for (cm::string_view prefix : prefixes) {
+  for (std::string_view arg : cmReverseRange(args)) {
+    for (std::string_view prefix : prefixes) {
       if (cmHasPrefix(arg, prefix)) {
         auth = cmTrimWhitespace(arg.substr(prefix.length()));
         break;
@@ -522,7 +521,7 @@ ImplWin32::~ImplWin32()
 
 void ImplWin32::Connect()
 {
-  static std::vector<cm::string_view> const prefixes = {
+  static std::vector<std::string_view> const prefixes = {
     "--jobserver-auth=", "--jobserver-fds=", "-J"
   };
 
@@ -534,8 +533,8 @@ void ImplWin32::Connect()
   std::optional<std::string> auth;
   std::vector<std::string> args;
   cmSystemTools::ParseUnixCommandLine(makeflags->c_str(), args);
-  for (cm::string_view arg : cmReverseRange(args)) {
-    for (cm::string_view prefix : prefixes) {
+  for (std::string_view arg : cmReverseRange(args)) {
+    for (std::string_view prefix : prefixes) {
       if (cmHasPrefix(arg, prefix)) {
         auth = cmTrimWhitespace(arg.substr(prefix.length()));
         break;

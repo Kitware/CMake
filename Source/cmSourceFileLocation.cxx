@@ -3,8 +3,7 @@
 #include "cmSourceFileLocation.h"
 
 #include <cassert>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmGlobalGenerator.h"
 #include "cmMakefile.h"
@@ -103,7 +102,7 @@ void cmSourceFileLocation::UpdateExtension(std::string const& name)
 {
   assert(this->Makefile);
   // Check the extension.
-  cm::string_view ext = cmSystemTools::GetFilenameLastExtensionView(name);
+  std::string_view ext = cmSystemTools::GetFilenameLastExtensionView(name);
   if (!ext.empty()) {
     ext = ext.substr(1);
   }
@@ -168,7 +167,7 @@ bool cmSourceFileLocation::MatchesAmbiguousExtension(
 
   // Only a fixed set of extensions will be tried to match a file on
   // disk.  One of these must match if loc refers to this source file.
-  auto ext = cm::string_view(this->Name).substr(loc.Name.size() + 1);
+  auto ext = std::string_view(this->Name).substr(loc.Name.size() + 1);
   cmMakefile const* mf = this->Makefile;
   auto* cm = mf->GetCMakeInstance();
   return cm->IsAKnownExtension(ext);

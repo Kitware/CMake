@@ -4,9 +4,9 @@
 
 #include <optional>
 #include <set>
+#include <string_view>
 #include <unordered_set>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -348,7 +348,7 @@ bool HandleAndValidateSourceFilePropertyGENERATED(
   auto const& mf = *sf->GetLocation().GetMakefile();
 
   auto isProblematic = [&mf, &propertyValue,
-                        op](cm::string_view policy) -> bool {
+                        op](std::string_view policy) -> bool {
     if (!cmIsOn(propertyValue) && !cmIsOff(propertyValue)) {
       mf.IssueDiagnostic(
         cmDiagnostics::CMD_AUTHOR,

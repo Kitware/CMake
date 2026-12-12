@@ -4,11 +4,11 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
-#include <cm/string_view>
+#include <string_view>
 
 /**
  * Process AUTORCC
  * @return true on success
  */
-bool cmQtAutoRcc(cm::string_view infoFile, cm::string_view config,
-                 cm::string_view executableConfig);
+bool cmQtAutoRcc(std::string_view infoFile, std::string_view config,
+                 std::string_view executableConfig);

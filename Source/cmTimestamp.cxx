@@ -36,7 +36,7 @@
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 
-std::string cmTimestamp::CurrentTime(cm::string_view formatString,
+std::string cmTimestamp::CurrentTime(std::string_view formatString,
                                      bool utcFlag) const
 {
   // get current time with microsecond resolution
@@ -68,7 +68,7 @@ std::string cmTimestamp::CurrentTime(cm::string_view formatString,
 }
 
 std::string cmTimestamp::FileModificationTime(char const* path,
-                                              cm::string_view formatString,
+                                              std::string_view formatString,
                                               bool utcFlag) const
 {
   std::string real_path =

@@ -8,10 +8,10 @@
 #include <iosfwd>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include <cm/bits/constexpr.hxx>
-#include <cm/string_view>
 
 /** \class cmValue
  * \brief Represent a string or null value.  Intended for use on the stack.
@@ -106,7 +106,7 @@ public:
     return this->Value != nullptr;
   }
   operator std::string const&() const noexcept { return this->operator*(); }
-  explicit operator cm::string_view() const noexcept
+  explicit operator std::string_view() const noexcept
   {
     return this->operator*();
   }
@@ -116,7 +116,7 @@ public:
    */
   bool IsOn() const noexcept
   {
-    return this->Value && cmValue::IsOn(cm::string_view(*this->Value));
+    return this->Value && cmValue::IsOn(std::string_view(*this->Value));
   }
   /**
    * Does the value indicate a false or off value ? Note that this is
@@ -127,12 +127,12 @@ public:
    */
   bool IsOff() const noexcept
   {
-    return !this->Value || cmValue::IsOff(cm::string_view(*this->Value));
+    return !this->Value || cmValue::IsOff(std::string_view(*this->Value));
   }
   /** Return true if value is NOTFOUND or ends in -NOTFOUND.  */
   bool IsNOTFOUND() const noexcept
   {
-    return this->Value && cmValue::IsNOTFOUND(cm::string_view(*this->Value));
+    return this->Value && cmValue::IsNOTFOUND(std::string_view(*this->Value));
   }
   CONSTEXPR_CXX20 bool IsEmpty() const noexcept
   {
@@ -147,7 +147,7 @@ public:
   bool IsInternallyOn() const noexcept
   {
     return this->Value &&
-      cmValue::IsInternallyOn(cm::string_view(*this->Value));
+      cmValue::IsInternallyOn(std::string_view(*this->Value));
   }
 
   bool IsSet() const noexcept
@@ -160,15 +160,15 @@ public:
    */
   static bool IsOn(char const* value) noexcept
   {
-    return value && IsOn(cm::string_view(value));
+    return value && IsOn(std::string_view(value));
   }
-  static bool IsOn(cm::string_view) noexcept;
+  static bool IsOn(std::string_view) noexcept;
 
   /**
    * Compare method has same semantic as std::optional::compare
    */
   int Compare(cmValue value) const noexcept;
-  int Compare(cm::string_view value) const noexcept;
+  int Compare(std::string_view value) const noexcept;
 
   /**
    * Does a string indicate a false or off value ? Note that this is
@@ -179,22 +179,22 @@ public:
    */
   static bool IsOff(char const* value) noexcept
   {
-    return !value || IsOff(cm::string_view(value));
+    return !value || IsOff(std::string_view(value));
   }
-  static bool IsOff(cm::string_view) noexcept;
+  static bool IsOff(std::string_view) noexcept;
 
   /** Return true if value is NOTFOUND or ends in -NOTFOUND.  */
   static bool IsNOTFOUND(char const* value) noexcept
   {
-    return !value || IsNOTFOUND(cm::string_view(value));
+    return !value || IsNOTFOUND(std::string_view(value));
   }
-  static bool IsNOTFOUND(cm::string_view) noexcept;
+  static bool IsNOTFOUND(std::string_view) noexcept;
 
   static constexpr bool IsEmpty(char const* value) noexcept
   {
     return !value || *value == '\0';
   }
-  static constexpr bool IsEmpty(cm::string_view value) noexcept
+  static constexpr bool IsEmpty(std::string_view value) noexcept
   {
     return value.empty();
   }
@@ -206,9 +206,9 @@ public:
    */
   static bool IsInternallyOn(char const* value) noexcept
   {
-    return value && IsInternallyOn(cm::string_view(value));
+    return value && IsInternallyOn(std::string_view(value));
   }
-  static bool IsInternallyOn(cm::string_view) noexcept;
+  static bool IsInternallyOn(std::string_view) noexcept;
 
 private:
   // Private constructor for Borrow.  Do not make public.
@@ -263,27 +263,27 @@ inline bool operator>=(cmValue l, cmValue r) noexcept
   return l.Compare(r) >= 0;
 }
 
-inline bool operator==(cmValue l, cm::string_view r) noexcept
+inline bool operator==(cmValue l, std::string_view r) noexcept
 {
   return l.Compare(r) == 0;
 }
-inline bool operator!=(cmValue l, cm::string_view r) noexcept
+inline bool operator!=(cmValue l, std::string_view r) noexcept
 {
   return l.Compare(r) != 0;
 }
-inline bool operator<(cmValue l, cm::string_view r) noexcept
+inline bool operator<(cmValue l, std::string_view r) noexcept
 {
   return l.Compare(r) < 0;
 }
-inline bool operator<=(cmValue l, cm::string_view r) noexcept
+inline bool operator<=(cmValue l, std::string_view r) noexcept
 {
   return l.Compare(r) <= 0;
 }
-inline bool operator>(cmValue l, cm::string_view r) noexcept
+inline bool operator>(cmValue l, std::string_view r) noexcept
 {
   return l.Compare(r) > 0;
 }
-inline bool operator>=(cmValue l, cm::string_view r) noexcept
+inline bool operator>=(cmValue l, std::string_view r) noexcept
 {
   return l.Compare(r) >= 0;
 }
@@ -316,7 +316,7 @@ inline bool operator>=(cmValue l, std::nullptr_t) noexcept
 /**
  * Does a string indicate a true or ON value? This is not the same as ifdef.
  */
-inline bool cmIsOn(cm::string_view val)
+inline bool cmIsOn(std::string_view val)
 {
   return cmValue::IsOn(val);
 }
@@ -336,7 +336,7 @@ inline bool cmIsOn(cmValue val)
  * IsON and IsOff both returning false. Note that the special path
  * NOTFOUND, *-NOTFOUND or IGNORE will cause IsOff to return true.
  */
-inline bool cmIsOff(cm::string_view val)
+inline bool cmIsOff(std::string_view val)
 {
   return cmValue::IsOff(val);
 }
@@ -350,7 +350,7 @@ inline bool cmIsOff(cmValue val)
 }
 
 /** Return true if value is NOTFOUND or ends in -NOTFOUND.  */
-inline bool cmIsNOTFOUND(cm::string_view val)
+inline bool cmIsNOTFOUND(std::string_view val)
 {
   return cmValue::IsNOTFOUND(val);
 }
@@ -360,7 +360,7 @@ inline bool cmIsNOTFOUND(cmValue val)
 }
 
 /** Check for non-empty Property/Variable value.  */
-constexpr bool cmNonempty(cm::string_view val)
+constexpr bool cmNonempty(std::string_view val)
 {
   return !cmValue::IsEmpty(val);
 }
@@ -378,7 +378,7 @@ inline bool cmNonempty(cmValue val)
  * forced this value. This is not the same as On, but this
  * may be considered as "internally switched on".
  */
-inline bool cmIsInternallyOn(cm::string_view val)
+inline bool cmIsInternallyOn(std::string_view val)
 {
   return cmValue::IsInternallyOn(val);
 }

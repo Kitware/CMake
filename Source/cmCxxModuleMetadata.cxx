@@ -441,8 +441,8 @@ namespace {
 struct MetaDataProperties
 {
   std::string MetadataDir;
-  std::set<cm::string_view> AllCompileFeatures;
-  std::set<cm::string_view> AllCompileOptions;
+  std::set<std::string_view> AllCompileFeatures;
+  std::set<std::string_view> AllCompileOptions;
   std::set<std::string> AllIncludeDirectories;
   std::set<std::string> AllCompileDefinitions;
   std::set<std::string> BaseDirs;

@@ -7,8 +7,7 @@
 #include <cstdint>
 #include <ctime>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 /** \class cmTimestamp
  * \brief Utility class to generate string representation of a timestamp
@@ -17,10 +16,10 @@
 class cmTimestamp
 {
 public:
-  std::string CurrentTime(cm::string_view formatString, bool utcFlag) const;
+  std::string CurrentTime(std::string_view formatString, bool utcFlag) const;
 
   std::string FileModificationTime(char const* path,
-                                   cm::string_view formatString,
+                                   std::string_view formatString,
                                    bool utcFlag) const;
 
   std::string CreateTimestampFromTimeT(time_t timeT, std::string formatString,

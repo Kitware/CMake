@@ -10,9 +10,8 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmDocumentationEntry.h"
 #include "cmGlobalGenerator.h"
@@ -160,8 +159,8 @@ private:
   bool ParseGeneratorToolset(std::string const& ts, cmMakefile* mf);
   bool ProcessGeneratorToolsetField(std::string const& key,
                                     std::string const& value, cmMakefile* mf);
-  bool ParseKnownAttributes(cm::string_view attribute,
-                            cm::string_view attributeValue);
+  bool ParseKnownAttributes(std::string_view attribute,
+                            std::string_view attributeValue);
 
   cmXCodeObject* CreateOrGetPBXGroup(cmGeneratorTarget* gtgt,
                                      cmSourceGroup const* sg);
@@ -191,15 +190,15 @@ private:
                                  std::string const& configName);
 
   cmXCodeObject* FindXCodeTarget(cmGeneratorTarget const*);
-  std::string GetObjectId(cmXCodeObject::PBXType ptype, cm::string_view key);
+  std::string GetObjectId(cmXCodeObject::PBXType ptype, std::string_view key);
   std::string GetOrCreateId(std::string const& name, std::string const& id);
 
   // create cmXCodeObject from these functions so that memory can be managed
   // correctly.  All objects created are stored in this->XCodeObjects.
   cmXCodeObject* CreateObject(cmXCodeObject::PBXType ptype,
-                              cm::string_view key = {});
+                              std::string_view key = {});
   cmXCodeObject* CreateObject(cmXCodeObject::Type type);
-  cmXCodeObject* CreateString(cm::string_view s);
+  cmXCodeObject* CreateString(std::string_view s);
   cmXCodeObject* CreateObjectReference(cmXCodeObject*);
   cmXCodeObject* CreateFlatClone(cmXCodeObject*);
   cmXCodeObject* CreateXCodeTarget(cmGeneratorTarget* gtgt,
@@ -208,7 +207,7 @@ private:
   void ForceLinkerLanguage(cmGeneratorTarget* gtgt);
   char const* GetTargetLinkFlagsVar(cmGeneratorTarget const* target) const;
   char const* GetTargetFileType(cmGeneratorTarget* target);
-  cm::string_view GetTargetProductType(cmGeneratorTarget* target);
+  std::string_view GetTargetProductType(cmGeneratorTarget* target);
   std::string AddConfigurations(cmXCodeObject* target,
                                 cmGeneratorTarget* gtgt);
   void AppendOrAddBuildSetting(cmXCodeObject* settings, char const* attr,

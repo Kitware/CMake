@@ -13,7 +13,7 @@
 #  include <cmsys/Encoding.hxx>
 #endif
 
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmDiagnostics.h"
 #include "cmFileTime.h"
@@ -59,12 +59,12 @@ public:
   cmListFileParser& operator=(cmListFileParser const&) = delete;
 
   bool ParseFile();
-  bool ParseString(cm::string_view str);
+  bool ParseString(std::string_view str);
   bool IssuedWarning() const { return this->Warned; }
 
 private:
   bool Parse();
-  bool ParseFunction(cm::string_view name, long line);
+  bool ParseFunction(std::string_view name, long line);
   bool AddArgument(cmListFileLexer_Token* token,
                    cmListFileArgument::Delimiter delim);
   void IssueFileOpenError(std::string const& text) const;
@@ -155,7 +155,7 @@ bool cmListFileParser::ParseFile()
   return this->Parse();
 }
 
-bool cmListFileParser::ParseString(cm::string_view str)
+bool cmListFileParser::ParseString(std::string_view str)
 {
   if (!cmListFileLexer_SetString(this->Lexer.get(), str.data(),
                                  str.length())) {
@@ -181,7 +181,7 @@ bool cmListFileParser::Parse()
     } else if (token->type == cmListFileLexer_Token_Identifier) {
       if (haveNewline) {
         haveNewline = false;
-        if (this->ParseFunction(cm::string_view(token->text, token->length),
+        if (this->ParseFunction(std::string_view(token->text, token->length),
                                 token->line)) {
           this->ListFile->Functions.emplace_back(
             std::move(this->FunctionName), this->FunctionLine,
@@ -193,7 +193,7 @@ bool cmListFileParser::Parse()
         auto error = cmStrCat(
           "Parse error.  Expected a newline, got "_s,
           cmListFileLexer_GetTypeAsString(this->Lexer.get(), token->type),
-          " with text \""_s, cm::string_view(token->text, token->length),
+          " with text \""_s, std::string_view(token->text, token->length),
           "\"."_s);
         this->IssueError(error);
         return false;
@@ -202,7 +202,7 @@ bool cmListFileParser::Parse()
       auto error = cmStrCat(
         "Parse error.  Expected a command name, got "_s,
         cmListFileLexer_GetTypeAsString(this->Lexer.get(), token->type),
-        " with text \""_s, cm::string_view(token->text, token->length),
+        " with text \""_s, std::string_view(token->text, token->length),
         "\"."_s);
       this->IssueError(error);
       return false;
@@ -224,7 +224,7 @@ bool cmListFileParser::Parse()
   return true;
 }
 
-bool cmListFileParser::ParseFunction(cm::string_view name, long line)
+bool cmListFileParser::ParseFunction(std::string_view name, long line)
 {
   // Ininitialize a new function call.
   this->FunctionName.assign(name.data(), name.size());
@@ -241,10 +241,11 @@ bool cmListFileParser::ParseFunction(cm::string_view name, long line)
     return false;
   }
   if (token->type != cmListFileLexer_Token_ParenLeft) {
-    auto error = cmStrCat(
-      "Parse error.  Expected \"(\", got "_s,
-      cmListFileLexer_GetTypeAsString(this->Lexer.get(), token->type),
-      " with text \""_s, cm::string_view(token->text, token->length), "\"."_s);
+    auto error =
+      cmStrCat("Parse error.  Expected \"(\", got "_s,
+               cmListFileLexer_GetTypeAsString(this->Lexer.get(), token->type),
+               " with text \""_s, std::string_view(token->text, token->length),
+               "\"."_s);
     this->IssueError(error);
     return false;
   }
@@ -299,7 +300,7 @@ bool cmListFileParser::ParseFunction(cm::string_view name, long line)
         "Parse error.  Function missing ending \")\".  "
         "Instead found "_s,
         cmListFileLexer_GetTypeAsString(this->Lexer.get(), token->type),
-        " with text \""_s, cm::string_view(token->text, token->length),
+        " with text \""_s, std::string_view(token->text, token->length),
         "\"."_s);
       this->IssueError(error);
       return false;
@@ -325,7 +326,7 @@ bool cmListFileParser::AddArgument(cmListFileLexer_Token* token,
                                    cmListFileArgument::Delimiter delim)
 {
   this->FunctionArguments.emplace_back(
-    cm::string_view(token->text, token->length), delim, token->line);
+    std::string_view(token->text, token->length), delim, token->line);
   if (this->Separation == SeparationOkay) {
     return true;
   }
@@ -482,7 +483,7 @@ bool cmListFile::ParseFile(std::string const& filename, cmMakefile const* mf,
   return true;
 }
 
-bool cmListFile::ParseString(cm::string_view str,
+bool cmListFile::ParseString(std::string_view str,
                              std::string const& virtual_filename,
                              cmMakefile const* mf,
                              cmListFileBacktrace const& lfbt)

@@ -6,9 +6,9 @@
 #include <cstddef>
 #include <memory>
 #include <stack>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmsys/RegularExpression.hxx"
@@ -62,7 +62,7 @@ cmGeneratorExpressionParseCache::Get(std::string const& input)
 {
   // Inputs without generator expressions are cheap to handle; do not
   // grow the cache with them.
-  if (cmGeneratorExpression::Find(input) == cm::string_view::npos) {
+  if (cmGeneratorExpression::Find(input) == std::string_view::npos) {
     return nullptr;
   }
 
@@ -81,7 +81,7 @@ cmGeneratorExpressionParseCache::Get(std::string const& input)
   }
 
   // The key refers to the input owned by the entry.
-  cm::string_view const key = entry->Input;
+  std::string_view const key = entry->Input;
   return this->Entries.emplace(key, std::move(entry)).first->second;
 }
 
@@ -210,7 +210,7 @@ std::string cmGeneratorExpression::StripEmptyListElements(
 }
 
 static std::string extractAllGeneratorExpressions(
-  cm::string_view input,
+  std::string_view input,
   std::map<std::string, std::vector<std::string>>* collected)
 {
   std::string result;
@@ -265,13 +265,13 @@ static std::string extractAllGeneratorExpressions(
   return cmGeneratorExpression::StripEmptyListElements(result);
 }
 
-static std::string stripAllGeneratorExpressions(cm::string_view input)
+static std::string stripAllGeneratorExpressions(std::string_view input)
 {
   return extractAllGeneratorExpressions(input, nullptr);
 }
 
 static void prefixItems(std::string const& content, std::string& result,
-                        cm::string_view prefix)
+                        std::string_view prefix)
 {
   std::vector<std::string> entries;
   cmGeneratorExpression::Split(content, entries);
@@ -288,8 +288,8 @@ static void prefixItems(std::string const& content, std::string& result,
 }
 
 static std::string stripExportInterface(
-  cm::string_view input, cmGeneratorExpression::PreprocessContext context,
-  cm::string_view importPrefix)
+  std::string_view input, cmGeneratorExpression::PreprocessContext context,
+  std::string_view importPrefix)
 {
   std::string result;
 
@@ -439,9 +439,9 @@ void cmGeneratorExpression::Split(std::string const& input,
   }
 }
 
-std::string cmGeneratorExpression::Preprocess(cm::string_view input,
+std::string cmGeneratorExpression::Preprocess(std::string_view input,
                                               PreprocessContext context,
-                                              cm::string_view importPrefix)
+                                              std::string_view importPrefix)
 {
   if (context == StripAllGeneratorExpressions) {
     return stripAllGeneratorExpressions(input);
@@ -505,14 +505,14 @@ bool cmGeneratorExpression::ForbidGeneratorExpressions(
   return true;
 }
 
-cm::string_view::size_type cmGeneratorExpression::Find(cm::string_view input)
+std::string_view::size_type cmGeneratorExpression::Find(std::string_view input)
 {
-  cm::string_view::size_type const openpos = input.find("$<");
-  if (openpos != cm::string_view::npos &&
-      input.find('>', openpos) != cm::string_view::npos) {
+  std::string_view::size_type const openpos = input.find("$<");
+  if (openpos != std::string_view::npos &&
+      input.find('>', openpos) != std::string_view::npos) {
     return openpos;
   }
-  return cm::string_view::npos;
+  return std::string_view::npos;
 }
 
 bool cmGeneratorExpression::IsValidTargetName(std::string const& input)

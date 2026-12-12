@@ -9,9 +9,8 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmVSVersion.h"
 
@@ -69,23 +68,23 @@ struct Solution final
     std::vector<Project const*> BuildDependencies;
 
     // Project type GUIDs used during creation.
-    static cm::string_view const TypeIdAspNetCore;
-    static cm::string_view const TypeIdCSharp;
-    static cm::string_view const TypeIdDatabase;
-    static cm::string_view const TypeIdDefault;
-    static cm::string_view const TypeIdDotNetCore;
-    static cm::string_view const TypeIdFSharp;
-    static cm::string_view const TypeIdFortran;
-    static cm::string_view const TypeIdJScript;
-    static cm::string_view const TypeIdMisc;
-    static cm::string_view const TypeIdNodeJS;
-    static cm::string_view const TypeIdPython;
-    static cm::string_view const TypeIdSqlSrv;
-    static cm::string_view const TypeIdVDProj;
-    static cm::string_view const TypeIdVisualBasic;
-    static cm::string_view const TypeIdWebSite;
-    static cm::string_view const TypeIdWinAppPkg;
-    static cm::string_view const TypeIdWiX;
+    static std::string_view const TypeIdAspNetCore;
+    static std::string_view const TypeIdCSharp;
+    static std::string_view const TypeIdDatabase;
+    static std::string_view const TypeIdDefault;
+    static std::string_view const TypeIdDotNetCore;
+    static std::string_view const TypeIdFSharp;
+    static std::string_view const TypeIdFortran;
+    static std::string_view const TypeIdJScript;
+    static std::string_view const TypeIdMisc;
+    static std::string_view const TypeIdNodeJS;
+    static std::string_view const TypeIdPython;
+    static std::string_view const TypeIdSqlSrv;
+    static std::string_view const TypeIdVDProj;
+    static std::string_view const TypeIdVisualBasic;
+    static std::string_view const TypeIdWebSite;
+    static std::string_view const TypeIdWinAppPkg;
+    static std::string_view const TypeIdWiX;
   };
 
   /** Represent one folder in a Solution.  */
@@ -108,7 +107,7 @@ struct Solution final
     std::set<std::string> Files;
 
     // Folder type GUID.
-    static cm::string_view const TypeId;
+    static std::string_view const TypeId;
   };
 
   /** Represent a group of solution-level Properties.  */
@@ -156,9 +155,9 @@ struct Solution final
   std::vector<Project const*> GetAllProjects() const;
 
   // Non-const methods used during creation.
-  Folder* GetFolder(cm::string_view name);
-  Project* GetProject(cm::string_view name);
-  PropertyGroup* GetPropertyGroup(cm::string_view name);
+  Folder* GetFolder(std::string_view name);
+  Project* GetProject(std::string_view name);
+  PropertyGroup* GetPropertyGroup(std::string_view name);
   void CanonicalizeOrder();
 
 private:
@@ -167,9 +166,9 @@ private:
 
   // Own and index named entities.
   // The string_view keys point at the Name members.
-  std::map<cm::string_view, std::unique_ptr<Folder>> FolderMap;
-  std::map<cm::string_view, std::unique_ptr<Project>> ProjectMap;
-  std::map<cm::string_view, std::unique_ptr<PropertyGroup>> PropertyGroupMap;
+  std::map<std::string_view, std::unique_ptr<Folder>> FolderMap;
+  std::map<std::string_view, std::unique_ptr<Project>> ProjectMap;
+  std::map<std::string_view, std::unique_ptr<PropertyGroup>> PropertyGroupMap;
 };
 
 /** Write the .sln-format representation.  */

@@ -7,10 +7,10 @@
 #include <cstdlib>
 #include <optional>
 #include <sstream>
+#include <string_view>
 #include <utility>
 
 #include <cm/string>
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -326,14 +326,14 @@ bool cmCTestSubmitHandler::SubmitUsingHTTP(
 
       if (!chunk.empty()) {
         cmCTestOptionalLog(this->CTest, DEBUG, this->Quiet, "CURL output: ["_s,
-                           cm::string_view(chunk.data(), chunk.size()),
+                           std::string_view(chunk.data(), chunk.size()),
                            "]\n"_s);
         this->ParseResponse(chunk);
       }
       if (!chunkDebug.empty()) {
         cmCTestOptionalLog(
           this->CTest, DEBUG, this->Quiet, "CURL debug output: ["_s,
-          cm::string_view(chunkDebug.data(), chunkDebug.size()), "]\n"_s);
+          std::string_view(chunkDebug.data(), chunkDebug.size()), "]\n"_s);
       }
 
       // If curl failed for any reason, or checksum fails, wait and retry
@@ -383,7 +383,7 @@ bool cmCTestSubmitHandler::SubmitUsingHTTP(
           if (!chunk.empty()) {
             cmCTestOptionalLog(
               this->CTest, DEBUG, this->Quiet, "CURL output: ["_s,
-              cm::string_view(chunk.data(), chunk.size()), "]\n"_s);
+              std::string_view(chunk.data(), chunk.size()), "]\n"_s);
             this->ParseResponse(chunk);
           }
 
@@ -408,10 +408,10 @@ bool cmCTestSubmitHandler::SubmitUsingHTTP(
         // avoid deref of begin for zero size array
         if (!chunk.empty()) {
           *this->LogFile << "   Curl output was: "
-                         << cm::string_view(chunk.data(), chunk.size())
+                         << std::string_view(chunk.data(), chunk.size())
                          << std::endl;
           cmCTestLog(this->CTest, ERROR_MESSAGE, "CURL output: ["_s,
-                     cm::string_view(chunk.data(), chunk.size()), "]\n"_s);
+                     std::string_view(chunk.data(), chunk.size()), "]\n"_s);
         }
         ::curl_easy_cleanup(curl);
         ::curl_slist_free_all(headers);
@@ -456,7 +456,7 @@ void cmCTestSubmitHandler::ParseResponse(std::vector<char> chunk)
 
   if (this->HasWarnings || this->HasErrors) {
     cmCTestLog(this->CTest, HANDLER_OUTPUT, "   Server Response:\n"_s,
-               cm::string_view(chunk.data(), chunk.size()), '\n');
+               std::string_view(chunk.data(), chunk.size()), '\n');
   }
 }
 

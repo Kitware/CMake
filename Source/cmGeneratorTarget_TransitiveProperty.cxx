@@ -8,11 +8,11 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmGenExContext.h"
@@ -38,7 +38,7 @@ bool ComputingLinkLibraries(cmGeneratorExpressionDAGChecker const* dagChecker)
 }
 }
 
-std::map<cm::string_view, TransitiveProperty> const
+std::map<std::string_view, TransitiveProperty> const
   cmGeneratorTarget::BuiltinTransitiveProperties = {
     { "AUTOMOC_MACRO_NAMES"_s,
       { "INTERFACE_AUTOMOC_MACRO_NAMES"_s, UseTo::Compile } },
@@ -187,11 +187,11 @@ std::string cmGeneratorTarget::EvaluateInterfaceProperty(
 
 std::optional<cmGeneratorTarget::TransitiveProperty>
 cmGeneratorTarget::IsTransitiveProperty(
-  cm::string_view prop, cm::GenEx::Context const& context,
+  std::string_view prop, cm::GenEx::Context const& context,
   cmGeneratorExpressionDAGChecker const* dagChecker) const
 {
   std::optional<TransitiveProperty> result;
-  static cm::string_view const kINTERFACE_ = "INTERFACE_"_s;
+  static std::string_view const kINTERFACE_ = "INTERFACE_"_s;
   PropertyFor const propertyFor = cmHasPrefix(prop, kINTERFACE_)
     ? PropertyFor::Interface
     : PropertyFor::Build;
@@ -249,7 +249,7 @@ void cmGeneratorTarget::CustomTransitiveProperties::Add(cmValue props,
     cmList propsList(*props);
     for (std::string p : propsList) {
       std::string ip;
-      static cm::string_view const kINTERFACE_ = "INTERFACE_"_s;
+      static std::string_view const kINTERFACE_ = "INTERFACE_"_s;
       if (cmHasPrefix(p, kINTERFACE_)) {
         ip = std::move(p);
         p = ip.substr(kINTERFACE_.length());

@@ -35,7 +35,7 @@
 #  include "cmListFileCoverage.h"
 #endif
 
-cm::string_view cmList::element_separator{ ";" };
+std::string_view cmList::element_separator{ ";" };
 
 cmList cmList::sublist(size_type pos, size_type length) const
 {
@@ -51,7 +51,7 @@ cmList cmList::sublist(size_type pos, size_type length) const
   return this->sublist(this->begin() + pos, this->begin() + count);
 }
 
-cmList::size_type cmList::find(cm::string_view value) const
+cmList::size_type cmList::find(std::string_view value) const
 {
   auto res = std::find(this->Values.begin(), this->Values.end(), value);
   if (res == this->Values.end()) {
@@ -91,7 +91,7 @@ private:
 
 // Hash of call site (FilePath:Line) for unique variable names across recursive
 // calls.
-std::string OutputVarFor(cm::string_view prefix, cmMakefile& makefile)
+std::string OutputVarFor(std::string_view prefix, cmMakefile& makefile)
 {
   cmListFileContext context = makefile.GetBacktrace().Top();
   std::size_t hash =
@@ -253,7 +253,7 @@ private:
 };
 }
 
-cmList& cmList::filter(cm::string_view pattern, FilterMode mode)
+cmList& cmList::filter(std::string_view pattern, FilterMode mode)
 {
   cmsys::RegularExpression regex(std::string{ pattern });
   if (!regex.is_valid()) {
@@ -885,7 +885,7 @@ private:
 // Arity: number of arguments required for the action.
 //
 // Keep this a bare aggregate of literal types: CMake still builds as C++11,
-// where a member initializer, a constructor, or a cm::string_view member
+// where a member initializer, a constructor, or a std::string_view member
 // would break the constexpr table below.
 struct ActionDescriptor
 {
@@ -1170,7 +1170,7 @@ std::string& cmList::append(std::string& list, std::string&& value)
 
   return list;
 }
-std::string& cmList::append(std::string& list, cm::string_view value)
+std::string& cmList::append(std::string& list, std::string_view value)
 {
   return cmList::append(list, std::string{ value });
 }
@@ -1185,7 +1185,7 @@ std::string& cmList::prepend(std::string& list, std::string&& value)
 
   return list;
 }
-std::string& cmList::prepend(std::string& list, cm::string_view value)
+std::string& cmList::prepend(std::string& list, std::string_view value)
 {
   return cmList::prepend(list, std::string{ value });
 }

@@ -5,11 +5,10 @@
 #include <chrono>
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmMessenger.h"
 #include "cmSarif.h"
@@ -33,7 +32,7 @@ public:
   /// Artifact locations under a given path will be expressed according to
   /// the named base directory. If multiple base directories are added to one
   /// log, they are tested in order.
-  void AddBaseDirectory(cm::string_view name, cm::string_view path);
+  void AddBaseDirectory(std::string_view name, std::string_view path);
 
   /// @brief Save CMake diagnostic messages to the SARIF log.
   void RecordDiagnostics(std::vector<cmMessenger::Message> const& messages);

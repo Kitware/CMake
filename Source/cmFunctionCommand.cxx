@@ -3,9 +3,9 @@
 #include "cmFunctionCommand.h"
 
 #include <memory>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -146,8 +146,8 @@ bool cmFunctionHelperCommand::operator()(
 class cmFunctionFunctionBlocker : public cmFunctionBlocker
 {
 public:
-  cm::string_view StartCommandName() const override { return "function"_s; }
-  cm::string_view EndCommandName() const override { return "endfunction"_s; }
+  std::string_view StartCommandName() const override { return "function"_s; }
+  std::string_view EndCommandName() const override { return "endfunction"_s; }
 
   bool ArgumentsMatch(cmListFileFunction const&,
                       cmMakefile& mf) const override;

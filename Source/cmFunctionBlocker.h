@@ -6,10 +6,9 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmCommandTypes.h"
 #include "cmDiagnostics.h"
@@ -80,8 +79,8 @@ private:
                           cmStateEnums::CommandType type, cm::Command command,
                           cmMakefile& mf) const;
 
-  virtual cm::string_view StartCommandName() const = 0;
-  virtual cm::string_view EndCommandName() const = 0;
+  virtual std::string_view StartCommandName() const = 0;
+  virtual std::string_view EndCommandName() const = 0;
 
   virtual bool EndCommandSupportsArguments() const { return true; }
 

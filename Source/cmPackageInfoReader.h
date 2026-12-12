@@ -8,9 +8,8 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/json/value.h>
 
@@ -104,17 +103,17 @@ private:
                          cm::ImportedTargetScope scope) const;
 
   void AddTargetConfiguration(cmTarget* target,
-                              cm::string_view configuration) const;
+                              std::string_view configuration) const;
 
   void AddTargetSources(cmMakefile* makefile, cmTarget* target,
                         Json::Value const& data) const;
 
   void SetTargetProperties(cmMakefile* makefile, cmTarget* target,
                            Json::Value const& data, std::string const& package,
-                           cm::string_view configuration) const;
+                           std::string_view configuration) const;
   void SetImportProperty(cmMakefile* makefile, cmTarget* target,
-                         cm::string_view property,
-                         cm::string_view configuration,
+                         std::string_view property,
+                         std::string_view configuration,
                          Json::Value const& object,
                          std::string const& attribute) const;
   void SetMetaProperty(cmMakefile* makefile, cmTarget* target,
@@ -122,7 +121,7 @@ private:
                        std::string const& attribute,
                        std::string const& defaultValue = {}) const;
   void ReadCxxModulesMetadata(cmMakefile* makefile, cmTarget* target,
-                              cm::string_view configuration,
+                              std::string_view configuration,
                               Json::Value const& object) const;
 
   std::string ResolvePath(std::string path) const;

@@ -26,7 +26,7 @@
 #include "cmUuid.h"
 
 namespace cm {
-bool CMakeString::Compare(CompOperator op, cm::string_view other)
+bool CMakeString::Compare(CompOperator op, std::string_view other)
 {
   switch (op) {
     case CompOperator::EQUAL:
@@ -202,7 +202,7 @@ CMakeString& CMakeString::Quote(QuoteItems)
   return *this;
 }
 
-CMakeString& CMakeString::Hash(cm::string_view hashAlgorithm)
+CMakeString& CMakeString::Hash(std::string_view hashAlgorithm)
 {
   std::unique_ptr<cmCryptoHash> hash(cmCryptoHash::New(hashAlgorithm));
   if (hash) {
@@ -237,7 +237,7 @@ CMakeString& CMakeString::FromASCII(string_range codes)
   return *this;
 }
 
-CMakeString& CMakeString::ToHexadecimal(cm::string_view str)
+CMakeString& CMakeString::ToHexadecimal(std::string_view str)
 {
   std::string output(str.size() * 2, ' ');
   std::string::size_type hexIndex = 0;
@@ -250,7 +250,7 @@ CMakeString& CMakeString::ToHexadecimal(cm::string_view str)
   return *this;
 }
 
-cm::string_view const CMakeString::RandomDefaultAlphabet{
+std::string_view const CMakeString::RandomDefaultAlphabet{
   "qwertyuiopasdfghjklzxcvbnm"
   "QWERTYUIOPASDFGHJKLZXCVBNM"
   "0123456789"
@@ -258,7 +258,7 @@ cm::string_view const CMakeString::RandomDefaultAlphabet{
 bool CMakeString::Seeded = false;
 
 CMakeString& CMakeString::Random(unsigned int seed, std::size_t length,
-                                 cm::string_view alphabet)
+                                 std::string_view alphabet)
 {
   if (alphabet.empty()) {
     alphabet = RandomDefaultAlphabet;
@@ -288,15 +288,16 @@ CMakeString& CMakeString::Random(unsigned int seed, std::size_t length,
   return *this;
 }
 
-CMakeString& CMakeString::Timestamp(cm::string_view format, UTC utc)
+CMakeString& CMakeString::Timestamp(std::string_view format, UTC utc)
 {
   cmTimestamp timestamp;
   this->String_ = timestamp.CurrentTime(format, utc == UTC::Yes);
   return *this;
 }
 
-CMakeString& CMakeString::UUID(cm::string_view nameSpace, cm::string_view name,
-                               UUIDType type, Case uuidCase)
+CMakeString& CMakeString::UUID(std::string_view nameSpace,
+                               std::string_view name, UUIDType type,
+                               Case uuidCase)
 {
 #if !defined(CMAKE_BOOTSTRAP)
   cmUuid uuidGenerator;

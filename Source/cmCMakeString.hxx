@@ -7,10 +7,9 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmList.h"
 #include "cmRange.h"
@@ -41,7 +40,7 @@ public:
     : String_(cm::String::borrow(str))
   {
   }
-  CMakeString(cm::string_view str)
+  CMakeString(std::string_view str)
     : String_(cm::String::borrow(str))
   {
   }
@@ -58,7 +57,7 @@ public:
   {
   }
   CMakeString(string_range range,
-              cm::string_view separator = cm::string_view{})
+              std::string_view separator = std::string_view{})
     : String_(cmJoin(range, separator))
   {
   }
@@ -81,15 +80,15 @@ public:
     }
     return *this;
   }
-  CMakeString& operator=(cm::string_view string)
+  CMakeString& operator=(std::string_view string)
   {
     this->String_ = string;
     return *this;
   }
 
   // conversions
-  string_view view() const noexcept { return this->String_.view(); }
-  operator cm::string_view() noexcept { return this->String_.view(); }
+  std::string_view view() const noexcept { return this->String_.view(); }
+  operator std::string_view() noexcept { return this->String_.view(); }
   operator std::string const&() { return this->String_.str(); }
 
   size_type Size() const { return this->String_.size(); }
@@ -103,14 +102,14 @@ public:
     GREATER,
     GREATER_EQUAL
   };
-  bool Compare(CompOperator op, cm::string_view other);
+  bool Compare(CompOperator op, std::string_view other);
 
   enum class FindFrom
   {
     Begin,
     End
   };
-  size_type Find(cm::string_view substring,
+  size_type Find(std::string_view substring,
                  FindFrom from = FindFrom::Begin) const
   {
     return from == FindFrom::Begin ? this->String_.find(substring)
@@ -139,7 +138,7 @@ public:
                MatchItems matchItems = MatchItems::Once,
                cmMakefile* makefile = nullptr) const;
 
-  CMakeString& Append(cm::string_view str)
+  CMakeString& Append(std::string_view str)
   {
     this->String_.append(str);
     return *this;
@@ -149,7 +148,7 @@ public:
     this->Append(cmJoin(range, {}));
     return *this;
   }
-  CMakeString& Prepend(cm::string_view str)
+  CMakeString& Prepend(std::string_view str)
   {
     this->String_.insert(0, str);
     return *this;
@@ -165,7 +164,7 @@ public:
     this->String_ = cmSystemTools::LowerCase(this->String_);
     return *this;
   }
-  CMakeString& ToLower(cm::string_view str)
+  CMakeString& ToLower(std::string_view str)
   {
     this->String_ = cmSystemTools::LowerCase(str);
     return *this;
@@ -175,7 +174,7 @@ public:
     this->String_ = cmSystemTools::UpperCase(this->String_);
     return *this;
   }
-  CMakeString& ToUpper(cm::string_view str)
+  CMakeString& ToUpper(std::string_view str)
   {
     this->String_ = cmSystemTools::UpperCase(str);
     return *this;
@@ -201,12 +200,12 @@ public:
   CMakeString& Repeat(size_type count);
 
   // Throw std::invalid_argument if the hash algorithm is invalid
-  CMakeString& Hash(cm::string_view hashAlgorithm);
+  CMakeString& Hash(std::string_view hashAlgorithm);
 
   // Throw std::invalid_argument if one of the codes is invalid
   CMakeString& FromASCII(string_range codes);
   CMakeString& ToHexadecimal() { return this->ToHexadecimal(this->String_); }
-  CMakeString& ToHexadecimal(cm::string_view str);
+  CMakeString& ToHexadecimal(std::string_view str);
 
   CMakeString& MakeCIdentifier()
   {
@@ -219,23 +218,23 @@ public:
     return *this;
   }
 
-  static cm::string_view const RandomDefaultAlphabet;
+  static std::string_view const RandomDefaultAlphabet;
   // Throw std::invalid_argument if the alphabet is invalid
   //       std::out_of_range if length is outside valid range
   CMakeString& Random(std::size_t length = 5,
-                      cm::string_view alphabet = RandomDefaultAlphabet)
+                      std::string_view alphabet = RandomDefaultAlphabet)
   {
     return this->Random(cmSystemTools::RandomSeed(), length, alphabet);
   }
   CMakeString& Random(unsigned int seed, std::size_t length = 5,
-                      cm::string_view alphabet = RandomDefaultAlphabet);
+                      std::string_view alphabet = RandomDefaultAlphabet);
 
   enum class UTC
   {
     No,
     Yes
   };
-  CMakeString& Timestamp(cm::string_view format, UTC utc = UTC::No);
+  CMakeString& Timestamp(std::string_view format, UTC utc = UTC::No);
 
   enum class UUIDType
   {
@@ -249,7 +248,7 @@ public:
   };
   // Throw std::invalid_argument if namespace or the type are invalid
   //       std::runtime_error if the UUID cannot be generated
-  CMakeString& UUID(cm::string_view nameSpace, cm::string_view name,
+  CMakeString& UUID(std::string_view nameSpace, std::string_view name,
                     UUIDType type, Case uuidCase = Case::Lower);
 
 private:

@@ -79,7 +79,7 @@ void addInterfaceEntry(cmGeneratorTarget const* headTarget,
 }
 
 void addInterfaceFileSetsEntry(cmGeneratorTarget const* headTarget,
-                               cm::string_view type, std::string const& prop,
+                               std::string_view type, std::string const& prop,
                                cm::GenEx::Context const& context,
                                cmGeneratorExpressionDAGChecker* dagChecker,
                                EvaluatedTargetPropertyEntries& entries,
@@ -139,7 +139,8 @@ void AddInterfaceEntries(cmGeneratorTarget const* headTarget,
 }
 
 void AddInterfaceFileSetsEntries(cmGeneratorTarget const* headTarget,
-                                 cm::string_view type, std::string const& prop,
+                                 std::string_view type,
+                                 std::string const& prop,
                                  cm::GenEx::Context const& context,
                                  cmGeneratorExpressionDAGChecker* dagChecker,
                                  EvaluatedTargetPropertyEntries& entries)

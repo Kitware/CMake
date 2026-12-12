@@ -76,9 +76,6 @@ Available features are:
   * ``<cm/filesystem>``:
     ``cm::filesystem::path``
 
-  * ``<cm/string_view>``:
-    ``cm::string_view``
-
 * From ``C++20``:
 
   * ``<cm/array>``:

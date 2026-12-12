@@ -7,9 +7,9 @@
 #include <limits>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -49,10 +49,10 @@ struct ProjectArguments : ArgumentParser::ParseResult
 struct ProjectArgumentParser : public cmArgumentParser<void>
 {
   ProjectArgumentParser& BindKeywordMissingValue(
-    std::vector<cm::string_view>& ref)
+    std::vector<std::string_view>& ref)
   {
     this->cmArgumentParser<void>::BindKeywordMissingValue(
-      [&ref](Instance&, cm::string_view arg) { ref.emplace_back(arg); });
+      [&ref](Instance&, std::string_view arg) { ref.emplace_back(arg); });
     return *this;
   }
 };
@@ -63,8 +63,8 @@ bool cmProjectCommand(std::vector<std::string> const& args,
                       cmExecutionStatus& status)
 {
   std::vector<std::string> unparsedArgs;
-  std::vector<cm::string_view> missingValueKeywords;
-  std::vector<cm::string_view> parsedKeywords;
+  std::vector<std::string_view> missingValueKeywords;
+  std::vector<std::string_view> parsedKeywords;
   ProjectArguments prArgs;
   ProjectArgumentParser parser;
   parser.BindKeywordMissingValue(missingValueKeywords)
@@ -151,8 +151,8 @@ bool cmProjectCommand(std::vector<std::string> const& args,
 
   TopLevelCMakeVarCondSet(mf, "CMAKE_PROJECT_NAME", projectName);
 
-  std::set<cm::string_view> seenKeywords;
-  for (cm::string_view keyword : parsedKeywords) {
+  std::set<std::string_view> seenKeywords;
+  for (std::string_view keyword : parsedKeywords) {
     if (cm::contains(seenKeywords, keyword)) {
       mf.IssueMessage(MessageType::FATAL_ERROR,
                       cmStrCat(keyword, " may be specified at most once."_s));
@@ -162,7 +162,7 @@ bool cmProjectCommand(std::vector<std::string> const& args,
     seenKeywords.insert(keyword);
   }
 
-  for (cm::string_view keyword : missingValueKeywords) {
+  for (std::string_view keyword : missingValueKeywords) {
     mf.IssueMessage(
       MessageType::WARNING,
       cmStrCat(keyword,
@@ -262,7 +262,7 @@ bool cmProjectCommand(std::vector<std::string> const& args,
     }
   }
 
-  auto createVariables = [&](cm::string_view var, std::string const& val) {
+  auto createVariables = [&](std::string_view var, std::string const& val) {
     mf.AddDefinition(cmStrCat("PROJECT_"_s, var), val);
     mf.AddDefinition(cmStrCat(projectName, "_"_s, var), val);
     TopLevelCMakeVarCondSet(mf, cmStrCat("CMAKE_PROJECT_"_s, var), val);
@@ -270,7 +270,7 @@ bool cmProjectCommand(std::vector<std::string> const& args,
 
   // Note, this intentionally doesn't touch cache variables as the legacy
   // behavior did not modify cache
-  auto checkAndClearVariables = [&](cm::string_view var) {
+  auto checkAndClearVariables = [&](std::string_view var) {
     std::vector<std::string> vv = { "PROJECT_", cmStrCat(projectName, '_') };
     if (mf.IsRootMakefile()) {
       vv.push_back("CMAKE_PROJECT_");

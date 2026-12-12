@@ -5,8 +5,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <memory>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmsys/FStream.hxx"
 
@@ -47,9 +46,9 @@ public:
 
   cmXCOFF::Mode GetMode() const { return this->Mode; }
 
-  virtual std::optional<cm::string_view> GetLibPath() = 0;
+  virtual std::optional<std::string_view> GetLibPath() = 0;
 
-  virtual bool SetLibPath(cm::string_view libPath) = 0;
+  virtual bool SetLibPath(std::string_view libPath) = 0;
   virtual bool RemoveLibPath() = 0;
 
 protected:
@@ -162,8 +161,8 @@ public:
   Impl(cmXCOFF* external, std::unique_ptr<std::iostream> fin,
        cmXCOFF::Mode mode, IsArchive IsBigArchive, int nextEvenBytePos);
 
-  std::optional<cm::string_view> GetLibPath() override;
-  bool SetLibPath(cm::string_view libPath) override;
+  std::optional<std::string_view> GetLibPath() override;
+  bool SetLibPath(std::string_view libPath) override;
   bool RemoveLibPath() override;
 
   // Needed for SetLibPath () to move in a archive while write.
@@ -269,20 +268,20 @@ Impl<XCOFF>::Impl(cmXCOFF* external, std::unique_ptr<std::iostream> fin,
 }
 
 template <typename XCOFF>
-std::optional<cm::string_view> Impl<XCOFF>::GetLibPath()
+std::optional<std::string_view> Impl<XCOFF>::GetLibPath()
 {
-  std::optional<cm::string_view> result;
+  std::optional<std::string_view> result;
   auto end = std::find(this->LoaderImportFileTable.begin(),
                        this->LoaderImportFileTable.end(), '\0');
   if (end != this->LoaderImportFileTable.end()) {
-    result = cm::string_view(this->LoaderImportFileTable.data(),
-                             end - this->LoaderImportFileTable.begin());
+    result = std::string_view(this->LoaderImportFileTable.data(),
+                              end - this->LoaderImportFileTable.begin());
   }
   return result;
 }
 
 template <typename XCOFF>
-bool Impl<XCOFF>::SetLibPath(cm::string_view libPath)
+bool Impl<XCOFF>::SetLibPath(std::string_view libPath)
 {
   // The new LIBPATH must contain standard AIX LIBPATH entries.
   std::string libPathBuf;
@@ -480,16 +479,16 @@ bool cmXCOFF::Valid() const
   return this->Internal && this->ErrorMessage.empty();
 }
 
-std::optional<cm::string_view> cmXCOFF::GetLibPath() const
+std::optional<std::string_view> cmXCOFF::GetLibPath() const
 {
-  std::optional<cm::string_view> result;
+  std::optional<std::string_view> result;
   if (this->Valid()) {
     result = this->Internal->GetLibPath();
   }
   return result;
 }
 
-bool cmXCOFF::SetLibPath(cm::string_view libPath)
+bool cmXCOFF::SetLibPath(std::string_view libPath)
 {
   return this->Valid() && this->Internal->GetMode() == Mode::ReadWrite &&
     this->Internal->SetLibPath(libPath);

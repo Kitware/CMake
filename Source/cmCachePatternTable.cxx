@@ -47,8 +47,8 @@
 #include <cstddef>
 #include <iterator>
 #include <string>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmCacheDocumentationTable.h"
@@ -314,7 +314,7 @@ enum class PlaceholderClass
   Unknown,     // malformed pattern entry
 };
 
-PlaceholderClass ClassOf(cm::string_view placeholder)
+PlaceholderClass ClassOf(std::string_view placeholder)
 {
   // ``placeholder`` includes the surrounding angle brackets, e.g. "<LANG>".
   // ``<FEATURE>`` and ``<TYPE>`` are documented as identifiers by their
@@ -378,8 +378,8 @@ bool ClassAllowsCont(PlaceholderClass cls, char c)
 // Helpers.
 // ---------------------------------------------------------------------------
 
-bool LiteralMatches(cm::string_view input, std::size_t pos,
-                    cm::string_view literal)
+bool LiteralMatches(std::string_view input, std::size_t pos,
+                    std::string_view literal)
 {
   return input.size() - pos >= literal.size() &&
     input.compare(pos, literal.size(), literal) == 0;
@@ -388,7 +388,7 @@ bool LiteralMatches(cm::string_view input, std::size_t pos,
 // Try to match ``pattern`` against ``input`` end-to-end under the
 // lazy + lookahead-anchored semantics documented at the top of this file.
 // Returns true on full-consumption match; false otherwise.
-bool TryMatch(cm::string_view pattern, cm::string_view input)
+bool TryMatch(std::string_view pattern, std::string_view input)
 {
   std::size_t pi = 0;
   std::size_t ii = 0;
@@ -400,7 +400,7 @@ bool TryMatch(cm::string_view pattern, cm::string_view input)
       while (literal_end < pattern.size() && pattern[literal_end] != '<') {
         ++literal_end;
       }
-      cm::string_view const lit = pattern.substr(pi, literal_end - pi);
+      std::string_view const lit = pattern.substr(pi, literal_end - pi);
       if (!LiteralMatches(input, ii, lit)) {
         return false;
       }
@@ -411,10 +411,10 @@ bool TryMatch(cm::string_view pattern, cm::string_view input)
 
     // Placeholder segment: find the closing '>'.
     std::size_t const close = pattern.find('>', pi);
-    if (close == cm::string_view::npos) {
+    if (close == std::string_view::npos) {
       return false; // malformed pattern; matched by no input
     }
-    cm::string_view const ph = pattern.substr(pi, close - pi + 1);
+    std::string_view const ph = pattern.substr(pi, close - pi + 1);
     PlaceholderClass const cls = ClassOf(ph);
     if (cls == PlaceholderClass::Unknown) {
       return false; // unknown placeholder class; rejected by unit test too
@@ -431,7 +431,7 @@ bool TryMatch(cm::string_view pattern, cm::string_view input)
     while (anchor_end < pattern.size() && pattern[anchor_end] != '<') {
       ++anchor_end;
     }
-    cm::string_view const anchor =
+    std::string_view const anchor =
       pattern.substr(after_ph, anchor_end - after_ph);
     bool const consume_to_eoi =
       anchor.empty() && (anchor_end == pattern.size());
@@ -510,7 +510,7 @@ bool TryMatch(cm::string_view pattern, cm::string_view input)
 } // namespace
 
 cmCacheDocumentationTable::LookupResult cmCachePatternTable::Match(
-  cm::string_view varName)
+  std::string_view varName)
 {
   for (auto const& entry : kPatterns) {
     if (TryMatch(entry.Pattern, varName)) {

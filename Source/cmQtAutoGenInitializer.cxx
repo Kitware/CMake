@@ -16,11 +16,11 @@
 #include <set>
 #include <sstream> // for basic_ios, istringstream
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -361,11 +361,11 @@ void cmQtAutoGenInitializer::AddAutogenExecutableToDependencies(
   if (genVars.ExecutableTarget) {
     dependencies.push_back(genVars.ExecutableTarget->Target->GetName());
   } else if (this->MultiConfig && this->UseBetterGraph) {
-    cm::string_view const configGenexWithCommandConfig =
+    std::string_view const configGenexWithCommandConfig =
       "$<COMMAND_CONFIG:$<$<CONFIG:";
-    cm::string_view const configGenex = "$<$<CONFIG:";
-    cm::string_view const configGenexEnd = ">";
-    cm::string_view const configGenexEndWithCommandConfig = ">>";
+    std::string_view const configGenex = "$<$<CONFIG:";
+    std::string_view const configGenexEnd = ">";
+    std::string_view const configGenexEndWithCommandConfig = ">>";
     auto genexBegin =
       this->CrossConfig ? configGenexWithCommandConfig : configGenex;
     auto genexEnd =
@@ -992,7 +992,7 @@ bool cmQtAutoGenInitializer::InitScanFiles()
     return muf;
   };
 
-  auto addMUHeader = [this](MUFileHandle&& muf, cm::string_view extension) {
+  auto addMUHeader = [this](MUFileHandle&& muf, std::string_view extension) {
     cmSourceFile* sf = muf->SF;
     bool const muIt = (muf->MocIt || muf->UicIt);
     if (this->CMP0100Accept || (extension != "hh")) {
@@ -1084,7 +1084,7 @@ bool cmQtAutoGenInitializer::InitScanFiles()
   // For source files find additional headers and private headers
   if (this->MocOrUicEnabled()) {
     // Header search suffixes and extensions
-    static std::initializer_list<cm::string_view> const suffixes{ "", "_p" };
+    static std::initializer_list<std::string_view> const suffixes{ "", "_p" };
     auto const& exts = cm->GetHeaderExtensions();
     // Scan through sources
     for (auto const& pair : this->AutogenTarget.Sources) {
@@ -1233,7 +1233,7 @@ bool cmQtAutoGenInitializer::InitScanFiles()
         }
       }
     } else if (this->CMP0071Warn) {
-      cm::string_view property;
+      std::string_view property;
       if (this->Moc.Enabled && this->Uic.Enabled) {
         property = "SKIP_AUTOGEN";
       } else if (this->Moc.Enabled) {
@@ -1264,7 +1264,7 @@ bool cmQtAutoGenInitializer::InitScanFiles()
   // Generate CMP0100 warning
   if (this->MocOrUicEnabled() &&
       !this->AutogenTarget.CMP0100HeadersWarn.empty()) {
-    cm::string_view property;
+    std::string_view property;
     if (this->Moc.Enabled && this->Uic.Enabled) {
       property = "SKIP_AUTOGEN";
     } else if (this->Moc.Enabled) {
@@ -1740,7 +1740,7 @@ bool cmQtAutoGenInitializer::InitAutogenTarget()
         }
         this->AddGeneratedSource(outputFileWithConfig, this->Moc);
       } else {
-        cm::string_view const timestampFileName = "timestamp";
+        std::string_view const timestampFileName = "timestamp";
         outputFile = cmStrCat(this->Dir.Build, '/', timestampFileName);
         this->AutogenTarget.DepFile.Default =
           cmStrCat(this->Dir.Build, "/deps"_s);
@@ -2369,7 +2369,7 @@ void cmQtAutoGenInitializer::AddGeneratedSource(ConfigString const& filename,
 }
 
 void cmQtAutoGenInitializer::AddToSourceGroup(std::string const& fileName,
-                                              cm::string_view genNameUpper)
+                                              std::string_view genNameUpper)
 {
   cmSourceGroup* sourceGroup = nullptr;
   // Acquire source group
@@ -2412,8 +2412,8 @@ void cmQtAutoGenInitializer::AddCleanFile(std::string const& fileName)
 }
 
 void cmQtAutoGenInitializer::ConfigFileNames(ConfigString& configString,
-                                             cm::string_view prefix,
-                                             cm::string_view suffix)
+                                             std::string_view prefix,
+                                             std::string_view suffix)
 {
   configString.Default = cmStrCat(prefix, suffix);
   if (this->MultiConfig) {
@@ -2424,8 +2424,8 @@ void cmQtAutoGenInitializer::ConfigFileNames(ConfigString& configString,
 }
 
 void cmQtAutoGenInitializer::ConfigFileNamesAndGenex(
-  ConfigString& configString, std::string& genex, cm::string_view const prefix,
-  cm::string_view const suffix)
+  ConfigString& configString, std::string& genex,
+  std::string_view const prefix, std::string_view const suffix)
 {
   this->ConfigFileNames(configString, prefix, suffix);
   if (this->MultiConfig) {
@@ -2541,7 +2541,7 @@ cmQtAutoGenInitializer::GetQtVersion(cmGeneratorTarget const* target,
   {
     // Qt version variable prefixes
     static std::initializer_list<
-      std::pair<cm::string_view, cm::string_view>> const keys{
+      std::pair<std::string_view, std::string_view>> const keys{
       { "Qt6Core_VERSION_MAJOR", "Qt6Core_VERSION_MINOR" },
       { "Qt5Core_VERSION_MAJOR", "Qt5Core_VERSION_MINOR" },
       { "QT_VERSION_MAJOR", "QT_VERSION_MINOR" },
@@ -2705,7 +2705,7 @@ bool cmQtAutoGenInitializer::GetQtExecutable(GenVarsT& genVars,
   // Find executable target
   {
     // Find executable target name
-    cm::string_view prefix;
+    std::string_view prefix;
     if (this->QtVersion.Major == 4) {
       prefix = "Qt4::";
     } else if (this->QtVersion.Major == 5) {

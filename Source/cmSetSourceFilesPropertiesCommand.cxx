@@ -4,8 +4,8 @@
 
 #include <algorithm>
 #include <iterator>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -31,16 +31,17 @@ bool cmSetSourceFilesPropertiesCommand(std::vector<std::string> const& args,
 
   // break the arguments into source file names and properties
   // old style allows for specifier before PROPERTIES keyword
-  static cm::string_view const prop_names[] = {
+  static std::string_view const prop_names[] = {
     "ABSTRACT",       "GENERATED",  "WRAP_EXCLUDE", "COMPILE_FLAGS",
     "OBJECT_DEPENDS", "PROPERTIES", "DIRECTORY",    "TARGET_DIRECTORY"
   };
 
   auto isAPropertyKeyword =
     [](std::vector<std::string>::const_iterator arg_it) {
-      return std::any_of(
-        std::begin(prop_names), std::end(prop_names),
-        [&arg_it](cm::string_view prop_name) { return *arg_it == prop_name; });
+      return std::any_of(std::begin(prop_names), std::end(prop_names),
+                         [&arg_it](std::string_view prop_name) {
+                           return *arg_it == prop_name;
+                         });
     };
 
   auto options_begin = std::find_first_of(

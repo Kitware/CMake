@@ -552,7 +552,7 @@ bool cmVisualStudioSlnParser::ParseMultiValueTag(std::string const& line,
                                                  State& state)
 {
   size_t idxEqualSign = line.find('=');
-  auto fullTag = cm::string_view(line).substr(0, idxEqualSign);
+  auto fullTag = std::string_view(line).substr(0, idxEqualSign);
   if (!this->ParseTag(fullTag, parsedLine, state)) {
     return false;
   }
@@ -599,7 +599,7 @@ bool cmVisualStudioSlnParser::ParseSingleValueTag(std::string const& line,
                                                   State& state)
 {
   size_t idxEqualSign = line.find('=');
-  auto fullTag = cm::string_view(line).substr(0, idxEqualSign);
+  auto fullTag = std::string_view(line).substr(0, idxEqualSign);
   if (!this->ParseTag(fullTag, parsedLine, state)) {
     return false;
   }
@@ -627,17 +627,17 @@ bool cmVisualStudioSlnParser::ParseKeyValuePair(std::string const& line,
   return true;
 }
 
-bool cmVisualStudioSlnParser::ParseTag(cm::string_view fullTag,
+bool cmVisualStudioSlnParser::ParseTag(std::string_view fullTag,
                                        ParsedLine& parsedLine, State& state)
 {
   size_t idxLeftParen = fullTag.find('(');
-  if (idxLeftParen == cm::string_view::npos) {
+  if (idxLeftParen == std::string_view::npos) {
     parsedLine.SetTag(cmTrimWhitespace(fullTag));
     return true;
   }
   parsedLine.SetTag(cmTrimWhitespace(fullTag.substr(0, idxLeftParen)));
   size_t idxRightParen = fullTag.rfind(')');
-  if (idxRightParen == cm::string_view::npos) {
+  if (idxRightParen == std::string_view::npos) {
     this->LastResult.SetError(ResultErrorInputStructure,
                               state.GetCurrentLine());
     return false;

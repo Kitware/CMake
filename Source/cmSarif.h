@@ -3,10 +3,10 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include <cm3p/json/value.h>
@@ -68,7 +68,7 @@ Json::Value GetJson(PhysicalLocation const& physicalLocation);
 /// the associated location. This namespace is for defining the SARIF-specified
 /// vocabulary only (although the actual `kind` property can be any string).
 namespace LocationKind {
-cm::string_view const Function = "function"_s;
+std::string_view const Function = "function"_s;
 }
 
 /// @brief SARIF logicalLocation object (§3.33)
@@ -81,7 +81,7 @@ struct LogicalLocation
   /// The value should be from the suggestions in §3.33.7 but can be any string
   /// if none of the specified suggestions apply. See `cmSarif::LocationKind`
   /// for the suggested values.
-  cm::string_view Kind;
+  std::string_view Kind;
 };
 
 Json::Value GetJson(LogicalLocation const& logicalLocation);

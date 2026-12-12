@@ -15,9 +15,9 @@
 #include <map>
 #include <optional>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmExecutionStatus.h"
@@ -43,8 +43,8 @@ public:
   explicit cmForEachFunctionBlocker(cmMakefile* mf);
   ~cmForEachFunctionBlocker() override;
 
-  cm::string_view StartCommandName() const override { return "foreach"_s; }
-  cm::string_view EndCommandName() const override { return "endforeach"_s; }
+  std::string_view StartCommandName() const override { return "foreach"_s; }
+  std::string_view EndCommandName() const override { return "endforeach"_s; }
 
   bool ArgumentsMatch(cmListFileFunction const& lff,
                       cmMakefile& mf) const override;

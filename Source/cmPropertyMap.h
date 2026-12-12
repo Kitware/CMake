@@ -6,11 +6,10 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmValue.h"
 
@@ -28,21 +27,21 @@ public:
   // -- Properties
 
   //! Set the property value
-  void SetProperty(cm::string_view name, cmValue value);
-  void SetProperty(cm::string_view name, std::string const& value)
+  void SetProperty(std::string_view name, cmValue value);
+  void SetProperty(std::string_view name, std::string const& value)
   {
     this->SetProperty(name, cmValue::Borrow(value));
   }
 
   //! Append to the property value
-  void AppendProperty(cm::string_view name, std::string const& value,
+  void AppendProperty(std::string_view name, std::string const& value,
                       bool asString = false);
 
   //! Get the property value
-  cmValue GetPropertyValue(cm::string_view name) const;
+  cmValue GetPropertyValue(std::string_view name) const;
 
   //! Remove the property @a name from the map
-  void RemoveProperty(cm::string_view name);
+  void RemoveProperty(std::string_view name);
 
   // -- Lists
 
@@ -60,5 +59,5 @@ private:
   };
 
   // Index the entries by views into their own key allocation.
-  std::unordered_map<cm::string_view, Entry> Map;
+  std::unordered_map<std::string_view, Entry> Map;
 };

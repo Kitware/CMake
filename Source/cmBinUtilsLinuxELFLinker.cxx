@@ -5,10 +5,10 @@
 
 #include <memory>
 #include <queue>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -32,13 +32,13 @@ static std::string ReplaceOrigin(std::string const& rpath,
 
   cmsys::RegularExpressionMatch match;
   if (originRegex.find(rpath.c_str(), match)) {
-    cm::string_view pathv(rpath);
+    std::string_view pathv(rpath);
     auto begin = pathv.substr(0, match.start(1));
     auto end = pathv.substr(match.end(1));
     return cmStrCat(begin, origin, end);
   }
   if (originCurlyRegex.find(rpath.c_str(), match)) {
-    cm::string_view pathv(rpath);
+    std::string_view pathv(rpath);
     auto begin = pathv.substr(0, match.start());
     auto end = pathv.substr(match.end());
     return cmStrCat(begin, origin, end);

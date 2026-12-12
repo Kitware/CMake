@@ -13,11 +13,11 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/iterator>
 
 #include "cmValue.h"
@@ -31,7 +31,7 @@ class cmMakefile;
  * A CMake list is a string where list elements are separated by the ';'
  * character.
  *
- * For all operations, input arguments (single value like cm::string_view or
+ * For all operations, input arguments (single value like std::string_view or
  * multiple values specified through pair of iterators) are, by default,
  * expanded. The expansion can be controlled by the cmList::ExpandElements
  * option.
@@ -61,7 +61,7 @@ public:
 
   static size_type const npos = static_cast<size_type>(-1);
 
-  static cm::string_view element_separator;
+  static std::string_view element_separator;
 
   enum class EmptyElements
   {
@@ -78,13 +78,13 @@ public:
   cmList(cmList const&) = default;
   cmList(cmList&&) = default;
 
-  cmList(cm::string_view value,
+  cmList(std::string_view value,
          ExpandElements expandElements = ExpandElements::Yes,
          EmptyElements emptyElements = EmptyElements::No)
   {
     this->assign(value, expandElements, emptyElements);
   }
-  cmList(cm::string_view value, EmptyElements emptyElements)
+  cmList(std::string_view value, EmptyElements emptyElements)
     : cmList(value, ExpandElements::Yes, emptyElements)
   {
   }
@@ -151,7 +151,7 @@ public:
   cmList& operator=(cmList const&) = default;
   cmList& operator=(cmList&&) = default;
 
-  cmList& operator=(cm::string_view value)
+  cmList& operator=(std::string_view value)
   {
     this->assign(value);
     return *this;
@@ -190,14 +190,14 @@ public:
     return *this;
   }
 
-  void assign(cm::string_view value,
+  void assign(std::string_view value,
               ExpandElements expandElements = ExpandElements::Yes,
               EmptyElements emptyElements = EmptyElements::No)
   {
     this->clear();
     this->append(value, expandElements, emptyElements);
   }
-  void assign(cm::string_view value, EmptyElements emptyElements)
+  void assign(std::string_view value, EmptyElements emptyElements)
   {
     this->assign(value, ExpandElements::Yes, emptyElements);
   }
@@ -345,7 +345,7 @@ public:
     return this->GetItems(std::vector<index_type>{ first, last });
   }
 
-  size_type find(cm::string_view value) const;
+  size_type find(std::string_view value) const;
   size_type find(cmValue value) const
   {
     if (value) {
@@ -391,14 +391,14 @@ public:
   // Modifiers
   void clear() noexcept { this->Values.clear(); }
 
-  iterator insert(const_iterator pos, cm::string_view value,
+  iterator insert(const_iterator pos, std::string_view value,
                   ExpandElements expandElements = ExpandElements::Yes,
                   EmptyElements emptyElements = EmptyElements::No)
   {
     return cmList::Insert(this->Values, pos, std::string(value),
                           expandElements, emptyElements);
   }
-  iterator insert(const_iterator pos, cm::string_view value,
+  iterator insert(const_iterator pos, std::string_view value,
                   EmptyElements emptyElements)
   {
     return this->insert(pos, value, ExpandElements::Yes, emptyElements);
@@ -508,13 +508,13 @@ public:
     return this->insert(pos, ilist.begin(), ilist.end());
   }
 
-  iterator append(cm::string_view value,
+  iterator append(std::string_view value,
                   ExpandElements expandElements = ExpandElements::Yes,
                   EmptyElements emptyElements = EmptyElements::No)
   {
     return this->insert(this->cend(), value, expandElements, emptyElements);
   }
-  iterator append(cm::string_view value, EmptyElements emptyElements)
+  iterator append(std::string_view value, EmptyElements emptyElements)
   {
     return this->append(value, ExpandElements::Yes, emptyElements);
   }
@@ -613,13 +613,13 @@ public:
     return this->insert(this->cend(), ilist);
   }
 
-  iterator prepend(cm::string_view value,
+  iterator prepend(std::string_view value,
                    ExpandElements expandElements = ExpandElements::Yes,
                    EmptyElements emptyElements = EmptyElements::No)
   {
     return this->insert(this->cbegin(), value, expandElements, emptyElements);
   }
-  iterator prepend(cm::string_view value, EmptyElements emptyElements)
+  iterator prepend(std::string_view value, EmptyElements emptyElements)
   {
     return this->prepend(value, ExpandElements::Yes, emptyElements);
   }
@@ -720,7 +720,7 @@ public:
   }
 
   void push_back(std::string const& value) { this->Values.push_back(value); }
-  void push_back(cm::string_view value)
+  void push_back(std::string_view value)
   {
     this->Values.push_back(std::string{ value });
   }
@@ -824,7 +824,7 @@ public:
   // Includes or removes items from the list
   // Throw std::invalid_argument if regular expression is invalid or predicate
   // function is unknown / does not set its output variable
-  cmList& filter(cm::string_view regex, FilterMode mode);
+  cmList& filter(std::string_view regex, FilterMode mode);
   cmList& filter(std::string const& functionName, FilterMode mode,
                  cmMakefile& makefile);
 
@@ -984,7 +984,7 @@ public:
   // index), like transform().
   std::vector<bool> GetTransformSelection(TransformSelector& selector) const;
 
-  std::string join(cm::string_view glue) const
+  std::string join(std::string_view glue) const
   {
     return cmList::Join(this->Values, glue);
   }
@@ -996,7 +996,7 @@ public:
   // these methods can be used to store CMake list expansion directly in a
   // std::vector.
   static void assign(std::vector<std::string>& container,
-                     cm::string_view value,
+                     std::string_view value,
                      EmptyElements emptyElements = EmptyElements::No)
   {
     container.clear();
@@ -1029,7 +1029,7 @@ public:
 
   static std::vector<std::string>::iterator insert(
     std::vector<std::string>& container,
-    std::vector<std::string>::const_iterator pos, cm::string_view value,
+    std::vector<std::string>::const_iterator pos, std::string_view value,
     EmptyElements emptyElements = EmptyElements::No)
   {
     return cmList::Insert(container, pos, std::string(value),
@@ -1066,7 +1066,7 @@ public:
   }
 
   static std::vector<std::string>::iterator append(
-    std::vector<std::string>& container, cm::string_view value,
+    std::vector<std::string>& container, std::string_view value,
     EmptyElements emptyElements = EmptyElements::No)
   {
     return cmList::insert(container, container.cend(), value, emptyElements);
@@ -1097,7 +1097,7 @@ public:
   }
 
   static std::vector<std::string>::iterator prepend(
-    std::vector<std::string>& container, cm::string_view value,
+    std::vector<std::string>& container, std::string_view value,
     EmptyElements emptyElements = EmptyElements::No)
   {
     return cmList::insert(container, container.cbegin(), value, emptyElements);
@@ -1132,7 +1132,7 @@ public:
   // string concatenation with special handling for the CMake list item
   // separator
   static std::string& append(std::string& list, std::string&& value);
-  static std::string& append(std::string& list, cm::string_view value);
+  static std::string& append(std::string& list, std::string_view value);
   template <typename InputIterator>
   static std::string& append(std::string& list, InputIterator first,
                              InputIterator last)
@@ -1146,7 +1146,7 @@ public:
   }
 
   static std::string& prepend(std::string& list, std::string&& value);
-  static std::string& prepend(std::string& list, cm::string_view value);
+  static std::string& prepend(std::string& list, std::string_view value);
   template <typename InputIterator>
   static std::string& prepend(std::string& list, InputIterator first,
                               InputIterator last)
@@ -1236,11 +1236,11 @@ private:
   }
 
   static std::string const& ToString(std::string const& s) { return s; }
-  static std::string ToString(cm::string_view s) { return std::string{ s }; }
+  static std::string ToString(std::string_view s) { return std::string{ s }; }
   static std::string const& ToString(BT<std::string> const&);
 
   template <typename Range>
-  static std::string Join(Range const& r, cm::string_view glue)
+  static std::string Join(Range const& r, std::string_view glue)
   {
     if (std::size(r) == 0) {
       return std::string{};
@@ -1250,7 +1250,7 @@ private:
   }
   template <typename InputIterator>
   static std::string Join(InputIterator first, InputIterator last,
-                          cm::string_view glue)
+                          std::string_view glue)
   {
     if (first == last) {
       return std::string{};
@@ -1399,7 +1399,7 @@ void append(cmList& v, Range const& r)
  * or the static methods of the class.
  */
 inline void cmExpandList(
-  cm::string_view arg, std::vector<std::string>& argsOut,
+  std::string_view arg, std::vector<std::string>& argsOut,
   cmList::EmptyElements emptyElements = cmList::EmptyElements::No)
 {
   cmList::append(argsOut, arg, emptyElements);

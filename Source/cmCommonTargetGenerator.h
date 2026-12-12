@@ -8,9 +8,8 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmValue.h"
 
@@ -104,8 +103,8 @@ protected:
                                   std::vector<std::string> const& objects);
 
   std::vector<std::string> ParseWrappers(
-    std::vector<BT<std::string>> const& wrappers, cm::string_view prefix,
-    cm::string_view targetPropName, std::string const& targetName,
+    std::vector<BT<std::string>> const& wrappers, std::string_view prefix,
+    std::string_view targetPropName, std::string const& targetName,
     std::string const& config, std::string const& lang) const;
 
 private:

@@ -7,9 +7,9 @@
 #include <cstdio>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -31,7 +31,7 @@ bool IsExecutable(cmListFileFunction const& lff)
   if (lff.Line() <= 0) {
     return false;
   }
-  static constexpr std::array<cm::string_view, 7> notExecutable{
+  static constexpr std::array<std::string_view, 7> notExecutable{
     { "else"_s, "endif"_s, "endforeach"_s, "endwhile"_s, "endfunction"_s,
       "endmacro"_s, "endblock"_s }
   };

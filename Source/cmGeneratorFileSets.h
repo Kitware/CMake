@@ -9,11 +9,10 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmFileSetMetadata.h"
 #include "cmTargetPropertyEntry.h"
@@ -43,14 +42,14 @@ public:
 
   bool Empty() const { return this->FileSets.empty(); }
 
-  std::vector<cm::string_view> GetFileSetTypes() const;
-  std::vector<cm::string_view> GetInterfaceFileSetTypes() const;
+  std::vector<std::string_view> GetFileSetTypes() const;
+  std::vector<std::string_view> GetInterfaceFileSetTypes() const;
 
   std::vector<cmGeneratorFileSet const*> const& GetAllFileSets() const;
   std::vector<cmGeneratorFileSet const*> const& GetFileSets(
-    cm::string_view type) const;
+    std::string_view type) const;
   std::vector<cmGeneratorFileSet const*> const& GetInterfaceFileSets(
-    cm::string_view type) const;
+    std::string_view type) const;
 
   cmGeneratorFileSet const* GetFileSet(std::string const& name) const;
 
@@ -89,7 +88,8 @@ public:
     cmGeneratorExpressionDAGChecker* dagChecker = nullptr) const;
 
   std::string EvaluateInterfaceProperty(
-    cm::string_view type, std::string const& prop, cm::GenEx::Evaluation* eval,
+    std::string_view type, std::string const& prop,
+    cm::GenEx::Evaluation* eval,
     cmGeneratorExpressionDAGChecker* dagCheckerParent) const;
 
 private:
@@ -102,14 +102,14 @@ private:
   std::map<std::string, std::unique_ptr<cmGeneratorFileSet>> FileSets;
   std::vector<cmGeneratorFileSet const*> AllFileSets;
   // list of private file sets indexed by type
-  std::unordered_map<cm::string_view, std::vector<cmGeneratorFileSet const*>>
+  std::unordered_map<std::string_view, std::vector<cmGeneratorFileSet const*>>
     SelfFileSets;
   // list of interface file sets indexed by type
-  std::unordered_map<cm::string_view, std::vector<cmGeneratorFileSet const*>>
+  std::unordered_map<std::string_view, std::vector<cmGeneratorFileSet const*>>
     InterfaceFileSets;
 
   mutable std::unordered_map<std::string, bool> MaybeInterfacePropertyExists;
-  bool MaybeHaveInterfaceProperty(cm::string_view type,
+  bool MaybeHaveInterfaceProperty(std::string_view type,
                                   std::string const& prop,
                                   cm::GenEx::Evaluation* eval) const;
 

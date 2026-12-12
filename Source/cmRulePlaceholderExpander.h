@@ -8,8 +8,7 @@
 #include <functional>
 #include <map>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmGeneratorOptions.h"
 #include "cmPlaceholderExpander.h"
@@ -109,7 +108,7 @@ private:
   std::map<std::string, std::string> const& VariableMappings;
   std::string CompilerSysroot;
   std::string LinkerSysroot;
-  std::function<std::string(cm::string_view)> ConvertToOutputForExisting;
+  std::function<std::string(std::string_view)> ConvertToOutputForExisting;
 
   cmOutputConverter* OutputConverter = nullptr;
   RuleVariables const* ReplaceValues = nullptr;

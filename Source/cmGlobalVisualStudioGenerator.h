@@ -182,7 +182,7 @@ protected:
   /** Returns true if the target system support debugging deployment. */
   virtual bool TargetSystemSupportsDeployment() const = 0;
 
-  static cm::string_view ExternalProjectTypeId(std::string const& path);
+  static std::string_view ExternalProjectTypeId(std::string const& path);
 
   std::set<std::string> IsPartOfDefaultBuild(
     std::vector<std::string> const& configs,
@@ -195,7 +195,7 @@ protected:
   cm::VS::Solution CreateSolution(cmLocalGenerator const* root,
                                   TargetDependSet const& projectTargets) const;
   cm::VS::Solution::Folder* CreateSolutionFolder(
-    cm::VS::Solution& solution, cm::string_view rawName) const;
+    cm::VS::Solution& solution, std::string_view rawName) const;
 
   std::string GetSLNFile(cmLocalGenerator const* root) const;
   std::string GetSLNFile(std::string const& projectDir,

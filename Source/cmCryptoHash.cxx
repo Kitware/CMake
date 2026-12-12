@@ -47,7 +47,7 @@ cmCryptoHash::~cmCryptoHash()
   rhash_free(this->CTX);
 }
 
-std::unique_ptr<cmCryptoHash> cmCryptoHash::New(cm::string_view algo)
+std::unique_ptr<cmCryptoHash> cmCryptoHash::New(std::string_view algo)
 {
   if (algo == "MD5") {
     return std::make_unique<cmCryptoHash>(AlgoMD5);
@@ -148,7 +148,7 @@ std::string cmCryptoHash::ByteHashToString(
   return res;
 }
 
-std::vector<unsigned char> cmCryptoHash::ByteHashString(cm::string_view input)
+std::vector<unsigned char> cmCryptoHash::ByteHashString(std::string_view input)
 {
   this->Initialize();
   this->Append(input);
@@ -194,7 +194,7 @@ std::vector<unsigned char> cmCryptoHash::ByteHashFile(std::string const& file)
   return this->ByteHashStream(fin);
 }
 
-std::string cmCryptoHash::HashString(cm::string_view input)
+std::string cmCryptoHash::HashString(std::string_view input)
 {
   return ByteHashToString(this->ByteHashString(input));
 }
@@ -219,7 +219,7 @@ void cmCryptoHash::Append(void const* buf, size_t sz)
   rhash_update(this->CTX, buf, sz);
 }
 
-void cmCryptoHash::Append(cm::string_view input)
+void cmCryptoHash::Append(std::string_view input)
 {
   rhash_update(this->CTX, input.data(), input.size());
 }

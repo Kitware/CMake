@@ -181,7 +181,7 @@ std::string cmOutputConverter::MaybeRelativeToCurBinDir(
 }
 
 std::string cmOutputConverter::ConvertToOutputForExisting(
-  cm::string_view path, OutputFormat format, bool useWatcomQuote) const
+  std::string_view path, OutputFormat format, bool useWatcomQuote) const
 {
 #ifdef _WIN32
   // Cache the short paths since `GetShortPathNameW` is really expensive.
@@ -213,7 +213,7 @@ std::string cmOutputConverter::ConvertToOutputForExisting(
   return this->ConvertToOutputFormat(path, format, useWatcomQuote);
 }
 
-std::string cmOutputConverter::ConvertToOutputFormat(cm::string_view source,
+std::string cmOutputConverter::ConvertToOutputFormat(std::string_view source,
                                                      OutputFormat format,
                                                      bool useWatcomQuote) const
 {
@@ -233,7 +233,7 @@ std::string cmOutputConverter::ConvertToOutputFormat(cm::string_view source,
 }
 
 std::string cmOutputConverter::ConvertDirectorySeparatorsForShell(
-  cm::string_view source) const
+  std::string_view source) const
 {
   std::string result(source);
   // For the MSYS shell convert drive letters to posix paths, so
@@ -251,15 +251,15 @@ std::string cmOutputConverter::ConvertDirectorySeparatorsForShell(
   return result;
 }
 
-static bool cmOutputConverterIsShellOperator(cm::string_view str)
+static bool cmOutputConverterIsShellOperator(std::string_view str)
 {
-  static std::set<cm::string_view> const shellOperators{
+  static std::set<std::string_view> const shellOperators{
     "<", ">", "<<", ">>", "|", "||", "&&", "&>", "1>", "2>", "2>&1", "1>&2"
   };
   return (cm::contains(shellOperators, str));
 }
 
-std::string cmOutputConverter::EscapeForShell(cm::string_view str,
+std::string cmOutputConverter::EscapeForShell(std::string_view str,
                                               bool makeVars, bool forEcho,
                                               bool useWatcomQuote,
                                               bool unescapeNinjaConfiguration,
@@ -310,7 +310,7 @@ std::string cmOutputConverter::EscapeForShell(cm::string_view str,
   return cmOutputConverter::EscapeForShell(str, flags);
 }
 
-std::string cmOutputConverter::EscapeForShell(cm::string_view str, int flags)
+std::string cmOutputConverter::EscapeForShell(std::string_view str, int flags)
 {
   // Do not escape shell operators.
   if (cmOutputConverterIsShellOperator(str)) {
@@ -320,7 +320,7 @@ std::string cmOutputConverter::EscapeForShell(cm::string_view str, int flags)
   return Shell_GetArgument(str, flags);
 }
 
-std::string cmOutputConverter::EscapeForCMake(cm::string_view str,
+std::string cmOutputConverter::EscapeForCMake(std::string_view str,
                                               WrapQuotes wrapQuotes)
 {
   // Always double-quote the argument to take care of most escapes.
@@ -346,14 +346,14 @@ std::string cmOutputConverter::EscapeForCMake(cm::string_view str,
   return result;
 }
 
-std::string cmOutputConverter::EscapeWindowsShellArgument(cm::string_view arg,
+std::string cmOutputConverter::EscapeWindowsShellArgument(std::string_view arg,
                                                           int shell_flags)
 {
   return Shell_GetArgument(arg, shell_flags);
 }
 
 cmOutputConverter::FortranFormat cmOutputConverter::GetFortranFormat(
-  cm::string_view value)
+  std::string_view value)
 {
   FortranFormat format = FortranFormatNone;
   if (!value.empty()) {
@@ -370,7 +370,7 @@ cmOutputConverter::FortranFormat cmOutputConverter::GetFortranFormat(
 }
 
 cmOutputConverter::FortranPreprocess cmOutputConverter::GetFortranPreprocess(
-  cm::string_view value)
+  std::string_view value)
 {
   if (value.empty()) {
     return FortranPreprocess::Unset;
@@ -487,11 +487,11 @@ bool cmOutputConverter::Shell_CharNeedsQuotes(char c, int flags)
   return false;
 }
 
-cm::string_view::iterator cmOutputConverter::Shell_SkipMakeVariables(
-  cm::string_view::iterator c, cm::string_view::iterator end)
+std::string_view::iterator cmOutputConverter::Shell_SkipMakeVariables(
+  std::string_view::iterator c, std::string_view::iterator end)
 {
   while ((c != end && (c + 1) != end) && (*c == '$' && *(c + 1) == '(')) {
-    cm::string_view::iterator skip = c + 2;
+    std::string_view::iterator skip = c + 2;
     while ((skip != end) && Shell_CharIsMakeVariableName(*skip)) {
       ++skip;
     }
@@ -527,7 +527,7 @@ flag later when we understand applications of this better.
 */
 #define KWSYS_SYSTEM_SHELL_QUOTE_MAKE_VARIABLES 0
 
-bool cmOutputConverter::Shell_ArgumentNeedsQuotes(cm::string_view in,
+bool cmOutputConverter::Shell_ArgumentNeedsQuotes(std::string_view in,
                                                   int flags)
 {
   /* The empty string needs quotes.  */
@@ -536,12 +536,12 @@ bool cmOutputConverter::Shell_ArgumentNeedsQuotes(cm::string_view in,
   }
 
   /* Scan the string for characters that require quoting.  */
-  for (cm::string_view::iterator cit = in.begin(), cend = in.end();
+  for (std::string_view::iterator cit = in.begin(), cend = in.end();
        cit != cend; ++cit) {
     /* Look for $(MAKEVAR) syntax if requested.  */
     if (flags & Shell_Flag_AllowMakeVariables) {
 #if KWSYS_SYSTEM_SHELL_QUOTE_MAKE_VARIABLES
-      cm::string_view::iterator skip = Shell_SkipMakeVariables(cit, cend);
+      std::string_view::iterator skip = Shell_SkipMakeVariables(cit, cend);
       if (skip != cit) {
         /* We need to quote make variable references to preserve the
            string with contents substituted in its place.  */
@@ -582,7 +582,8 @@ bool cmOutputConverter::Shell_ArgumentNeedsQuotes(cm::string_view in,
   return false;
 }
 
-std::string cmOutputConverter::Shell_GetArgument(cm::string_view in, int flags)
+std::string cmOutputConverter::Shell_GetArgument(std::string_view in,
+                                                 int flags)
 {
   /* Output will be at least as long as input string.  */
   std::string out;
@@ -606,11 +607,11 @@ std::string cmOutputConverter::Shell_GetArgument(cm::string_view in, int flags)
   }
 
   /* Scan the string for characters that require escaping or quoting.  */
-  for (cm::string_view::iterator cit = in.begin(), cend = in.end();
+  for (std::string_view::iterator cit = in.begin(), cend = in.end();
        cit != cend; ++cit) {
     /* Look for $(MAKEVAR) syntax if requested.  */
     if (flags & Shell_Flag_AllowMakeVariables) {
-      cm::string_view::iterator skip = Shell_SkipMakeVariables(cit, cend);
+      std::string_view::iterator skip = Shell_SkipMakeVariables(cit, cend);
       if (skip != cit) {
         /* Copy to the end of the make variable references.  */
         while (cit != skip) {

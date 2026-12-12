@@ -2,9 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmProjectInfoArguments.h"
 
+#include <string_view>
 #include <utility>
-
-#include <cm/string_view>
 
 #include "cmExecutionStatus.h"
 #include "cmGeneratorExpression.h"
@@ -71,7 +70,7 @@ bool cmProjectInfoArguments::SetMetadataFromProject(cmExecutionStatus& status)
   }
 
   cmMakefile& mf = status.GetMakefile();
-  auto mapProjectValue = [&](std::string& arg, cm::string_view suffix) {
+  auto mapProjectValue = [&](std::string& arg, std::string_view suffix) {
     cmValue const& projectValue =
       mf.GetDefinition(cmStrCat(this->ProjectName, '_', suffix));
     if (projectValue) {

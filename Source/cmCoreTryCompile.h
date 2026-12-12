@@ -7,10 +7,9 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmArgumentParser.h"
 #include "cmArgumentParserTypes.h"
@@ -104,7 +103,7 @@ public:
     bool NoCache = false;
     bool NoLog = false;
 
-    ArgumentParser::Continue SetSourceType(cm::string_view sourceType);
+    ArgumentParser::Continue SetSourceType(std::string_view sourceType);
     SourceType SourceTypeContext = SourceType::Normal;
     std::string SourceTypeError;
 

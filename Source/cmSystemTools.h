@@ -12,10 +12,9 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/uv.h>
 
@@ -40,24 +39,24 @@ public:
   using Encoding = cmProcessOutput::Encoding;
 
   /** Return a lower-case string.  */
-  static std::string LowerCase(cm::string_view s)
+  static std::string LowerCase(std::string_view s)
   {
     return cmsys::SystemTools::LowerCase(std::string(s));
   }
   static std::string LowerCase(char const* s)
   {
-    return LowerCase(cm::string_view{ s });
+    return LowerCase(std::string_view{ s });
   }
   using cmsys::SystemTools::LowerCase;
 
   /** Return an upper-case string.  */
-  static std::string UpperCase(cm::string_view s)
+  static std::string UpperCase(std::string_view s)
   {
     return cmsys::SystemTools::UpperCase(std::string(s));
   }
   static std::string UpperCase(char const* s)
   {
-    return UpperCase(cm::string_view{ s });
+    return UpperCase(std::string_view{ s });
   }
   using cmsys::SystemTools::UpperCase;
 
@@ -68,7 +67,7 @@ public:
                                    KeyWOW64 view = KeyWOW64_Default);
 
   /** Map help document name to file name.  */
-  static std::string HelpFileName(cm::string_view);
+  static std::string HelpFileName(std::string_view);
 
   using MessageCallback =
     std::function<void(std::string const&, cmMessageMetadata const&)>;
@@ -235,7 +234,8 @@ public:
    * Use this to avoid rewriting a file whose content would not change,
    * without first writing the new content to a temporary file.
    */
-  static bool FileHasContent(std::string const& path, cm::string_view content);
+  static bool FileHasContent(std::string const& path,
+                             std::string_view content);
 
   /**
    * According to the CreateProcessW documentation:
@@ -453,8 +453,8 @@ public:
   static std::optional<std::string> GetEnvVar(std::string const& var);
   static std::vector<std::string> GetEnvPathNormalized(std::string const& var);
 
-  static std::vector<std::string> SplitEnvPath(cm::string_view in);
-  static std::vector<std::string> SplitEnvPathNormalized(cm::string_view in);
+  static std::vector<std::string> SplitEnvPath(std::string_view in);
+  static std::vector<std::string> SplitEnvPathNormalized(std::string_view in);
 
   /** Convert an input path to an absolute path with no '/..' components.
       Backslashes in the input path are converted to forward slashes.
@@ -504,7 +504,7 @@ public:
   class ScopedEnv
   {
   public:
-    ScopedEnv(cm::string_view val);
+    ScopedEnv(std::string_view val);
     ~ScopedEnv();
 
     ScopedEnv(ScopedEnv const&) = delete;
@@ -688,13 +688,13 @@ public:
                                          std::string const& newName);
 
   /** Get the system name. */
-  static cm::string_view GetSystemName();
+  static std::string_view GetSystemName();
 
   /** Get the system path separator character */
   static char GetSystemPathlistSeparator();
 
   /** Return subview of the full filename (i.e. file name without path) */
-  static cm::string_view GetFilenameNameView(cm::string_view filename);
+  static std::string_view GetFilenameNameView(std::string_view filename);
 
 #if defined(_WIN32) || defined(__APPLE__)
   /** Read the on-disk spelling of the full filename's last component. */
@@ -706,8 +706,8 @@ public:
    * Return subview of file extension of a full filename (dot included).
    * Warning: this is the shortest extension (for example: .gz of .tar.gz)
    */
-  static cm::string_view GetFilenameLastExtensionView(
-    cm::string_view filename);
+  static std::string_view GetFilenameLastExtensionView(
+    std::string_view filename);
 
 private:
   static bool s_ForceUnixPaths;

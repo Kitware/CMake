@@ -6,9 +6,8 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmCustomCommand.h"
 #include "cmListFileCache.h"
@@ -202,7 +201,7 @@ private:
 
   bool FindFullPath(std::string* error, std::string* cmp0115Warning);
   void CheckExtension();
-  void CheckLanguage(cm::string_view ext);
+  void CheckLanguage(std::string_view ext);
 
   static std::string const propLANGUAGE;
   static std::string const propLOCATION;

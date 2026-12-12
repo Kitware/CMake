@@ -11,11 +11,10 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/json/value.h>
 
@@ -94,7 +93,7 @@ struct cmJSONHelperBuilder
     }
 
     template <typename U, typename M, typename F>
-    Object& Bind(cm::string_view name, M U::*member, F func,
+    Object& Bind(std::string_view name, M U::*member, F func,
                  bool required = true)
     {
       return this->BindPrivate(
@@ -104,7 +103,7 @@ struct cmJSONHelperBuilder
         required);
     }
     template <typename U, typename M, typename F, typename C>
-    Object& Bind(cm::string_view name, M U::*member, F func, C constant,
+    Object& Bind(std::string_view name, M U::*member, F func, C constant,
                  bool required = true)
     {
       return this->BindPrivate(
@@ -116,7 +115,7 @@ struct cmJSONHelperBuilder
         required);
     }
     template <typename M, typename F>
-    Object& Bind(cm::string_view name, std::nullptr_t, F func,
+    Object& Bind(std::string_view name, std::nullptr_t, F func,
                  bool required = true)
     {
       return this->BindPrivate(
@@ -129,7 +128,7 @@ struct cmJSONHelperBuilder
         required);
     }
     template <typename F>
-    Object& Bind(cm::string_view name, F func, bool required = true)
+    Object& Bind(std::string_view name, F func, bool required = true)
     {
       return this->BindPrivate(name, MemberFunction(func), required);
     }
@@ -192,13 +191,13 @@ struct cmJSONHelperBuilder
                                               cmJSONState* state)>;
     struct Member
     {
-      Member(cm::string_view name, MemberFunction func, bool required)
+      Member(std::string_view name, MemberFunction func, bool required)
         : Name{ name }
         , Function{ std::move(func) }
         , Required{ required }
       {
       }
-      cm::string_view Name;
+      std::string_view Name;
       MemberFunction Function;
       bool Required;
     };
@@ -207,7 +206,7 @@ struct cmJSONHelperBuilder
     JsonErrors::ObjectErrorGenerator Error;
     bool AllowExtra;
 
-    Object& BindPrivate(cm::string_view name, MemberFunction&& func,
+    Object& BindPrivate(std::string_view name, MemberFunction&& func,
                         bool required)
     {
       this->Members.emplace_back(name, std::move(func), required);

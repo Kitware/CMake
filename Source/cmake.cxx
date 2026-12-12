@@ -16,9 +16,8 @@
 #include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
-
-#include <cm/string_view>
 #if defined(_WIN32) && !defined(__CYGWIN__) && !defined(CMAKE_BOOT_MINGW)
 #  include <cm/iterator>
 #endif
@@ -189,13 +188,13 @@ void cmDeprecatedWatch(std::string const& /*unused*/,
 }
 #endif
 
-void warnDeprecated(cm::string_view oldOption, cm::string_view newOption)
+void warnDeprecated(std::string_view oldOption, std::string_view newOption)
 {
   std::cerr << "The "_s << oldOption << " option is deprecated.  Use "_s
             << newOption << " instead.\n"_s;
 }
 
-std::string normalizeCliWarningName(cm::string_view cliName)
+std::string normalizeCliWarningName(std::string_view cliName)
 {
   std::string out = cmStrCat("CMD_"_s, cmSystemTools::UpperCase(cliName));
   std::replace(out.begin(), out.end(), '-', '_');
@@ -368,10 +367,10 @@ cmake::cmake(cmState::Role role, cmState::TryCompile isTryCompile)
   // These are used to find files when the extension is not given.
   {
     auto setupExts = [](FileExtensions& exts,
-                        std::initializer_list<cm::string_view> extList) {
+                        std::initializer_list<std::string_view> extList) {
       // Fill ordered vector
       exts.ordered.reserve(extList.size());
-      for (cm::string_view ext : extList) {
+      for (std::string_view ext : extList) {
         exts.ordered.emplace_back(ext);
       }
       // Fill unordered set
@@ -647,11 +646,11 @@ bool cmake::SetCacheArgs(std::vector<std::string> const& args)
     return true;
   };
 
-  auto WarningLambda = [](cm::string_view option, cmake* state) -> bool {
+  auto WarningLambda = [](std::string_view option, cmake* state) -> bool {
     bool foundNo = false;
     bool foundError = false;
 
-    cm::string_view cname = option;
+    std::string_view cname = option;
     if (cmHasLiteralPrefix(cname, "no-")) {
       foundNo = true;
       cname.remove_prefix(3);
@@ -1656,7 +1655,7 @@ void cmake::SetArgs(std::vector<std::string> const& args)
 }
 
 namespace {
-using LevelsPair = std::pair<cm::string_view, Message::LogLevel>;
+using LevelsPair = std::pair<std::string_view, Message::LogLevel>;
 using LevelsPairArray = std::array<LevelsPair, 7>;
 LevelsPairArray const& getStringToLogLevelPairs()
 {
@@ -1673,7 +1672,7 @@ LevelsPairArray const& getStringToLogLevelPairs()
 }
 } // namespace
 
-Message::LogLevel cmake::StringToLogLevel(cm::string_view levelStr)
+Message::LogLevel cmake::StringToLogLevel(std::string_view levelStr)
 {
   LevelsPairArray const& levels = getStringToLogLevelPairs();
 
@@ -1696,7 +1695,7 @@ std::string cmake::LogLevelToString(Message::LogLevel level)
   auto const it =
     std::find_if(levels.cbegin(), levels.cend(),
                  [&level](LevelsPair const& p) { return p.second == level; });
-  cm::string_view const levelStrLowerCase =
+  std::string_view const levelStrLowerCase =
     (it != levels.cend()) ? it->first : "undefined";
   std::string levelStrUpperCase =
     cmSystemTools::UpperCase(std::string{ levelStrLowerCase });
@@ -2506,7 +2505,7 @@ int cmake::Configure()
     for (std::string const& item : cmList{ cachedDiagnostics }) {
       std::string::size_type n = item.find('=');
       if (n != std::string::npos) {
-        cm::string_view v = item;
+        std::string_view v = item;
         std::optional<cmDiagnosticCategory> const& category =
           cmDiagnostics::GetDiagnosticCategory(v.substr(0, n));
         std::optional<cmDiagnosticAction> const& action =
@@ -3495,7 +3494,7 @@ std::string cmake::StripExtension(std::string const& file) const
 #if defined(_WIN32) || defined(__APPLE__)
     auto ext = cmSystemTools::LowerCase(file.substr(dotpos + 1));
 #else
-    auto ext = cm::string_view(file).substr(dotpos + 1);
+    auto ext = std::string_view(file).substr(dotpos + 1);
 #endif
     if (this->IsAKnownExtension(ext)) {
       return file.substr(0, dotpos);
@@ -4712,7 +4711,7 @@ void cmake::SetCMakeListName(std::string const& name)
 std::string cmake::GetCMakeListFile(std::string const& dir) const
 {
   assert(!dir.empty());
-  cm::string_view const slash = dir.back() != '/' ? "/"_s : ""_s;
+  std::string_view const slash = dir.back() != '/' ? "/"_s : ""_s;
   std::string listFile;
   if (!this->CMakeListName.empty()) {
     listFile = cmStrCat(dir, slash, this->CMakeListName);

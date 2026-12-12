@@ -11,12 +11,12 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -351,13 +351,13 @@ public:
     UicEvalT& UicEval() const { return this->Gen()->UicEval(); }
 
     // -- Logging
-    std::string MessagePath(cm::string_view path) const
+    std::string MessagePath(std::string_view path) const
     {
       return this->Gen()->MessagePath(path);
     }
     // - Error logging with automatic abort
-    void LogError(GenT genType, cm::string_view message) const;
-    void LogCommandError(GenT genType, cm::string_view message,
+    void LogError(GenT genType, std::string_view message) const;
+    void LogCommandError(GenT genType, std::string_view message,
                          std::vector<std::string> const& command,
                          std::string const& output) const;
 
@@ -448,13 +448,13 @@ public:
     bool EvalModuleUnit(SourceFileHandleT source);
     bool EvalSource(SourceFileHandleT const& source);
     bool FindIncludedHeader(SourceFileHandleT& headerHandle,
-                            cm::string_view includerDir,
-                            cm::string_view includeBase);
+                            std::string_view includerDir,
+                            std::string_view includeBase);
     bool RegisterIncluded(std::string const& includeString,
                           SourceFileHandleT includerFileHandle,
                           SourceFileHandleT sourceFileHandle) const;
     void RegisterMapping(MappingHandleT mappingHandle) const;
-    std::string MessageHeader(cm::string_view headerBase) const;
+    std::string MessageHeader(std::string_view headerBase) const;
   };
 
   /** Evaluate cached file parse data - uic.  */
@@ -462,8 +462,8 @@ public:
   {
     void Process() override;
     bool EvalFile(SourceFileHandleT const& sourceFileHandle);
-    bool FindIncludedUi(cm::string_view sourceDirPrefix,
-                        cm::string_view includePrefix);
+    bool FindIncludedUi(std::string_view sourceDirPrefix,
+                        std::string_view includePrefix);
     bool RegisterMapping(std::string const& includeString,
                          SourceFileHandleT includerFileHandle);
 
@@ -580,8 +580,8 @@ public:
   void AbortSuccess() { this->Abort(false); }
 
   // -- Utility
-  std::string AbsoluteBuildPath(cm::string_view relativePath) const;
-  std::string AbsoluteIncludePath(cm::string_view relativePath) const;
+  std::string AbsoluteBuildPath(std::string_view relativePath) const;
+  std::string AbsoluteIncludePath(std::string_view relativePath) const;
   template <class JOBTYPE>
   void CreateParseJobs(SourceFileMapT const& sourceMap);
 
@@ -812,14 +812,14 @@ bool cmQtAutoMocUicT::UicSettingsT::skipped(std::string const& fileName) const
 }
 
 void cmQtAutoMocUicT::JobT::LogError(GenT genType,
-                                     cm::string_view message) const
+                                     std::string_view message) const
 {
   this->Gen()->AbortError();
   this->Gen()->Log().Error(genType, message);
 }
 
 void cmQtAutoMocUicT::JobT::LogCommandError(
-  GenT genType, cm::string_view message,
+  GenT genType, std::string_view message,
   std::vector<std::string> const& command, std::string const& output) const
 {
   this->Gen()->AbortError();
@@ -879,7 +879,7 @@ bool cmQtAutoMocUicT::JobT::RunProcess(GenT genType,
 {
   // Log command
   if (this->Log().Verbose()) {
-    cm::string_view info;
+    std::string_view info;
     if (infoMessage) {
       info = *infoMessage;
     }
@@ -1514,8 +1514,8 @@ bool cmQtAutoMocUicT::JobEvalCacheMocT::EvalSource(
 }
 
 bool cmQtAutoMocUicT::JobEvalCacheMocT::FindIncludedHeader(
-  SourceFileHandleT& headerHandle, cm::string_view includerDir,
-  cm::string_view includeBase)
+  SourceFileHandleT& headerHandle, std::string_view includerDir,
+  std::string_view includeBase)
 {
   // Clear search locations
   this->SearchLocations.clear();
@@ -1658,7 +1658,7 @@ void cmQtAutoMocUicT::JobEvalCacheMocT::RegisterMapping(
 }
 
 std::string cmQtAutoMocUicT::JobEvalCacheMocT::MessageHeader(
-  cm::string_view headerBase) const
+  std::string_view headerBase) const
 {
   return this->MessagePath(cmStrCat(
     headerBase, ".{"_s, cmJoin(this->BaseConst().HeaderExtensions, ","), '}'));
@@ -1720,7 +1720,7 @@ bool cmQtAutoMocUicT::JobEvalCacheUicT::EvalFile(
 }
 
 bool cmQtAutoMocUicT::JobEvalCacheUicT::FindIncludedUi(
-  cm::string_view sourceDirPrefix, cm::string_view includePrefix)
+  std::string_view sourceDirPrefix, std::string_view includePrefix)
 {
   // Clear locations buffer
   this->SearchLocations.clear();
@@ -2172,13 +2172,13 @@ void cmQtAutoMocUicT::JobCompileMocT::Process()
     if (this->MocConst().PathPrefix &&
         this->Mapping->SourceFile->Kind == SourceFileKind::Header) {
       for (std::string const& dir : this->MocConst().IncludePaths) {
-        cm::string_view prefix = sourceFile;
+        std::string_view prefix = sourceFile;
         if (cmHasPrefix(prefix, dir)) {
           prefix.remove_prefix(dir.size());
           if (cmHasPrefix(prefix, '/')) {
             prefix.remove_prefix(1);
             auto slashPos = prefix.rfind('/');
-            if (slashPos != cm::string_view::npos) {
+            if (slashPos != std::string_view::npos) {
               cmd.emplace_back("-p");
               cmd.emplace_back(prefix.substr(0, slashPos));
             } else {
@@ -2314,8 +2314,8 @@ void cmQtAutoMocUicT::JobMocsCompilationT::Process()
   } else {
     // Valid content
     bool const mc = this->BaseConst().MultiConfig;
-    cm::string_view const wrapFront = mc ? "#include <" : "#include \"";
-    cm::string_view const wrapBack = mc ? ">\n" : "\"\n";
+    std::string_view const wrapFront = mc ? "#include <" : "#include \"";
+    std::string_view const wrapBack = mc ? ">\n" : "\"\n";
     content += cmWrap(wrapFront, this->MocEval().CompFiles, wrapBack, "");
   }
 
@@ -2348,7 +2348,7 @@ void cmQtAutoMocUicT::JobMocsCompilationT::Process()
  * Escapes paths for Ninja depfiles.
  * This is a re-implementation of what moc does when writing depfiles.
  */
-std::string escapeDependencyPath(cm::string_view path)
+std::string escapeDependencyPath(std::string_view path)
 {
   std::string escapedPath;
   escapedPath.reserve(path.size());
@@ -2506,8 +2506,8 @@ cmQtAutoMocUicT::~cmQtAutoMocUicT() = default;
 
 bool cmQtAutoMocUicT::InitSourceEntries(InfoT const& info, SourceFileKind kind)
 {
-  cm::string_view key;
-  cm::string_view fileNoun;
+  std::string_view key;
+  std::string_view fileNoun;
   bool optional = false;
   SourceFileMapT* map = nullptr;
   // Sources are 3-tuples of name, flags and configs.  Headers and module
@@ -2553,7 +2553,8 @@ bool cmQtAutoMocUicT::InitSourceEntries(InfoT const& info, SourceFileKind kind)
   }
   Json::ArrayIndex const arraySize = entries.size();
   for (Json::ArrayIndex ii = 0; ii != arraySize; ++ii) {
-    auto testEntry = [&info, key, ii](bool test, cm::string_view msg) -> bool {
+    auto testEntry = [&info, key, ii](bool test,
+                                      std::string_view msg) -> bool {
       if (!test) {
         info.LogError(cmStrCat(key, " entry "_s, ii, ": "_s, msg));
       }
@@ -2761,7 +2762,7 @@ bool cmQtAutoMocUicT::InitFromInfo(InfoT const& info)
       Json::ArrayIndex const arraySize = val.size();
       for (Json::ArrayIndex ii = 0; ii != arraySize; ++ii) {
         // Test entry closure
-        auto testEntry = [&info, ii](bool test, cm::string_view msg) -> bool {
+        auto testEntry = [&info, ii](bool test, std::string_view msg) -> bool {
           if (!test) {
             info.LogError(
               cmStrCat("MOC_DEPEND_FILTERS filter "_s, ii, ": "_s, msg));
@@ -2830,7 +2831,7 @@ bool cmQtAutoMocUicT::InitFromInfo(InfoT const& info)
       Json::ArrayIndex const arraySize = val.size();
       for (Json::ArrayIndex ii = 0; ii != arraySize; ++ii) {
         // Test entry closure
-        auto testEntry = [&info, ii](bool test, cm::string_view msg) -> bool {
+        auto testEntry = [&info, ii](bool test, std::string_view msg) -> bool {
           if (!test) {
             info.LogError(cmStrCat("UIC_UI_FILES entry "_s, ii, ": "_s, msg));
           }
@@ -2999,7 +3000,7 @@ void cmQtAutoMocUicT::SettingsFileRead()
   // Compose current settings strings
   {
     cmCryptoHash cryptoHash(cmCryptoHash::AlgoSHA256);
-    auto cha = [&cryptoHash](cm::string_view value) {
+    auto cha = [&cryptoHash](std::string_view value) {
       cryptoHash.Append(value);
       cryptoHash.Append(";");
     };
@@ -3087,8 +3088,8 @@ bool cmQtAutoMocUicT::SettingsFileWrite()
     // Compose settings file content
     std::string content;
     {
-      auto SettingAppend = [&content](cm::string_view key,
-                                      cm::string_view value) {
+      auto SettingAppend = [&content](std::string_view key,
+                                      std::string_view value) {
         if (!value.empty()) {
           content = cmStrCat(std::move(content), key, ':', value, '\n');
         }
@@ -3113,7 +3114,7 @@ bool cmQtAutoMocUicT::SettingsFileWrite()
 
 void cmQtAutoMocUicT::ParseCacheRead()
 {
-  cm::string_view reason;
+  std::string_view reason;
   // Don't read the cache if it is invalid
   if (!this->BaseEval().ParseCacheTime.Load(
         this->BaseConst().ParseCacheFile)) {
@@ -3197,21 +3198,21 @@ void cmQtAutoMocUicT::Abort(bool error)
 }
 
 std::string cmQtAutoMocUicT::AbsoluteBuildPath(
-  cm::string_view relativePath) const
+  std::string_view relativePath) const
 {
   return cmStrCat(this->BaseConst().AutogenBuildDir, '/', relativePath);
 }
 
 std::string cmQtAutoMocUicT::AbsoluteIncludePath(
-  cm::string_view relativePath) const
+  std::string_view relativePath) const
 {
   return cmStrCat(this->BaseConst().AutogenIncludeDir, '/', relativePath);
 }
 
 } // End of unnamed namespace
 
-bool cmQtAutoMocUic(cm::string_view infoFile, cm::string_view config,
-                    cm::string_view executableConfig)
+bool cmQtAutoMocUic(std::string_view infoFile, std::string_view config,
+                    std::string_view executableConfig)
 {
   return cmQtAutoMocUicT().Run(infoFile, config, executableConfig);
 }

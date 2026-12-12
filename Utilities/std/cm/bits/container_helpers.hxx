@@ -6,17 +6,12 @@
 
 #pragma once
 
-#include <iterator> // IWYU pragma: keep
-
 #if __cplusplus < 202002L || defined(_MSVC_LANG) && _MSVC_LANG < 202002L
 #  include <cstddef>
 #  include <type_traits>
 #endif
 
 namespace cm {
-
-using std::begin;
-using std::end;
 
 #if __cplusplus < 202002L || defined(_MSVC_LANG) && _MSVC_LANG < 202002L
 

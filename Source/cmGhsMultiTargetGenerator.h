@@ -6,9 +6,8 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmGhsMultiGpj.h"
 
@@ -70,8 +69,8 @@ private:
                            std::string const& propFlag);
   void WriteFileSetProperty(std::ostream& fout,
                             cmGeneratorFileSet const* fileSet,
-                            std::string const& lang, cm::string_view propName,
-                            cm::string_view propFlag);
+                            std::string const& lang, std::string_view propName,
+                            std::string_view propFlag);
   static std::string WriteObjectLangOverride(cmSourceFile const* sourceFile);
 
   bool DetermineIfIntegrityApp();

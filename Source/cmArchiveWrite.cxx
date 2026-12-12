@@ -9,9 +9,9 @@
 #include <limits>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <thread>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include <cm3p/archive.h>
@@ -465,7 +465,7 @@ bool cmArchiveWrite::AddPath(std::string const& path, size_t skip,
   // Skip paths whose archive entry name matches an exclusion pattern.  For a
   // directory this also prevents descending into it, pruning the subtree.
   if (this->MatchObject && skip < path.length()) {
-    cm::string_view out = cm::string_view(path).substr(skip);
+    std::string_view out = std::string_view(path).substr(skip);
     std::string dest = cmStrCat(prefix ? prefix : "", out);
     Entry e;
     cm_archive_entry_copy_pathname(e, dest.c_str());
@@ -519,7 +519,7 @@ bool cmArchiveWrite::AddFile(std::string const& file, size_t skip,
   if (skip >= file.length()) {
     return true;
   }
-  cm::string_view out = cm::string_view(file).substr(skip);
+  std::string_view out = std::string_view(file).substr(skip);
 
   // Meta-data.
   std::string dest = cmStrCat(prefix ? prefix : "", out);

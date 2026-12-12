@@ -1,12 +1,12 @@
 /* Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
    file LICENSE.rst or https://cmake.org/licensing for details.  */
-#include <cm/string_view>
+#include <string_view>
 
 #include <stdio.h>
 
 #include <cm_utf8.h>
 
-using test_utf8_char = cm::string_view const;
+using test_utf8_char = std::string_view const;
 
 static void byte_array_print(test_utf8_char s)
 {

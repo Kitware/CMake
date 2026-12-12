@@ -12,10 +12,10 @@
 #include <optional>
 #include <ostream>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -1164,7 +1164,7 @@ void cmGeneratorTarget::AppendCustomCommandSideEffects(
 void cmGeneratorTarget::AppendLanguageSideEffects(
   std::map<std::string, std::set<cmGeneratorTarget const*>>& sideEffects) const
 {
-  static std::set<cm::string_view> const LANGS_WITH_NO_SIDE_EFFECTS = {
+  static std::set<std::string_view> const LANGS_WITH_NO_SIDE_EFFECTS = {
     "C"_s, "CXX"_s, "OBJC"_s, "OBJCXX"_s, "ASM"_s, "CUDA"_s, "HIP"_s
   };
 
@@ -1460,7 +1460,7 @@ bool cmGeneratorTarget::UsePchReuseOwnCompilePDB() const
   }
   // cl before 19.16 only accepts a PCH with the PDB file name it was
   // created with, which the per-language copies change.
-  auto const olderMsvc = [this](cm::string_view lang) -> bool {
+  auto const olderMsvc = [this](std::string_view lang) -> bool {
     return this->Makefile->GetSafeDefinition(
              cmStrCat("CMAKE_"_s, lang, "_COMPILER_ID"_s)) == "MSVC" &&
       cmSystemTools::VersionCompare(
@@ -2260,7 +2260,7 @@ bool CanUseCompilerLauncher(std::string const& lang)
     lang == "Rust"_s || lang == "Swift"_s;
 }
 
-// FIXME: return a vector of `cm::string_view` instead to avoid lots of tiny
+// FIXME: return a vector of `std::string_view` instead to avoid lots of tiny
 // allocations.
 std::vector<std::string> SplitFlags(std::string const& flags)
 {
@@ -2974,8 +2974,8 @@ void cmGeneratorTarget::AddCUDAArchitectureFlagsImpl(cmBuildStep compileOrLink,
       architecture.name = option.substr(0, pos);
 
       if (pos != std::string::npos) {
-        cm::string_view specifier{ option.c_str() + pos + 1,
-                                   option.length() - pos - 1 };
+        std::string_view specifier{ option.c_str() + pos + 1,
+                                    option.length() - pos - 1 };
 
         if (specifier == "real") {
           architecture.real = true;
@@ -5742,7 +5742,7 @@ bool cmGeneratorTarget::ApplyCXXStdTarget()
     this->Makefile->GetGeneratorConfigs(cmMakefile::IncludeEmptyConfig);
 
   bool needsStd = false;
-  std::vector<cm::string_view> stdConfigs;
+  std::vector<std::string_view> stdConfigs;
   if (this->Target->IsImported()) {
     needsStd = this->HaveInterfaceCxx20ModuleSources();
   } else {
@@ -6018,7 +6018,7 @@ bool cmGeneratorTarget::GetImplibGNUtoMS(std::string const& config,
 {
   if (this->HasImplibGNUtoMS(config) && gnuName.size() > 6 &&
       gnuName.substr(gnuName.size() - 6) == ".dll.a") {
-    out = cmStrCat(cm::string_view(gnuName).substr(0, gnuName.size() - 6),
+    out = cmStrCat(std::string_view(gnuName).substr(0, gnuName.size() - 6),
                    newExt ? newExt : ".lib");
     return true;
   }
@@ -6610,12 +6610,12 @@ cmGeneratorTarget::GetAllFileSets() const
 }
 
 std::vector<cmGeneratorFileSet const*> const& cmGeneratorTarget::GetFileSets(
-  cm::string_view type) const
+  std::string_view type) const
 {
   return this->FileSets->GetFileSets(type);
 }
 std::vector<cmGeneratorFileSet const*> const&
-cmGeneratorTarget::GetInterfaceFileSets(cm::string_view type) const
+cmGeneratorTarget::GetInterfaceFileSets(std::string_view type) const
 {
   return this->FileSets->GetInterfaceFileSets(type);
 }

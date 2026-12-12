@@ -35,8 +35,8 @@
 #include <cstddef>
 #include <iterator>
 #include <string>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmCachePatternTable.h"
@@ -727,12 +727,12 @@ Entry const kEntries[] = {
 } // namespace
 
 cmCacheDocumentationTable::LookupResult cmCacheDocumentationTable::Get(
-  cm::string_view varName)
+  std::string_view varName)
 {
   auto const* const first = std::begin(kEntries);
   auto const* const last = std::end(kEntries);
   auto const* const it = std::lower_bound(
-    first, last, varName, [](Entry const& entry, cm::string_view target) {
+    first, last, varName, [](Entry const& entry, std::string_view target) {
       return entry.Name < target;
     });
   if (it != last && it->Name == varName) {

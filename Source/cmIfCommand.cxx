@@ -4,9 +4,9 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmConditionEvaluator.h"
@@ -41,8 +41,8 @@ static std::string cmIfCommandError(
 class cmIfFunctionBlocker : public cmFunctionBlocker
 {
 public:
-  cm::string_view StartCommandName() const override { return "if"_s; }
-  cm::string_view EndCommandName() const override { return "endif"_s; }
+  std::string_view StartCommandName() const override { return "if"_s; }
+  std::string_view EndCommandName() const override { return "endif"_s; }
 
   bool ArgumentsMatch(cmListFileFunction const& lff,
                       cmMakefile&) const override;

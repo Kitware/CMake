@@ -400,7 +400,7 @@ void cmVisualStudioGeneratorOptions::OutputAdditionalIncludeDirectories(
   }
 
   std::string includes;
-  cm::string_view sep = ""_s;
+  std::string_view sep = ""_s;
   for (std::string include : this->Includes) {
     // first convert all of the slashes
     std::string::size_type pos = 0;
@@ -438,7 +438,7 @@ void cmVisualStudioGeneratorOptions::OutputFlagMap(std::ostream& fout,
 {
   for (auto const& m : this->FlagMap) {
     std::string flags;
-    cm::string_view sep = ""_s;
+    std::string_view sep = ""_s;
     for (std::string i : m.second) {
       if (!this->LocalGenerator->IsVFProj()) {
         cmVS10EscapeForMSBuild(i);

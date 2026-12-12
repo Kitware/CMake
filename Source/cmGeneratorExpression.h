@@ -8,11 +8,10 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmListFileCache.h"
 #include "cmLocalGenerator.h"
@@ -72,9 +71,9 @@ public:
     InstallInterface
   };
 
-  static std::string Preprocess(cm::string_view input,
+  static std::string Preprocess(std::string_view input,
                                 PreprocessContext context,
-                                cm::string_view importPrefix = {});
+                                std::string_view importPrefix = {});
 
   static std::string Collect(
     std::string const& input,
@@ -83,7 +82,7 @@ public:
   static void Split(std::string const& input,
                     std::vector<std::string>& output);
 
-  static cm::string_view::size_type Find(cm::string_view input);
+  static std::string_view::size_type Find(std::string_view input);
 
   static bool IsValidTargetName(std::string const& input);
 
@@ -137,7 +136,7 @@ public:
 
 private:
   // Keys refer to the input owned by the entry, so it is not stored twice.
-  std::unordered_map<cm::string_view, std::shared_ptr<Entry const>> Entries;
+  std::unordered_map<std::string_view, std::shared_ptr<Entry const>> Entries;
 };
 
 class cmCompiledGeneratorExpression

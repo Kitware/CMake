@@ -13,24 +13,24 @@ std::string const& cmObjectLocation::GetPath() const
   return this->Path;
 }
 
-cm::string_view cmObjectLocation::GetDirectory() const
+std::string_view cmObjectLocation::GetDirectory() const
 {
   auto const pos = this->Path.rfind('/');
   if (pos == std::string::npos) {
     return {};
   }
-  return cm::string_view(this->Path.c_str(), pos);
+  return std::string_view(this->Path.c_str(), pos);
 }
 
-cm::string_view cmObjectLocation::GetName() const
+std::string_view cmObjectLocation::GetName() const
 {
   auto const pos = this->Path.rfind('/');
   if (pos == std::string::npos) {
     return this->Path;
   }
   auto const nameStart = pos + 1;
-  return cm::string_view(this->Path.c_str() + nameStart,
-                         this->Path.size() - nameStart);
+  return std::string_view(this->Path.c_str() + nameStart,
+                          this->Path.size() - nameStart);
 }
 
 cmObjectLocation const& cmObjectLocations::GetLocation(UseShortPath use) const

@@ -10,11 +10,11 @@
 #include <optional>
 #include <set>
 #include <stdexcept>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -80,7 +80,8 @@ bool TargetUsesSYCLCompileFeatures(cmMakefile* makefile,
   bool hasCxxSource = false;
   bool hasSyclSource = false;
   bool hasSyclHeaders = false;
-  auto recordLanguage = [&hasCxxSource, &hasSyclSource](cm::string_view lang) {
+  auto recordLanguage = [&hasCxxSource,
+                         &hasSyclSource](std::string_view lang) {
     hasCxxSource = hasCxxSource || lang == "CXX"_s;
     hasSyclSource = hasSyclSource || lang == "SYCL"_s;
   };

@@ -108,7 +108,7 @@ std::string GetLibExecDirectory(cmMakefile const* makefile)
 }
 
 std::string GetDirectoryForType(cmMakefile const* makefile,
-                                cm::string_view type)
+                                std::string_view type)
 {
   if (type == "BIN"_s) {
     return GetRuntimeDirectory(makefile);

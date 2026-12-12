@@ -30,7 +30,7 @@
 /// @arg valueOpts list of options that accept a value
 static void MergeOptions(std::vector<std::string>& baseOpts,
                          std::vector<std::string> const& newOpts,
-                         std::initializer_list<cm::string_view> valueOpts,
+                         std::initializer_list<std::string_view> valueOpts,
                          bool isQt5OrLater)
 {
   if (newOpts.empty()) {
@@ -82,7 +82,7 @@ static void MergeOptions(std::vector<std::string>& baseOpts,
 
 unsigned int const cmQtAutoGen::ParallelMax = 64;
 
-cm::string_view cmQtAutoGen::GeneratorName(GenT genType)
+std::string_view cmQtAutoGen::GeneratorName(GenT genType)
 {
   switch (genType) {
     case GenT::GEN:
@@ -97,7 +97,7 @@ cm::string_view cmQtAutoGen::GeneratorName(GenT genType)
   return "AutoGen";
 }
 
-cm::string_view cmQtAutoGen::GeneratorNameUpper(GenT genType)
+std::string_view cmQtAutoGen::GeneratorNameUpper(GenT genType)
 {
   switch (genType) {
     case GenT::GEN:
@@ -114,7 +114,7 @@ cm::string_view cmQtAutoGen::GeneratorNameUpper(GenT genType)
 
 std::string cmQtAutoGen::Tools(bool moc, bool uic, bool rcc)
 {
-  std::array<cm::string_view, 3> lst;
+  std::array<std::string_view, 3> lst;
   decltype(lst)::size_type num = 0;
   if (moc) {
     lst.at(num++) = "AUTOMOC";
@@ -138,7 +138,7 @@ std::string cmQtAutoGen::Tools(bool moc, bool uic, bool rcc)
   return std::string();
 }
 
-std::string cmQtAutoGen::Quoted(cm::string_view text)
+std::string cmQtAutoGen::Quoted(std::string_view text)
 {
   static std::initializer_list<std::pair<char const*, char const*>> const
     replacements = { { "\\", "\\\\" }, { "\"", "\\\"" }, { "\a", "\\a" },
@@ -170,39 +170,40 @@ std::string cmQtAutoGen::QuotedCommand(std::vector<std::string> const& command)
   return res;
 }
 
-std::string cmQtAutoGen::FileNameWithoutLastExtension(cm::string_view filename)
+std::string cmQtAutoGen::FileNameWithoutLastExtension(
+  std::string_view filename)
 {
   auto slashPos = filename.rfind('/');
-  if (slashPos != cm::string_view::npos) {
+  if (slashPos != std::string_view::npos) {
     filename.remove_prefix(slashPos + 1);
   }
   auto dotPos = filename.rfind('.');
   return std::string(filename.substr(0, dotPos));
 }
 
-std::string cmQtAutoGen::ParentDir(cm::string_view filename)
+std::string cmQtAutoGen::ParentDir(std::string_view filename)
 {
   auto slashPos = filename.rfind('/');
-  if (slashPos == cm::string_view::npos) {
+  if (slashPos == std::string_view::npos) {
     return std::string();
   }
   return std::string(filename.substr(0, slashPos));
 }
 
-std::string cmQtAutoGen::SubDirPrefix(cm::string_view filename)
+std::string cmQtAutoGen::SubDirPrefix(std::string_view filename)
 {
   auto slashPos = filename.rfind('/');
-  if (slashPos == cm::string_view::npos) {
+  if (slashPos == std::string_view::npos) {
     return std::string();
   }
   return std::string(filename.substr(0, slashPos + 1));
 }
 
-std::string cmQtAutoGen::AppendFilenameSuffix(cm::string_view filename,
-                                              cm::string_view suffix)
+std::string cmQtAutoGen::AppendFilenameSuffix(std::string_view filename,
+                                              std::string_view suffix)
 {
   auto dotPos = filename.rfind('.');
-  if (dotPos == cm::string_view::npos) {
+  if (dotPos == std::string_view::npos) {
     return cmStrCat(filename, suffix);
   }
   return cmStrCat(filename.substr(0, dotPos), suffix,
@@ -213,7 +214,7 @@ void cmQtAutoGen::UicMergeOptions(std::vector<std::string>& baseOpts,
                                   std::vector<std::string> const& newOpts,
                                   bool isQt5OrLater)
 {
-  static std::initializer_list<cm::string_view> const valueOpts = {
+  static std::initializer_list<std::string_view> const valueOpts = {
     "tr",      "translate", "postfix", "generator",
     "include", // Since Qt 5.3
     "g"
@@ -225,7 +226,7 @@ void cmQtAutoGen::RccMergeOptions(std::vector<std::string>& baseOpts,
                                   std::vector<std::string> const& newOpts,
                                   bool isQt5OrLater)
 {
-  static std::initializer_list<cm::string_view> const valueOpts = {
+  static std::initializer_list<std::string_view> const valueOpts = {
     "name", "root", "compress", "threshold"
   };
   MergeOptions(baseOpts, newOpts, valueOpts, isQt5OrLater);

@@ -2,7 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmPackageInfoArguments.h"
 
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmExecutionStatus.h"
 #include "cmStringAlgorithms.h"
@@ -11,7 +11,7 @@
 template void cmPackageInfoArguments::Bind<void>(cmArgumentParser<void>&,
                                                  cmPackageInfoArguments*);
 
-cm::string_view cmPackageInfoArguments::CommandName() const
+std::string_view cmPackageInfoArguments::CommandName() const
 {
   return "PACKAGE_INFO"_s;
 }

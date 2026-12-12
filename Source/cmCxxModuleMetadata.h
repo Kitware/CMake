@@ -4,9 +4,8 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/json/value.h>
 
@@ -82,7 +81,7 @@ public:
   static void PopulateTarget(cmTarget& target, cmCxxModuleMetadata const& meta,
                              std::vector<std::string> const& configs);
   static void PopulateTarget(cmTarget& target, cmCxxModuleMetadata const& meta,
-                             cm::string_view config)
+                             std::string_view config)
   {
     PopulateTarget(target, meta,
                    std::vector<std::string>{ std::string(config) });

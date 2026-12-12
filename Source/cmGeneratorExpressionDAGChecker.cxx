@@ -3,9 +3,9 @@
 #include "cmGeneratorExpressionDAGChecker.h"
 
 #include <optional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -158,7 +158,7 @@ bool cmGeneratorExpressionDAGChecker::EvaluatingPICExpression() const
 
 bool cmGeneratorExpressionDAGChecker::EvaluatingCompileExpression() const
 {
-  cm::string_view property(this->Top->Property);
+  std::string_view property(this->Top->Property);
 
   return property == "INCLUDE_DIRECTORIES"_s ||
     property == "COMPILE_DEFINITIONS"_s || property == "COMPILE_OPTIONS"_s ||
@@ -173,7 +173,7 @@ bool cmGeneratorExpressionDAGChecker::EvaluatingSources() const
 
 bool cmGeneratorExpressionDAGChecker::EvaluatingLinkExpression() const
 {
-  cm::string_view property(this->Top->Property);
+  std::string_view property(this->Top->Property);
 
   return property == "LINK_DIRECTORIES"_s || property == "LINK_OPTIONS"_s ||
     property == "LINK_DEPENDS"_s || property == "LINK_LIBRARY_OVERRIDE"_s ||
@@ -182,14 +182,14 @@ bool cmGeneratorExpressionDAGChecker::EvaluatingLinkExpression() const
 
 bool cmGeneratorExpressionDAGChecker::EvaluatingLinkOptionsExpression() const
 {
-  cm::string_view property(this->Top->Property);
+  std::string_view property(this->Top->Property);
 
   return property == "LINK_OPTIONS"_s || property == "LINKER_TYPE"_s;
 }
 
 bool cmGeneratorExpressionDAGChecker::EvaluatingLinkerLauncher() const
 {
-  cm::string_view property(this->Top->Property);
+  std::string_view property(this->Top->Property);
 
   return property.length() > cmStrLen("_LINKER_LAUNCHER") &&
     property.substr(property.length() - cmStrLen("_LINKER_LAUNCHER")) ==
@@ -206,7 +206,7 @@ bool cmGeneratorExpressionDAGChecker::EvaluatingLinkLibraries(
 {
   auto const* top = this->Top;
 
-  cm::string_view prop(top->Property);
+  std::string_view prop(top->Property);
 
   if (tgt) {
     return top->Target == tgt && prop == "LINK_LIBRARIES"_s;

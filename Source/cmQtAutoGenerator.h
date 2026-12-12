@@ -7,10 +7,9 @@
 #include <istream>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
-
-#include <cm/string_view>
 
 #include <cm3p/json/value.h>
 
@@ -42,17 +41,17 @@ public:
     bool ColorOutput() const { return this->ColorOutput_; }
     void SetColorOutput(bool value);
     // -- Log info
-    void Info(GenT genType, cm::string_view message) const;
+    void Info(GenT genType, std::string_view message) const;
     // -- Log warning
-    void Warning(GenT genType, cm::string_view message) const;
+    void Warning(GenT genType, std::string_view message) const;
     // -- Log error
-    void Error(GenT genType, cm::string_view message) const;
-    void ErrorCommand(GenT genType, cm::string_view message,
+    void Error(GenT genType, std::string_view message) const;
+    void ErrorCommand(GenT genType, std::string_view message,
                       std::vector<std::string> const& command,
                       std::string const& output) const;
 
   private:
-    static std::string HeadLine(cm::string_view title);
+    static std::string HeadLine(std::string_view title);
 
     mutable std::mutex Mutex_;
     unsigned int Verbosity_ = 0;
@@ -136,27 +135,27 @@ public:
     static bool GetJsonArray(std::unordered_set<std::string>& list,
                              Json::Value const& jval);
 
-    bool LogError(GenT genType, cm::string_view message) const;
-    bool LogError(cm::string_view message) const;
+    bool LogError(GenT genType, std::string_view message) const;
+    bool LogError(std::string_view message) const;
 
   private:
-    std::string ConfigKey(cm::string_view key) const;
+    std::string ConfigKey(std::string_view key) const;
 
     Json::Value Json_;
     cmQtAutoGenerator& Gen_;
   };
 
   // -- Settings file
-  static std::string SettingsFind(cm::string_view content,
-                                  cm::string_view key);
+  static std::string SettingsFind(std::string_view content,
+                                  std::string_view key);
 
   // -- Directories
   ProjectDirsT const& ProjectDirs() const { return this->ProjectDirs_; }
-  std::string MessagePath(cm::string_view path) const;
+  std::string MessagePath(std::string_view path) const;
 
   // -- Run
-  bool Run(cm::string_view infoFile, cm::string_view config,
-           cm::string_view executableConfig);
+  bool Run(std::string_view infoFile, std::string_view config,
+           std::string_view executableConfig);
 
 protected:
   // -- Abstract processing interface

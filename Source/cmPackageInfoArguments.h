@@ -5,10 +5,10 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h" // IWYU pragma: keep
@@ -54,7 +54,7 @@ public:
   bool LowerCase = false;
 
 protected:
-  cm::string_view CommandName() const override;
+  std::string_view CommandName() const override;
 
   bool SetEffectiveProject(cmExecutionStatus& status) override;
 

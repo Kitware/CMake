@@ -143,7 +143,7 @@ void cmConfigureLog::EndArray()
   --this->Indent;
 }
 
-void cmConfigureLog::BeginObject(cm::string_view key)
+void cmConfigureLog::BeginObject(std::string_view key)
 {
   this->BeginLine() << key << ':';
   this->EndLine();
@@ -176,32 +176,32 @@ void cmConfigureLog::EndEvent()
   --this->Indent;
 }
 
-void cmConfigureLog::WriteValue(cm::string_view key, std::nullptr_t)
+void cmConfigureLog::WriteValue(std::string_view key, std::nullptr_t)
 {
   this->BeginLine() << key << ": null";
   this->EndLine();
 }
 
-void cmConfigureLog::WriteValue(cm::string_view key, bool value)
+void cmConfigureLog::WriteValue(std::string_view key, bool value)
 {
   this->BeginLine() << key << ": " << (value ? "true" : "false");
   this->EndLine();
 }
 
-void cmConfigureLog::WriteValue(cm::string_view key, int value)
+void cmConfigureLog::WriteValue(std::string_view key, int value)
 {
   this->BeginLine() << key << ": " << value;
   this->EndLine();
 }
 
-void cmConfigureLog::WriteValue(cm::string_view key, std::string const& value)
+void cmConfigureLog::WriteValue(std::string_view key, std::string const& value)
 {
   this->BeginLine() << key << ": ";
   this->Encoder->write(value, &this->Stream);
   this->EndLine();
 }
 
-void cmConfigureLog::WriteValue(cm::string_view key,
+void cmConfigureLog::WriteValue(std::string_view key,
                                 std::vector<std::string> const& list)
 {
   this->BeginObject(key);
@@ -213,7 +213,7 @@ void cmConfigureLog::WriteValue(cm::string_view key,
   this->EndObject();
 }
 
-void cmConfigureLog::WriteValue(cm::string_view key,
+void cmConfigureLog::WriteValue(std::string_view key,
                                 std::map<std::string, std::string> const& map)
 {
   static std::string const rawKeyChars = //
@@ -237,8 +237,8 @@ void cmConfigureLog::WriteValue(cm::string_view key,
   this->EndObject();
 }
 
-void cmConfigureLog::WriteLiteralTextBlock(cm::string_view key,
-                                           cm::string_view text)
+void cmConfigureLog::WriteLiteralTextBlock(std::string_view key,
+                                           std::string_view text)
 {
   this->BeginLine() << key << ": |";
   this->EndLine();

@@ -3,9 +3,9 @@
 #include "cmConfigureFileCommand.h"
 
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -79,7 +79,7 @@ bool cmConfigureFileCommand(std::vector<std::string> const& args,
 
   Doing doing = Doing::DoingNone;
 
-  static std::set<cm::string_view> noopOptions = {
+  static std::set<std::string_view> noopOptions = {
     /* Legacy.  */
     "IMMEDIATE"_s,
     /* Handled by NewLineStyle member.  */

@@ -12,11 +12,11 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -314,8 +314,8 @@ void cmLocalGenerator::IssueDiagnostic(
 }
 
 void cmLocalGenerator::IssuePolicyWarning(cmPolicies::PolicyID policy,
-                                          cm::string_view preface,
-                                          cm::string_view postface,
+                                          std::string_view preface,
+                                          std::string_view postface,
                                           cmListFileBacktrace const& bt) const
 {
   this->GetMakefile()->IssuePolicyWarning(policy, preface, postface, bt);
@@ -2302,7 +2302,7 @@ void cmLocalGenerator::AddLanguageFlags(std::string& flags,
     std::string const& optionFlagDef =
       standardResolver.GetCompileOptionDef(target, lang, config);
     if (!optionFlagDef.empty()) {
-      auto const appendOptionList = [this, &flags](cm::string_view value) {
+      auto const appendOptionList = [this, &flags](std::string_view value) {
         if (value.empty()) {
           return;
         }
@@ -3328,7 +3328,7 @@ void cmLocalGenerator::CopyPchCompilePdb(
   // A failed copy leaves no stamp, so the next build retries it.
   file << "file(REMOVE \"" << stamp_file << "\")\n";
 
-  auto configGenex = [&](cm::string_view expr) -> std::string {
+  auto configGenex = [&](std::string_view expr) -> std::string {
     if (this->GetGlobalGenerator()->IsMultiConfig()) {
       return cmStrCat("$<$<CONFIG:"_s, config, ">:"_s, expr, '>');
     }
@@ -3502,7 +3502,7 @@ cmLocalGenerator::UnitySource cmLocalGenerator::WriteUnitySource(
     if (ubs.Configs.size() != configs.size()) {
       perConfig = true;
       cond = std::string();
-      cm::string_view sep;
+      std::string_view sep;
       for (size_t ci : ubs.Configs) {
         cond = cmStrCat(*cond, sep, "defined(CMAKE_UNITY_CONFIG_"_s,
                         cmSystemTools::UpperCase(configs[ci]), ')');
@@ -4663,7 +4663,7 @@ bool cmLocalGeneratorShortenObjectName(std::string& objName,
   // its own md5 sum.
   cmCryptoHash md5(cmCryptoHash::AlgoMD5);
   std::string md5name = cmStrCat(md5.HashString(objName.substr(0, pos)),
-                                 cm::string_view(objName).substr(pos));
+                                 std::string_view(objName).substr(pos));
   objName = md5name;
 
   // The object name is now shorter, check if it is short enough.
@@ -5460,7 +5460,7 @@ void cmLocalGenerator::GenerateFrameworkInfoPList(
 }
 
 namespace {
-cm::string_view CustomOutputRoleKeyword(cmLocalGenerator::OutputRole role)
+std::string_view CustomOutputRoleKeyword(cmLocalGenerator::OutputRole role)
 {
   return (role == cmLocalGenerator::OutputRole::Primary ? "OUTPUT"_s
                                                         : "BYPRODUCTS"_s);

@@ -11,12 +11,12 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 
 #include "cmAlgorithms.h"
@@ -1100,21 +1100,21 @@ public:
   struct TransitiveProperty
   {
 #if defined(__ibmxl__) && defined(__clang__)
-    TransitiveProperty(cm::string_view interfaceName, UseTo usage)
+    TransitiveProperty(std::string_view interfaceName, UseTo usage)
       : InterfaceName(interfaceName)
       , Usage(usage)
     {
     }
 #endif
-    cm::string_view InterfaceName;
+    std::string_view InterfaceName;
     UseTo Usage;
   };
 
-  static std::map<cm::string_view, TransitiveProperty> const
+  static std::map<std::string_view, TransitiveProperty> const
     BuiltinTransitiveProperties;
 
   std::optional<TransitiveProperty> IsTransitiveProperty(
-    cm::string_view prop, cm::GenEx::Context const& context,
+    std::string_view prop, cm::GenEx::Context const& context,
     cmGeneratorExpressionDAGChecker const* dagChecker) const;
 
   bool SkipInstallRPATH() const;
@@ -1499,7 +1499,7 @@ private:
                                            LookupSelf lookupSelf) const;
 
   std::vector<BT<std::string>>& ResolvePrefixWrapper(
-    std::vector<BT<std::string>>& result, cm::string_view prefix,
+    std::vector<BT<std::string>>& result, std::string_view prefix,
     std::string const& language, bool joinItems) const;
 
   std::vector<BT<cmSourceFile*>> GatherSourcesToComputeKindedSources(
@@ -1617,9 +1617,9 @@ public:
   }
   std::vector<cmGeneratorFileSet const*> const& GetAllFileSets() const;
   std::vector<cmGeneratorFileSet const*> const& GetFileSets(
-    cm::string_view type) const;
+    std::string_view type) const;
   std::vector<cmGeneratorFileSet const*> const& GetInterfaceFileSets(
-    cm::string_view type) const;
+    std::string_view type) const;
   cmGeneratorFileSet const* GetFileSet(std::string const& name) const;
   cmGeneratorFileSet const* GetFileSetForSource(std::string const& config,
                                                 cmSourceFile const* sf) const;

@@ -7,9 +7,8 @@
 #include <cstring>
 #include <iostream>
 #include <memory>
+#include <string_view>
 #include <utility>
-
-#include <cm/string_view>
 
 #include "cmsys/FStream.hxx"
 
@@ -301,7 +300,7 @@ void cmDependsJavaParserHelper::Error(char const* str)
   fprintf(stderr, "JPError: %s (%lu / Line: %d)\n", str, pos,
           this->CurrentLine);
   std::cerr << "String: ["
-            << cm::string_view{ this->InputBuffer }.substr(
+            << std::string_view{ this->InputBuffer }.substr(
                  this->InputBufferPos, 30)
             << "]" << std::endl;
 }

@@ -5,10 +5,10 @@
 #include <cstdint>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/enum_set>
 
 class cmMakefile;
@@ -32,18 +32,18 @@ enum class Visibility
   Interface
 };
 
-cm::string_view VisibilityToName(Visibility vis);
-Visibility VisibilityFromName(cm::string_view name, cmMakefile* mf);
+std::string_view VisibilityToName(Visibility vis);
+Visibility VisibilityFromName(std::string_view name, cmMakefile* mf);
 
 bool VisibilityIsForSelf(Visibility vis);
 bool VisibilityIsForInterface(Visibility vis);
 
 // Pre-defined FileSet types
-extern cm::string_view const HEADERS;
-extern cm::string_view const SOURCES;
-extern cm::string_view const SYCL;
-extern cm::string_view const SYCL_HEADERS;
-extern cm::string_view const CXX_MODULES;
+extern std::string_view const HEADERS;
+extern std::string_view const SOURCES;
+extern std::string_view const SYCL;
+extern std::string_view const SYCL_HEADERS;
+extern std::string_view const CXX_MODULES;
 
 enum class FileSetLookup
 {
@@ -77,7 +77,7 @@ using AttributeSet = cm::enum_set<FileSetAttributes, 3>;
 
 struct FileSetDescriptor
 {
-  FileSetDescriptor(cm::string_view type, FileSetLookup lookup,
+  FileSetDescriptor(std::string_view type, FileSetLookup lookup,
                     DependencySet dependencies,
                     DependencyMode defaultDependency, AttributeSet attributes)
     : Type(type)
@@ -96,26 +96,26 @@ struct FileSetDescriptor
   {
   }
 
-  cm::string_view const Type;
+  std::string_view const Type;
   FileSetLookup const Lookup;
   DependencySet const SupportedDependencies;
   DependencyMode const DefaultDependency;
   AttributeSet const Attributes;
 };
 
-std::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type);
-DependencyMode GetDependencyMode(cm::string_view type);
-DependencyMode GetDependencyMode(cm::string_view type,
+std::optional<FileSetDescriptor> GetFileSetDescriptor(std::string_view type);
+DependencyMode GetDependencyMode(std::string_view type);
+DependencyMode GetDependencyMode(std::string_view type,
                                  DependencyMode requestedMode);
 
-AttributeSet GetAttributes(cm::string_view type);
-bool IsFrameworkSupported(cm::string_view type);
+AttributeSet GetAttributes(std::string_view type);
+bool IsFrameworkSupported(std::string_view type);
 
-std::vector<cm::string_view> const& GetKnownTypes();
-bool IsKnownType(cm::string_view type);
+std::vector<std::string_view> const& GetKnownTypes();
+bool IsKnownType(std::string_view type);
 
 // check validity of a user's file set name
-bool IsValidName(cm::string_view name);
+bool IsValidName(std::string_view name);
 }
 
 CM_ENUM_SET_TRAITS(cm::FileSetMetadata::AttributeSet)

@@ -8,9 +8,8 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmsys/RegularExpression.hxx"
 
@@ -34,8 +33,8 @@ using SourceGroupVector = std::vector<std::unique_ptr<cmSourceGroup>>;
 class cmSourceGroup
 {
 public:
-  cmSourceGroup(std::string name, cm::string_view regex,
-                cm::string_view parentName = {});
+  cmSourceGroup(std::string name, std::string_view regex,
+                std::string_view parentName = {});
   cmSourceGroup(cmSourceGroup const& r) = delete;
   ~cmSourceGroup();
   cmSourceGroup& operator=(cmSourceGroup const&) = delete;
@@ -44,7 +43,7 @@ public:
    * Set the regular expression for this group.
    * Returns false if the regular expression cannot be compiled.
    */
-  bool SetGroupRegex(cm::string_view regex);
+  bool SetGroupRegex(std::string_view regex);
 
   /**
    * Resolve genex.

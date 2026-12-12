@@ -9,11 +9,11 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #if !defined(_WIN32)
@@ -555,7 +555,7 @@ std::string FindMSYSTEM_PREFIX(std::vector<std::string> prefixes)
   return {};
 }
 
-std::string FallbackMSYSTEM_PREFIX(cm::string_view msystem)
+std::string FallbackMSYSTEM_PREFIX(std::string_view msystem)
 {
   // These layouts are used by distributions such as
   // * MSYS2: https://www.msys2.org/docs/environments/

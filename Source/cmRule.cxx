@@ -5,10 +5,10 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -30,31 +30,31 @@
 #include "cmValue.h"
 
 namespace {
-cm::string_view const NAME = "NAME"_s;
-cm::string_view const OUTPUT = "OUTPUT"_s;
-cm::string_view const COMMAND = "COMMAND"_s;
-cm::string_view const COMMAND_COUNT = "COMMAND_COUNT"_s;
-cm::string_view const COMMAND_EXPAND_LISTS = "COMMAND_EXPAND_LISTS"_s;
-cm::string_view const COMMENT = "COMMENT"_s;
-cm::string_view const COMPILE_DEFINITIONS = "COMPILE_DEFINITIONS"_s;
-cm::string_view const COMPILE_OPTIONS = "COMPILE_OPTIONS"_s;
-cm::string_view const DEPENDS = "DEPENDS"_s;
-cm::string_view const DEPENDS_EXPLICIT_ONLY = "DEPENDS_EXPLICIT_ONLY"_s;
-cm::string_view const BYPRODUCTS = "BYPRODUCTS"_s;
-cm::string_view const DEPFILE = "DEPFILE"_s;
-cm::string_view const GLOBAL = "GLOBAL"_s;
-cm::string_view const INCLUDE_DIRECTORIES = "INCLUDE_DIRECTORIES"_s;
-cm::string_view const JOB_POOL_COMPILE = "JOB_POOL_COMPILE"_s;
-cm::string_view const JOB_SERVER_AWARE = "JOB_SERVER_AWARE"_s;
-cm::string_view const OUTPUT_FILE_SET = "OUTPUT_FILE_SET"_s;
-cm::string_view const OUTPUT_FILE_SET_BASE_DIRS =
+std::string_view const NAME = "NAME"_s;
+std::string_view const OUTPUT = "OUTPUT"_s;
+std::string_view const COMMAND = "COMMAND"_s;
+std::string_view const COMMAND_COUNT = "COMMAND_COUNT"_s;
+std::string_view const COMMAND_EXPAND_LISTS = "COMMAND_EXPAND_LISTS"_s;
+std::string_view const COMMENT = "COMMENT"_s;
+std::string_view const COMPILE_DEFINITIONS = "COMPILE_DEFINITIONS"_s;
+std::string_view const COMPILE_OPTIONS = "COMPILE_OPTIONS"_s;
+std::string_view const DEPENDS = "DEPENDS"_s;
+std::string_view const DEPENDS_EXPLICIT_ONLY = "DEPENDS_EXPLICIT_ONLY"_s;
+std::string_view const BYPRODUCTS = "BYPRODUCTS"_s;
+std::string_view const DEPFILE = "DEPFILE"_s;
+std::string_view const GLOBAL = "GLOBAL"_s;
+std::string_view const INCLUDE_DIRECTORIES = "INCLUDE_DIRECTORIES"_s;
+std::string_view const JOB_POOL_COMPILE = "JOB_POOL_COMPILE"_s;
+std::string_view const JOB_SERVER_AWARE = "JOB_SERVER_AWARE"_s;
+std::string_view const OUTPUT_FILE_SET = "OUTPUT_FILE_SET"_s;
+std::string_view const OUTPUT_FILE_SET_BASE_DIRS =
   "OUTPUT_FILE_SET_BASE_DIRS"_s;
-cm::string_view const PARENT_RULE = "PARENT_RULE"_s;
-cm::string_view const FILE_SET_CONFIGURATORS = "FILE_SET_CONFIGURATORS"_s;
-cm::string_view const SOURCE_CONFIGURATORS = "SOURCE_CONFIGURATORS"_s;
-cm::string_view const USES_TERMINAL = "USES_TERMINAL"_s;
-cm::string_view const VERBATIM = "VERBATIM"_s;
-cm::string_view const WORKING_DIRECTORY = "WORKING_DIRECTORY"_s;
+std::string_view const PARENT_RULE = "PARENT_RULE"_s;
+std::string_view const FILE_SET_CONFIGURATORS = "FILE_SET_CONFIGURATORS"_s;
+std::string_view const SOURCE_CONFIGURATORS = "SOURCE_CONFIGURATORS"_s;
+std::string_view const USES_TERMINAL = "USES_TERMINAL"_s;
+std::string_view const VERBATIM = "VERBATIM"_s;
+std::string_view const WORKING_DIRECTORY = "WORKING_DIRECTORY"_s;
 
 cmsys::RegularExpression commandIndex("^COMMAND_[0-9]+$");
 
@@ -74,7 +74,7 @@ struct ReadOnlyProperty
 
   ReadOnlyCondition Condition;
 
-  std::string Message(cm::string_view prop, cmRule const* rule) const
+  std::string Message(std::string_view prop, cmRule const* rule) const
   {
     std::string msg;
     switch (this->Condition) {
@@ -91,7 +91,7 @@ struct ReadOnlyProperty
     return cmStrCat('"', prop, "\" "_s, msg, rule->GetName(), "\")\n"_s);
   }
 
-  bool IsReadOnly(cm::string_view prop, cmRule const* rule) const
+  bool IsReadOnly(std::string_view prop, cmRule const* rule) const
   {
     if ((rule->InGeneration() &&
          this->Condition == ReadOnlyCondition::Configuration) ||
@@ -107,10 +107,10 @@ struct ReadOnlyProperty
   }
 };
 
-bool IsSettableProperty(cm::string_view prop, cmRule const* rule)
+bool IsSettableProperty(std::string_view prop, cmRule const* rule)
 {
   using ROC = ReadOnlyCondition;
-  static std::unordered_map<cm::string_view, ReadOnlyProperty> const
+  static std::unordered_map<std::string_view, ReadOnlyProperty> const
     readOnlyProps{ { NAME, { ROC::All } },
                    { OUTPUT, { ROC::All } },
                    { COMMAND, { ROC::All } },
@@ -522,7 +522,7 @@ bool ConfigureRule(cmRule::ConfiguratorSet const& configurators,
                    std::string const& outputFileSet,
                    std::string const& source = {})
 {
-  cm::string_view patternsVariable{ "_CMAKE_RULE_PATTERNS"_s };
+  std::string_view patternsVariable{ "_CMAKE_RULE_PATTERNS"_s };
   cm::RulePatternPlaceholderExpander expander{ *mf, rule, patterns };
 
   for (auto const& item : configurators) {

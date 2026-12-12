@@ -2,8 +2,6 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "WarningMessagesDialog.h"
 
-#include "cm/string_view"
-
 #include <QButtonGroup>
 #include <QHeaderView>
 #include <QRadioButton>
@@ -14,6 +12,7 @@
 #include "cmDiagnostics.h"
 
 #include "QCMake.h"
+#include "string_view"
 
 WarningMessagesDialog::WarningMessagesDialog(QWidget* prnt, QCMake* instance)
   : QDialog(prnt)
@@ -38,7 +37,7 @@ void WarningMessagesDialog::setInitialValues()
 
   for (unsigned i = 1; i < cmDiagnostics::CategoryCount; ++i) {
     auto const category = static_cast<cmDiagnosticCategory>(i);
-    cm::string_view const cname =
+    std::string_view const cname =
       cmDiagnostics::GetCategoryString(category).substr(4);
     QTreeWidgetItem* const parent =
       items[cmDiagnostics::CategoryInfo[category].Parent];

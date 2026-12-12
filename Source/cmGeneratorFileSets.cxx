@@ -87,12 +87,12 @@ cmGeneratorFileSets::cmGeneratorFileSets(cmGeneratorTarget* target,
 }
 cmGeneratorFileSets::~cmGeneratorFileSets() = default;
 
-std::vector<cm::string_view> cmGeneratorFileSets::GetFileSetTypes() const
+std::vector<std::string_view> cmGeneratorFileSets::GetFileSetTypes() const
 {
   return cm::keys(this->SelfFileSets);
 }
 
-std::vector<cm::string_view> cmGeneratorFileSets::GetInterfaceFileSetTypes()
+std::vector<std::string_view> cmGeneratorFileSets::GetInterfaceFileSetTypes()
   const
 {
   return cm::keys(this->InterfaceFileSets);
@@ -109,7 +109,7 @@ std::vector<cmGeneratorFileSet const*> NoFileSets;
 }
 
 std::vector<cmGeneratorFileSet const*> const& cmGeneratorFileSets::GetFileSets(
-  cm::string_view type) const
+  std::string_view type) const
 {
   auto it = this->SelfFileSets.find(type);
   if (it != this->SelfFileSets.end()) {
@@ -118,7 +118,7 @@ std::vector<cmGeneratorFileSet const*> const& cmGeneratorFileSets::GetFileSets(
   return NoFileSets;
 }
 std::vector<cmGeneratorFileSet const*> const&
-cmGeneratorFileSets::GetInterfaceFileSets(cm::string_view type) const
+cmGeneratorFileSets::GetInterfaceFileSets(std::string_view type) const
 {
   auto it = this->InterfaceFileSets.find(type);
   if (it != this->InterfaceFileSets.end()) {
@@ -298,7 +298,7 @@ cmGeneratorFileSets::GetInterfaceSources(
 }
 
 bool cmGeneratorFileSets::MaybeHaveInterfaceProperty(
-  cm::string_view type, std::string const& prop,
+  std::string_view type, std::string const& prop,
   cm::GenEx::Evaluation* eval) const
 {
   std::string const key =
@@ -348,7 +348,7 @@ bool cmGeneratorFileSets::MaybeHaveInterfaceProperty(
 }
 
 std::string cmGeneratorFileSets::EvaluateInterfaceProperty(
-  cm::string_view type, std::string const& prop, cm::GenEx::Evaluation* eval,
+  std::string_view type, std::string const& prop, cm::GenEx::Evaluation* eval,
   cmGeneratorExpressionDAGChecker* dagCheckerParent) const
 {
   // If the property does not appear transitively at all, we are done.

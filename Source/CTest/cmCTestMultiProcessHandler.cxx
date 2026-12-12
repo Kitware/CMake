@@ -20,11 +20,11 @@
 #include <sstream>
 #include <stack>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -64,19 +64,19 @@ constexpr unsigned long kParallelLevelUnbounded = 0x10000u;
 
 struct CostEntry
 {
-  cm::string_view name;
+  std::string_view name;
   int prevRuns;
   float cost;
 };
 
-std::optional<CostEntry> splitCostLine(cm::string_view line)
+std::optional<CostEntry> splitCostLine(std::string_view line)
 {
   std::string part;
-  cm::string_view::size_type pos1 = line.size();
-  cm::string_view::size_type pos2 = line.find_last_of(' ', pos1);
+  std::string_view::size_type pos1 = line.size();
+  std::string_view::size_type pos2 = line.find_last_of(' ', pos1);
   auto findNext = [line, &part, &pos1, &pos2]() -> bool {
-    if (pos2 != cm::string_view::npos) {
-      cm::string_view sub = line.substr(pos2 + 1, pos1 - pos2 - 1);
+    if (pos2 != std::string_view::npos) {
+      std::string_view sub = line.substr(pos2 + 1, pos1 - pos2 - 1);
       part.assign(sub.begin(), sub.end());
       pos1 = pos2;
       if (pos1 > 0) {
@@ -1262,7 +1262,7 @@ void cmCTestMultiProcessHandler::ReadCostData()
   }
 }
 
-int cmCTestMultiProcessHandler::SearchByName(cm::string_view name)
+int cmCTestMultiProcessHandler::SearchByName(std::string_view name)
 {
   int index = -1;
 

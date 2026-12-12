@@ -7,10 +7,10 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -274,9 +274,9 @@ bool cmTargetLinkLibrariesCommand(std::vector<std::string> const& args,
     } else {
       // Track the genex nesting level.
       {
-        cm::string_view arg = args[i];
+        std::string_view arg = args[i];
         for (std::string::size_type pos = 0; pos < arg.size(); ++pos) {
-          cm::string_view cur = arg.substr(pos);
+          std::string_view cur = arg.substr(pos);
           if (cmHasLiteralPrefix(cur, "$<")) {
             ++genexNesting;
             ++pos;

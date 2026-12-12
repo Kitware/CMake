@@ -9,9 +9,9 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -104,7 +104,7 @@ class NotInProjectDir
 {
 public:
   // Constructor with the source and binary directory's path
-  NotInProjectDir(cm::string_view sourceDir, cm::string_view binaryDir)
+  NotInProjectDir(std::string_view sourceDir, std::string_view binaryDir)
     : SourceDir(sourceDir)
     , BinaryDir(binaryDir)
   {
@@ -128,9 +128,9 @@ public:
 
 private:
   // The path to the source directory
-  cm::string_view SourceDir;
+  std::string_view SourceDir;
   // The path to the binary directory
-  cm::string_view BinaryDir;
+  std::string_view BinaryDir;
 };
 }
 

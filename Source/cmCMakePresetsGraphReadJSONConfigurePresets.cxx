@@ -5,10 +5,10 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -210,10 +210,10 @@ auto const VariablesHelper =
     cmCMakePresetsErrors::INVALID_PRESET, VariableHelper);
 
 template <cmDiagnosticCategory C>
-cm::string_view GetJSONName()
+std::string_view GetJSONName()
 {
   static std::string storage = [] {
-    cm::string_view const in = cmDiagnostics::GetCategoryString(C).substr(4);
+    std::string_view const in = cmDiagnostics::GetCategoryString(C).substr(4);
     std::string out;
     bool sep = false;
     for (char const c : in) {
@@ -311,9 +311,9 @@ auto const ConfigurePresetHelper =
 }
 
 namespace cmCMakePresetsGraphInternal {
-cm::string_view GetDiagnosticJSONName(cmDiagnosticCategory category)
+std::string_view GetDiagnosticJSONName(cmDiagnosticCategory category)
 {
-  static cm::string_view const names[] = {
+  static std::string_view const names[] = {
     "none"_s, // CMD_NONE
 #define DIAGNOSTIC_JSON_NAME(C) GetJSONName<cmDiagnostics::C>(),
     CM_FOR_EACH_DIAGNOSTIC_CATEGORY(DIAGNOSTIC_JSON_NAME)
@@ -334,14 +334,14 @@ bool ConfigurePresetsHelper(std::vector<ConfigurePreset>& out,
 
 bool CheckDiagnostics(cmJSONState* state, int version,
                       std::map<cmDiagnosticCategory, bool> values,
-                      cm::string_view group)
+                      std::string_view group)
 {
   // NOLINTNEXTLINE(readability-use-anyofallof)
   for (auto const& i : values) {
     assert(i.first > 0 && i.first < cmDiagnostics::CategoryCount);
     int const minVersion = cmDiagnostics::CategoryInfo[i.first].PresetVersion;
     if (version < minVersion) {
-      cm::string_view dn = GetDiagnosticJSONName(i.first);
+      std::string_view dn = GetDiagnosticJSONName(i.first);
       cmCMakePresetsErrors::DIAGNOSTIC_UNSUPPORTED(dn, group, minVersion,
                                                    state);
       return false;
@@ -377,7 +377,7 @@ bool CheckDiagnostics(cmJSONState* state, int version,
 
     for (cmDiagnosticCategory c : unsupportedErrors) {
       if (cm::contains(preset.Errors, c)) {
-        cm::string_view dn = GetDiagnosticJSONName(c);
+        std::string_view dn = GetDiagnosticJSONName(c);
         cmCMakePresetsErrors::DIAGNOSTIC_UNSUPPORTED(dn, "errors"_s, 12,
                                                      state);
         return false;

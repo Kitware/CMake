@@ -5,9 +5,9 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
+#include <string_view>
 #include <type_traits>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h" // IWYU pragma: keep
@@ -52,7 +52,7 @@ public:
   bool NoProjectDefaults = false;
 
 protected:
-  virtual cm::string_view CommandName() const = 0;
+  virtual std::string_view CommandName() const = 0;
 
   virtual bool SetEffectiveProject(cmExecutionStatus& status);
 

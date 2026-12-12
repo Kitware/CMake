@@ -8,9 +8,3 @@
 #include <string_view> // IWYU pragma: export
 
 #include <cm/bits/container_helpers.hxx> // IWYU pragma: export
-
-namespace cm {
-
-using std::string_view;
-
-} // namespace cm

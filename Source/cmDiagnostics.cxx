@@ -32,9 +32,9 @@ static_assert(validateDiagnosticsSubtree(cmDiagnostics::CMD_NONE, 1) ==
               "Diagnostics are not properly ordered"
               " (hint: LHS is the index of the first misordered diagnostic)");
 
-std::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
+std::optional<cmDiagnosticCategory> stringToCategory(std::string_view input)
 {
-  using Map = std::map<cm::string_view, cmDiagnosticCategory>;
+  using Map = std::map<std::string_view, cmDiagnosticCategory>;
   static Map const mapping = {
 #define CATEGORY_MAP(C) { #C ""_s, cmDiagnostics::C },
     CM_FOR_EACH_DIAGNOSTIC_CATEGORY(CATEGORY_MAP)
@@ -53,7 +53,7 @@ std::optional<cmDiagnosticCategory> stringToCategory(cm::string_view input)
 }
 }
 
-cm::string_view cmDiagnostics::GetActionString(DiagnosticAction action)
+std::string_view cmDiagnostics::GetActionString(DiagnosticAction action)
 {
   switch (action) {
     case Ignore:
@@ -69,9 +69,9 @@ cm::string_view cmDiagnostics::GetActionString(DiagnosticAction action)
   }
 }
 
-cm::string_view cmDiagnostics::GetCategoryString(DiagnosticCategory category)
+std::string_view cmDiagnostics::GetCategoryString(DiagnosticCategory category)
 {
-  static cm::string_view const names[CategoryCount] = {
+  static std::string_view const names[CategoryCount] = {
     {}, // CMD_NONE
 #define CATEGORY_NAME(C) #C ""_s,
     CM_FOR_EACH_DIAGNOSTIC_CATEGORY(CATEGORY_NAME)
@@ -85,7 +85,7 @@ cm::string_view cmDiagnostics::GetCategoryString(DiagnosticCategory category)
 }
 
 std::optional<cmDiagnosticAction> cmDiagnostics::GetDiagnosticAction(
-  cm::string_view name)
+  std::string_view name)
 {
   if (name == "IGNORE"_s) {
     return DiagnosticAction::Ignore;
@@ -104,7 +104,7 @@ std::optional<cmDiagnosticAction> cmDiagnostics::GetDiagnosticAction(
 }
 
 std::optional<cmDiagnosticCategory> cmDiagnostics::GetDiagnosticCategory(
-  cm::string_view name)
+  std::string_view name)
 {
   return stringToCategory(name);
 }

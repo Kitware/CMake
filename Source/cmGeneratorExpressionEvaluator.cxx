@@ -3,8 +3,8 @@
 #include "cmGeneratorExpressionEvaluator.h"
 
 #include <iterator>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #ifndef CMAKE_BOOTSTRAP
@@ -117,8 +117,8 @@ std::string GeneratorExpressionContent::Evaluate(
   }
 
   if (!parameters.empty()) {
-    cm::string_view ARGS_BEGIN = "<ARGS>"_s;
-    cm::string_view ARGS_END = "</ARGS>"_s;
+    std::string_view ARGS_BEGIN = "<ARGS>"_s;
+    std::string_view ARGS_END = "</ARGS>"_s;
 
     std::vector<std::string> args;
     // split any parameter with the prefix <ARGS>:

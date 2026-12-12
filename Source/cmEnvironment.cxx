@@ -3,9 +3,9 @@
 #include "cmEnvironment.h"
 
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>
@@ -73,7 +73,7 @@ std::vector<std::string> cmEnvironment::GetVariables() const
 std::string cmEnvironment::RecordDifference(
   cmEnvironment const& original) const
 {
-  cm::string_view nl;
+  std::string_view nl;
   std::string difference;
   for (auto const& elem : this->Map) {
     if (!elem.second) {
@@ -96,7 +96,7 @@ std::string cmEnvironment::RecordDifference(
 
 namespace {
 
-auto const ValidOperators = std::set<cm::string_view>{
+auto const ValidOperators = std::set<std::string_view>{
   "set",
   "unset",
   "string_append",

@@ -6,11 +6,11 @@
 #include <cassert>
 #include <optional>
 #include <sstream>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmExportSet.h"
@@ -47,7 +47,7 @@ static std::string cmExportFileGeneratorEscape(std::string const& str)
 
 cmExportCMakeConfigGenerator::cmExportCMakeConfigGenerator() = default;
 
-cm::string_view cmExportCMakeConfigGenerator::GetImportPrefixWithSlash() const
+std::string_view cmExportCMakeConfigGenerator::GetImportPrefixWithSlash() const
 {
   return "${_IMPORT_PREFIX}/"_s;
 }
@@ -608,13 +608,13 @@ void cmExportCMakeConfigGenerator::GenerateImportedFileChecksCode(
 namespace {
 struct FileSetInformation
 {
-  cm::string_view Type;
-  cm::string_view CMakeVersion;
+  std::string_view Type;
+  std::string_view CMakeVersion;
 };
 
-std::optional<FileSetInformation> GetFileSetInformation(cm::string_view type)
+std::optional<FileSetInformation> GetFileSetInformation(std::string_view type)
 {
-  static std::unordered_map<cm::string_view, FileSetInformation>
+  static std::unordered_map<std::string_view, FileSetInformation>
     fileSetsInformation{
       { cm::FileSetMetadata::HEADERS,
         { cm::FileSetMetadata::HEADERS, "3.23.0"_s } },

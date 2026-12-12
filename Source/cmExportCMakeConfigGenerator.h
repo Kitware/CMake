@@ -8,8 +8,7 @@
 #include <map>
 #include <set>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmExportFileGenerator.h"
 #include "cmGeneratorExpression.h"
@@ -76,7 +75,7 @@ protected:
   virtual void GenerateExpectedTargetsCode(std::ostream& os,
                                            std::string const& expectedTargets);
 
-  cm::string_view GetImportPrefixWithSlash() const override;
+  std::string_view GetImportPrefixWithSlash() const override;
 
   virtual void GenerateInterfaceProperties(
     cmGeneratorTarget const* target, std::ostream& os,

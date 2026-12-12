@@ -11,12 +11,11 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmCustomCommandTypes.h"
 #include "cmDiagnosticContext.h"
@@ -657,12 +656,12 @@ public:
   }
   void IssueDiagnostic(cmDiagnosticCategory category, std::string const& text,
                        cmDiagnosticContext const& context) const;
-  void IssuePolicyWarning(cmPolicies::PolicyID policy, cm::string_view preface,
-                          cm::string_view postface,
+  void IssuePolicyWarning(cmPolicies::PolicyID policy,
+                          std::string_view preface, std::string_view postface,
                           cmListFileBacktrace const& bt) const;
   void IssuePolicyWarning(cmPolicies::PolicyID policy,
-                          cm::string_view preface = {},
-                          cm::string_view postface = {}) const
+                          std::string_view preface = {},
+                          std::string_view postface = {}) const
   {
     this->IssuePolicyWarning(policy, preface, postface,
                              this->DirectoryBacktrace);

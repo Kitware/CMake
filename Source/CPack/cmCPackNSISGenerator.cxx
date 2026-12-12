@@ -71,7 +71,7 @@ int cmCPackNSISGenerator::PackageFiles()
 
       // Use the custom component install directory if we have one
       if (pos != std::string::npos) {
-        auto componentName = cm::string_view(fileN).substr(0, pos);
+        auto componentName = std::string_view(fileN).substr(0, pos);
         outputDir = this->CustomComponentInstallDirectory(componentName);
       } else {
         outputDir = this->CustomComponentInstallDirectory(fileN);
@@ -998,7 +998,7 @@ std::string cmCPackNSISGenerator::CreateComponentGroupDescription(
 }
 
 std::string cmCPackNSISGenerator::CustomComponentInstallDirectory(
-  cm::string_view componentName)
+  std::string_view componentName)
 {
   cmValue outputDir = this->GetOption(
     cmStrCat("CPACK_NSIS_"_s, componentName, "_INSTALL_DIRECTORY"_s));

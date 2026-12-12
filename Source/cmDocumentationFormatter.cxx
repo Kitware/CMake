@@ -8,9 +8,9 @@
 #include <iterator>
 #include <ostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmDocumentationEntry.h"
@@ -24,8 +24,8 @@ auto const TWO_SPACES = "  "_s;
 auto const MAX_WIDTH_PADDING =
   std::string(cmDocumentationFormatter::TEXT_WIDTH, ' ');
 
-void FormatLine(std::back_insert_iterator<std::vector<cm::string_view>> outIt,
-                cm::string_view const text, cm::string_view const padding)
+void FormatLine(std::back_insert_iterator<std::vector<std::string_view>> outIt,
+                std::string_view const text, std::string_view const padding)
 {
   auto tokens = cmTokenizedView(text, ' ', cmTokenizerMode::New);
   if (tokens.empty()) {
@@ -80,7 +80,7 @@ void FormatLine(std::back_insert_iterator<std::vector<cm::string_view>> outIt,
 }
 } // anonymous namespace
 
-std::string cmDocumentationFormatter::Format(cm::string_view text) const
+std::string cmDocumentationFormatter::Format(std::string_view text) const
 {
   // Exit early on empty text
   if (text.empty()) {
@@ -90,9 +90,9 @@ std::string cmDocumentationFormatter::Format(cm::string_view text) const
   assert(this->TextIndent < this->TEXT_WIDTH);
 
   auto const padding =
-    cm::string_view(MAX_WIDTH_PADDING.c_str(), this->TextIndent);
+    std::string_view(MAX_WIDTH_PADDING.c_str(), this->TextIndent);
 
-  std::vector<cm::string_view> tokens;
+  std::vector<std::string_view> tokens;
   auto outIt = std::back_inserter(tokens);
   auto prevWasPreFormatted = false;
 

@@ -13,15 +13,16 @@
 #  include <cstdlib>
 #endif
 
+#include <string_view>
+
 #include <cm/filesystem>
-#include <cm/string_view>
 
 #if defined(_WIN32)
 #  include <cmext/string_view>
 
 #endif
 
-cmCMakePath& cmCMakePath::ReplaceWideExtension(cm::string_view extension)
+cmCMakePath& cmCMakePath::ReplaceWideExtension(std::string_view extension)
 {
   auto file = this->Path.filename().string();
   if (!file.empty() && file != "." && file != "..") {
@@ -49,7 +50,7 @@ cmCMakePath cmCMakePath::GetWideExtension() const
 
   auto pos = file.find('.', file[0] == '.' ? 1 : 0);
   if (pos != std::string::npos) {
-    return cm::string_view(file.data() + pos, file.length() - pos);
+    return std::string_view(file.data() + pos, file.length() - pos);
   }
 
   return cmCMakePath{};

@@ -10,11 +10,10 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmAlgorithms.h"
 #include "cmFileSetMetadata.h"
@@ -373,9 +372,9 @@ public:
   void CopyCxxModulesEntries(cmTarget const* tgt);
   void CopyCxxModulesProperties(cmTarget const* tgt);
 
-  cmBTStringRange GetFileSetsEntries(cm::string_view type) const;
+  cmBTStringRange GetFileSetsEntries(std::string_view type) const;
 
-  cmBTStringRange GetInterfaceFileSetsEntries(cm::string_view type) const;
+  cmBTStringRange GetInterfaceFileSetsEntries(std::string_view type) const;
 
   enum class ImportArtifactMissingOk
   {

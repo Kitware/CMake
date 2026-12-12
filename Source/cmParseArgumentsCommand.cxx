@@ -4,9 +4,9 @@
 
 #include <map>
 #include <set>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -48,14 +48,14 @@ using options_map = std::map<std::string, bool>;
 using single_map = std::map<std::string, std::string>;
 using multi_map =
   std::map<std::string, ArgumentParser::NonEmpty<std::vector<std::string>>>;
-using options_set = std::set<cm::string_view>;
+using options_set = std::set<std::string_view>;
 
 struct UserArgumentParser : public cmArgumentParser<void>
 {
-  void BindKeywordsMissingValue(std::vector<cm::string_view>& ref)
+  void BindKeywordsMissingValue(std::vector<std::string_view>& ref)
   {
     this->cmArgumentParser<void>::BindKeywordMissingValue(
-      [&ref](Instance&, cm::string_view arg) { ref.emplace_back(arg); });
+      [&ref](Instance&, std::string_view arg) { ref.emplace_back(arg); });
   }
 
   template <typename T, typename H>
@@ -65,7 +65,7 @@ struct UserArgumentParser : public cmArgumentParser<void>
     for (std::string const& key : names) {
       auto const it = ref.emplace(key, T{}).first;
       bool const inserted = this->cmArgumentParser<void>::Bind(
-        cm::string_view(it->first), it->second);
+        std::string_view(it->first), it->second);
       if (!inserted) {
         duplicateKey(key);
       }
@@ -234,7 +234,7 @@ bool cmParseArgumentsCommand(std::vector<std::string> const& args,
       list.append(*argIter);
     }
   } else {
-    cm::string_view mode = *args.begin();
+    std::string_view mode = *args.begin();
     // in the PARSE_ARGV or PARSE_ARGN mode read the arguments from ARGC and
     // ARGV#
     std::string argc = status.GetMakefile().GetSafeDefinition("ARGC");
@@ -266,7 +266,7 @@ bool cmParseArgumentsCommand(std::vector<std::string> const& args,
     }
   }
 
-  std::vector<cm::string_view> keywordsSeen;
+  std::vector<std::string_view> keywordsSeen;
   parser.BindParsedKeywords(keywordsSeen);
 
   // For single-value keywords, only the last instance matters, since it
@@ -274,7 +274,7 @@ bool cmParseArgumentsCommand(std::vector<std::string> const& args,
   // added to this vector if _any_ instance is missing a value. If one of the
   // earlier instances is missing a value but the last one isn't, its presence
   // in this vector will be misleading.
-  std::vector<cm::string_view> keywordsMissingValues;
+  std::vector<std::string_view> keywordsMissingValues;
   parser.BindKeywordsMissingValue(keywordsMissingValues);
 
   parser.Parse(list, &unparsed);

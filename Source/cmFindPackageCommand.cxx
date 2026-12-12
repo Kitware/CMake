@@ -126,7 +126,7 @@ bool isDirentryToIgnore(std::string const& fname)
 class cmAppendPathSegmentGenerator
 {
 public:
-  cmAppendPathSegmentGenerator(cm::string_view dirName)
+  cmAppendPathSegmentGenerator(std::string_view dirName)
     : DirName{ dirName }
   {
   }
@@ -143,14 +143,14 @@ public:
   void Reset() { this->NeedReset = false; }
 
 private:
-  cm::string_view const DirName;
+  std::string_view const DirName;
   bool NeedReset = false;
 };
 
 class cmEnumPathSegmentsGenerator
 {
 public:
-  cmEnumPathSegmentsGenerator(std::vector<cm::string_view> const& init)
+  cmEnumPathSegmentsGenerator(std::vector<std::string_view> const& init)
     : Names{ init }
     , Current{ this->Names.get().cbegin() }
   {
@@ -167,14 +167,14 @@ public:
   void Reset() { this->Current = this->Names.get().cbegin(); }
 
 private:
-  std::reference_wrapper<std::vector<cm::string_view> const> Names;
-  std::vector<cm::string_view>::const_iterator Current;
+  std::reference_wrapper<std::vector<std::string_view> const> Names;
+  std::vector<std::string_view>::const_iterator Current;
 };
 
 class cmCaseInsensitiveDirectoryListGenerator
 {
 public:
-  cmCaseInsensitiveDirectoryListGenerator(cm::string_view name)
+  cmCaseInsensitiveDirectoryListGenerator(std::string_view name)
     : DirName{ name }
   {
   }
@@ -338,7 +338,7 @@ class cmMacProjectDirectoryListGenerator : public cmDirectoryListGenerator
 {
 public:
   cmMacProjectDirectoryListGenerator(std::vector<std::string> const* names,
-                                     cm::string_view ext)
+                                     std::string_view ext)
     : cmDirectoryListGenerator{ names, true }
     , Extension{ ext }
   {
@@ -351,7 +351,7 @@ protected:
   }
 
 private:
-  cm::string_view const Extension;
+  std::string_view const Extension;
 };
 
 class cmAnyDirectoryListGenerator : public cmProjectDirectoryListGenerator
@@ -451,11 +451,11 @@ unsigned int parseVersion(std::string const& version, unsigned int& major,
 // Diagnostic details for CPS locations which are only conforming on specific
 // platforms.
 #ifndef _WIN32
-cm::string_view const kCpsWindowsOnlyLocation =
+std::string_view const kCpsWindowsOnlyLocation =
   "its directory is only CPS-conforming on Windows platforms"_s;
 #endif
 #ifndef __APPLE__
-cm::string_view const kCpsAppleOnlyLocation =
+std::string_view const kCpsAppleOnlyLocation =
   "its directory is only CPS-conforming on Apple platforms"_s;
 #endif
 
@@ -513,9 +513,9 @@ cmFindPackageCommand::PathLabel cmFindPackageCommand::PathLabel::Builds(
 cmFindPackageCommand::PathLabel
   cmFindPackageCommand::PathLabel::SystemRegistry("SYSTEM_PACKAGE_REGISTRY");
 
-cm::string_view const cmFindPackageCommand::VERSION_ENDPOINT_INCLUDED(
+std::string_view const cmFindPackageCommand::VERSION_ENDPOINT_INCLUDED(
   "INCLUDE");
-cm::string_view const cmFindPackageCommand::VERSION_ENDPOINT_EXCLUDED(
+std::string_view const cmFindPackageCommand::VERSION_ENDPOINT_EXCLUDED(
   "EXCLUDE");
 
 void cmFindPackageCommand::Sort(std::vector<std::string>::iterator begin,
@@ -834,7 +834,7 @@ bool cmFindPackageCommand::InitialPass(std::vector<std::string> const& args)
 
   // Record options.
   this->Name = args[0];
-  cm::string_view componentsSep = ""_s;
+  std::string_view componentsSep = ""_s;
 
   // Always search directly in a generated path.
   this->SearchPathSuffixes.emplace_back();
@@ -1518,7 +1518,7 @@ void cmFindPackageCommand::InitializeConfigSearch()
 }
 
 void cmFindPackageCommand::SetVersionVariables(
-  std::function<void(std::string const&, cm::string_view)> const&
+  std::function<void(std::string const&, std::string_view)> const&
     addDefinition,
   std::string const& prefix, std::string const& version,
   unsigned int const count, unsigned int const major, unsigned int const minor,
@@ -1580,7 +1580,7 @@ void cmFindPackageCommand::SetModuleVariables()
   // Tell the module that is about to be read what version of the
   // package has been requested.
   auto addDefinition = [this](std::string const& variable,
-                              cm::string_view value) {
+                              std::string_view value) {
     this->AddFindDefinition(variable, value);
   };
 
@@ -1623,7 +1623,7 @@ void cmFindPackageCommand::SetModuleVariables()
 }
 
 void cmFindPackageCommand::AddFindDefinition(std::string const& var,
-                                             cm::string_view const value)
+                                             std::string_view const value)
 {
   if (cmValue old = this->Makefile->GetDefinition(var)) {
     this->OriginalDefs[var].exists = true;
@@ -2166,7 +2166,7 @@ void cmFindPackageCommand::SetConfigDirCacheVariable(std::string const& value)
   }
 }
 
-void cmFindPackageCommand::IssueCpsLocationDiagnostic(cm::string_view detail)
+void cmFindPackageCommand::IssueCpsLocationDiagnostic(std::string_view detail)
 {
   if (detail.empty()) {
     detail = "its directory is not listed in the CPS specification for "
@@ -3379,7 +3379,7 @@ bool cmFindPackageCommand::CheckVersionFile(std::string const& version_file,
                                 this->VersionComplete);
 
   auto addDefinition = [this](std::string const& variable,
-                              cm::string_view value) {
+                              std::string_view value) {
     this->Makefile->AddDefinition(variable, value);
   };
   this->SetVersionVariables(addDefinition, "PACKAGE_FIND_VERSION",
@@ -3465,7 +3465,7 @@ void cmFindPackageCommand::StoreVersionFound()
   // Store the whole version string.
   std::string const ver = cmStrCat(this->Name, "_VERSION"_s);
   auto addDefinition = [this](std::string const& variable,
-                              cm::string_view value) {
+                              std::string_view value) {
     this->Makefile->AddDefinition(variable, value);
   };
 
@@ -3588,7 +3588,7 @@ bool cmFindPackageCommand::SearchPrefix(std::string const& prefix)
   }
 
   // Construct list of common install locations (lib and share).
-  std::vector<cm::string_view> common;
+  std::vector<std::string_view> common;
   std::string libArch;
   if (!this->LibraryArchitecture.empty()) {
     libArch = "lib/" + this->LibraryArchitecture;

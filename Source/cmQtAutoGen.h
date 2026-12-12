@@ -6,10 +6,9 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
-
-#include <cm/string_view>
 
 /** \class cmQtAutoGen
  * \brief Common base class for QtAutoGen classes
@@ -82,30 +81,30 @@ public:
   static unsigned int const ParallelMax;
 
   /// @brief Returns the generator name
-  static cm::string_view GeneratorName(GenT genType);
+  static std::string_view GeneratorName(GenT genType);
   /// @brief Returns the generator name in upper case
-  static cm::string_view GeneratorNameUpper(GenT genType);
+  static std::string_view GeneratorNameUpper(GenT genType);
 
   /// @brief Returns a string with the requested tool names
   static std::string Tools(bool moc, bool uic, bool rcc);
 
   /// @brief Returns the string escaped and enclosed in quotes
-  static std::string Quoted(cm::string_view text);
+  static std::string Quoted(std::string_view text);
 
   static std::string QuotedCommand(std::vector<std::string> const& command);
 
   /// @brief Returns the file name without path and extension (thread safe)
-  static std::string FileNameWithoutLastExtension(cm::string_view filename);
+  static std::string FileNameWithoutLastExtension(std::string_view filename);
 
   /// @brief Returns the parent directory of the file (thread safe)
-  static std::string ParentDir(cm::string_view filename);
+  static std::string ParentDir(std::string_view filename);
 
   /// @brief Returns the parent directory of the file with a "/" suffix
-  static std::string SubDirPrefix(cm::string_view filename);
+  static std::string SubDirPrefix(std::string_view filename);
 
   /// @brief Appends the suffix to the filename before the last dot
-  static std::string AppendFilenameSuffix(cm::string_view filename,
-                                          cm::string_view suffix);
+  static std::string AppendFilenameSuffix(std::string_view filename,
+                                          std::string_view suffix);
 
   /// @brief Merges newOpts into baseOpts
   static void UicMergeOptions(std::vector<std::string>& baseOpts,

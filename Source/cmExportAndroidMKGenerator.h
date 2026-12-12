@@ -7,8 +7,7 @@
 #include <iosfwd>
 #include <map>
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmExportFileGenerator.h"
 
@@ -44,7 +43,7 @@ protected:
 
   using ImportPropertyMap = std::map<std::string, std::string>;
 
-  cm::string_view GetImportPrefixWithSlash() const override;
+  std::string_view GetImportPrefixWithSlash() const override;
 
   void GenerateInterfaceProperties(cmGeneratorTarget const* target,
                                    std::ostream& os,

@@ -4,9 +4,8 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmAlgorithms.h"
 #include "cmFileSetMetadata.h"

@@ -11,7 +11,7 @@
 
 #include "cmsys/String.h"
 
-bool cmStrCaseEq(cm::string_view s1, cm::string_view s2)
+bool cmStrCaseEq(std::string_view s1, std::string_view s2)
 {
   if (s1.size() != s2.size()) {
     return false;
@@ -22,7 +22,7 @@ bool cmStrCaseEq(cm::string_view s1, cm::string_view s2)
   });
 }
 
-std::string cmTrimWhitespace(cm::string_view str)
+std::string cmTrimWhitespace(std::string_view str)
 {
   // XXX(clang-tidy): This declaration and the next cannot be `const auto*`
   // because the qualification of `auto` is platform-dependent.
@@ -42,7 +42,7 @@ std::string cmTrimWhitespace(cm::string_view str)
   return std::string(start, stop + 1);
 }
 
-cm::string_view cmStripWhitespace(cm::string_view str)
+std::string_view cmStripWhitespace(std::string_view str)
 {
   std::string::size_type const l = str.size();
 
@@ -51,7 +51,7 @@ cm::string_view cmStripWhitespace(cm::string_view str)
     ++s;
   }
   if (s == l) {
-    return cm::string_view{};
+    return std::string_view{};
   }
   std::string::size_type e = l - 1;
   while (cmsysString_isspace(str[e])) {
@@ -60,7 +60,7 @@ cm::string_view cmStripWhitespace(cm::string_view str)
   return str.substr(s, e + 1 - s);
 }
 
-std::string cmRemoveQuotes(cm::string_view str)
+std::string cmRemoveQuotes(std::string_view str)
 {
   // We process only strings that have two quotes at least.
   // Also front() and back() are only defined behavior on non empty strings.
@@ -74,7 +74,7 @@ std::string cmRemoveQuotes(cm::string_view str)
   return std::string(str);
 }
 
-std::string cmEscapeQuotes(cm::string_view str)
+std::string cmEscapeQuotes(std::string_view str)
 {
   std::string result;
   result.reserve(str.size());
@@ -87,7 +87,7 @@ std::string cmEscapeQuotes(cm::string_view str)
   return result;
 }
 
-std::size_t cmLevenshteinDistance(cm::string_view a, cm::string_view b)
+std::size_t cmLevenshteinDistance(std::string_view a, std::string_view b)
 {
   if (a == b) {
     return 0;
@@ -122,7 +122,7 @@ std::size_t cmLevenshteinDistance(cm::string_view a, cm::string_view b)
   return previous[bSize];
 }
 
-std::string cmFindClosestString(cm::string_view input,
+std::string cmFindClosestString(std::string_view input,
                                 std::vector<std::string> const& candidates)
 {
   if (candidates.empty()) {
@@ -156,12 +156,12 @@ std::string cmFindClosestString(cm::string_view input,
 
 namespace {
 template <std::size_t N, typename T>
-inline void MakeDigits(cm::string_view& view, char (&digits)[N],
+inline void MakeDigits(std::string_view& view, char (&digits)[N],
                        char const* pattern, T value)
 {
   int res = std::snprintf(digits, N, pattern, value);
   if (res > 0 && res < static_cast<int>(N)) {
-    view = cm::string_view(digits, static_cast<std::size_t>(res));
+    view = std::string_view(digits, static_cast<std::size_t>(res));
   }
 }
 } // unnamed namespace
@@ -207,7 +207,7 @@ cmAlphaNum::cmAlphaNum(double val)
 }
 
 std::string cmCatViews(
-  std::initializer_list<std::pair<cm::string_view, std::string*>> views)
+  std::initializer_list<std::pair<std::string_view, std::string*>> views)
 {
   std::size_t totalSize = 0;
   std::string* rvalueString = nullptr;
@@ -312,13 +312,13 @@ bool cmStrToULongLong(std::string const& str, unsigned long long* value)
 }
 
 std::string cmJoin(std::vector<std::string> const& rng,
-                   cm::string_view separator, cm::string_view initial)
+                   std::string_view separator, std::string_view initial)
 {
   return cmJoinStrings(rng, separator, initial);
 }
 
-std::string cmJoin(cmStringRange rng, cm::string_view separator,
-                   cm::string_view initial)
+std::string cmJoin(cmStringRange rng, std::string_view separator,
+                   std::string_view initial)
 {
   return cmJoinStrings(rng, separator, initial);
 }

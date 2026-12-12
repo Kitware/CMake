@@ -53,13 +53,13 @@ void cmQtAutoGenerator::Logger::SetColorOutput(bool value)
   this->ColorOutput_ = value;
 }
 
-std::string cmQtAutoGenerator::Logger::HeadLine(cm::string_view title)
+std::string cmQtAutoGenerator::Logger::HeadLine(std::string_view title)
 {
   return cmStrCat(title, '\n', std::string(title.size(), '-'), '\n');
 }
 
 void cmQtAutoGenerator::Logger::Info(GenT genType,
-                                     cm::string_view message) const
+                                     std::string_view message) const
 {
   std::string msg = cmStrCat(GeneratorName(genType), ": "_s, message,
                              cmHasSuffix(message, '\n') ? "" : "\n");
@@ -70,7 +70,7 @@ void cmQtAutoGenerator::Logger::Info(GenT genType,
 }
 
 void cmQtAutoGenerator::Logger::Warning(GenT genType,
-                                        cm::string_view message) const
+                                        std::string_view message) const
 {
   std::string msg;
   if (message.find('\n') == std::string::npos) {
@@ -89,7 +89,7 @@ void cmQtAutoGenerator::Logger::Warning(GenT genType,
 }
 
 void cmQtAutoGenerator::Logger::Error(GenT genType,
-                                      cm::string_view message) const
+                                      std::string_view message) const
 {
   std::string msg =
     cmStrCat('\n', HeadLine(cmStrCat(GeneratorName(genType), " error"_s)),
@@ -101,7 +101,7 @@ void cmQtAutoGenerator::Logger::Error(GenT genType,
 }
 
 void cmQtAutoGenerator::Logger::ErrorCommand(
-  GenT genType, cm::string_view message,
+  GenT genType, std::string_view message,
   std::vector<std::string> const& command, std::string const& output) const
 {
   std::string msg = cmStrCat(
@@ -266,7 +266,7 @@ bool cmQtAutoGenerator::InfoT::GetJsonArray(
   return picked;
 }
 
-std::string cmQtAutoGenerator::InfoT::ConfigKey(cm::string_view key) const
+std::string cmQtAutoGenerator::InfoT::ConfigKey(std::string_view key) const
 {
   return cmStrCat(key, '_', this->Gen_.InfoConfig());
 }
@@ -389,7 +389,7 @@ bool cmQtAutoGenerator::InfoT::GetArrayConfig(std::string const& key,
 }
 
 bool cmQtAutoGenerator::InfoT::LogError(GenT genType,
-                                        cm::string_view message) const
+                                        std::string_view message) const
 {
   this->Gen_.Log().Error(genType,
                          cmStrCat("Info error in info file\n"_s,
@@ -398,22 +398,22 @@ bool cmQtAutoGenerator::InfoT::LogError(GenT genType,
   return false;
 }
 
-bool cmQtAutoGenerator::InfoT::LogError(cm::string_view message) const
+bool cmQtAutoGenerator::InfoT::LogError(std::string_view message) const
 {
   return this->LogError(this->Gen_.GenType_, message);
 }
 
-std::string cmQtAutoGenerator::SettingsFind(cm::string_view content,
-                                            cm::string_view key)
+std::string cmQtAutoGenerator::SettingsFind(std::string_view content,
+                                            std::string_view key)
 {
-  cm::string_view res;
+  std::string_view res;
   std::string const prefix = cmStrCat(key, ':');
-  cm::string_view::size_type pos = content.find(prefix);
-  if (pos != cm::string_view::npos) {
+  std::string_view::size_type pos = content.find(prefix);
+  if (pos != std::string_view::npos) {
     pos += prefix.size();
     if (pos < content.size()) {
-      cm::string_view::size_type posE = content.find('\n', pos);
-      if ((posE != cm::string_view::npos) && (posE != pos)) {
+      std::string_view::size_type posE = content.find('\n', pos);
+      if ((posE != std::string_view::npos) && (posE != pos)) {
         res = content.substr(pos, posE - pos);
       }
     }
@@ -421,7 +421,7 @@ std::string cmQtAutoGenerator::SettingsFind(cm::string_view content,
   return std::string(res);
 }
 
-std::string cmQtAutoGenerator::MessagePath(cm::string_view path) const
+std::string cmQtAutoGenerator::MessagePath(std::string_view path) const
 {
   std::string res;
   if (cmHasPrefix(path, this->ProjectDirs().Source)) {
@@ -434,8 +434,8 @@ std::string cmQtAutoGenerator::MessagePath(cm::string_view path) const
   return cmQtAutoGen::Quoted(res);
 }
 
-bool cmQtAutoGenerator::Run(cm::string_view infoFile, cm::string_view config,
-                            cm::string_view executableConfig)
+bool cmQtAutoGenerator::Run(std::string_view infoFile, std::string_view config,
+                            std::string_view executableConfig)
 {
   // Info config
   this->InfoConfig_ = std::string(config);

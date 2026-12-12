@@ -4,9 +4,9 @@
 
 #include <cassert>
 #include <memory>
+#include <string_view>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmConfigureLog.h"
@@ -51,7 +51,7 @@ std::string IndentText(std::string text, cmMakefile& mf)
   return text;
 }
 
-void ReportCheckResult(cm::string_view what, std::string result,
+void ReportCheckResult(std::string_view what, std::string result,
                        cmMakefile& mf)
 {
   if (mf.GetCMakeInstance()->HasCheckInProgress()) {

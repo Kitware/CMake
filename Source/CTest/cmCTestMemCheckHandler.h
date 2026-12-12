@@ -5,9 +5,8 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmCTestTestHandler.h"
 
@@ -149,7 +148,7 @@ private:
                                           std::string& log,
                                           std::vector<int>& results);
 
-  std::string ValgrindLogDirectory(cm::string_view test) const;
+  std::string ValgrindLogDirectory(std::string_view test) const;
   bool PrepareValgrindLogDirectory(int test);
   void PostProcessTest(cmCTestTestResult& res, int test);
   void PostProcessValgrindTest(cmCTestTestResult& res,

@@ -6,10 +6,10 @@
 
 #include <initializer_list>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 class cmExecutionStatus;
@@ -20,12 +20,12 @@ public:
   using Command = bool (*)(std::vector<std::string> const&,
                            cmExecutionStatus&);
 
-  using Elem = std::pair<cm::string_view, Command>;
+  using Elem = std::pair<std::string_view, Command>;
   using InitElem = std::pair<cm::static_string_view, Command>;
 
   cmSubcommandTable(std::initializer_list<InitElem> init);
 
-  bool operator()(cm::string_view key, std::vector<std::string> const& args,
+  bool operator()(std::string_view key, std::vector<std::string> const& args,
                   cmExecutionStatus& status) const;
 
 private:

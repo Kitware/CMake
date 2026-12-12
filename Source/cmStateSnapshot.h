@@ -6,9 +6,8 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <string>
+#include <string_view>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmDiagnostics.h"
 #include "cmPolicies.h"
@@ -27,7 +26,7 @@ public:
 
   cmValue GetDefinition(std::string const& name) const;
   bool IsInitialized(std::string const& name) const;
-  void SetDefinition(std::string const& name, cm::string_view value);
+  void SetDefinition(std::string const& name, std::string_view value);
   void RemoveDefinition(std::string const& name);
   std::vector<std::string> ClosureKeys() const;
   std::vector<std::string> LocalKeys() const;

@@ -8,10 +8,10 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -118,8 +118,8 @@ bool cmSourceGroupCommand(std::vector<std::string> const& args,
     return false;
   }
 
-  static cm::string_view const Keywords[]{ "TREE"_s, "PREFIX"_s, "FILES"_s,
-                                           "REGULAR_EXPRESSION"_s };
+  static std::string_view const Keywords[]{ "TREE"_s, "PREFIX"_s, "FILES"_s,
+                                            "REGULAR_EXPRESSION"_s };
   cmMakefile& mf = status.GetMakefile();
 
   if (args.size() == 2 && !cm::contains(Keywords, args[0]) &&
@@ -148,8 +148,8 @@ bool cmSourceGroupCommand(std::vector<std::string> const& args,
   };
 
   auto unsupportedKeyword =
-    [&mf](Arguments&, cm::string_view key,
-          cm::string_view /*value */) -> ArgumentParser::Continue {
+    [&mf](Arguments&, std::string_view key,
+          std::string_view /*value */) -> ArgumentParser::Continue {
     mf.IssueDiagnostic(
       cmDiagnostics::CMD_AUTHOR,
       cmStrCat("keyword \""_s, key, "\" will be ignored in this context."_s));
@@ -157,14 +157,14 @@ bool cmSourceGroupCommand(std::vector<std::string> const& args,
   };
   // to distinguish REGULAR_EXPRESSION without values from with an empty string
   auto handleRegex = [](Arguments& result,
-                        cm::string_view value) -> ArgumentParser::Continue {
+                        std::string_view value) -> ArgumentParser::Continue {
     if (value.data()) {
       result.Regex = std::string{ value };
     }
     return ArgumentParser::Continue::No;
   };
   auto handleTarget = [](Arguments& result,
-                         cm::string_view value) -> ArgumentParser::Continue {
+                         std::string_view value) -> ArgumentParser::Continue {
     if (!result.FileSets) {
       result.AddKeywordError(
         "TARGET", cmStrCat("FILE_SETS is required for TARGET "_s, value, '.'));

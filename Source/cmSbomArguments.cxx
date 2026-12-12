@@ -2,7 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmSbomArguments.h"
 
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmExecutionStatus.h"
 #include "cmGeneratorExpression.h"
@@ -12,7 +12,7 @@ namespace {
 
 struct SbomFormatEntry
 {
-  cm::string_view Name;
+  std::string_view Name;
   cmSbomArguments::SbomFormat Format;
 };
 
@@ -54,7 +54,7 @@ bool cmSbomArguments::Check(cmExecutionStatus& status) const
   return true;
 }
 
-cm::string_view cmSbomArguments::CommandName() const
+std::string_view cmSbomArguments::CommandName() const
 {
   return "SBOM"_s;
 }

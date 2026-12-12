@@ -3,8 +3,8 @@
 #include "cmXCodeObject.h"
 
 #include <ostream>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmUnreachable.h"
@@ -228,7 +228,7 @@ void cmXCodeObject::PrintString(std::ostream& os) const
   cmXCodeObject::PrintString(os, this->String);
 }
 
-void cmXCodeObject::SetString(cm::string_view s)
+void cmXCodeObject::SetString(std::string_view s)
 {
   this->String = std::string(s);
 }

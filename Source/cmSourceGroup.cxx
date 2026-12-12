@@ -17,8 +17,8 @@ public:
   SourceGroupVector GroupChildren;
 };
 
-cmSourceGroup::cmSourceGroup(std::string name, cm::string_view regex,
-                             cm::string_view parentName)
+cmSourceGroup::cmSourceGroup(std::string name, std::string_view regex,
+                             std::string_view parentName)
   : Name(std::move(name))
 {
   this->Internal = std::make_unique<cmSourceGroupInternals>();
@@ -32,7 +32,7 @@ cmSourceGroup::cmSourceGroup(std::string name, cm::string_view regex,
 
 cmSourceGroup::~cmSourceGroup() = default;
 
-bool cmSourceGroup::SetGroupRegex(cm::string_view regex)
+bool cmSourceGroup::SetGroupRegex(std::string_view regex)
 {
   if (regex.data()) {
     return this->GroupRegex.compile(static_cast<std::string>(regex));

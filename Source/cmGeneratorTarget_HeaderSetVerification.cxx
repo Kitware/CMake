@@ -13,10 +13,10 @@
 #include <ostream>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -340,7 +340,7 @@ std::optional<std::string> cmGeneratorTarget::ResolveHeaderLanguage(
     "OBJCXX"_s,
     "SYCL"_s,
   } };
-  auto isSupported = [](cm::string_view lang) -> bool {
+  auto isSupported = [](std::string_view lang) -> bool {
     return std::find(supportedLangs.begin(), supportedLangs.end(), lang) !=
       supportedLangs.end();
   };
@@ -404,7 +404,7 @@ std::optional<std::string> cmGeneratorTarget::GenerateStubForLanguage(
   std::string const& language, std::string const& headerFilename,
   std::string const& verifyTargetName, cmSourceFile& source) const
 {
-  static std::array<std::pair<cm::string_view, cm::string_view>, 5> const
+  static std::array<std::pair<std::string_view, std::string_view>, 5> const
     langToExt = { {
       { "C", ".c" },
       { "CXX", ".cxx" },
@@ -416,7 +416,7 @@ std::optional<std::string> cmGeneratorTarget::GenerateStubForLanguage(
   // NOLINTNEXTLINE(readability-qualified-auto)
   auto const it =
     std::find_if(langToExt.begin(), langToExt.end(),
-                 [&](std::pair<cm::string_view, cm::string_view> const& p) {
+                 [&](std::pair<std::string_view, std::string_view> const& p) {
                    return p.first == language;
                  });
   if (it == langToExt.end()) {

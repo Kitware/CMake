@@ -9,11 +9,11 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -212,9 +212,9 @@ std::vector<BT<std::string>> wrapOptions(
   return result;
 }
 
-cm::string_view const UNICODE_DEFINITION = "_UNICODE"_s;
-cm::string_view const MBCS_DEFINITION = "_MBCS"_s;
-cm::string_view const SBCS_DEFINITION = "_SBCS"_s;
+std::string_view const UNICODE_DEFINITION = "_UNICODE"_s;
+std::string_view const MBCS_DEFINITION = "_MBCS"_s;
+std::string_view const SBCS_DEFINITION = "_SBCS"_s;
 
 constexpr char UNICODE_DEFINITION_PREFIX[] = "_UNICODE=";
 constexpr char MBCS_DEFINITION_PREFIX[] = "_MBCS=";
@@ -395,7 +395,7 @@ std::vector<BT<std::string>> cmGeneratorTarget::GetCompileDefinitions(
   MsvcCharSetInfo charSetInfo = GetMsvcCharSetInfo(*this, language, entries);
   if (charSetInfo.IsNeedToAddDefine &&
       this->GetPolicyStatusCMP0204() == cmPolicies::NEW) {
-    cm::string_view define;
+    std::string_view define;
     switch (charSetInfo.CharSet) {
       case MsvcCharSet::None:
         // Nothing to set
@@ -580,7 +580,7 @@ std::vector<BT<std::string>> cmGeneratorTarget::GetLinkOptions(
 }
 
 std::vector<BT<std::string>>& cmGeneratorTarget::ResolvePrefixWrapper(
-  std::vector<BT<std::string>>& result, cm::string_view prefix,
+  std::vector<BT<std::string>>& result, std::string_view prefix,
   std::string const& language, bool joinItems) const
 {
   // replace "LINKER:" or "ARCHIVER:" prefixed elements by actual linker or

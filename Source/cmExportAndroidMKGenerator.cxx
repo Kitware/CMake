@@ -18,7 +18,7 @@
 
 cmExportAndroidMKGenerator::cmExportAndroidMKGenerator() = default;
 
-cm::string_view cmExportAndroidMKGenerator::GetImportPrefixWithSlash() const
+std::string_view cmExportAndroidMKGenerator::GetImportPrefixWithSlash() const
 {
   return "$(_IMPORT_PREFIX)/"_s;
 }

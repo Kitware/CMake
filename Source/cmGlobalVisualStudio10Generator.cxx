@@ -1405,7 +1405,7 @@ cmIDEFlagTable const* cmLoadFlagTableJson(std::string const& flagJsonPath,
 }
 
 std::optional<std::string> cmGlobalVisualStudio10Generator::FindFlagTable(
-  cm::string_view toolsetName, cm::string_view table) const
+  std::string_view toolsetName, std::string_view table) const
 {
   if (!this->CustomFlagTableDir.empty()) {
     std::string customFlagTableFile =

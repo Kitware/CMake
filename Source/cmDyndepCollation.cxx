@@ -8,10 +8,10 @@
 #include <memory>
 #include <ostream>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -601,7 +601,7 @@ bool cmDyndepCollation::WriteDyndepMetadata(
       export_info.BmiInstallation->ScriptLocation);
   }
 
-  auto cmEscape = [](cm::string_view str) {
+  auto cmEscape = [](std::string_view str) {
     return cmOutputConverter::EscapeForCMake(
       str, cmOutputConverter::WrapQuotes::NoWrap);
   };

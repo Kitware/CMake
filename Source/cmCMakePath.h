@@ -7,11 +7,11 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
 #include <cm/filesystem>
-#include <cm/string_view>
 
 namespace cm {
 class static_string_view;
@@ -32,7 +32,7 @@ struct is_pathable<std::string> : std::true_type
 {
 };
 template <>
-struct is_pathable<cm::string_view> : std::true_type
+struct is_pathable<std::string_view> : std::true_type
 {
 };
 template <>
@@ -102,12 +102,12 @@ public:
     : Path(std::move(path))
   {
   }
-  cmCMakePath(cm::string_view source, format fmt = generic_format) noexcept
+  cmCMakePath(std::string_view source, format fmt = generic_format) noexcept
     : Path(FormatPath(source, fmt))
   {
   }
   cmCMakePath(char const* source, format fmt = generic_format) noexcept
-    : Path(FormatPath(cm::string_view{ source }, fmt))
+    : Path(FormatPath(std::string_view{ source }, fmt))
   {
   }
   template <typename Source, typename = enable_if_move_pathable<Source>>
@@ -190,7 +190,7 @@ public:
     this->Path += path.Path;
     return *this;
   }
-  cmCMakePath& Concat(cm::string_view source)
+  cmCMakePath& Concat(std::string_view source)
   {
     this->Path.operator+=(std::string(source));
     return *this;
@@ -253,24 +253,24 @@ public:
     cmCMakePath const& extension = cmCMakePath())
   {
     return this->ReplaceWideExtension(
-      static_cast<cm::string_view>(extension.Path.string()));
+      static_cast<std::string_view>(extension.Path.string()));
   }
   cmCMakePath& ReplaceWideExtension(cm::filesystem::path const& extension)
   {
     return this->ReplaceWideExtension(
-      static_cast<cm::string_view>(extension.string()));
+      static_cast<std::string_view>(extension.string()));
   }
   template <typename Source, typename = enable_if_pathable<Source>>
   cmCMakePath& ReplaceWideExtension(Source const& extension)
   {
     return this->ReplaceWideExtension(extension);
   }
-  cmCMakePath& ReplaceWideExtension(cm::string_view extension);
+  cmCMakePath& ReplaceWideExtension(std::string_view extension);
 
   cmCMakePath& RemoveExtension()
   {
     if (this->Path.has_extension()) {
-      this->ReplaceExtension(cm::string_view(""));
+      this->ReplaceExtension(std::string_view(""));
     }
     return *this;
   }
@@ -278,7 +278,7 @@ public:
   cmCMakePath& RemoveWideExtension()
   {
     if (this->Path.has_extension()) {
-      this->ReplaceWideExtension(cm::string_view(""));
+      this->ReplaceWideExtension(std::string_view(""));
     }
     return *this;
   }
@@ -431,7 +431,7 @@ private:
   friend std::size_t hash_value(cmCMakePath const& path) noexcept;
 
   static std::string FormatPath(std::string path, format fmt = generic_format);
-  static std::string FormatPath(cm::string_view path,
+  static std::string FormatPath(std::string_view path,
                                 format fmt = generic_format)
   {
     return FormatPath(std::string(path), fmt);

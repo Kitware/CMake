@@ -4,8 +4,8 @@
 
 #include <algorithm>
 #include <optional>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmArgumentParser.h"
@@ -22,7 +22,7 @@
 #include "cmValue.h"
 
 namespace {
-void setENV(std::string const& var, cm::string_view val)
+void setENV(std::string const& var, std::string_view val)
 {
 #ifdef _WIN32
   if (val.empty()) {
@@ -95,7 +95,7 @@ bool cmSetCommand(std::vector<std::string> const& args,
     // Handle options
     struct Arguments : public ArgumentParser::ParseResult
     {
-      ArgumentParser::Continue validateTypeValue(cm::string_view type)
+      ArgumentParser::Continue validateTypeValue(std::string_view type)
       {
         if (!cmState::StringToCacheEntryType(std::string{ type },
                                              this->Type)) {

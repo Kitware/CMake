@@ -7,9 +7,9 @@
 #include <cstdint> // IWYU pragma: keep
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/enum_set>
 #include <cmext/string_view>
 
@@ -49,33 +49,34 @@ public:
                     ValueTypeSet const& supportedTypes = AllTypes);
 
   // Helper routine to convert string to enum value
-  static std::optional<View> ToView(cm::string_view name);
+  static std::optional<View> ToView(std::string_view name);
   // Helper routine to convert enum to string
-  static cm::string_view FromView(View view);
+  static std::string_view FromView(View view);
 
-  std::optional<std::string> ReadValue(cm::string_view key,
+  std::optional<std::string> ReadValue(std::string_view key,
                                        View view = View::Both,
-                                       cm::string_view separator = "\0"_s)
+                                       std::string_view separator = "\0"_s)
   {
     return this->ReadValue(key, ""_s, view, separator);
   }
-  std::optional<std::string> ReadValue(cm::string_view key,
-                                       cm::string_view name,
+  std::optional<std::string> ReadValue(std::string_view key,
+                                       std::string_view name,
                                        View view = View::Both,
-                                       cm::string_view separator = "\0"_s);
+                                       std::string_view separator = "\0"_s);
 
   std::optional<std::vector<std::string>> GetValueNames(
-    cm::string_view key, View view = View::Both);
-  std::optional<std::vector<std::string>> GetSubKeys(cm::string_view key,
+    std::string_view key, View view = View::Both);
+  std::optional<std::vector<std::string>> GetSubKeys(std::string_view key,
                                                      View view = View::Both);
 
   // Expand an expression which may contains multiple references
   // to registry keys.
   // Depending of the view specified, one or two expansions can be done.
   std::optional<std::vector<std::string>> ExpandExpression(
-    cm::string_view expression, View view, cm::string_view separator = "\0"_s);
+    std::string_view expression, View view,
+    std::string_view separator = "\0"_s);
 
-  cm::string_view GetLastError() const;
+  std::string_view GetLastError() const;
 
 private:
 #if defined(_WIN32) && !defined(__CYGWIN__)

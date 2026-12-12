@@ -31,7 +31,7 @@
 
 namespace {
 //  Case-independent string comparison
-int Strucmp(cm::string_view l, cm::string_view r)
+int Strucmp(std::string_view l, std::string_view r)
 {
   if (l.empty() && r.empty()) {
     return 0;
@@ -42,8 +42,8 @@ int Strucmp(cm::string_view l, cm::string_view r)
 
   int lc;
   int rc;
-  cm::string_view::size_type li = 0;
-  cm::string_view::size_type ri = 0;
+  std::string_view::size_type li = 0;
+  std::string_view::size_type ri = 0;
 
   do {
     lc = cmsysString_tolower(l[li++]);
@@ -121,28 +121,28 @@ public:
   }
   ~KeyHandler() { RegCloseKey(this->Handler); }
 
-  static KeyHandler OpenKey(cm::string_view rootKey, cm::string_view subKey,
+  static KeyHandler OpenKey(std::string_view rootKey, std::string_view subKey,
                             View view);
-  static KeyHandler OpenKey(cm::string_view key, View view);
+  static KeyHandler OpenKey(std::string_view key, View view);
 
   std::string ReadValue(
-    cm::string_view name,
+    std::string_view name,
     ValueTypeSet supportedTypes = cmWindowsRegistry::AllTypes,
-    cm::string_view separator = "\0"_s);
+    std::string_view separator = "\0"_s);
 
   std::vector<std::string> GetValueNames();
   std::vector<std::string> GetSubKeys();
 
 private:
   static std::string FormatSystemError(LSTATUS status);
-  static std::wstring ToWide(cm::string_view str);
+  static std::wstring ToWide(std::string_view str);
   static std::string ToNarrow(wchar_t const* str, int size = -1);
 
   HKEY Handler;
 };
 
-KeyHandler KeyHandler::OpenKey(cm::string_view rootKey, cm::string_view subKey,
-                               View view)
+KeyHandler KeyHandler::OpenKey(std::string_view rootKey,
+                               std::string_view subKey, View view)
 {
   if (view == View::Reg64 && !Is64BitWindows()) {
     throw registry_error("No 64bit registry on Windows32.");
@@ -181,13 +181,13 @@ KeyHandler KeyHandler::OpenKey(cm::string_view rootKey, cm::string_view subKey,
   return KeyHandler(hKey);
 }
 
-KeyHandler KeyHandler::OpenKey(cm::string_view key, View view)
+KeyHandler KeyHandler::OpenKey(std::string_view key, View view)
 {
   auto start = key.find_first_of("\\/"_s);
 
   return OpenKey(key.substr(0, start),
-                 start == cm::string_view::npos ? cm::string_view{ ""_s }
-                                                : key.substr(start + 1),
+                 start == std::string_view::npos ? std::string_view{ ""_s }
+                                                 : key.substr(start + 1),
                  view);
 }
 
@@ -211,7 +211,7 @@ std::string KeyHandler::FormatSystemError(LSTATUS status)
   return formattedMessage;
 }
 
-std::wstring KeyHandler::ToWide(cm::string_view str)
+std::wstring KeyHandler::ToWide(std::string_view str)
 {
   std::wstring wstr;
 
@@ -271,9 +271,9 @@ std::string KeyHandler::ToNarrow(wchar_t const* wstr, int size)
   return str;
 }
 
-std::string KeyHandler::ReadValue(cm::string_view name,
+std::string KeyHandler::ReadValue(std::string_view name,
                                   ValueTypeSet supportedTypes,
-                                  cm::string_view separator)
+                                  std::string_view separator)
 {
   LSTATUS status;
   DWORD size;
@@ -397,7 +397,7 @@ std::vector<std::string> KeyHandler::GetSubKeys()
 class ExpressionParser
 {
 public:
-  ExpressionParser(cm::string_view expression)
+  ExpressionParser(std::string_view expression)
     : Expression(expression)
     , Separator(";"_s)
     , RegistryFormat{
@@ -411,9 +411,9 @@ public:
   bool Find()
   {
     // reset result members
-    this->RootKey = cm::string_view{};
-    this->SubKey = cm::string_view{};
-    this->ValueName = cm::string_view{};
+    this->RootKey = std::string_view{};
+    this->SubKey = std::string_view{};
+    this->ValueName = std::string_view{};
 
     auto result = this->RegistryFormat.find(this->Expression);
 
@@ -422,23 +422,23 @@ public:
       // the separator group is optional and has no position when unmatched
       if (this->RegistryFormat.start(1) != std::string::npos) {
         // strip the surrounding braces
-        separator = cm::string_view{
+        separator = std::string_view{
           this->Expression.data() + this->RegistryFormat.start(1) + 1,
           this->RegistryFormat.end(1) - this->RegistryFormat.start(1) - 2
         };
       }
 
-      this->RootKey = cm::string_view{
+      this->RootKey = std::string_view{
         this->Expression.data() + this->RegistryFormat.start(2),
         this->RegistryFormat.end(2) - this->RegistryFormat.start(2)
       };
-      this->SubKey = cm::string_view{
+      this->SubKey = std::string_view{
         this->Expression.data() + this->RegistryFormat.start(3),
         this->RegistryFormat.end(3) - this->RegistryFormat.start(3)
       };
 
       auto pos = this->SubKey.find(separator);
-      if (pos != cm::string_view::npos) {
+      if (pos != std::string_view::npos) {
         // split in ValueName and SubKey
         this->ValueName = this->SubKey.substr(pos + separator.size());
         if (Strucmp(this->ValueName, "(default)") == 0) {
@@ -461,21 +461,21 @@ public:
       this->RegistryFormat.end() - this->RegistryFormat.start(), value);
   }
 
-  cm::string_view GetRootKey() const { return this->RootKey; }
+  std::string_view GetRootKey() const { return this->RootKey; }
 
-  cm::string_view GetSubKey() const { return this->SubKey; }
-  cm::string_view GetValueName() const { return this->ValueName; }
+  std::string_view GetSubKey() const { return this->SubKey; }
+  std::string_view GetValueName() const { return this->ValueName; }
 
   std::string const& GetExpression() const { return this->Expression; }
 #endif
 
 private:
   std::string Expression;
-  cm::string_view Separator;
+  std::string_view Separator;
   cmsys::RegularExpression RegistryFormat;
-  cm::string_view RootKey;
-  cm::string_view SubKey;
-  cm::string_view ValueName;
+  std::string_view RootKey;
+  std::string_view SubKey;
+  std::string_view ValueName;
 };
 }
 
@@ -507,9 +507,9 @@ cmWindowsRegistry::cmWindowsRegistry(cmMakefile& makefile,
 }
 
 std::optional<cmWindowsRegistry::View> cmWindowsRegistry::ToView(
-  cm::string_view name)
+  std::string_view name)
 {
-  static std::unordered_map<cm::string_view, cmWindowsRegistry::View>
+  static std::unordered_map<std::string_view, cmWindowsRegistry::View>
     ViewDefinitions{
       { "BOTH"_s, View::Both },     { "HOST"_s, View::Host },
       { "TARGET"_s, View::Target }, { "32"_s, View::Reg32 },
@@ -537,9 +537,9 @@ struct hash<cmWindowsRegistry::View>
 };
 }
 
-cm::string_view cmWindowsRegistry::FromView(View view)
+std::string_view cmWindowsRegistry::FromView(View view)
 {
-  static std::unordered_map<cmWindowsRegistry::View, cm::string_view>
+  static std::unordered_map<cmWindowsRegistry::View, std::string_view>
     ViewDefinitions{
       { View::Both, "BOTH"_s },     { View::Host, "HOST"_s },
       { View::Target, "TARGET"_s }, { View::Reg32, "32"_s },
@@ -552,7 +552,7 @@ cm::string_view cmWindowsRegistry::FromView(View view)
   return it == ViewDefinitions.end() ? ""_s : it->second;
 }
 
-cm::string_view cmWindowsRegistry::GetLastError() const
+std::string_view cmWindowsRegistry::GetLastError() const
 {
   return this->LastError;
 }
@@ -610,8 +610,8 @@ std::vector<cmWindowsRegistry::View> cmWindowsRegistry::ComputeViews(View view)
 #endif
 
 std::optional<std::string> cmWindowsRegistry::ReadValue(
-  cm::string_view key, cm::string_view name, View view,
-  cm::string_view separator)
+  std::string_view key, std::string_view name, View view,
+  std::string_view separator)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
   // compute list of registry views
@@ -645,7 +645,7 @@ std::optional<std::string> cmWindowsRegistry::ReadValue(
 }
 
 std::optional<std::vector<std::string>> cmWindowsRegistry::GetValueNames(
-  cm::string_view key, View view)
+  std::string_view key, View view)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
   this->LastError.clear();
@@ -685,7 +685,7 @@ std::optional<std::vector<std::string>> cmWindowsRegistry::GetValueNames(
 }
 
 std::optional<std::vector<std::string>> cmWindowsRegistry::GetSubKeys(
-  cm::string_view key, View view)
+  std::string_view key, View view)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
   this->LastError.clear();
@@ -724,7 +724,7 @@ std::optional<std::vector<std::string>> cmWindowsRegistry::GetSubKeys(
 }
 
 std::optional<std::vector<std::string>> cmWindowsRegistry::ExpandExpression(
-  cm::string_view expression, View view, cm::string_view separator)
+  std::string_view expression, View view, std::string_view separator)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
   static std::string NOTFOUND{ "/REGISTRY-NOTFOUND" };

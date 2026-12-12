@@ -4,10 +4,10 @@
 
 #include <algorithm>
 #include <array>
+#include <string_view>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -22,7 +22,7 @@
 
 namespace {
 
-bool IsMSVCWarning(cm::string_view flag)
+bool IsMSVCWarning(std::string_view flag)
 {
   if (flag.size() < 2) {
     return false;
@@ -45,7 +45,7 @@ bool IsMSVCWarning(cm::string_view flag)
   return false;
 }
 
-bool IsGNUWarning(cm::string_view flag)
+bool IsGNUWarning(std::string_view flag)
 {
   if (flag.size() < 2) {
     return false;
@@ -121,8 +121,8 @@ struct CompileOptionClassification
   bool SaveFollowingArgument = false;
 };
 
-CompileOptionClassification SaveIfStartsWith(cm::string_view flag,
-                                             cm::string_view prefix)
+CompileOptionClassification SaveIfStartsWith(std::string_view flag,
+                                             std::string_view prefix)
 {
   if (flag.rfind(prefix, 0) == 0) {
     return { CompileOptionUsage::SavePreprocessor,
@@ -132,7 +132,7 @@ CompileOptionClassification SaveIfStartsWith(cm::string_view flag,
   return {};
 }
 
-CompileOptionClassification ClassifyGNUCompileOption(cm::string_view flag)
+CompileOptionClassification ClassifyGNUCompileOption(std::string_view flag)
 {
   if (IsGNUWarning(flag)) {
     return { CompileOptionUsage::Ignore, false };
@@ -194,7 +194,7 @@ CompileOptionClassification ClassifyGNUCompileOption(cm::string_view flag)
   return {};
 }
 
-CompileOptionClassification ClassifyMSVCCompileOption(cm::string_view flag)
+CompileOptionClassification ClassifyMSVCCompileOption(std::string_view flag)
 {
   if (IsMSVCWarning(flag)) {
     return { CompileOptionUsage::Ignore, false };
@@ -217,14 +217,14 @@ CompileOptionClassification ClassifyMSVCCompileOption(cm::string_view flag)
   return {};
 }
 
-CompileOptionClassification ClassifyUnknownCompileOption(cm::string_view flag)
+CompileOptionClassification ClassifyUnknownCompileOption(std::string_view flag)
 {
   static_cast<void>(flag);
   return {};
 }
 
 using CompileOptionClassifier =
-  CompileOptionClassification (*)(cm::string_view flag);
+  CompileOptionClassification (*)(std::string_view flag);
 
 CompileOptionClassifier GetCompileOptionClassifier(cmGeneratorTarget const* gt)
 {

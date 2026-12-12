@@ -17,7 +17,7 @@
 #include "cmSystemTools.h"
 
 namespace cm::FileSetMetadata {
-cm::string_view VisibilityToName(Visibility vis)
+std::string_view VisibilityToName(Visibility vis)
 {
   switch (vis) {
     case Visibility::Interface:
@@ -30,7 +30,7 @@ cm::string_view VisibilityToName(Visibility vis)
   return ""_s;
 }
 
-Visibility VisibilityFromName(cm::string_view name, cmMakefile* mf)
+Visibility VisibilityFromName(std::string_view name, cmMakefile* mf)
 {
   if (name == "INTERFACE"_s) {
     return Visibility::Interface;
@@ -74,14 +74,14 @@ bool VisibilityIsForInterface(Visibility vis)
   return false;
 }
 
-cm::string_view const HEADERS = "HEADERS"_s;
-cm::string_view const SOURCES = "SOURCES"_s;
-cm::string_view const SYCL = "SYCL"_s;
-cm::string_view const SYCL_HEADERS = "SYCL_HEADERS"_s;
-cm::string_view const CXX_MODULES = "CXX_MODULES"_s;
+std::string_view const HEADERS = "HEADERS"_s;
+std::string_view const SOURCES = "SOURCES"_s;
+std::string_view const SYCL = "SYCL"_s;
+std::string_view const SYCL_HEADERS = "SYCL_HEADERS"_s;
+std::string_view const CXX_MODULES = "CXX_MODULES"_s;
 
 namespace {
-std::map<cm::string_view, FileSetDescriptor> const FileSetDescriptors{
+std::map<std::string_view, FileSetDescriptor> const FileSetDescriptors{
   { cm::FileSetMetadata::HEADERS,
     { cm::FileSetMetadata::HEADERS,
       cm::FileSetMetadata::FileSetLookup::Target,
@@ -116,13 +116,13 @@ std::map<cm::string_view, FileSetDescriptor> const FileSetDescriptors{
       {} } },
 };
 
-std::vector<cm::string_view> KnownTypes{ HEADERS, SOURCES, SYCL, SYCL_HEADERS,
-                                         CXX_MODULES };
+std::vector<std::string_view> KnownTypes{ HEADERS, SOURCES, SYCL, SYCL_HEADERS,
+                                          CXX_MODULES };
 
 cmsys::RegularExpression const ValidNameRegex("^[a-z0-9][a-zA-Z0-9_]*$");
 }
 
-std::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type)
+std::optional<FileSetDescriptor> GetFileSetDescriptor(std::string_view type)
 {
   auto it = FileSetDescriptors.find(type);
   if (it != FileSetDescriptors.end()) {
@@ -131,7 +131,7 @@ std::optional<FileSetDescriptor> GetFileSetDescriptor(cm::string_view type)
   return std::nullopt;
 }
 
-DependencyMode GetDependencyMode(cm::string_view type)
+DependencyMode GetDependencyMode(std::string_view type)
 {
   auto descriptor = GetFileSetDescriptor(type);
   if (descriptor) {
@@ -139,7 +139,7 @@ DependencyMode GetDependencyMode(cm::string_view type)
   }
   return DependencyMode::Includables;
 }
-DependencyMode GetDependencyMode(cm::string_view type,
+DependencyMode GetDependencyMode(std::string_view type,
                                  DependencyMode requestedMode)
 {
   auto descriptor = GetFileSetDescriptor(type);
@@ -154,7 +154,7 @@ DependencyMode GetDependencyMode(cm::string_view type,
   return DependencyMode::Includables;
 }
 
-AttributeSet GetAttributes(cm::string_view type)
+AttributeSet GetAttributes(std::string_view type)
 {
   auto descriptor = GetFileSetDescriptor(type);
   if (descriptor) {
@@ -162,22 +162,22 @@ AttributeSet GetAttributes(cm::string_view type)
   }
   return {};
 }
-bool IsFrameworkSupported(cm::string_view type)
+bool IsFrameworkSupported(std::string_view type)
 {
   return GetAttributes(type).contains(FileSetAttributes::FrameworkCompatible);
 }
 
-std::vector<cm::string_view> const& GetKnownTypes()
+std::vector<std::string_view> const& GetKnownTypes()
 {
   return KnownTypes;
 }
 
-bool IsKnownType(cm::string_view type)
+bool IsKnownType(std::string_view type)
 {
   return cm::contains(GetKnownTypes(), type);
 }
 
-bool IsValidName(cm::string_view name)
+bool IsValidName(std::string_view name)
 {
   cmsys::RegularExpressionMatch match;
   return ValidNameRegex.find(name.data(), name.size(), match);

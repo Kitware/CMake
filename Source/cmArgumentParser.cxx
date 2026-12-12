@@ -14,22 +14,22 @@
 
 namespace ArgumentParser {
 
-auto KeywordActionMap::Emplace(cm::string_view name, KeywordAction action)
+auto KeywordActionMap::Emplace(std::string_view name, KeywordAction action)
   -> std::pair<iterator, bool>
 {
   auto const it = std::lower_bound(
     this->begin(), this->end(), name,
-    [](value_type const& elem, cm::string_view k) { return elem.first < k; });
+    [](value_type const& elem, std::string_view k) { return elem.first < k; });
   return (it != this->end() && it->first == name)
     ? std::make_pair(it, false)
     : std::make_pair(this->emplace(it, name, std::move(action)), true);
 }
 
-auto KeywordActionMap::Find(cm::string_view name) const -> const_iterator
+auto KeywordActionMap::Find(std::string_view name) const -> const_iterator
 {
   auto const it = std::lower_bound(
     this->begin(), this->end(), name,
-    [](value_type const& elem, cm::string_view k) { return elem.first < k; });
+    [](value_type const& elem, std::string_view k) { return elem.first < k; });
   return (it != this->end() && it->first == name) ? it : this->end();
 }
 
@@ -52,7 +52,7 @@ auto PositionActionMap::Find(std::size_t pos) const -> const_iterator
   return (it != this->end() && it->first == pos) ? it : this->end();
 }
 
-void Instance::Bind(std::function<Continue(cm::string_view)> f,
+void Instance::Bind(std::function<Continue(std::string_view)> f,
                     ExpectAtLeast expect)
 {
   this->GetState().KeywordValueFunc = std::move(f);
@@ -68,7 +68,7 @@ void Instance::Bind(bool& val)
 void Instance::Bind(std::string& val)
 {
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val = std::string(arg);
       return Continue::No;
     },
@@ -78,7 +78,7 @@ void Instance::Bind(std::string& val)
 void Instance::Bind(MaybeEmpty<std::string>& val)
 {
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val = std::string(arg);
       return Continue::No;
     },
@@ -88,7 +88,7 @@ void Instance::Bind(MaybeEmpty<std::string>& val)
 void Instance::Bind(NonEmpty<std::string>& val)
 {
   this->Bind(
-    [this, &val](cm::string_view arg) -> Continue {
+    [this, &val](std::string_view arg) -> Continue {
       if (arg.empty() && this->ParseResults) {
         this->ParseResults->AddKeywordError(this->GetState().Keyword,
                                             "  empty string not allowed\n");
@@ -102,7 +102,7 @@ void Instance::Bind(NonEmpty<std::string>& val)
 void Instance::Bind(Maybe<std::string>& val)
 {
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val = std::string(arg);
       return Continue::No;
     },
@@ -112,7 +112,7 @@ void Instance::Bind(Maybe<std::string>& val)
 void Instance::Bind(MaybeEmpty<std::vector<std::string>>& val)
 {
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val.emplace_back(arg);
       return Continue::Yes;
     },
@@ -122,7 +122,7 @@ void Instance::Bind(MaybeEmpty<std::vector<std::string>>& val)
 void Instance::Bind(NonEmpty<std::vector<std::string>>& val)
 {
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val.emplace_back(arg);
       return Continue::Yes;
     },
@@ -135,7 +135,7 @@ void Instance::Bind(
   multiVal.emplace_back();
   std::vector<std::string>& val = multiVal.back();
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val.emplace_back(arg);
       return Continue::Yes;
     },
@@ -147,14 +147,14 @@ void Instance::Bind(NonEmpty<std::vector<std::vector<std::string>>>& multiVal)
   multiVal.emplace_back();
   std::vector<std::string>& val = multiVal.back();
   this->Bind(
-    [&val](cm::string_view arg) -> Continue {
+    [&val](std::string_view arg) -> Continue {
       val.emplace_back(arg);
       return Continue::Yes;
     },
     ExpectAtLeast{ 1 });
 }
 
-void Instance::Consume(cm::string_view arg)
+void Instance::Consume(std::string_view arg)
 {
   ParserState& state = this->GetState();
 
@@ -238,7 +238,7 @@ bool ParseResult::MaybeReportError(cmMakefile& mf) const
   return true;
 }
 
-bool ParseResult::Check(cm::string_view context,
+bool ParseResult::Check(std::string_view context,
                         std::vector<std::string> const* unparsedArguments,
                         cmExecutionStatus& status) const
 {

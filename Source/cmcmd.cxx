@@ -78,7 +78,7 @@
 #  include <io.h>    // for _setmode
 #endif
 
-#include <cm/string_view>
+#include <string_view>
 
 #include "cmsys/Directory.hxx"
 #include "cmsys/FStream.hxx"
@@ -117,15 +117,15 @@ enum class Group
 
 struct Command
 {
-  cm::string_view Name;
+  std::string_view Name;
 
-  friend bool operator<(Command const& l, cm::string_view r)
+  friend bool operator<(Command const& l, std::string_view r)
   {
     return l.Name < r;
   }
 
-  cm::string_view Usage;
-  cm::string_view Help;
+  std::string_view Usage;
+  std::string_view Help;
 
   struct Arguments : public std::vector<std::string>
   {
@@ -210,7 +210,7 @@ bool cmRemoveDirectory(std::string const& dir, bool recursive = true)
 class CLIncludeParser : public cmProcessTools::LineParser
 {
 public:
-  CLIncludeParser(cm::string_view includePrefix, cmsys::ofstream& depFile,
+  CLIncludeParser(std::string_view includePrefix, cmsys::ofstream& depFile,
                   std::ostream& output)
     : IncludePrefix(includePrefix)
     , DepFile(depFile)
@@ -233,7 +233,7 @@ private:
     return true;
   }
 
-  cm::string_view IncludePrefix;
+  std::string_view IncludePrefix;
   cmsys::ofstream& DepFile;
   std::ostream& Output;
 };
@@ -699,8 +699,8 @@ struct CoCompileJob
 struct Bin2CTemplateFile
 {
   std::istream* TemplateStream;
-  cm::string_view ArrayPlaceholder;
-  cm::string_view LengthPlaceholder;
+  std::string_view ArrayPlaceholder;
+  std::string_view LengthPlaceholder;
 };
 
 enum class Bin2CBase
@@ -853,7 +853,7 @@ bool Bin2CFromTemplateFile(std::ostream& sout, std::istream& sin,
     for (std::size_t i = 0; i < line.length(); i++) {
       if (line[i] == '@') {
         if (at) {
-          cm::string_view variableName{ &line[*at + 1], i - (*at + 1) };
+          std::string_view variableName{ &line[*at + 1], i - (*at + 1) };
           at.reset();
           if (variableName == templateFile.ArrayPlaceholder) {
             if (length) {
@@ -2353,10 +2353,10 @@ int _cmake_E_cmake_autogen(Command::Arguments args)
     return CMakeCommandUsage(args[0]);
   }
   cmSystemTools::InitializeCMake(args[0].c_str());
-  cm::string_view const infoFile = args[2];
-  cm::string_view const config = args[3];
-  cm::string_view const executableConfig =
-    (args.size() >= 5) ? cm::string_view(args[4]) : cm::string_view();
+  std::string_view const infoFile = args[2];
+  std::string_view const config = args[3];
+  std::string_view const executableConfig =
+    (args.size() >= 5) ? std::string_view(args[4]) : std::string_view();
   return cmQtAutoMocUic(infoFile, config, executableConfig) ? 0 : 1;
 }
 
@@ -2366,11 +2366,11 @@ int _cmake_E_cmake_autorcc(Command::Arguments args)
     return CMakeCommandUsage(args[0]);
   }
   cmSystemTools::InitializeCMake(args[0].c_str());
-  cm::string_view const infoFile = args[2];
-  cm::string_view const config =
-    (args.size() > 3) ? cm::string_view(args[3]) : cm::string_view();
-  cm::string_view const executableConfig =
-    (args.size() >= 5) ? cm::string_view(args[4]) : cm::string_view();
+  std::string_view const infoFile = args[2];
+  std::string_view const config =
+    (args.size() > 3) ? std::string_view(args[3]) : std::string_view();
+  std::string_view const executableConfig =
+    (args.size() >= 5) ? std::string_view(args[4]) : std::string_view();
   return cmQtAutoRcc(infoFile, config, executableConfig) ? 0 : 1;
 }
 #else
@@ -2671,8 +2671,8 @@ int _cmake_E_bin2c(Command::Arguments args)
   std::string inputFile = "-";
   std::string outputFile = "-";
   std::optional<std::string> templateFilename;
-  std::optional<cm::string_view> templateArrayPlaceholder;
-  std::optional<cm::string_view> templateLengthPlaceholder;
+  std::optional<std::string_view> templateArrayPlaceholder;
+  std::optional<std::string_view> templateLengthPlaceholder;
   bool printTrailingComma = false;
   bool printSigned = false;
   auto base = Bin2CBase::Hex;
@@ -3076,7 +3076,7 @@ std::vector<std::string> CommandNames()
   return names;
 }
 
-std::string FormatCommandLineHelp(cm::string_view header, Group group)
+std::string FormatCommandLineHelp(std::string_view header, Group group)
 {
   std::size_t const helpColumn = 28;
   std::string result = cmStrCat(header, ":\n"_s);

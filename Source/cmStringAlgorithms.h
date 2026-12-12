@@ -10,10 +10,9 @@
 #include <numeric>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-
-#include <cm/string_view>
 
 #include "cmRange.h"
 #include "cmValue.h"
@@ -36,7 +35,7 @@ struct cmStrCmp
   {
   }
 
-  bool operator()(cm::string_view sv) const { return this->Test_ == sv; }
+  bool operator()(std::string_view sv) const { return this->Test_ == sv; }
 
 private:
   std::string const Test_;
@@ -47,33 +46,33 @@ private:
  *
  * Note that this is not guaranteed to work correctly on non-ASCII strings.
  */
-bool cmStrCaseEq(cm::string_view a, cm::string_view b);
+bool cmStrCaseEq(std::string_view a, std::string_view b);
 
 /** Returns a string that has whitespace removed from the start and the end. */
-std::string cmTrimWhitespace(cm::string_view str);
+std::string cmTrimWhitespace(std::string_view str);
 
 /**
  * Returns a string view that has whitespace removed from the start and the
  * end.
  */
-cm::string_view cmStripWhitespace(cm::string_view str);
+std::string_view cmStripWhitespace(std::string_view str);
 
 /** Returns a string that has quotes removed from the start and the end. */
-std::string cmRemoveQuotes(cm::string_view str);
+std::string cmRemoveQuotes(std::string_view str);
 
 /** Escape quotes in a string.  */
-std::string cmEscapeQuotes(cm::string_view str);
+std::string cmEscapeQuotes(std::string_view str);
 
 /** Compute the Levenshtein distance between two strings.  */
-std::size_t cmLevenshteinDistance(cm::string_view a, cm::string_view b);
+std::size_t cmLevenshteinDistance(std::string_view a, std::string_view b);
 
 /** Return the closest candidate string to the given input.  */
-std::string cmFindClosestString(cm::string_view input,
+std::string cmFindClosestString(std::string_view input,
                                 std::vector<std::string> const& candidates);
 
 /** Joins elements of a range with separator into a single string.  */
 template <typename Range>
-std::string cmJoin(Range const& rng, cm::string_view separator)
+std::string cmJoin(Range const& rng, std::string_view separator)
 {
   if (rng.empty()) {
     return std::string();
@@ -93,8 +92,8 @@ std::string cmJoin(Range const& rng, cm::string_view separator)
  *  and initial leading string into a single string.
  */
 template <typename Range>
-std::string cmJoinStrings(Range const& rng, cm::string_view separator,
-                          cm::string_view initial)
+std::string cmJoinStrings(Range const& rng, std::string_view separator,
+                          std::string_view initial)
 {
   if (rng.empty()) {
     return { std::begin(initial), std::end(initial) };
@@ -127,10 +126,10 @@ std::string cmJoinStrings(Range const& rng, cm::string_view separator,
  * @a separator between them.
  */
 std::string cmJoin(std::vector<std::string> const& rng,
-                   cm::string_view separator, cm::string_view initial = {});
+                   std::string_view separator, std::string_view initial = {});
 
-std::string cmJoin(cmStringRange rng, cm::string_view separator,
-                   cm::string_view initial = {});
+std::string cmJoin(cmStringRange rng, std::string_view separator,
+                   std::string_view initial = {});
 
 enum class cmTokenizerMode
 {
@@ -154,14 +153,14 @@ enum class cmTokenizerMode
  *
  */
 template <typename StringT, typename OutIt, typename Sep = char>
-void cmTokenize(OutIt outIt, cm::string_view str, Sep sep,
+void cmTokenize(OutIt outIt, std::string_view str, Sep sep,
                 cmTokenizerMode mode)
 {
   auto hasTokens = false;
   // clang-format off
   for (auto start = str.find_first_not_of(sep)
     , end = str.find_first_of(sep, start)
-    ; start != cm::string_view::npos
+    ; start != std::string_view::npos
     ; start = str.find_first_not_of(sep, end)
     , end = str.find_first_of(sep, start)
     , hasTokens = true
@@ -184,7 +183,8 @@ void cmTokenize(OutIt outIt, cm::string_view str, Sep sep,
  */
 template <typename Sep = char>
 std::vector<std::string> cmTokenize(
-  cm::string_view str, Sep sep, cmTokenizerMode mode = cmTokenizerMode::Legacy)
+  std::string_view str, Sep sep,
+  cmTokenizerMode mode = cmTokenizerMode::Legacy)
 {
   using StringType = std::string;
   std::vector<StringType> tokens;
@@ -199,10 +199,11 @@ std::vector<std::string> cmTokenize(
  * \return A vector of string views.
  */
 template <typename Sep = char>
-std::vector<cm::string_view> cmTokenizedView(
-  cm::string_view str, Sep sep, cmTokenizerMode mode = cmTokenizerMode::Legacy)
+std::vector<std::string_view> cmTokenizedView(
+  std::string_view str, Sep sep,
+  cmTokenizerMode mode = cmTokenizerMode::Legacy)
 {
-  using StringType = cm::string_view;
+  using StringType = std::string_view;
   std::vector<StringType> tokens;
   cmTokenize<StringType>(std::back_inserter(tokens), str, sep, mode);
   return tokens;
@@ -210,13 +211,13 @@ std::vector<cm::string_view> cmTokenizedView(
 
 /** Concatenate string pieces into a single string.  */
 std::string cmCatViews(
-  std::initializer_list<std::pair<cm::string_view, std::string*>> views);
+  std::initializer_list<std::pair<std::string_view, std::string*>> views);
 
 /** Utility class for cmStrCat.  */
 class cmAlphaNum
 {
 public:
-  cmAlphaNum(cm::string_view view)
+  cmAlphaNum(std::string_view view)
     : View_(view)
   {
   }
@@ -229,13 +230,13 @@ public:
   {
   }
   cmAlphaNum(char const* str)
-    : View_(str ? cm::string_view(str) : cm::string_view())
+    : View_(str ? std::string_view(str) : std::string_view())
   {
   }
   cmAlphaNum(char ch)
   {
     this->Digits_[0] = ch;
-    this->View_ = cm::string_view(this->Digits_, 1);
+    this->View_ = std::string_view(this->Digits_, 1);
   }
   cmAlphaNum(int val);
   cmAlphaNum(unsigned int val);
@@ -250,7 +251,7 @@ public:
   {
   }
 
-  cm::string_view View() const
+  std::string_view View() const
   {
     if (this->RValueString_) {
       return *this->RValueString_;
@@ -262,7 +263,7 @@ public:
 
 private:
   std::string* RValueString_ = nullptr;
-  cm::string_view View_;
+  std::string_view View_;
   char Digits_[32];
 };
 
@@ -271,7 +272,7 @@ template <typename A, typename B, typename... AV>
 inline std::string cmStrCat(A&& a, B&& b, AV&&... args)
 {
   static auto const makePair =
-    [](cmAlphaNum const& arg) -> std::pair<cm::string_view, std::string*> {
+    [](cmAlphaNum const& arg) -> std::pair<std::string_view, std::string*> {
     return { arg.View(), arg.RValueString() };
   };
 
@@ -282,8 +283,8 @@ inline std::string cmStrCat(A&& a, B&& b, AV&&... args)
 
 /** Joins wrapped elements of a range with separator into a single string.  */
 template <typename Range>
-std::string cmWrap(cm::string_view prefix, Range const& rng,
-                   cm::string_view suffix, cm::string_view sep)
+std::string cmWrap(std::string_view prefix, Range const& rng,
+                   std::string_view suffix, std::string_view sep)
 {
   if (rng.empty()) {
     return std::string();
@@ -300,26 +301,26 @@ std::string cmWrap(cm::string_view prefix, Range const& rng,
 /** Joins wrapped elements of a range with separator into a single string.  */
 template <typename Range>
 std::string cmWrap(char prefix, Range const& rng, char suffix,
-                   cm::string_view sep)
+                   std::string_view sep)
 {
-  return cmWrap(cm::string_view(&prefix, 1), rng, cm::string_view(&suffix, 1),
-                sep);
+  return cmWrap(std::string_view(&prefix, 1), rng,
+                std::string_view(&suffix, 1), sep);
 }
 
 /** Returns true if string @a str starts with the character @a prefix.  */
-inline bool cmHasPrefix(cm::string_view str, char prefix)
+inline bool cmHasPrefix(std::string_view str, char prefix)
 {
   return !str.empty() && (str.front() == prefix);
 }
 
 /** Returns true if string @a str starts with string @a prefix.  */
-inline bool cmHasPrefix(cm::string_view str, cm::string_view prefix)
+inline bool cmHasPrefix(std::string_view str, std::string_view prefix)
 {
   return str.compare(0, prefix.size(), prefix) == 0;
 }
 
 /** Returns true if string @a str starts with string @a prefix.  */
-inline bool cmHasPrefix(cm::string_view str, cmValue prefix)
+inline bool cmHasPrefix(std::string_view str, cmValue prefix)
 {
   if (!prefix) {
     return false;
@@ -330,26 +331,26 @@ inline bool cmHasPrefix(cm::string_view str, cmValue prefix)
 
 /** Returns true if string @a str starts with string @a prefix.  */
 template <size_t N>
-inline bool cmHasLiteralPrefix(cm::string_view str, char const (&prefix)[N])
+inline bool cmHasLiteralPrefix(std::string_view str, char const (&prefix)[N])
 {
-  return cmHasPrefix(str, cm::string_view(prefix, N - 1));
+  return cmHasPrefix(str, std::string_view(prefix, N - 1));
 }
 
 /** Returns true if string @a str ends with the character @a suffix.  */
-inline bool cmHasSuffix(cm::string_view str, char suffix)
+inline bool cmHasSuffix(std::string_view str, char suffix)
 {
   return !str.empty() && (str.back() == suffix);
 }
 
 /** Returns true if string @a str ends with string @a suffix.  */
-inline bool cmHasSuffix(cm::string_view str, cm::string_view suffix)
+inline bool cmHasSuffix(std::string_view str, std::string_view suffix)
 {
   return str.size() >= suffix.size() &&
     str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
 /** Returns true if string @a str ends with string @a suffix.  */
-inline bool cmHasSuffix(cm::string_view str, cmValue suffix)
+inline bool cmHasSuffix(std::string_view str, cmValue suffix)
 {
   if (!suffix) {
     return false;
@@ -361,9 +362,9 @@ inline bool cmHasSuffix(cm::string_view str, cmValue suffix)
 
 /** Returns true if string @a str ends with string @a suffix.  */
 template <size_t N>
-inline bool cmHasLiteralSuffix(cm::string_view str, char const (&suffix)[N])
+inline bool cmHasLiteralSuffix(std::string_view str, char const (&suffix)[N])
 {
-  return cmHasSuffix(str, cm::string_view(suffix, N - 1));
+  return cmHasSuffix(str, std::string_view(suffix, N - 1));
 }
 
 /** Removes an existing suffix character of from the string @a str.  */
@@ -375,7 +376,7 @@ inline void cmStripSuffixIfExists(std::string& str, char suffix)
 }
 
 /** Removes an existing suffix string of from the string @a str.  */
-inline void cmStripSuffixIfExists(std::string& str, cm::string_view suffix)
+inline void cmStripSuffixIfExists(std::string& str, std::string_view suffix)
 {
   if (cmHasSuffix(str, suffix)) {
     str.resize(str.size() - suffix.size());

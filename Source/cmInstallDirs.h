@@ -4,8 +4,7 @@
 #pragma once
 
 #include <string>
-
-#include <cm/string_view>
+#include <string_view>
 
 class cmMakefile;
 
@@ -27,5 +26,5 @@ std::string GetManDirectory(cmMakefile const*);
 std::string GetDocDirectory(cmMakefile const*);
 std::string GetLibExecDirectory(cmMakefile const*);
 
-std::string GetDirectoryForType(cmMakefile const*, cm::string_view type);
+std::string GetDirectoryForType(cmMakefile const*, std::string_view type);
 }

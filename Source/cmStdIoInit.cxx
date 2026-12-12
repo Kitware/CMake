@@ -17,7 +17,8 @@
 
 #  include "cm_fileno.hxx"
 #else
-#  include <cm/string_view>
+#  include <string_view>
+
 #  include <cmext/string_view>
 
 #  include <unistd.h>

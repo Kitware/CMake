@@ -7,11 +7,11 @@
 #include <climits>
 #include <cstdio>
 #include <optional>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmsys/FStream.hxx"
@@ -148,7 +148,7 @@ enum class Record
 
 struct RecordKey
 {
-  cm::string_view Key;
+  std::string_view Key;
   Record Type;
 };
 
@@ -169,17 +169,18 @@ constexpr std::array<RecordKey, 13> kRecords{ {
   { "end_of_record"_s, Record::EndOfRecord },
 } };
 
-Record ToRecord(cm::string_view key)
+Record ToRecord(std::string_view key)
 {
   RecordKey const* const begin = kRecords.data();
   RecordKey const* const end = begin + kRecords.size();
   RecordKey const* const it = std::lower_bound(
-    begin, end, key,
-    [](RecordKey const& record, cm::string_view k) { return record.Key < k; });
+    begin, end, key, [](RecordKey const& record, std::string_view k) {
+      return record.Key < k;
+    });
   return it != end && it->Key == key ? it->Type : Record::Unknown;
 }
 
-cm::string_view ToKey(Record type)
+std::string_view ToKey(Record type)
 {
   RecordKey const* const begin = kRecords.data();
   RecordKey const* const end = begin + kRecords.size();
@@ -348,7 +349,7 @@ bool cmLcovTracefile::Read(std::istream& is, std::string& error)
 
   std::string text;
   unsigned long lineNumber = 0;
-  auto fail = [&](cm::string_view message) -> bool {
+  auto fail = [&](std::string_view message) -> bool {
     error = cmStrCat("line "_s, lineNumber, ": "_s, message);
     return false;
   };

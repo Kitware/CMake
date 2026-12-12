@@ -11,11 +11,11 @@
 #include <memory>
 #include <optional>
 #include <ostream>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
-#include <cm/string_view>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -582,7 +582,7 @@ std::string cmNinjaTargetGenerator::GetTargetName() const
 }
 
 std::string cmNinjaTargetGenerator::ConvertToOutputFormatForShell(
-  cm::string_view path) const
+  std::string_view path) const
 {
   return this->LocalGenerator->ConvertToOutputFormat(path,
                                                      cmOutputConverter::SHELL);
@@ -642,9 +642,9 @@ void cmNinjaTargetGenerator::WriteLanguageRules(std::string const& language,
 namespace {
 // Create the command to run the dependency scanner
 std::string GetScanCommand(
-  cm::string_view cmakeCmd, cm::string_view tdi, cm::string_view lang,
-  cm::string_view srcFile, cm::string_view ddiFile,
-  std::optional<cm::string_view> srcOrigFile = std::nullopt)
+  std::string_view cmakeCmd, std::string_view tdi, std::string_view lang,
+  std::string_view srcFile, std::string_view ddiFile,
+  std::optional<std::string_view> srcOrigFile = std::nullopt)
 {
   return cmStrCat(cmakeCmd, " -E cmake_ninja_depends --tdi="_s, tdi,
                   " --lang="_s, lang, " --src="_s, srcFile,
@@ -1035,11 +1035,11 @@ void cmNinjaTargetGenerator::WriteCompileRule(std::string const& lang,
         this->Makefile->GetRequiredDefinition("_CMAKE_CUDA_RDC_FLAG");
       cudaCompileMode = cmStrCat(std::move(cudaCompileMode), rdcFlag, ' ');
     }
-    static std::array<cm::string_view, 4> const compileModes{
+    static std::array<std::string_view, 4> const compileModes{
       { "PTX"_s, "CUBIN"_s, "FATBIN"_s, "OPTIX"_s }
     };
     bool useNormalCompileMode = true;
-    for (cm::string_view mode : compileModes) {
+    for (std::string_view mode : compileModes) {
       auto propName = cmStrCat("CUDA_"_s, mode, "_COMPILATION"_s);
       auto defName = cmStrCat("_CMAKE_CUDA_"_s, mode, "_FLAG"_s);
       if (this->GeneratorTarget->GetPropertyAsBool(propName)) {
@@ -2703,11 +2703,11 @@ void cmNinjaTargetGenerator::ExportObjectCompileCommand(
         this->Makefile->GetRequiredDefinition("_CMAKE_CUDA_RDC_FLAG");
       cudaCompileMode = cmStrCat(std::move(cudaCompileMode), rdcFlag, ' ');
     }
-    static std::array<cm::string_view, 4> const compileModes{
+    static std::array<std::string_view, 4> const compileModes{
       { "PTX"_s, "CUBIN"_s, "FATBIN"_s, "OPTIX"_s }
     };
     bool useNormalCompileMode = true;
-    for (cm::string_view mode : compileModes) {
+    for (std::string_view mode : compileModes) {
       auto propName = cmStrCat("CUDA_"_s, mode, "_COMPILATION"_s);
       auto defName = cmStrCat("_CMAKE_CUDA_"_s, mode, "_FLAG"_s);
       if (this->GeneratorTarget->GetPropertyAsBool(propName)) {

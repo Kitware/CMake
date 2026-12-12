@@ -398,7 +398,7 @@ bool cmStateSnapshot::IsInitialized(std::string const& name) const
 }
 
 void cmStateSnapshot::SetDefinition(std::string const& name,
-                                    cm::string_view value)
+                                    std::string_view value)
 {
   this->Position->Vars->Set(name, std::string(value));
 }
@@ -529,7 +529,7 @@ void cmStateSnapshot::SetDefaultDefinitions()
     working, these variables are still also set here in this place, but they
     will be reset in CMakeSystemSpecificInformation.cmake before the platform
     files are executed. */
-  cm::string_view hostSystemName = cmSystemTools::GetSystemName();
+  std::string_view hostSystemName = cmSystemTools::GetSystemName();
   this->SetDefinition("CMAKE_HOST_SYSTEM_NAME", hostSystemName);
   if (hostSystemName == "Windows") {
     this->SetDefinition("WIN32", "1");

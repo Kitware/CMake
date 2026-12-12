@@ -3,8 +3,8 @@
 #include "cmAddSubDirectoryCommand.h"
 
 #include <cstring>
+#include <string_view>
 
-#include <cm/string_view>
 #include <cmext/string_view>
 
 #include "cmExecutionStatus.h"
@@ -100,8 +100,8 @@ bool cmAddSubDirectoryCommand(std::vector<std::string> const& args,
     if (binLen > 0 && bin.back() == '/') {
       --binLen;
     }
-    binPath = cmStrCat(cm::string_view(bin).substr(0, binLen),
-                       cm::string_view(srcPath).substr(srcLen));
+    binPath = cmStrCat(std::string_view(bin).substr(0, binLen),
+                       std::string_view(srcPath).substr(srcLen));
   } else {
     // Use the binary directory specified.
     // Interpret a relative path with respect to the current binary directory.
