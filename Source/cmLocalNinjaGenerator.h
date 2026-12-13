@@ -24,7 +24,6 @@ class cmGlobalGenerator;
 class cmGlobalNinjaGenerator;
 class cmListFileBacktrace;
 class cmMakefile;
-class cmake;
 
 /**
  * \class cmLocalNinjaGenerator
@@ -47,9 +46,6 @@ public:
 
   cmGlobalNinjaGenerator const* GetGlobalNinjaGenerator() const;
   cmGlobalNinjaGenerator* GetGlobalNinjaGenerator();
-
-  cmake const* GetCMakeInstance() const;
-  cmake* GetCMakeInstance();
 
   std::string const& GetWorkingDirectory() const override;
 
