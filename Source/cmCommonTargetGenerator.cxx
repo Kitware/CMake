@@ -496,163 +496,162 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
     pvs = evaluateProp(pvsProp);
   }
 
-  if (cmNonempty(iwyu) || cmNonempty(tidy) || cmNonempty(cpplint) ||
-      cmNonempty(cppcheck) || cmNonempty(icstat) || cmNonempty(pvs)) {
-    std::string codeCheck = cmStrCat(cmakeCmd, " -E __run_co_compile"_s);
-    if (!compilerLauncher.empty()) {
-      // In __run_co_compile case the launcher command is supplied
-      // via --launcher=<list> and consumed
-      for (std::string& arg : compilerLauncher) {
-        cmSystemTools::ReplaceString(arg, ";", "\\;");
-      }
-      codeCheck =
-        cmStrCat(std::move(codeCheck), " --launcher="_s,
-                 this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-                   cmJoin(compilerLauncher, ";"_s)));
-      compilerLauncher.clear();
-    }
-    if (cmNonempty(iwyu)) {
-      // Only add --driver-mode if it is not already specified, as adding
-      // it unconditionally might override a user-specified driver-mode
-      if (iwyu.find("--driver-mode="_s) == std::string::npos) {
-        cmValue const p = this->Makefile->GetDefinition(
-          cmStrCat("CMAKE_"_s, lang, "_INCLUDE_WHAT_YOU_USE_DRIVER_MODE"_s));
-        std::string driverMode;
+  if (iwyu.empty() && tidy.empty() && cpplint.empty() && cppcheck.empty() &&
+      icstat.empty() && pvs.empty()) {
+    return {};
+  }
 
-        if (cmNonempty(p)) {
-          driverMode = *p;
-        } else {
-          driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
-        }
-
-        codeCheck =
-          cmStrCat(std::move(codeCheck), " --iwyu="_s,
-                   this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-                     cmStrCat(iwyu, ";--driver-mode="_s, driverMode)));
-      } else {
-        codeCheck = cmStrCat(
-          std::move(codeCheck), " --iwyu="_s,
-          this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(iwyu));
-      }
+  std::string codeCheck = cmStrCat(cmakeCmd, " -E __run_co_compile"_s);
+  if (!compilerLauncher.empty()) {
+    // In __run_co_compile case the launcher command is supplied
+    // via --launcher=<list> and consumed
+    for (std::string& arg : compilerLauncher) {
+      cmSystemTools::ReplaceString(arg, ";", "\\;");
     }
-    if (cmNonempty(tidy)) {
-      codeCheck += " --tidy="_s;
+    codeCheck =
+      cmStrCat(std::move(codeCheck), " --launcher="_s,
+               this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+                 cmJoin(compilerLauncher, ";"_s)));
+    compilerLauncher.clear();
+  }
+  if (cmNonempty(iwyu)) {
+    // Only add --driver-mode if it is not already specified, as adding
+    // it unconditionally might override a user-specified driver-mode
+    if (iwyu.find("--driver-mode="_s) == std::string::npos) {
       cmValue const p = this->Makefile->GetDefinition(
-        cmStrCat("CMAKE_"_s, lang, "_CLANG_TIDY_DRIVER_MODE"_s));
+        cmStrCat("CMAKE_"_s, lang, "_INCLUDE_WHAT_YOU_USE_DRIVER_MODE"_s));
       std::string driverMode;
+
       if (cmNonempty(p)) {
         driverMode = *p;
       } else {
         driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
       }
 
-      std::string const generatorName =
-        this->GeneratorTarget->GetLocalGenerator()
-          ->GetGlobalGenerator()
-          ->GetName();
-      std::string const clangTidyExportFixesDir =
-        this->GeneratorTarget->GetClangTidyExportFixesDirectory(lang);
-      std::string fixesFile = this->GetClangTidyReplacementsFilePath(
-        clangTidyExportFixesDir, source, config);
-      std::string exportFixes;
-      if (!clangTidyExportFixesDir.empty()) {
-        this->GlobalCommonGenerator->AddClangTidyExportFixesDir(
-          clangTidyExportFixesDir);
-      }
-      if (generatorName.find("Make"_s) != std::string::npos) {
-        if (!clangTidyExportFixesDir.empty()) {
-          this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
-          cmSystemTools::MakeDirectory(
-            cmSystemTools::GetFilenamePath(fixesFile));
-          fixesFile = this->GeneratorTarget->GetLocalGenerator()
-                        ->MaybeRelativeToCurBinDir(fixesFile);
-          exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
-        }
-        codeCheck +=
-          this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-            cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
-                     exportFixes));
-      } else if (generatorName.find("Ninja") != std::string::npos ||
-                 generatorName.find("FASTBuild") != std::string::npos) {
-        if (!clangTidyExportFixesDir.empty()) {
-          this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
-          cmSystemTools::MakeDirectory(
-            cmSystemTools::GetFilenamePath(fixesFile));
-          if (pathConverter) {
-            fixesFile = pathConverter(fixesFile);
-          }
-          exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
-        }
-        codeCheck +=
-          this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-            cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
-                     exportFixes));
-      }
-    }
-    if (cmNonempty(pvs)) {
-      cmMakefile* mf =
-        this->GeneratorTarget->GetLocalGenerator()->GetMakefile();
-      std::string extraPvsArgs;
-      if (lang == "CXX"_s) {
-        extraPvsArgs =
-          cmStrCat(";--cxx;"_s, mf->GetDefinition("CMAKE_CXX_COMPILER"));
-      } else if (lang == "C"_s) {
-        extraPvsArgs =
-          cmStrCat(";--cc;"_s, mf->GetDefinition("CMAKE_C_COMPILER"));
-      }
-      // cocompile args
-      codeCheck = cmStrCat(
-        std::move(codeCheck), " --pvs-studio="_s,
-        this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-          cmStrCat(pvs, extraPvsArgs)),
-        " --object="_s,
-        this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
-          cmSystemTools::CollapseFullPath(
-            cmStrCat(this->GeneratorTarget->GetObjectDirectory(config), '/',
-                     this->GeneratorTarget->GetObjectName(&source))),
-          cmOutputConverter::SHELL));
-    }
-    if (cmNonempty(cpplint)) {
-      codeCheck = cmStrCat(
-        std::move(codeCheck), " --cpplint="_s,
-        this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cpplint));
-    }
-    if (cmNonempty(cppcheck)) {
-      codeCheck = cmStrCat(
-        std::move(codeCheck), " --cppcheck="_s,
-        this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cppcheck));
-    }
-    if (cmNonempty(icstat)) {
-      // Unless specified otherwise via CMAKE_<LANG>_ICSTAT,
-      // populate the icstat command line using default options
-      // for its mandatory parameters.
-      std::string checksParam{};
-      if (icstat.find("--checks="_s) == std::string::npos) {
-        std::string const checksFile{ "cstat_sel_checks.txt" };
-        checksParam = cmStrCat(";--checks="_s, checksFile);
-      }
-      std::string dbParam{};
-      if (icstat.find("--db="_s) == std::string::npos) {
-        std::string const dbFile{ "cstat.db" };
-        dbParam = cmStrCat(";--db="_s, dbFile);
-      }
-      std::string_view const analyzeCmd = ";analyze"_s;
       codeCheck =
-        cmStrCat(std::move(codeCheck), " --icstat="_s,
+        cmStrCat(std::move(codeCheck), " --iwyu="_s,
                  this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-                   cmStrCat(icstat, checksParam, dbParam, analyzeCmd)));
-    }
-    if (cmNonempty(tidy) || (cmNonempty(cpplint)) || (cmNonempty(cppcheck)) ||
-        cmNonempty(pvs) || cmNonempty(icstat)) {
+                   cmStrCat(iwyu, ";--driver-mode="_s, driverMode)));
+    } else {
       codeCheck = cmStrCat(
-        std::move(codeCheck), " --source="_s,
-        this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
-          source.GetFullPath(), cmOutputConverter::SHELL));
+        std::move(codeCheck), " --iwyu="_s,
+        this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(iwyu));
     }
-    codeCheck += " -- "_s;
-    return codeCheck;
   }
-  return "";
+  if (cmNonempty(tidy)) {
+    codeCheck += " --tidy="_s;
+    cmValue const p = this->Makefile->GetDefinition(
+      cmStrCat("CMAKE_"_s, lang, "_CLANG_TIDY_DRIVER_MODE"_s));
+    std::string driverMode;
+    if (cmNonempty(p)) {
+      driverMode = *p;
+    } else {
+      driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
+    }
+
+    std::string const generatorName =
+      this->GeneratorTarget->GetLocalGenerator()
+        ->GetGlobalGenerator()
+        ->GetName();
+    std::string const clangTidyExportFixesDir =
+      this->GeneratorTarget->GetClangTidyExportFixesDirectory(lang);
+    std::string fixesFile = this->GetClangTidyReplacementsFilePath(
+      clangTidyExportFixesDir, source, config);
+    std::string exportFixes;
+    if (!clangTidyExportFixesDir.empty()) {
+      this->GlobalCommonGenerator->AddClangTidyExportFixesDir(
+        clangTidyExportFixesDir);
+    }
+    if (generatorName.find("Make"_s) != std::string::npos) {
+      if (!clangTidyExportFixesDir.empty()) {
+        this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
+        cmSystemTools::MakeDirectory(
+          cmSystemTools::GetFilenamePath(fixesFile));
+        fixesFile =
+          this->GeneratorTarget->GetLocalGenerator()->MaybeRelativeToCurBinDir(
+            fixesFile);
+        exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
+      }
+      codeCheck += this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+        cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
+                 exportFixes));
+    } else if (generatorName.find("Ninja") != std::string::npos ||
+               generatorName.find("FASTBuild") != std::string::npos) {
+      if (!clangTidyExportFixesDir.empty()) {
+        this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
+        cmSystemTools::MakeDirectory(
+          cmSystemTools::GetFilenamePath(fixesFile));
+        if (pathConverter) {
+          fixesFile = pathConverter(fixesFile);
+        }
+        exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
+      }
+      codeCheck += this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+        cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
+                 exportFixes));
+    }
+  }
+  if (cmNonempty(pvs)) {
+    cmMakefile* mf = this->GeneratorTarget->GetLocalGenerator()->GetMakefile();
+    std::string extraPvsArgs;
+    if (lang == "CXX"_s) {
+      extraPvsArgs =
+        cmStrCat(";--cxx;"_s, mf->GetDefinition("CMAKE_CXX_COMPILER"));
+    } else if (lang == "C"_s) {
+      extraPvsArgs =
+        cmStrCat(";--cc;"_s, mf->GetDefinition("CMAKE_C_COMPILER"));
+    }
+    // cocompile args
+    codeCheck = cmStrCat(
+      std::move(codeCheck), " --pvs-studio="_s,
+      this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+        cmStrCat(pvs, extraPvsArgs)),
+      " --object="_s,
+      this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
+        cmSystemTools::CollapseFullPath(
+          cmStrCat(this->GeneratorTarget->GetObjectDirectory(config), '/',
+                   this->GeneratorTarget->GetObjectName(&source))),
+        cmOutputConverter::SHELL));
+  }
+  if (cmNonempty(cpplint)) {
+    codeCheck = cmStrCat(
+      std::move(codeCheck), " --cpplint="_s,
+      this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cpplint));
+  }
+  if (cmNonempty(cppcheck)) {
+    codeCheck = cmStrCat(
+      std::move(codeCheck), " --cppcheck="_s,
+      this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cppcheck));
+  }
+  if (cmNonempty(icstat)) {
+    // Unless specified otherwise via CMAKE_<LANG>_ICSTAT,
+    // populate the icstat command line using default options
+    // for its mandatory parameters.
+    std::string checksParam{};
+    if (icstat.find("--checks="_s) == std::string::npos) {
+      std::string const checksFile{ "cstat_sel_checks.txt" };
+      checksParam = cmStrCat(";--checks="_s, checksFile);
+    }
+    std::string dbParam{};
+    if (icstat.find("--db="_s) == std::string::npos) {
+      std::string const dbFile{ "cstat.db" };
+      dbParam = cmStrCat(";--db="_s, dbFile);
+    }
+    std::string_view const analyzeCmd = ";analyze"_s;
+    codeCheck =
+      cmStrCat(std::move(codeCheck), " --icstat="_s,
+               this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+                 cmStrCat(icstat, checksParam, dbParam, analyzeCmd)));
+  }
+  if (cmNonempty(tidy) || (cmNonempty(cpplint)) || (cmNonempty(cppcheck)) ||
+      cmNonempty(pvs) || cmNonempty(icstat)) {
+    codeCheck = cmStrCat(
+      std::move(codeCheck), " --source="_s,
+      this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
+        source.GetFullPath(), cmOutputConverter::SHELL));
+  }
+  codeCheck += " -- "_s;
+  return codeCheck;
 }
 
 std::vector<std::string> cmCommonTargetGenerator::GetLinkerLauncher(
