@@ -702,6 +702,8 @@ private:
   mutable ConfigAndLanguageToBTStrings LinkWrappersCache;
 
 public:
+  static bool CanUseCompilerLauncher(std::string const& lang);
+
   /** Get the wrapper entries for this target.  */
   std::vector<BT<std::string>> GetCompileWrappers(
     std::string const& config, std::string const& lang) const;
