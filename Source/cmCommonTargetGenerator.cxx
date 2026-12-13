@@ -430,11 +430,7 @@ std::vector<std::string> cmCommonTargetGenerator::GetCompilerLauncher(
     // FIXME(#27402,#28110): The FASTBuild generator's limitations w.r.t.
     // shell escaping and command line ordering means we can't support
     // wrappers for now.
-    std::string const generatorName =
-      this->GeneratorTarget->GetLocalGenerator()
-        ->GetGlobalGenerator()
-        ->GetName();
-    if (generatorName.find("FASTBuild") == std::string::npos) {
+    if (!this->GlobalCommonGenerator->IsFastbuild()) {
       // Wrappers go outside of the launcher.
       compilerLauncher = this->ParseWrappers(
         this->GeneratorTarget->GetCompileWrappers(config, lang),
@@ -667,10 +663,7 @@ std::vector<std::string> cmCommonTargetGenerator::GetLinkerLauncher(
   // FIXME(#27402,#28110): The FASTBuild generator's limitations w.r.t.
   // shell escaping and command line ordering means we can't support
   // wrappers for now.
-  std::string const generatorName = this->GeneratorTarget->GetLocalGenerator()
-                                      ->GetGlobalGenerator()
-                                      ->GetName();
-  if (generatorName.find("FASTBuild") == std::string::npos) {
+  if (!this->GlobalCommonGenerator->IsFastbuild()) {
     // Wrappers go outside of the launcher.
     linkLauncher =
       this->ParseWrappers(this->GeneratorTarget->GetLinkWrappers(config, lang),
