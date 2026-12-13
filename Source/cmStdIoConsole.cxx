@@ -274,7 +274,7 @@ public:
 };
 
 Console::Impl::RAII::RAII(Stream& s)
-  : IOS_(&s.IOS())
+  : IOS_(&s.BasicIOS())
   , FD_(s.FD())
 {
 }
