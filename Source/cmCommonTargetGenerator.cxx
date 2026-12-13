@@ -376,7 +376,7 @@ std::string cmCommonTargetGenerator::GetManifests(std::string const& config)
                           cmOutputConverter::SHELL));
   }
 
-  return cmJoin(manifests, " ");
+  return cmJoin(manifests, " "_s);
 }
 
 std::string cmCommonTargetGenerator::GetAIXExports()
@@ -478,7 +478,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
   std::string const tidy_prop = cmStrCat(lang, "_CLANG_TIDY"_s);
   tidy = evaluateProp(tidy_prop);
 
-  if (lang == "C" || lang == "CXX") {
+  if (lang == "C"_s || lang == "CXX"_s) {
     std::string const iwyu_prop = cmStrCat(lang, "_INCLUDE_WHAT_YOU_USE"_s);
     iwyu = evaluateProp(iwyu_prop);
 
@@ -497,7 +497,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
 
   if (cmNonempty(iwyu) || cmNonempty(tidy) || cmNonempty(cpplint) ||
       cmNonempty(cppcheck) || cmNonempty(icstat) || cmNonempty(pvs)) {
-    std::string code_check = cmakeCmd + " -E __run_co_compile";
+    std::string code_check = cmStrCat(cmakeCmd, " -E __run_co_compile"_s);
     if (!compilerLauncher.empty()) {
       // In __run_co_compile case the launcher command is supplied
       // via --launcher=<list> and consumed
@@ -507,13 +507,13 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       code_check =
         cmStrCat(std::move(code_check), " --launcher="_s,
                  this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
-                   cmJoin(compilerLauncher, ";")));
+                   cmJoin(compilerLauncher, ";"_s)));
       compilerLauncher.clear();
     }
     if (cmNonempty(iwyu)) {
       // Only add --driver-mode if it is not already specified, as adding
       // it unconditionally might override a user-specified driver-mode
-      if (iwyu.find("--driver-mode=") == std::string::npos) {
+      if (iwyu.find("--driver-mode="_s) == std::string::npos) {
         cmValue const p = this->Makefile->GetDefinition(
           cmStrCat("CMAKE_"_s, lang, "_INCLUDE_WHAT_YOU_USE_DRIVER_MODE"_s));
         std::string driverMode;
@@ -521,7 +521,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         if (cmNonempty(p)) {
           driverMode = *p;
         } else {
-          driverMode = lang == "C" ? "gcc" : "g++";
+          driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
         }
 
         code_check =
@@ -535,14 +535,14 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       }
     }
     if (cmNonempty(tidy)) {
-      code_check += " --tidy=";
+      code_check += " --tidy="_s;
       cmValue const p = this->Makefile->GetDefinition(
         cmStrCat("CMAKE_"_s, lang, "_CLANG_TIDY_DRIVER_MODE"_s));
       std::string driverMode;
       if (cmNonempty(p)) {
         driverMode = *p;
       } else {
-        driverMode = lang == "C" ? "gcc" : "g++";
+        driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
       }
 
       std::string const generatorName =
@@ -558,7 +558,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         this->GlobalCommonGenerator->AddClangTidyExportFixesDir(
           clangTidyExportFixedDir);
       }
-      if (generatorName.find("Make") != std::string::npos) {
+      if (generatorName.find("Make"_s) != std::string::npos) {
         if (!clangTidyExportFixedDir.empty()) {
           this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
           cmSystemTools::MakeDirectory(
@@ -592,10 +592,10 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       cmMakefile* mf =
         this->GeneratorTarget->GetLocalGenerator()->GetMakefile();
       std::string extraPvsArgs;
-      if (lang == "CXX") {
+      if (lang == "CXX"_s) {
         extraPvsArgs =
           cmStrCat(";--cxx;"_s, mf->GetDefinition("CMAKE_CXX_COMPILER"));
-      } else if (lang == "C") {
+      } else if (lang == "C"_s) {
         extraPvsArgs =
           cmStrCat(";--cc;"_s, mf->GetDefinition("CMAKE_C_COMPILER"));
       }
@@ -626,16 +626,16 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       // populate the icstat command line using default options
       // for its mandatory parameters.
       std::string checksParam{};
-      if (icstat.find("--checks=") == std::string::npos) {
+      if (icstat.find("--checks="_s) == std::string::npos) {
         std::string const checksFile{ "cstat_sel_checks.txt" };
         checksParam = cmStrCat(";--checks="_s, checksFile);
       }
       std::string dbParam{};
-      if (icstat.find("--db=") == std::string::npos) {
+      if (icstat.find("--db="_s) == std::string::npos) {
         std::string const dbFile{ "cstat.db" };
         dbParam = cmStrCat(";--db="_s, dbFile);
       }
-      std::string_view const analyzeCmd{ ";analyze" };
+      std::string_view const analyzeCmd = ";analyze"_s;
       code_check =
         cmStrCat(std::move(code_check), " --icstat="_s,
                  this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
@@ -648,7 +648,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
           source.GetFullPath(), cmOutputConverter::SHELL));
     }
-    code_check += " -- ";
+    code_check += " -- "_s;
     return code_check;
   }
   return "";
