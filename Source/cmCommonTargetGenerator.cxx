@@ -559,25 +559,17 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       this->GlobalCommonGenerator->AddClangTidyExportFixesDir(
         clangTidyExportFixesDir);
     }
-    if (generatorName.find("Make"_s) != std::string::npos) {
+    bool const isMake = generatorName.find("Make"_s) != std::string::npos;
+    if (isMake || this->GlobalCommonGenerator->IsNinja() ||
+        this->GlobalCommonGenerator->IsFastbuild()) {
       if (!clangTidyExportFixesDir.empty()) {
         this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
         cmSystemTools::MakeDirectory(
           cmSystemTools::GetFilenamePath(fixesFile));
-        fixesFile =
-          this->LocalCommonGenerator->MaybeRelativeToCurBinDir(fixesFile);
-        exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
-      }
-      codeCheck += this->LocalCommonGenerator->EscapeForShell(
-        cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
-                 exportFixes));
-    } else if (generatorName.find("Ninja") != std::string::npos ||
-               generatorName.find("FASTBuild") != std::string::npos) {
-      if (!clangTidyExportFixesDir.empty()) {
-        this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
-        cmSystemTools::MakeDirectory(
-          cmSystemTools::GetFilenamePath(fixesFile));
-        if (pathConverter) {
+        if (isMake) {
+          fixesFile =
+            this->LocalCommonGenerator->MaybeRelativeToCurBinDir(fixesFile);
+        } else if (pathConverter) {
           fixesFile = pathConverter(fixesFile);
         }
         exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
