@@ -153,7 +153,7 @@ protected:
   cmStateSnapshot StateSnapshot;
 
 private:
-  cmState* GetState() const;
+  cmState const* GetStateFromSnapshot() const;
 
   static bool Shell_CharNeedsQuotes(char c, int flags);
   static std::string_view::iterator Shell_SkipMakeVariables(

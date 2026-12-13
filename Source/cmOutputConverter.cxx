@@ -170,7 +170,8 @@ std::string cmOutputConverter::MaybeRelativeTo(
 std::string cmOutputConverter::MaybeRelativeToTopBinDir(
   std::string const& path) const
 {
-  return this->MaybeRelativeTo(this->GetState()->GetBinaryDirectory(), path);
+  return this->MaybeRelativeTo(
+    this->GetStateFromSnapshot()->GetBinaryDirectory(), path);
 }
 
 std::string cmOutputConverter::MaybeRelativeToCurBinDir(
@@ -189,7 +190,7 @@ std::string cmOutputConverter::ConvertToOutputForExisting(
 
   // If this is a windows shell, the path has a space, and the path already
   // exists, we can use a short-path to reference it without a space.
-  if (this->GetState()->UseWindowsShell() &&
+  if (this->GetStateFromSnapshot()->UseWindowsShell() &&
       path.find_first_of(" #") != std::string::npos) {
     auto origPath = std::string(path);
     if (cmSystemTools::FileExists(origPath)) {
@@ -239,13 +240,13 @@ std::string cmOutputConverter::ConvertDirectorySeparatorsForShell(
   // For the MSYS shell convert drive letters to posix paths, so
   // that c:/some/path becomes /c/some/path.  This is needed to
   // avoid problems with the shell path translation.
-  if (this->GetState()->UseMSYSShell() && !this->LinkScriptShell) {
+  if (this->GetStateFromSnapshot()->UseMSYSShell() && !this->LinkScriptShell) {
     if (result.size() > 2 && result[1] == ':') {
       result[1] = result[0];
       result[0] = '/';
     }
   }
-  if (this->GetState()->UseWindowsShell()) {
+  if (this->GetStateFromSnapshot()->UseWindowsShell()) {
     std::replace(result.begin(), result.end(), '/', '\\');
   }
   return result;
@@ -267,7 +268,7 @@ std::string cmOutputConverter::EscapeForShell(std::string_view str,
 {
   // Compute the flags for the target shell environment.
   int flags = 0;
-  if (this->GetState()->UseWindowsVSIDE()) {
+  if (this->GetStateFromSnapshot()->UseWindowsVSIDE()) {
     flags |= Shell_Flag_VSIDE;
   } else if (!this->LinkScriptShell) {
     flags |= Shell_Flag_Make;
@@ -287,22 +288,22 @@ std::string cmOutputConverter::EscapeForShell(std::string_view str,
   if (forResponse) {
     flags |= Shell_Flag_IsResponse;
   }
-  if (this->GetState()->UseWatcomWMake()) {
+  if (this->GetStateFromSnapshot()->UseWatcomWMake()) {
     flags |= Shell_Flag_WatcomWMake;
   }
-  if (this->GetState()->UseMinGWMake()) {
+  if (this->GetStateFromSnapshot()->UseMinGWMake()) {
     flags |= Shell_Flag_MinGWMake;
   }
-  if (this->GetState()->UseNMake()) {
+  if (this->GetStateFromSnapshot()->UseNMake()) {
     flags |= Shell_Flag_NMake;
   }
-  if (this->GetState()->UseNinja()) {
+  if (this->GetStateFromSnapshot()->UseNinja()) {
     flags |= Shell_Flag_Ninja;
   }
-  if (!this->GetState()->UseWindowsShell()) {
+  if (!this->GetStateFromSnapshot()->UseWindowsShell()) {
     flags |= Shell_Flag_IsUnix;
   }
-  if (this->GetState()->UseFastbuildMake()) {
+  if (this->GetStateFromSnapshot()->UseFastbuildMake()) {
     // Fastbuild needs to escape very few characters.
     flags = Shell_Flag_Fastbuild;
   }
@@ -385,7 +386,7 @@ void cmOutputConverter::SetLinkScriptShell(bool linkScriptShell)
   this->LinkScriptShell = linkScriptShell;
 }
 
-cmState* cmOutputConverter::GetState() const
+cmState const* cmOutputConverter::GetStateFromSnapshot() const
 {
   return this->StateSnapshot.GetState();
 }
