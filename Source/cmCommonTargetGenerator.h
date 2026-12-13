@@ -27,7 +27,7 @@ class cmSourceFile;
 class cmCommonTargetGenerator
 {
 public:
-  cmCommonTargetGenerator(cmGeneratorTarget* gt);
+  cmCommonTargetGenerator(cmGeneratorTarget* target);
   virtual ~cmCommonTargetGenerator();
 
   std::vector<std::string> const& GetConfigNames() const;
@@ -53,7 +53,8 @@ protected:
   };
   void AppendFortranPreprocessFlags(
     std::string& flags, cmSourceFile const& source,
-    PreprocessFlagsRequired requires_pp = PreprocessFlagsRequired::YES);
+    PreprocessFlagsRequired requiresPreprocessFlags =
+      PreprocessFlagsRequired::YES);
 
   virtual void AddIncludeFlags(std::string& flags, std::string const& lang,
                                std::string const& config) = 0;
@@ -62,12 +63,12 @@ protected:
     std::string const& config) const = 0;
 
   void AppendOSXVerFlag(std::string& flags, std::string const& lang,
-                        char const* name, bool so);
+                        char const* name, bool useSOVersion);
 
-  std::string GetFlags(std::string const& l, std::string const& config,
+  std::string GetFlags(std::string const& lang, std::string const& config,
                        std::string const& arch = std::string());
-  std::string GetDefines(std::string const& l, std::string const& config);
-  std::string GetIncludes(std::string const& l, std::string const& config);
+  std::string GetDefines(std::string const& lang, std::string const& config);
+  std::string GetIncludes(std::string const& lang, std::string const& config);
   std::string GetManifests(std::string const& config);
   std::string GetAIXExports();
   std::string GenerateCodeCheckRules(

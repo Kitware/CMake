@@ -64,13 +64,13 @@ bool LinkedTargetHasModules(cmGeneratorTarget const* target,
 }
 }
 
-cmCommonTargetGenerator::cmCommonTargetGenerator(cmGeneratorTarget* gt)
-  : GeneratorTarget(gt)
-  , Makefile(gt->Makefile)
+cmCommonTargetGenerator::cmCommonTargetGenerator(cmGeneratorTarget* target)
+  : GeneratorTarget(target)
+  , Makefile(target->Makefile)
   , LocalCommonGenerator(
-      static_cast<cmLocalCommonGenerator*>(gt->LocalGenerator))
+      static_cast<cmLocalCommonGenerator*>(target->LocalGenerator))
   , GlobalCommonGenerator(static_cast<cmGlobalCommonGenerator*>(
-      gt->LocalGenerator->GetGlobalGenerator()))
+      target->LocalGenerator->GetGlobalGenerator()))
   , ConfigNames(this->LocalCommonGenerator->GetConfigNames())
 {
 }
@@ -91,13 +91,13 @@ cmValue cmCommonTargetGenerator::GetFeature(std::string const& feature,
 void cmCommonTargetGenerator::AppendFortranFormatFlags(
   std::string& flags, cmSourceFile const& source)
 {
-  cmValue const srcfmt = source.GetProperty("Fortran_FORMAT");
+  cmValue const sourceFormat = source.GetProperty("Fortran_FORMAT");
   cmOutputConverter::FortranFormat format =
-    cmOutputConverter::GetFortranFormat(*srcfmt);
+    cmOutputConverter::GetFortranFormat(*sourceFormat);
   if (format == cmOutputConverter::FortranFormatNone) {
-    cmValue const tgtfmt =
+    cmValue const targetFormat =
       this->GeneratorTarget->GetProperty("Fortran_FORMAT");
-    format = cmOutputConverter::GetFortranFormat(*tgtfmt);
+    format = cmOutputConverter::GetFortranFormat(*targetFormat);
   }
   char const* var = nullptr;
   switch (format) {
@@ -118,20 +118,20 @@ void cmCommonTargetGenerator::AppendFortranFormatFlags(
 
 void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
   std::string& flags, cmSourceFile const& source,
-  PreprocessFlagsRequired requires_pp)
+  PreprocessFlagsRequired requiresPreprocessFlags)
 {
-  cmValue const srcpp = source.GetProperty("Fortran_PREPROCESS");
+  cmValue const sourcePreprocess = source.GetProperty("Fortran_PREPROCESS");
   cmOutputConverter::FortranPreprocess preprocess =
-    cmOutputConverter::GetFortranPreprocess(*srcpp);
+    cmOutputConverter::GetFortranPreprocess(*sourcePreprocess);
   if (preprocess == cmOutputConverter::FortranPreprocess::Unset) {
-    cmValue const tgtpp =
+    cmValue const targetPreprocess =
       this->GeneratorTarget->GetProperty("Fortran_PREPROCESS");
-    preprocess = cmOutputConverter::GetFortranPreprocess(*tgtpp);
+    preprocess = cmOutputConverter::GetFortranPreprocess(*targetPreprocess);
   }
   char const* var = nullptr;
   switch (preprocess) {
     case cmOutputConverter::FortranPreprocess::Needed:
-      if (requires_pp == PreprocessFlagsRequired::YES) {
+      if (requiresPreprocessFlags == PreprocessFlagsRequired::YES) {
         var = "CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON";
       }
       break;
@@ -147,51 +147,51 @@ void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
   }
 }
 
-std::string cmCommonTargetGenerator::GetFlags(std::string const& l,
+std::string cmCommonTargetGenerator::GetFlags(std::string const& lang,
                                               std::string const& config,
                                               std::string const& arch)
 {
   std::string const key = cmStrCat(config, arch);
 
-  auto i = this->Configs[key].FlagsByLanguage.find(l);
+  auto i = this->Configs[key].FlagsByLanguage.find(lang);
   if (i == this->Configs[key].FlagsByLanguage.end()) {
     std::string flags;
 
-    this->LocalCommonGenerator->GetTargetCompileFlags(this->GeneratorTarget,
-                                                      config, l, flags, arch);
+    this->LocalCommonGenerator->GetTargetCompileFlags(
+      this->GeneratorTarget, config, lang, flags, arch);
 
-    ByLanguageMap::value_type entry(l, flags);
+    ByLanguageMap::value_type entry(lang, flags);
     i = this->Configs[key].FlagsByLanguage.insert(entry).first;
   }
   return i->second;
 }
 
-std::string cmCommonTargetGenerator::GetDefines(std::string const& l,
+std::string cmCommonTargetGenerator::GetDefines(std::string const& lang,
                                                 std::string const& config)
 {
-  auto i = this->Configs[config].DefinesByLanguage.find(l);
+  auto i = this->Configs[config].DefinesByLanguage.find(lang);
   if (i == this->Configs[config].DefinesByLanguage.end()) {
     std::set<std::string> defines;
     this->LocalCommonGenerator->GetTargetDefines(this->GeneratorTarget, config,
-                                                 l, defines);
+                                                 lang, defines);
 
     std::string definesString;
-    this->LocalCommonGenerator->JoinDefines(defines, definesString, l);
+    this->LocalCommonGenerator->JoinDefines(defines, definesString, lang);
 
-    ByLanguageMap::value_type entry(l, definesString);
+    ByLanguageMap::value_type entry(lang, definesString);
     i = this->Configs[config].DefinesByLanguage.insert(entry).first;
   }
   return i->second;
 }
 
-std::string cmCommonTargetGenerator::GetIncludes(std::string const& l,
+std::string cmCommonTargetGenerator::GetIncludes(std::string const& lang,
                                                  std::string const& config)
 {
-  auto i = this->Configs[config].IncludesByLanguage.find(l);
+  auto i = this->Configs[config].IncludesByLanguage.find(lang);
   if (i == this->Configs[config].IncludesByLanguage.end()) {
     std::string includes;
-    this->AddIncludeFlags(includes, l, config);
-    ByLanguageMap::value_type entry(l, includes);
+    this->AddIncludeFlags(includes, lang, config);
+    ByLanguageMap::value_type entry(lang, includes);
     i = this->Configs[config].IncludesByLanguage.insert(entry).first;
   }
   return i->second;
@@ -202,8 +202,8 @@ cmCommonTargetGenerator::GetLinkedTargetDirectories(
   std::string const& lang, std::string const& config) const
 {
   LinkedTargetDirs dirs;
-  std::set<cmGeneratorTarget const*> forward_emitted;
-  std::set<cmGeneratorTarget const*> direct_emitted;
+  std::set<cmGeneratorTarget const*> forwardEmitted;
+  std::set<cmGeneratorTarget const*> directEmitted;
   cmGlobalCommonGenerator* const gg = this->GlobalCommonGenerator;
 
   enum class Forwarding
@@ -274,13 +274,13 @@ cmCommonTargetGenerator::GetLinkedTargetDirectories(
       return nullptr;
     };
 
-    auto addLinkedTarget = [this, &lang, &config, &dirs, &direct_emitted,
-                            &forward_emitted, &findSyntheticTarget,
+    auto addLinkedTarget = [this, &lang, &config, &dirs, &directEmitted,
+                            &forwardEmitted, &findSyntheticTarget,
                             gg](cmGeneratorTarget const* linkee,
                                 Forwarding forward) {
       // Check if the linkee has a synthetic target to use for importing
       cmGeneratorTarget const* mappedLinkee = linkee;
-      if (auto const* synth = findSyntheticTarget(linkee)) {
+      if (cmGeneratorTarget const* synth = findSyntheticTarget(linkee)) {
         mappedLinkee = synth;
       }
 
@@ -288,20 +288,20 @@ cmCommonTargetGenerator::GetLinkedTargetDirectories(
           LinkedTargetHasModules(mappedLinkee, lang, config, gg,
                                  this->GeneratorTarget)) {
         cmLocalGenerator* lg = mappedLinkee->GetLocalGenerator();
-        std::string di = mappedLinkee->GetSupportDirectory();
+        std::string directory = mappedLinkee->GetSupportDirectory();
         if (lg->GetGlobalGenerator()->IsMultiConfig()) {
-          di = cmStrCat(std::move(di), '/', config);
+          directory = cmStrCat(std::move(directory), '/', config);
         }
         if (forward == Forwarding::Yes &&
-            forward_emitted.insert(mappedLinkee).second) {
-          dirs.Forward.push_back(di);
+            forwardEmitted.insert(mappedLinkee).second) {
+          dirs.Forward.push_back(directory);
         }
-        if (direct_emitted.insert(mappedLinkee).second) {
-          dirs.Direct.emplace_back(di);
+        if (directEmitted.insert(mappedLinkee).second) {
+          dirs.Direct.emplace_back(directory);
         }
       }
     };
-    for (auto const& item : cli->GetItems()) {
+    for (cmComputeLinkInformation::Item const& item : cli->GetItems()) {
       if (item.Target) {
         addLinkedTarget(item.Target, Forwarding::No);
       } else if (item.ObjectSource && lang == "Fortran"_s
@@ -359,20 +359,20 @@ std::string cmCommonTargetGenerator::ComputeTargetCompilePDB(
 
 std::string cmCommonTargetGenerator::GetManifests(std::string const& config)
 {
-  std::vector<cmSourceFile const*> manifest_srcs;
-  this->GeneratorTarget->GetManifests(manifest_srcs, config);
+  std::vector<cmSourceFile const*> manifestSources;
+  this->GeneratorTarget->GetManifests(manifestSources, config);
 
   std::vector<std::string> manifests;
-  manifests.reserve(manifest_srcs.size());
+  manifests.reserve(manifestSources.size());
 
   std::string const lang = this->GeneratorTarget->GetLinkerLanguage(config);
   std::string const manifestFlag = this->Makefile->GetDefinition(
     cmStrCat("CMAKE_"_s, lang, "_LINKER_MANIFEST_FLAG"_s));
-  for (cmSourceFile const* manifest_src : manifest_srcs) {
+  for (cmSourceFile const* manifestSource : manifestSources) {
     manifests.push_back(manifestFlag +
                         this->LocalCommonGenerator->ConvertToOutputFormat(
                           this->LocalCommonGenerator->MaybeRelativeToWorkDir(
-                            manifest_src->GetFullPath()),
+                            manifestSource->GetFullPath()),
                           cmOutputConverter::SHELL));
   }
 
@@ -395,12 +395,13 @@ std::string cmCommonTargetGenerator::GetAIXExports()
 
 void cmCommonTargetGenerator::AppendOSXVerFlag(std::string& flags,
                                                std::string const& lang,
-                                               char const* name, bool so)
+                                               char const* name,
+                                               bool useSOVersion)
 {
   // Lookup the flag to specify the version.
-  std::string const fvar =
+  std::string const flagVar =
     cmStrCat("CMAKE_"_s, lang, "_OSX_"_s, name, "_VERSION_FLAG"_s);
-  cmValue flag = this->Makefile->GetDefinition(fvar);
+  cmValue flag = this->Makefile->GetDefinition(flagVar);
 
   // Skip if no such flag.
   if (!flag) {
@@ -412,13 +413,13 @@ void cmCommonTargetGenerator::AppendOSXVerFlag(std::string& flags,
   int minor;
   int patch;
   std::string const prop = cmStrCat("MACHO_"_s, name, "_VERSION"_s);
-  std::string const fallbackProp = so ? "SOVERSION" : "VERSION";
+  std::string const fallbackProp = useSOVersion ? "SOVERSION" : "VERSION";
   this->GeneratorTarget->GetTargetVersionFallback(prop, fallbackProp, major,
                                                   minor, patch);
   if (major > 0 || minor > 0 || patch > 0) {
     // Append the flag since a non-zero version is specified.
-    std::string vflag = cmStrCat(*flag, major, '.', minor, '.', patch);
-    this->LocalCommonGenerator->AppendFlags(flags, vflag);
+    std::string versionFlag = cmStrCat(*flag, major, '.', minor, '.', patch);
+    this->LocalCommonGenerator->AppendFlags(flags, versionFlag);
   }
 }
 
@@ -475,37 +476,37 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       this->GeneratorTarget, nullptr, this->GeneratorTarget, lang);
     return evaluatedProp;
   };
-  std::string const tidy_prop = cmStrCat(lang, "_CLANG_TIDY"_s);
-  tidy = evaluateProp(tidy_prop);
+  std::string const tidyProp = cmStrCat(lang, "_CLANG_TIDY"_s);
+  tidy = evaluateProp(tidyProp);
 
   if (lang == "C"_s || lang == "CXX"_s) {
-    std::string const iwyu_prop = cmStrCat(lang, "_INCLUDE_WHAT_YOU_USE"_s);
-    iwyu = evaluateProp(iwyu_prop);
+    std::string const iwyuProp = cmStrCat(lang, "_INCLUDE_WHAT_YOU_USE"_s);
+    iwyu = evaluateProp(iwyuProp);
 
-    std::string const cpplint_prop = cmStrCat(lang, "_CPPLINT"_s);
-    cpplint = evaluateProp(cpplint_prop);
+    std::string const cpplintProp = cmStrCat(lang, "_CPPLINT"_s);
+    cpplint = evaluateProp(cpplintProp);
 
-    std::string const cppcheck_prop = cmStrCat(lang, "_CPPCHECK"_s);
-    cppcheck = evaluateProp(cppcheck_prop);
+    std::string const cppcheckProp = cmStrCat(lang, "_CPPCHECK"_s);
+    cppcheck = evaluateProp(cppcheckProp);
 
-    std::string const icstat_prop = cmStrCat(lang, "_ICSTAT"_s);
-    icstat = evaluateProp(icstat_prop);
+    std::string const icstatProp = cmStrCat(lang, "_ICSTAT"_s);
+    icstat = evaluateProp(icstatProp);
 
-    std::string const pvs_prop = cmStrCat(lang, "_PVS_STUDIO"_s);
-    pvs = evaluateProp(pvs_prop);
+    std::string const pvsProp = cmStrCat(lang, "_PVS_STUDIO"_s);
+    pvs = evaluateProp(pvsProp);
   }
 
   if (cmNonempty(iwyu) || cmNonempty(tidy) || cmNonempty(cpplint) ||
       cmNonempty(cppcheck) || cmNonempty(icstat) || cmNonempty(pvs)) {
-    std::string code_check = cmStrCat(cmakeCmd, " -E __run_co_compile"_s);
+    std::string codeCheck = cmStrCat(cmakeCmd, " -E __run_co_compile"_s);
     if (!compilerLauncher.empty()) {
       // In __run_co_compile case the launcher command is supplied
       // via --launcher=<list> and consumed
       for (std::string& arg : compilerLauncher) {
         cmSystemTools::ReplaceString(arg, ";", "\\;");
       }
-      code_check =
-        cmStrCat(std::move(code_check), " --launcher="_s,
+      codeCheck =
+        cmStrCat(std::move(codeCheck), " --launcher="_s,
                  this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
                    cmJoin(compilerLauncher, ";"_s)));
       compilerLauncher.clear();
@@ -524,18 +525,18 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
           driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
         }
 
-        code_check =
-          cmStrCat(std::move(code_check), " --iwyu="_s,
+        codeCheck =
+          cmStrCat(std::move(codeCheck), " --iwyu="_s,
                    this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
                      cmStrCat(iwyu, ";--driver-mode="_s, driverMode)));
       } else {
-        code_check = cmStrCat(
-          std::move(code_check), " --iwyu="_s,
+        codeCheck = cmStrCat(
+          std::move(codeCheck), " --iwyu="_s,
           this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(iwyu));
       }
     }
     if (cmNonempty(tidy)) {
-      code_check += " --tidy="_s;
+      codeCheck += " --tidy="_s;
       cmValue const p = this->Makefile->GetDefinition(
         cmStrCat("CMAKE_"_s, lang, "_CLANG_TIDY_DRIVER_MODE"_s));
       std::string driverMode;
@@ -549,17 +550,17 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         this->GeneratorTarget->GetLocalGenerator()
           ->GetGlobalGenerator()
           ->GetName();
-      std::string const clangTidyExportFixedDir =
+      std::string const clangTidyExportFixesDir =
         this->GeneratorTarget->GetClangTidyExportFixesDirectory(lang);
       std::string fixesFile = this->GetClangTidyReplacementsFilePath(
-        clangTidyExportFixedDir, source, config);
+        clangTidyExportFixesDir, source, config);
       std::string exportFixes;
-      if (!clangTidyExportFixedDir.empty()) {
+      if (!clangTidyExportFixesDir.empty()) {
         this->GlobalCommonGenerator->AddClangTidyExportFixesDir(
-          clangTidyExportFixedDir);
+          clangTidyExportFixesDir);
       }
       if (generatorName.find("Make"_s) != std::string::npos) {
-        if (!clangTidyExportFixedDir.empty()) {
+        if (!clangTidyExportFixesDir.empty()) {
           this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
           cmSystemTools::MakeDirectory(
             cmSystemTools::GetFilenamePath(fixesFile));
@@ -567,13 +568,13 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
                         ->MaybeRelativeToCurBinDir(fixesFile);
           exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
         }
-        code_check +=
+        codeCheck +=
           this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
             cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
                      exportFixes));
       } else if (generatorName.find("Ninja") != std::string::npos ||
                  generatorName.find("FASTBuild") != std::string::npos) {
-        if (!clangTidyExportFixedDir.empty()) {
+        if (!clangTidyExportFixesDir.empty()) {
           this->GlobalCommonGenerator->AddClangTidyExportFixesFile(fixesFile);
           cmSystemTools::MakeDirectory(
             cmSystemTools::GetFilenamePath(fixesFile));
@@ -582,7 +583,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
           }
           exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
         }
-        code_check +=
+        codeCheck +=
           this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
             cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
                      exportFixes));
@@ -600,8 +601,8 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
           cmStrCat(";--cc;"_s, mf->GetDefinition("CMAKE_C_COMPILER"));
       }
       // cocompile args
-      code_check = cmStrCat(
-        std::move(code_check), " --pvs-studio="_s,
+      codeCheck = cmStrCat(
+        std::move(codeCheck), " --pvs-studio="_s,
         this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
           cmStrCat(pvs, extraPvsArgs)),
         " --object="_s,
@@ -612,13 +613,13 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
           cmOutputConverter::SHELL));
     }
     if (cmNonempty(cpplint)) {
-      code_check = cmStrCat(
-        std::move(code_check), " --cpplint="_s,
+      codeCheck = cmStrCat(
+        std::move(codeCheck), " --cpplint="_s,
         this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cpplint));
     }
     if (cmNonempty(cppcheck)) {
-      code_check = cmStrCat(
-        std::move(code_check), " --cppcheck="_s,
+      codeCheck = cmStrCat(
+        std::move(codeCheck), " --cppcheck="_s,
         this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cppcheck));
     }
     if (cmNonempty(icstat)) {
@@ -636,20 +637,20 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         dbParam = cmStrCat(";--db="_s, dbFile);
       }
       std::string_view const analyzeCmd = ";analyze"_s;
-      code_check =
-        cmStrCat(std::move(code_check), " --icstat="_s,
+      codeCheck =
+        cmStrCat(std::move(codeCheck), " --icstat="_s,
                  this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
                    cmStrCat(icstat, checksParam, dbParam, analyzeCmd)));
     }
     if (cmNonempty(tidy) || (cmNonempty(cpplint)) || (cmNonempty(cppcheck)) ||
         cmNonempty(pvs) || cmNonempty(icstat)) {
-      code_check = cmStrCat(
-        std::move(code_check), " --source="_s,
+      codeCheck = cmStrCat(
+        std::move(codeCheck), " --source="_s,
         this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
           source.GetFullPath(), cmOutputConverter::SHELL));
     }
-    code_check += " -- "_s;
-    return code_check;
+    codeCheck += " -- "_s;
+    return codeCheck;
   }
   return "";
 }
@@ -715,9 +716,10 @@ bool cmCommonTargetGenerator::HaveRequiredLanguages(
       this->GeneratorTarget->GetSourceFileLanguage(sf, config));
   }
 
-  auto* makefile = this->Makefile;
-  auto* state = makefile->GetState();
-  auto unary = [&state, &makefile](std::string const& lang) -> bool {
+  cmMakefile* makefile = this->Makefile;
+  cmState const* state = makefile->GetState();
+  auto isLanguageEnabled = [&state,
+                            &makefile](std::string const& lang) -> bool {
     bool const valid = state->GetLanguageEnabled(lang);
     if (!valid) {
       makefile->IssueMessage(
@@ -730,7 +732,8 @@ bool cmCommonTargetGenerator::HaveRequiredLanguages(
     }
     return valid;
   };
-  return std::all_of(languagesNeeded.cbegin(), languagesNeeded.cend(), unary);
+  return std::all_of(languagesNeeded.cbegin(), languagesNeeded.cend(),
+                     isLanguageEnabled);
 }
 
 void cmCommonTargetGenerator::ComputeRustFlagsForObjects(
