@@ -254,26 +254,6 @@ void cmLocalUnixMakefileGenerator3::GetLocalObjectFiles(
   }
 }
 
-void cmLocalUnixMakefileGenerator3::GetIndividualFileTargets(
-  std::vector<std::string>& targets)
-{
-  std::map<std::string, LocalObjectInfo> localObjectFiles;
-  this->GetLocalObjectFiles(localObjectFiles);
-  for (auto const& localObjectFile : localObjectFiles) {
-    targets.push_back(localObjectFile.first);
-
-    std::string::size_type dot_pos = localObjectFile.first.rfind('.');
-    std::string base = localObjectFile.first.substr(0, dot_pos);
-    if (localObjectFile.second.HasPreprocessRule) {
-      targets.push_back(base + ".i");
-    }
-
-    if (localObjectFile.second.HasAssembleRule) {
-      targets.push_back(base + ".s");
-    }
-  }
-}
-
 std::string cmLocalUnixMakefileGenerator3::GetLinkDependencyFile(
   cmGeneratorTarget* target, std::string const& /*config*/) const
 {
@@ -322,7 +302,7 @@ void cmLocalUnixMakefileGenerator3::WriteLocalMakefile()
 
   // now write out the object rules
   // for each object file name
-  for (auto& localObjectFile : localObjectFiles) {
+  for (auto const& localObjectFile : localObjectFiles) {
     // Add a convenience rule for building the object file.
     this->WriteObjectConvenienceRule(
       ruleFileStream, "target to build an object file", localObjectFile.first,
@@ -352,7 +332,6 @@ void cmLocalUnixMakefileGenerator3::WriteLocalMakefile()
       this->WriteObjectConvenienceRule(ruleFileStream,
                                        "target to preprocess a source file",
                                        (base + ".i"), localObjectFile.second);
-      localObjectFile.second.HasPreprocessRule = true;
     }
 
     if (lang_has_assembly && do_assembly_rules) {
@@ -361,7 +340,6 @@ void cmLocalUnixMakefileGenerator3::WriteLocalMakefile()
       this->WriteObjectConvenienceRule(
         ruleFileStream, "target to generate assembly for a file",
         (base + ".s"), localObjectFile.second);
-      localObjectFile.second.HasAssembleRule = true;
     }
   }
 
