@@ -549,10 +549,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
       driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
     }
 
-    std::string const generatorName =
-      this->GeneratorTarget->GetLocalGenerator()
-        ->GetGlobalGenerator()
-        ->GetName();
+    std::string const generatorName = this->GlobalCommonGenerator->GetName();
     std::string const clangTidyExportFixesDir =
       this->GeneratorTarget->GetClangTidyExportFixesDirectory(lang);
     std::string fixesFile = this->GetClangTidyReplacementsFilePath(
@@ -568,11 +565,10 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         cmSystemTools::MakeDirectory(
           cmSystemTools::GetFilenamePath(fixesFile));
         fixesFile =
-          this->GeneratorTarget->GetLocalGenerator()->MaybeRelativeToCurBinDir(
-            fixesFile);
+          this->LocalCommonGenerator->MaybeRelativeToCurBinDir(fixesFile);
         exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
       }
-      codeCheck += this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+      codeCheck += this->LocalCommonGenerator->EscapeForShell(
         cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
                  exportFixes));
     } else if (generatorName.find("Ninja") != std::string::npos ||
@@ -586,7 +582,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         }
         exportFixes = cmStrCat(";--export-fixes="_s, fixesFile);
       }
-      codeCheck += this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
+      codeCheck += this->LocalCommonGenerator->EscapeForShell(
         cmStrCat(tidy, ";--extra-arg-before=--driver-mode="_s, driverMode,
                  exportFixes));
     }
