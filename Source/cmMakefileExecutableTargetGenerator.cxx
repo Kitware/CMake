@@ -549,7 +549,7 @@ void cmMakefileExecutableTargetGenerator::WriteExecutableRule(bool relink)
 
     std::string manifests = this->GetManifests(this->GetConfigName());
 
-    std::string const& aixExports = this->GetAIXExports(this->GetConfigName());
+    std::string const& aixExports = this->GetAIXExports();
 
     cmRulePlaceholderExpander::RuleVariables vars;
     vars.CMTargetName = this->GeneratorTarget->GetName().c_str();

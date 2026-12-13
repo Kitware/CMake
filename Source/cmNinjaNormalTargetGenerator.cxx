@@ -1411,7 +1411,7 @@ void cmNinjaNormalTargetGenerator::WriteLinkStatement(
     this->TargetLinkLanguage(config));
 
   vars["MANIFESTS"] = this->GetManifests(config);
-  vars["AIX_EXPORTS"] = this->GetAIXExports(config);
+  vars["AIX_EXPORTS"] = this->GetAIXExports();
 
   vars["LINK_PATH"] = frameworkPath + linkPath;
   vars["CONFIG"] = config;

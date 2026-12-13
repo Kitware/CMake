@@ -379,7 +379,7 @@ std::string cmCommonTargetGenerator::GetManifests(std::string const& config)
   return cmJoin(manifests, " ");
 }
 
-std::string cmCommonTargetGenerator::GetAIXExports(std::string const&)
+std::string cmCommonTargetGenerator::GetAIXExports()
 {
   std::string aixExports;
   if (this->GeneratorTarget->IsAIX()) {

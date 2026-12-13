@@ -69,7 +69,7 @@ protected:
   std::string GetDefines(std::string const& l, std::string const& config);
   std::string GetIncludes(std::string const& l, std::string const& config);
   std::string GetManifests(std::string const& config);
-  std::string GetAIXExports(std::string const& config);
+  std::string GetAIXExports();
   std::string GenerateCodeCheckRules(
     cmSourceFile const& source, std::vector<std::string>& compilerLauncher,
     std::string const& cmakeCmd, std::string const& config,
