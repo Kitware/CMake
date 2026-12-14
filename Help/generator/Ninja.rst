@@ -6,6 +6,9 @@ Generates a ``build.ninja`` file into the build tree.
 Built-In Targets
 ^^^^^^^^^^^^^^^^
 
+The install targets below are also available with
+:generator:`Ninja Multi-Config`.
+
 ``all``
 
   Depends on all targets required by the project, except those with
@@ -16,6 +19,11 @@ Built-In Targets
   Runs the install step when the project has install rules. Builds ``all``
   first by default, unless :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is
   enabled.
+
+``install/local``
+
+  Runs the install rules for the top-level directory only, skipping its
+  subdirectories. Available when the ``install`` target exists.
 
 ``install/strip``
 
@@ -119,6 +127,13 @@ are generated:
 
     Runs the install step for the subdirectory when the project has install
     rules.
+
+``sub/dir/install/local``
+
+  .. versionadded:: 3.7
+
+    Runs the install rules for ``sub/dir`` only, skipping its subdirectories.
+    Available when ``sub/dir/install`` exists.
 
 ``sub/dir/install/strip``
 

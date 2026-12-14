@@ -37,6 +37,10 @@ Built-in Targets
   first by default, unless :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is
   enabled.
 
+``install/local``
+  Runs the install rules for the top-level directory only, skipping its
+  subdirectories. Available when the ``install`` target exists.
+
 ``install/strip``
   Runs the install step with binary stripping enabled. Available when the
   ``install`` target exists and :variable:`CMAKE_STRIP` is set.
@@ -110,6 +114,10 @@ are generated:
 ``sub/dir/install``
   Runs the install step for the subdirectory when the project has install
   rules.
+
+``sub/dir/install/local``
+  Runs the install rules for ``sub/dir`` only, skipping its subdirectories.
+  Available when ``sub/dir/install`` exists.
 
 ``sub/dir/install/strip``
   Runs the install step for the subdirectory with binary stripping enabled.

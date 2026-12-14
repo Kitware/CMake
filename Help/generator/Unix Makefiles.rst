@@ -19,6 +19,10 @@ be created, containing the following targets:
   Builds ``all`` first by default, unless
   :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is enabled.
 
+``install/local``
+  Runs the install rules for the current directory only, skipping its
+  subdirectories. Available when the ``install`` target exists.
+
 ``install/strip``
   Runs the install step for the directory with binary stripping enabled.
   Available when the ``install`` target exists and :variable:`CMAKE_STRIP`
