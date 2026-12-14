@@ -9,6 +9,17 @@ Use :option:`cmake -G` to select one of the supported generators below.
 .. toctree::
    :maxdepth: 1
 
+   Visual Studio 15 2017
+   Visual Studio 16 2019
+   Visual Studio 17 2022
+   Visual Studio 18 2026
+
+The following generators for older versions of Visual Studio are no longer
+supported and have been removed.
+
+.. toctree::
+   :maxdepth: 1
+
    Visual Studio 6
    Visual Studio 7
    Visual Studio 7 .NET 2003
@@ -18,10 +29,6 @@ Use :option:`cmake -G` to select one of the supported generators below.
    Visual Studio 11 2012
    Visual Studio 12 2013
    Visual Studio 14 2015
-   Visual Studio 15 2017
-   Visual Studio 16 2019
-   Visual Studio 17 2022
-   Visual Studio 18 2026
 
 Project Types
 ^^^^^^^^^^^^^
