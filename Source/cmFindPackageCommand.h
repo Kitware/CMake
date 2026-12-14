@@ -5,6 +5,7 @@
 #include "cmConfigure.h" // IWYU pragma: keep
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
@@ -13,6 +14,8 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#include <cmext/enum_set>
 
 #include <cm3p/kwiml/int.h>
 
@@ -109,6 +112,16 @@ private:
   // is used for recursive dependency solving, particularly when importing
   // packages via CPS. Bypasses providers if argsForProvider is empty.
   bool FindPackage(std::vector<std::string> const& argsForProvider);
+
+  enum class FailureMode
+  {
+    None,
+    /// The package was unsuitable and the retry mode did not permit
+    /// continuing.
+    UnsuitablePackage,
+    /// \c <name>-config.cmake set \c <name>_FOUND to \c FALSE.
+    ScriptedAbort,
+  };
 
   /// If config mode fails, should it try module mode?
   enum class Fallback : bool
@@ -296,7 +309,7 @@ private:
   std::string DebugBuffer;
   std::shared_ptr<cmPackageInformation> PackageInfo;
 
-  enum class SearchResult
+  enum class SearchResult : std::uint8_t
   {
     Acceptable,
     InsufficientVersion,
@@ -306,6 +319,8 @@ private:
     Ignored,
     NotFound,
   };
+  using InterruptReasons = cm::enum_set<SearchResult>;
+
   struct ConsideredPath
   {
     ConsideredPath(std::string path, FoundPackageMode mode,
@@ -323,6 +338,8 @@ private:
     std::string Message;
   };
   std::vector<ConsideredPath> ConsideredPaths;
+  FailureMode Failure = FailureMode::None;
+  InterruptReasons InterruptMode;
 
   static FoundPackageMode FoundMode(PackageDescriptionType type);
 
