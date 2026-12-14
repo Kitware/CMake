@@ -8,21 +8,17 @@
 extern "C" {
 #endif
 
+
+/* Modifier for LibRHash functions */
 #ifndef RHASH_API
-/**
- * Modifier for LibRHash functions
- */
 # define RHASH_API
 #endif
 
 /**
  * Identifiers of supported hash functions.
- * The rhash_init() function allows mixing several ids using
- * binary OR, to calculate several hash functions for one message.
  */
 enum rhash_ids
 {
-#if 0
 	RHASH_CRC32 = 0x01,
 	RHASH_MD4   = 0x02,
 	RHASH_MD5   = 0x04,
@@ -54,11 +50,31 @@ enum rhash_ids
 	RHASH_SNEFRU256 = 0x10000000,
 	RHASH_BLAKE2S   = 0x20000000,
 	RHASH_BLAKE2B   = 0x40000000,
+	RHASH_BLAKE3    = 0x8000001f,
+	RHASH_CRC64_ECMA = 0x80000020,
+	RHASH_CRC64_NVME = 0x80000021,
+	RHASH_CRC64_WE   = 0x80000022,
+	RHASH_CRC64_XZ   = 0x80000023,
 
 	/**
-	 * The bit-mask containing all supported hash functions.
+	 * The number of supported hash functions.
 	 */
-	RHASH_ALL_HASHES = RHASH_CRC32 | RHASH_CRC32C | RHASH_MD4 | RHASH_MD5 |
+	RHASH_HASH_COUNT = 36,
+
+	/* bit-flag for extra hash identifiers */
+	RHASH_EXTENDED_BIT = (int)0x80000000,
+
+	/**
+	 * Virtual hash id to initialize all supported hash functions.
+	 */
+	RHASH_ALL_HASHES = 0xff000000,
+
+	/**
+	 * Legacy value.
+	 * The bit-mask containing supported hash functions prior to rhash 1.4.5.
+	 */
+	RHASH_LOW_HASHES_MASK =
+		RHASH_CRC32 | RHASH_CRC32C | RHASH_MD4 | RHASH_MD5 |
 		RHASH_ED2K | RHASH_SHA1 |RHASH_TIGER | RHASH_TTH |
 		RHASH_GOST94 | RHASH_GOST94_CRYPTOPRO | RHASH_GOST12_256 | RHASH_GOST12_512 |
 		RHASH_BTIH | RHASH_AICH | RHASH_WHIRLPOOL | RHASH_RIPEMD160 |
@@ -68,39 +84,7 @@ enum rhash_ids
 		RHASH_EDONR256 | RHASH_EDONR512 | RHASH_BLAKE2S | RHASH_BLAKE2B,
 
 	RHASH_GOST = RHASH_GOST94, /* deprecated constant name */
-	RHASH_GOST_CRYPTOPRO = RHASH_GOST94_CRYPTOPRO, /* deprecated constant name */
-
-	/* bit-flag for extra hash identifiers */
-	RHASH_EXTENDED_BIT = (int)0x80000000,
-
-	/**
-	 * The number of supported hash functions.
-	 */
-	RHASH_HASH_COUNT = 31
-#else
-	RHASH_MD5        = 0x01,
-	RHASH_SHA1       = 0x02,
-	RHASH_SHA224     = 0x04,
-	RHASH_SHA256     = 0x08,
-	RHASH_SHA384     = 0x10,
-	RHASH_SHA512     = 0x20,
-	RHASH_SHA3_224   = 0x40,
-	RHASH_SHA3_256   = 0x80,
-	RHASH_SHA3_384   = 0x100,
-	RHASH_SHA3_512   = 0x200,
-	RHASH_ALL_HASHES =
-		RHASH_MD5 |
-		RHASH_SHA1 |
-		RHASH_SHA224 |
-		RHASH_SHA256 |
-		RHASH_SHA384 |
-		RHASH_SHA512 |
-		RHASH_SHA3_224 |
-		RHASH_SHA3_256 |
-		RHASH_SHA3_384 |
-		RHASH_SHA3_512,
-	RHASH_HASH_COUNT = 10
-#endif
+	RHASH_GOST_CRYPTOPRO = RHASH_GOST94_CRYPTOPRO /* deprecated constant name */
 };
 
 /**
@@ -113,10 +97,16 @@ struct rhash_context
 	 */
 	unsigned long long msg_size;
 
-	/**
-	 * The bit-mask containing identifiers of the hash functions being calculated.
-	 */
-	unsigned hash_id;
+	union {
+		/**
+		 * The bitmask for hash functions being calculated.
+		 */
+		unsigned long long hash_mask;
+		/**
+		 * @deprecated use hash_mask instead
+		 */
+		unsigned long long hash_id;
+	};
 };
 
 #ifndef LIBRHASH_RHASH_CTX_DEFINED
@@ -190,7 +180,7 @@ RHASH_API rhash rhash_init_multi(size_t count, const unsigned hash_ids[]);
 /**
  * Allocate and initialize RHash context for calculating a single hash function.
  *
- * This function also supports a depricated way to initialize rhash context
+ * This function also supports a deprecated way to initialize rhash context
  * for multiple hash functions, by passing a bitwise union of several hash
  * identifiers. Only single-bit identifiers (not greater than RHASH_SNEFRU256)
  * can be used in such bitwise union.
@@ -212,14 +202,35 @@ RHASH_API rhash rhash_init(unsigned hash_id);
 RHASH_API int rhash_update(rhash ctx, const void* message, size_t length);
 
 /**
+ * Special value meaning "read and hash until end of file".
+ */
+#define RHASH_MAX_FILE_SIZE ((unsigned long long)-1)
+
+ /**
+ * Calculate message digests of a file or stream.
+ * Multiple message digests can be computed.
+ * First, initialize ctx parameter with rhash_init() before calling
+ * rhash_update_fd(). Then use rhash_final() and rhash_print()
+ * to retrieve message digests. Finally, call rhash_free() on ctx
+ * to free allocated memory or call rhash_reset() to reuse ctx.
+ * The file descriptor must correspond to an opened file or stream.
+ *
+ * @param ctx the rhash context (must be initialized)
+ * @param fd descriptor of the file to process
+ * @param data_size maximum bytes to process (RHASH_MAX_FILE_SIZE for entire file)
+ * @return 0 on success, -1 on fail with error code stored in errno
+ */
+RHASH_API int rhash_update_fd(rhash ctx, int fd, unsigned long long data_size);
+
+/**
  * Process a file or stream. Multiple message digests can be computed.
  * First, inintialize ctx parameter with rhash_init() before calling
  * rhash_file_update(). Then use rhash_final() and rhash_print()
- * to retrive message digests. Finaly call rhash_free() on ctx
+ * to retrieve message digests. Finally, call rhash_free() on ctx
  * to free allocated memory or call rhash_reset() to reuse ctx.
  *
  * @param ctx rhash context
- * @param fd descriptor of the file to hash
+ * @param fd descriptor of the file to process
  * @return 0 on success, -1 on fail with error code stored in errno
  */
 RHASH_API int rhash_file_update(rhash ctx, FILE* fd);
@@ -339,7 +350,6 @@ RHASH_API const char* rhash_get_magnet_name(unsigned hash_id); /* get name part 
 
 /* HASH SUM OUTPUT INTERFACE */
 
-#if 0
 /**
  * Flags for printing a message digest.
  */
@@ -387,7 +397,6 @@ enum rhash_print_sum_flags
 	 */
 	RHPR_URLENCODE  = 0x80
 };
-#endif
 
 
 /**
@@ -396,9 +405,9 @@ enum rhash_print_sum_flags
  * @param output a buffer to print the message digest to
  * @param bytes a binary message digest to print
  * @param size a size of the message digest in bytes
- * @param flags  a bit-mask controlling how to format the message digest,
- *               can be a mix of the flags: RHPR_RAW, RHPR_HEX, RHPR_BASE32,
- *               RHPR_BASE64, RHPR_URLENCODE, RHPR_UPPERCASE, RHPR_REVERSE
+ * @param flags a bitmask controlling how to format the message digest,
+ *              can be a mix of the flags: RHPR_RAW, RHPR_HEX, RHPR_BASE32,
+ *              RHPR_BASE64, RHPR_URLENCODE, RHPR_UPPERCASE, RHPR_REVERSE
  * @return the number of written characters
  */
 RHASH_API size_t rhash_print_bytes(char* output,
@@ -412,21 +421,40 @@ RHASH_API size_t rhash_print_bytes(char* output,
  * given hash_id.
  *
  * @param output a buffer to print the message digest to
- * @param ctx     algorithms state
+ * @param context algorithms state
  * @param hash_id id of the message digest to print or 0 to print the first
  *                message digest saved in the context.
  * @param flags  a bitmask controlling how to print the message digest. Can contain
  *               flags RHPR_UPPERCASE, RHPR_HEX, RHPR_BASE32, RHPR_BASE64, etc.
  * @return the number of written characters on success or 0 on fail
  */
-RHASH_API size_t rhash_print(char* output, rhash ctx, unsigned hash_id,
+RHASH_API size_t rhash_print(char* output, rhash context, unsigned hash_id,
 	int flags);
 
 /**
  * Print magnet link with given filepath and calculated message digest into the
  * output buffer. The hash_mask can limit which message digests will be printed.
  * The function returns the size of the required buffer.
- * If output is NULL the .
+ * If output is NULL then the size of the required buffer is returned.
+ *
+ * @param output a string buffer to receive the magnet link or NULL
+ * @param out_size size of the output string buffer
+ * @param filepath the file path to be printed or NULL
+ * @param context algorithms state
+ * @param flags   can be combination of bits RHPR_UPPERCASE, RHPR_NO_MAGNET,
+ *                RHPR_FILESIZE
+ * @param count the size of the hash_ids array
+ * @param hash_ids array of identifiers of message digests to add to the magnet link
+ * @return number of written characters, including terminating '\0' on success, 0 on fail
+ */
+RHASH_API size_t rhash_print_magnet_multi(char* output, size_t size, const char* filepath,
+	rhash context, int flags, size_t count, const unsigned hash_ids[]);
+
+/**
+ * Print magnet link with given filepath and calculated message digest into the
+ * output buffer. The hash_mask can limit which message digests will be printed.
+ * The function returns the size of the required buffer.
+ * If output is NULL then the size of the required buffer is returned.
  *
  * @param output a string buffer to receive the magnet link or NULL
  * @param filepath the file path to be printed or NULL
@@ -435,6 +463,7 @@ RHASH_API size_t rhash_print(char* output, rhash ctx, unsigned hash_id,
  * @param flags   can be combination of bits RHPR_UPPERCASE, RHPR_NO_MAGNET,
  *                RHPR_FILESIZE
  * @return number of written characters, including terminating '\0' on success, 0 on fail
+ * @deprecated use rhash_print_magnet_multi() instead
  */
 RHASH_API size_t rhash_print_magnet(char* output, const char* filepath,
 	rhash context, unsigned hash_mask, int flags);
@@ -455,112 +484,196 @@ typedef unsigned long rhash_uptr_t;
 #endif
 
 /**
- * The value returned by rhash_transmit on error.
+ * The value returned by rhash_ctrl on error.
  */
-#define RHASH_ERROR ((rhash_uptr_t)-1)
-/**
- * Convert a pointer to rhash_uptr_t.
- */
-#define RHASH_STR2UPTR(str) ((rhash_uptr_t)(char*)(str))
-/**
- * Convert a rhash_uptr_t to a void* pointer.
- */
-#define RHASH_UPTR2PVOID(u) ((void*)((u) + 0))
+#define RHASH_ERROR ((size_t)-1)
 
 /**
- * Process a rhash message.
+ * Process rhash control message.
  *
  * @param msg_id message identifier
  * @param dst message destination (can be NULL for generic messages)
  * @param ldata data depending on message
  * @param rdata data depending on message
  * @return message-specific data
+ * @deprecated use rhash_ctrl() instead
  */
 RHASH_API rhash_uptr_t rhash_transmit(
 	unsigned msg_id, void* dst, rhash_uptr_t ldata, rhash_uptr_t rdata);
 
-/* rhash message constants */
+/**
+ * Perform a generic or rhash context specific control command.
+ *
+ * @param context rhash context
+ * @param cmd control command id
+ * @param size the size of the data or command specific argument
+ * @param data command specific data
+ * @return command specific return value
+ */
+RHASH_API size_t rhash_ctrl(rhash context, int cmd, size_t size, void* data);
 
+/* Commands for rhash_ctrl() */
 #define RMSG_GET_CONTEXT 1
 #define RMSG_CANCEL      2
 #define RMSG_IS_CANCELED 3
 #define RMSG_GET_FINALIZED 4
 #define RMSG_SET_AUTOFINAL 5
+#define RMSG_HAS_CPU_FEATURE 9
+#define RMSG_GET_ALL_ALGORITHMS 14
+#define RMSG_GET_CTX_ALGORITHMS 15
+#define RMSG_GET_OPENSSL_SUPPORTED 16
+#define RMSG_GET_OPENSSL_AVAILABLE 17
+#define RMSG_GET_OPENSSL_ENABLED 18
+#define RMSG_SET_OPENSSL_ENABLED 19
+#define RMSG_GET_LIBRHASH_VERSION 20
+
+/* Deprecated message ids for rhash_transmit() */
 #define RMSG_SET_OPENSSL_MASK 10
 #define RMSG_GET_OPENSSL_MASK 11
 #define RMSG_GET_OPENSSL_SUPPORTED_MASK 12
 #define RMSG_GET_OPENSSL_AVAILABLE_MASK 13
-#define RMSG_GET_LIBRHASH_VERSION 20
 
 /* HELPER MACROS */
 
 /**
  * Get a pointer to the context of the specified hash function.
  */
-#define rhash_get_context_ptr(ctx, hash_id) RHASH_UPTR2PVOID(rhash_transmit(RMSG_GET_CONTEXT, ctx, hash_id, 0))
+#define rhash_get_context(ctx, hash_id, ptr) \
+	rhash_ctrl((ctx), RMSG_GET_CONTEXT, (hash_id), (ptr))
 /**
  * Cancel file processing.
  */
-#define rhash_cancel(ctx) rhash_transmit(RMSG_CANCEL, ctx, 0, 0)
+#define rhash_cancel(ctx) \
+	rhash_ctrl((ctx), RMSG_CANCEL, 0, NULL)
 /**
  * Return non-zero if a message digest calculation was canceled, zero otherwise.
  */
-#define rhash_is_canceled(ctx) rhash_transmit(RMSG_IS_CANCELED, ctx, 0, 0)
+#define rhash_is_canceled(ctx) \
+	rhash_ctrl((ctx), RMSG_IS_CANCELED, 0, NULL)
 /**
  * Return non-zero if rhash_final was called for rhash_context.
  */
-#define rhash_get_finalized(ctx) rhash_transmit(RMSG_GET_FINALIZED, ctx, 0, 0)
+#define rhash_get_finalized(ctx) \
+	rhash_ctrl((ctx), RMSG_GET_FINALIZED, 0, NULL)
 
 /**
  * Turn on/off the auto-final flag for the given rhash_context. By default
  * auto-final is on, which means rhash_final is called automatically, if
  * needed when a message digest is retrieved by rhash_print call.
  */
-#define rhash_set_autofinal(ctx, on) rhash_transmit(RMSG_SET_AUTOFINAL, ctx, on, 0)
+#define rhash_set_autofinal(ctx, on) \
+	rhash_ctrl((ctx), RMSG_SET_AUTOFINAL, (on), NULL)
 
 /**
- * Set the bit-mask of hash algorithms to be calculated by OpenSSL library.
- * The call rhash_set_openssl_mask(0) made before rhash_library_init(),
- * turns off loading of the OpenSSL dynamic library.
- * This call works if the LibRHash was compiled with OpenSSL support.
+ * Check if the given feature is supported by CPU.
  */
-#define rhash_set_openssl_mask(mask) rhash_transmit(RMSG_SET_OPENSSL_MASK, NULL, mask, 0)
+#define rhash_has_cpu_feature(feature) \
+	rhash_ctrl(NULL, RMSG_HAS_CPU_FEATURE, (feature), NULL)
 
 /**
- * Return current bit-mask of hash algorithms selected to be calculated by OpenSSL
- * library. Return RHASH_ERROR if LibRHash is compiled without OpenSSL support.
+ * Fill the hash_ids array by identifiers of all algorithms supported
+ * by the library. The hash_ids array must have space to store
+ * at least count of unsigned elements.
+ * Returns RHASH_ERROR if the count and the hash_ids pointer are non-zero
+ * and the count is smaller then the number of supported algorithms,
+ * otherwise returns the number of algorithms.
  */
-#define rhash_get_openssl_mask() rhash_transmit(RMSG_GET_OPENSSL_MASK, NULL, 0, 0)
+#define rhash_get_all_algorithms(count, hash_ids) \
+	rhash_ctrl(NULL, RMSG_GET_ALL_ALGORITHMS, (count), (hash_ids))
 
 /**
- * Return the bit-mask of algorithms that can be provided by the OpenSSL plugin,
- * if the library is compiled with OpenSSL support, 0 otherwise. This bit-mask is
- * a constant value computed at compile-time.
+ * Fill the hash_ids array by identifiers of algorithms associated with the given
+ * rhash context. The hash_ids array must have space to store
+ * at least count of unsigned elements.
+ * Returns RHASH_ERROR if hash_ids is not NULL and count is non-zero,
+ * and the count is smaller then the number of algorithms in context,
+ * otherwise returns the number of algorithms.
  */
-#define rhash_get_openssl_supported_mask() rhash_transmit(RMSG_GET_OPENSSL_SUPPORTED_MASK, NULL, 0, 0)
+#define rhash_get_ctx_algorithms(ctx, count, hash_ids) \
+	rhash_ctrl((ctx), RMSG_GET_CTX_ALGORITHMS, (count), (hash_ids))
 
 /**
- * Return the bit-mask of algorithms that are successfully loaded from
- * OpenSSL library. If the library is not loaded or not supported by LibRHash,
- * then return 0.
+ * Get array of ids of algorithms supported by the OpenSSL plugin.
+ * Do not use this macro, unless reading detailed plugin info.
+ * Returns RHASH_ERROR if hash_ids is not NULL and count is non-zero,
+ * and count is lesser than the number of enabled algorithms,
+ * returns the number of supported algorithms otherwize.
  */
-#define rhash_get_openssl_available_mask() rhash_transmit(RMSG_GET_OPENSSL_AVAILABLE_MASK, NULL, 0, 0)
+#define rhash_get_openssl_supported(count, hash_ids) \
+	rhash_ctrl(NULL, RMSG_GET_OPENSSL_SUPPORTED, (count), (hash_ids))
 
 /**
- * Return librhash version.
+ * Get array of ids of algorithms available from OpenSSL library.
+ * Returns RHASH_ERROR if hash_ids is not NULL and count is non-zero,
+ * and count is lesser than the number of enabled algorithms,
+ * returns 0 if dynamic OpenSSL library is not found or not loaded,
+ * returns the number of enabled algorithms otherwize.
  */
-#define rhash_get_version() rhash_transmit(RMSG_GET_LIBRHASH_VERSION, NULL, 0, 0)
+#define rhash_get_openssl_available(count, hash_ids) \
+	rhash_ctrl(NULL, RMSG_GET_OPENSSL_AVAILABLE, (count), (hash_ids))
+
+/**
+ * Get array of ids of "enabled" OpenSSL algorithms, which means
+ * the algorithms selected to be calculated by OpenSSL library.
+ * Returns RHASH_ERROR if hash_ids is not NULL and count is non-zero,
+ * and count is lesser than the number of enabled algorithms,
+ * returns the number of enabled algorithms otherwize.
+ */
+#define rhash_get_openssl_enabled(count, hash_ids) \
+	rhash_ctrl(NULL, RMSG_GET_OPENSSL_ENABLED, (count), (hash_ids))
+
+/**
+ * Set array of algorithms to be calculated by OpenSSL library.
+ * The call rhash_set_openssl_enabled(0, NULL) made before rhash_library_init(),
+ * disables loading of the OpenSSL dynamic library.
+ * Returns RHASH_ERROR if hash_ids is NULL and count is non-zero, 0 otherwise.
+ */
+#define rhash_set_openssl_enabled(count, hash_ids) \
+	rhash_ctrl(NULL, RMSG_SET_OPENSSL_ENABLED, (count), (hash_ids))
 
 /**
  * Return non-zero if LibRHash has been compiled with OpenSSL support,
  * and zero otherwise.
  */
-#define rhash_is_openssl_supported() (rhash_get_openssl_mask() != RHASH_ERROR)
+#define rhash_is_openssl_supported() (rhash_get_openssl_supported(0, NULL))
 
 /**
- * Legacy macro. The bit mask of hash algorithms implemented by OpenSSL.
+ * Return LibRHash version.
  */
-# define RHASH_OPENSSL_SUPPORTED_HASHES (rhash_get_openssl_supported_mask())
+#define rhash_get_version() \
+	rhash_ctrl(NULL, RMSG_GET_LIBRHASH_VERSION, 0, NULL)
+
+/* Deprecated macros to work with hash masks */
+
+/**
+ * Set the bitmask of hash algorithms to be calculated by OpenSSL library.
+ * Return RHASH_ERROR if LibRHash is compiled without OpenSSL support.
+ * @deprecated use rhash_set_openssl_enabled() instead
+ */
+#define rhash_set_openssl_mask(mask) rhash_transmit(RMSG_SET_OPENSSL_MASK, NULL, mask, 0)
+
+/**
+ * Return current bitmask of hash algorithms selected to be calculated by OpenSSL
+ * library. Return RHASH_ERROR if LibRHash is compiled without OpenSSL support.
+ * @deprecated use rhash_get_openssl_enabled() instead
+ */
+#define rhash_get_openssl_mask() rhash_transmit(RMSG_GET_OPENSSL_MASK, NULL, 0, 0)
+
+/**
+ * Return the bitmask of algorithms that can be provided by the OpenSSL plugin,
+ * if the library is compiled with OpenSSL support, 0 otherwise.
+ * This bitmask is a constant value computed at compile-time.
+ * @deprecated use rhash_get_openssl_supported() instead
+ */
+#define rhash_get_openssl_supported_mask() rhash_transmit(RMSG_GET_OPENSSL_SUPPORTED_MASK, NULL, 0, 0)
+
+/**
+ * Return the bitmask of algorithms that are successfully loaded from
+ * OpenSSL library. If the library is not loaded or not supported by LibRHash,
+ * then return 0.
+ * @deprecated use rhash_get_openssl_available() instead
+ */
+#define rhash_get_openssl_available_mask() rhash_transmit(RMSG_GET_OPENSSL_AVAILABLE_MASK, NULL, 0, 0)
 
 #ifdef __cplusplus
 } /* extern "C" */
