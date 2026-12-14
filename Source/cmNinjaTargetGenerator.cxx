@@ -1629,9 +1629,21 @@ void cmNinjaTargetGenerator::WriteObjectBuildStatement(
   this->SetMsvcTargetPdbVariable(vars, config, source);
 
   if (firstForConfig) {
+    std::string exportFlags = vars["FLAGS"];
+    cmOutputConverter::FortranPreprocess const preprocess =
+      this->GetFortranPreprocess(*source);
+    if (language == "Fortran" &&
+        (preprocess == cmOutputConverter::FortranPreprocess::Needed ||
+         (needDyndep &&
+          preprocess == cmOutputConverter::FortranPreprocess::Unset))) {
+      this->LocalGenerator->AppendCompileOptions(
+        exportFlags,
+        this->Makefile->GetSafeDefinition(
+          "CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON"));
+    }
     this->ExportObjectCompileCommand(
       language, sourceFilePath, objectDir, targetSupportDir, objectFileName,
-      objectFileDir, vars["FLAGS"], vars["DEFINES"], vars["INCLUDES"],
+      objectFileDir, exportFlags, vars["DEFINES"], vars["INCLUDES"],
       vars["TARGET_COMPILE_PDB"], vars["TARGET_PDB"], config, withScanning);
   }
 
