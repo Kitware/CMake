@@ -19,3 +19,5 @@ set_property(TARGET header_provider PROPERTY EXCLUDE_FROM_ALL 1)
 # is compiled.
 add_library(consumer SHARED COMPILE_ONLY-custom-target-deps-consumer.c)
 target_link_libraries(consumer PRIVATE "$<COMPILE_ONLY:header_provider>")
+# FIXME(#27792): Remove explicit dependency when COMPILE_ONLY implies it.
+add_dependencies(consumer header_provider)
