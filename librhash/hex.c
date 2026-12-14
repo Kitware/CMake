@@ -112,6 +112,9 @@ size_t rhash_base64_url_encoded_helper(char* dst, const unsigned char* src, size
 	char buffer[164];
 	RHASH_ASSERT((BASE64_LENGTH(B64_CHUNK_SIZE) + 4) <= sizeof(buffer));
 	RHASH_ASSERT((B64_CHUNK_SIZE % 6) == 0);
+#ifdef __clang_analyzer__
+	memset(buffer, 0, sizeof(buffer));
+#endif
 	if (url_encode) {
 		size_t result_length = 0;
 		for (; length > 0; src += B64_CHUNK_SIZE) {
@@ -131,7 +134,7 @@ size_t rhash_base64_url_encoded_helper(char* dst, const unsigned char* src, size
 
 /* RFC 3986: safe url characters are ascii alpha-numeric and "-._~", other characters should be percent-encoded */
 static unsigned url_safe_char_mask[4] = { 0, 0x03ff6000, 0x87fffffe, 0x47fffffe };
-#define IS_URL_GOOD_CHAR(c) ((unsigned)(c) < 128 && (url_safe_char_mask[c >> 5] & (1 << (c & 31))))
+#define IS_URL_GOOD_CHAR(c) ((unsigned)(c) < 128 && (url_safe_char_mask[c >> 5] & (1u << (c & 31))))
 
 /**
  * URL-encode specified binary string.
