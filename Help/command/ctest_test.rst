@@ -99,10 +99,20 @@ The options are:
 
   Do NOT run tests listed with their exact name in the given file.
 
+  .. note::
+     The ``-`` convention for reading from standard input is supported only
+     by the :option:`ctest --exclude-from-file` command-line option.  This
+     option treats ``-`` as a literal file name.
+
 ``INCLUDE_FROM_FILE <filename>``
   .. versionadded:: 3.29
 
   Only run the tests listed with their exact name in the given file.
+
+  .. note::
+     The ``-`` convention for reading from standard input is supported only
+     by the :option:`ctest --tests-from-file` command-line option.  This
+     option treats ``-`` as a literal file name.
 
 ``EXCLUDE_FIXTURE <regex>``
   .. versionadded:: 3.7

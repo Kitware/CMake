@@ -2569,12 +2569,24 @@ int cmCTest::Run(std::vector<std::string> const& args)
                      } },
     CommandArgument{ "--tests-from-file", CommandArgument::Values::One,
                      [this](std::string const& file) -> bool {
-                       this->Impl->TestOptions.TestListFile = file;
+                       auto& opts = this->Impl->TestOptions;
+                       opts.TestListFromStdin = (file == "-"_s);
+                       if (opts.TestListFromStdin) {
+                         opts.TestListFile.clear();
+                       } else {
+                         opts.TestListFile = file;
+                       }
                        return true;
                      } },
     CommandArgument{ "--exclude-from-file", CommandArgument::Values::One,
                      [this](std::string const& file) -> bool {
-                       this->Impl->TestOptions.ExcludeTestListFile = file;
+                       auto& opts = this->Impl->TestOptions;
+                       opts.ExcludeTestListFromStdin = (file == "-"_s);
+                       if (opts.ExcludeTestListFromStdin) {
+                         opts.ExcludeTestListFile.clear();
+                       } else {
+                         opts.ExcludeTestListFile = file;
+                       }
                        return true;
                      } },
     CommandArgument{ "--schedule-random", CommandArgument::Values::Zero,
@@ -2691,6 +2703,14 @@ int cmCTest::Run(std::vector<std::string> const& args)
       cmSystemTools::Error("Run 'ctest --help' for all supported options.");
       return 1;
     }
+  }
+
+  if (this->Impl->TestOptions.TestListFromStdin &&
+      this->Impl->TestOptions.ExcludeTestListFromStdin) {
+    cmCTestLog(this, ERROR_MESSAGE,
+               "Cannot read both '--tests-from-file' and "
+               "'--exclude-from-file' from standard input ('-').\n"_s);
+    return 1;
   }
 
   if (!this->UpdateStateFromEnvironment()) {

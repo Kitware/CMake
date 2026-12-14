@@ -11,7 +11,7 @@
 #include <ctime>
 #include <functional>
 #include <iomanip>
-#include <istream>
+#include <iostream>
 #include <iterator>
 #include <memory>
 #include <ratio>
@@ -1974,14 +1974,30 @@ bool cmCTestTestHandler::GetListOfTests()
     }
   }
 
-  if (!this->TestOptions.TestListFile.empty()) {
+  if (this->TestOptions.TestListFromStdin) {
+    this->TestsToRunByName = ReadTestListFromStream(std::cin);
+    if (!this->TestsToRunByName) {
+      cmCTestLog(this->CTest, ERROR_MESSAGE,
+                 "Problem reading test list from standard input while "
+                 "generating list of tests to run.\n"_s);
+      return false;
+    }
+  } else if (!this->TestOptions.TestListFile.empty()) {
     this->TestsToRunByName =
       this->ReadTestListFile(this->TestOptions.TestListFile);
     if (!this->TestsToRunByName) {
       return false;
     }
   }
-  if (!this->TestOptions.ExcludeTestListFile.empty()) {
+  if (this->TestOptions.ExcludeTestListFromStdin) {
+    this->TestsToExcludeByName = ReadTestListFromStream(std::cin);
+    if (!this->TestsToExcludeByName) {
+      cmCTestLog(this->CTest, ERROR_MESSAGE,
+                 "Problem reading test list from standard input while "
+                 "generating list of tests to run.\n"_s);
+      return false;
+    }
+  } else if (!this->TestOptions.ExcludeTestListFile.empty()) {
     this->TestsToExcludeByName =
       this->ReadTestListFile(this->TestOptions.ExcludeTestListFile);
     if (!this->TestsToExcludeByName) {
