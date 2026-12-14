@@ -14,6 +14,8 @@ file(WRITE \"\${CMAKE_CURRENT_BINARY_DIR}/result.cmake\"
   \"set(CMAKE_Fortran_COMPILER_ID \\\"\${CMAKE_Fortran_COMPILER_ID}\\\")\\n\"
   \"set(CMAKE_Fortran_FLAGS \\\"\${CMAKE_Fortran_FLAGS}\\\")\\n\"
   \"set(CMAKE_Fortran_COMPILER_SUPPORTS_F90 \\\"\${CMAKE_Fortran_COMPILER_SUPPORTS_F90}\\\")\\n\"
+  \"set(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON \\\"\${CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON}\\\")\\n\"
+  \"set(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_OFF \\\"\${CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_OFF}\\\")\\n\"
   )
 ")
   if(CMAKE_GENERATOR_INSTANCE)
@@ -53,4 +55,8 @@ file(WRITE \"\${CMAKE_CURRENT_BINARY_DIR}/result.cmake\"
   mark_as_advanced(CMAKE_Fortran_FLAGS)
   set(CMAKE_Fortran_COMPILER_SUPPORTS_F90 "${CMAKE_Fortran_COMPILER_SUPPORTS_F90}" CACHE BOOL "Fortran compiler supports F90")
   mark_as_advanced(CMAKE_Fortran_COMPILER_SUPPORTS_F90)
+  set(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON "${CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON}" CACHE STRING "Fortran flag to enable preprocessing")
+  mark_as_advanced(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON)
+  set(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_OFF "${CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_OFF}" CACHE STRING "Fortran flag to disable preprocessing")
+  mark_as_advanced(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_OFF)
 endif()

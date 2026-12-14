@@ -618,6 +618,9 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
   auto const scanner = compilerGenerateDeps ? cmDependencyScannerKind::Compiler
                                             : cmDependencyScannerKind::CMake;
 
+  bool const compilePP = lang == "Fortran" && !compilerGenerateDeps &&
+    this->NeedFortranPreprocessRule(source);
+
   // Get the full path name of the object file.
   std::string const& objectName =
     this->GeneratorTarget->GetObjectName(&source);
@@ -655,6 +658,17 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
   std::string const& srcFullPath = source.GetFullPath();
   this->LocalGenerator->AddImplicitDepends(this->GeneratorTarget, lang,
                                            objFullPath, srcFullPath, scanner);
+
+  std::string pp;
+  std::string ppFullPath;
+  if (compilePP) {
+    pp = cmStrCat(this->TargetBuildDirectory, '/',
+                  this->GetPreprocessedFileName(source));
+    ppFullPath =
+      cmStrCat(this->LocalGenerator->GetCurrentBinaryDirectory(), '/', pp);
+    this->FortranPreprocessedSources[objFullPath] = ppFullPath;
+    this->CleanFiles.insert(pp);
+  }
 
   this->LocalGenerator->AppendRuleDepend(depends,
                                          this->FlagFileNameFull.c_str());
@@ -732,9 +746,21 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
     this->LocalGenerator, config, this->GeneratorTarget, lang);
 
   // Add Fortran format flags.
+  std::string::size_type fortranPreprocessFlagsPos = 0;
+  std::string::size_type fortranPreprocessFlagsLen = 0;
   if (lang == "Fortran") {
     this->AppendFortranFormatFlags(flags, source);
+    fortranPreprocessFlagsPos = flags.size();
     this->AppendFortranPreprocessFlags(flags, source);
+    if (compilePP &&
+        this->GetFortranPreprocess(source) ==
+          cmOutputConverter::FortranPreprocess::Unset) {
+      this->LocalGenerator->AppendCompileOptions(
+        flags,
+        this->Makefile->GetSafeDefinition(
+          "CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON"));
+    }
+    fortranPreprocessFlagsLen = flags.size() - fortranPreprocessFlagsPos;
   }
 
   std::string ispcHeaderRelative;
@@ -1146,6 +1172,56 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
       }
     }
 
+    cmRulePlaceholderExpander::RuleVariables ppCompileVars;
+    std::string ppShellSource;
+    std::string ppCompileFlags;
+    std::string ppCompileIncludes;
+    if (compilePP) {
+      std::string ppFlags = flags;
+      ppFlags.erase(fortranPreprocessFlagsPos, fortranPreprocessFlagsLen);
+
+      this->WriteFortranPreprocessRule(pp, launcher, ppFlags, depends, vars,
+                                       *rulePlaceholderExpander);
+      depends.clear();
+      this->LocalGenerator->AppendRuleDepend(depends,
+                                             this->FlagFileNameFull.c_str());
+      this->LocalGenerator->AppendRuleDepends(depends,
+                                              this->FlagFileDepends[lang]);
+      depends.push_back(ppFullPath);
+
+      ppCompileVars = vars;
+      ppShellSource = this->LocalGenerator->ConvertToOutputFormat(
+        pp, cmOutputConverter::SHELL);
+      ppCompileVars.Source = ppShellSource.c_str();
+
+      // Compilation will not preprocess, so it does not need the defines
+      // unless the compiler wants them for some other purpose.
+      if (!this->Makefile->IsOn("CMAKE_Fortran_COMPILE_WITH_DEFINES")) {
+        ppCompileVars.Defines = "";
+      }
+
+      // In case compilation requires flags that are incompatible with
+      // preprocessing, include them here.
+      ppCompileFlags = std::move(ppFlags);
+      this->LocalGenerator->AppendFlags(
+        ppCompileFlags,
+        this->Makefile->GetSafeDefinition("CMAKE_Fortran_POSTPROCESS_FLAG"));
+      ppCompileVars.Flags = ppCompileFlags.c_str();
+
+      // Prepend source file's original directory as an include directory
+      // so e.g. Fortran INCLUDE statements can look for files in it.
+      std::vector<std::string> const sourceDirectory{
+        cmSystemTools::GetParentDirectory(source.GetFullPath())
+      };
+      ppCompileIncludes =
+        cmStrCat(this->LocalGenerator->GetIncludeFlags(
+                   sourceDirectory, this->GeneratorTarget, lang, config),
+                 ' ', includesString);
+      ppCompileVars.Includes = ppCompileIncludes.c_str();
+    }
+    cmRulePlaceholderExpander::RuleVariables const& compileVars =
+      compilePP ? ppCompileVars : vars;
+
     std::string flagsWithDeps(flags);
 
     if (compilerGenerateDeps) {
@@ -1195,8 +1271,8 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
     // Expand placeholders in the commands.
     for (std::string& compileCommand : compileCommands) {
       compileCommand = cmStrCat(launcher, std::move(compileCommand));
-      rulePlaceholderExpander->ExpandRuleVariables(this->LocalGenerator,
-                                                   compileCommand, vars);
+      rulePlaceholderExpander->ExpandRuleVariables(
+        this->LocalGenerator, compileCommand, compileVars);
     }
 
     // Change the command working directory to the local build tree.
@@ -1339,6 +1415,57 @@ void cmMakefileTargetGenerator::WriteObjectRuleFiles(
                                           commands, false);
     }
   }
+}
+
+void cmMakefileTargetGenerator::WriteFortranPreprocessRule(
+  std::string const& pp, std::string const& launcher, std::string const& flags,
+  std::vector<std::string> const& depends,
+  cmRulePlaceholderExpander::RuleVariables vars,
+  cmRulePlaceholderExpander& rulePlaceholderExpander)
+{
+  std::string const relativePP =
+    cmStrCat(this->LocalGenerator->GetHomeRelativeOutputPath(), pp);
+
+  std::vector<std::string> commands;
+  if (!this->NoRuleMessages) {
+    this->LocalGenerator->AppendEcho(
+      commands, cmStrCat("Building Fortran preprocessed "_s, relativePP),
+      cmLocalUnixMakefileGenerator3::EchoBuild);
+  }
+
+  std::string const shellPP =
+    this->LocalGenerator->ConvertToOutputFormat(pp, cmOutputConverter::SHELL);
+  vars.PreprocessedSource = shellPP.c_str();
+  vars.Flags = flags.c_str();
+
+  cmList ppCommands{ this->Makefile->GetRequiredDefinition(
+    "CMAKE_Fortran_PREPROCESS_SOURCE") };
+  for (std::string& ppCommand : ppCommands) {
+    ppCommand = cmStrCat(launcher, std::move(ppCommand));
+    rulePlaceholderExpander.ExpandRuleVariables(this->LocalGenerator,
+                                                ppCommand, vars);
+  }
+  this->LocalGenerator->CreateCDCommand(
+    ppCommands, this->LocalGenerator->GetCurrentBinaryDirectory(),
+    this->LocalGenerator->GetBinaryDirectory());
+  cm::append(commands, ppCommands);
+
+  this->LocalGenerator->WriteMakeRule(*this->BuildFileStream, nullptr,
+                                      relativePP, depends, commands, false);
+}
+
+bool cmMakefileTargetGenerator::NeedFortranPreprocessRule(
+  cmSourceFile const& source) const
+{
+  if (!cmNonempty(
+        this->Makefile->GetDefinition("CMAKE_Fortran_PREPROCESS_SOURCE")) ||
+      !cmNonempty(this->Makefile->GetDefinition(
+        "CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON"))) {
+    return false;
+  }
+
+  return this->GetFortranPreprocess(source) !=
+    cmOutputConverter::FortranPreprocess::NotNeeded;
 }
 
 void cmMakefileTargetGenerator::WriteTargetCleanRules()
@@ -1540,14 +1667,43 @@ void cmMakefileTargetGenerator::WriteTargetDependRules()
   }
   /* clang-format on */
 
+  if (!this->FortranPreprocessedSources.empty()) {
+    *this->InfoFileStream
+      << "\n"
+         "# Pairs of Fortran object files and the preprocessed sources "
+         "from which they are scanned.\n"
+         "set(CMAKE_Fortran_PREPROCESSED_SOURCES\n";
+    for (auto const& pi : this->FortranPreprocessedSources) {
+      *this->InfoFileStream << "  " << cmScriptGenerator::Quote(pi.first)
+                            << ' ' << cmScriptGenerator::Quote(pi.second)
+                            << '\n';
+    }
+    *this->InfoFileStream << "  )\n";
+  }
+
   // and now write the rule to use it
   std::vector<std::string> depends;
   std::vector<std::string> commands;
 
+  std::string const relTargetDir =
+    this->LocalGenerator->GetRelativeTargetDirectory(this->GeneratorTarget);
+
   // Construct the name of the dependency generation target.
-  std::string const depTarget = cmStrCat(
-    this->LocalGenerator->GetRelativeTargetDirectory(this->GeneratorTarget),
-    "/depend"_s);
+  std::string const depTarget = cmStrCat(relTargetDir, "/depend"_s);
+
+  if (!this->FortranPreprocessedSources.empty()) {
+    std::string const ppTarget = cmStrCat(relTargetDir, "/preprocess"_s);
+    std::vector<std::string> ppDepends;
+    ppDepends.reserve(this->FortranPreprocessedSources.size());
+    for (auto const& pi : this->FortranPreprocessedSources) {
+      ppDepends.push_back(pi.second);
+    }
+    std::vector<std::string> const no_commands;
+    this->LocalGenerator->WriteMakeRule(
+      *this->BuildFileStream, nullptr, ppTarget, ppDepends, no_commands, true);
+    commands.push_back(this->LocalGenerator->GetRecursiveMakeCall(
+      cmStrCat(relTargetDir, "/build.make"_s), ppTarget));
+  }
 
   // Add a command to call CMake to scan dependencies.  CMake will
   // touch the corresponding depends file after scanning dependencies.

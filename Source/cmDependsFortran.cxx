@@ -6,8 +6,11 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <set>
 #include <utility>
+#include <vector>
 
+#include <cmext/algorithm>
 #include <cmext/string_view>
 
 #include "cmsys/FStream.hxx"
@@ -58,6 +61,10 @@ public:
   using ObjectInfoMap = std::map<std::string, cmFortranSourceInfo>;
   ObjectInfoMap ObjectInfo;
 
+  std::map<std::string, std::string> PreprocessedSources;
+
+  std::set<std::string> PreprocessedSourceDepends;
+
   cmFortranSourceInfo& CreateObjectInfo(std::string const& obj,
                                         std::string const& src)
   {
@@ -95,6 +102,13 @@ cmDependsFortran::cmDependsFortran(cmLocalUnixMakefileGenerator3* lg)
     this->PPDefinitions.insert(def);
   }
 
+  cmList preprocessed{ mf->GetDefinition(
+    "CMAKE_Fortran_PREPROCESSED_SOURCES") };
+  for (auto i = preprocessed.begin();
+       i != preprocessed.end() && (i + 1) != preprocessed.end(); i += 2) {
+    this->Internal->PreprocessedSources[*i] = *(i + 1);
+  }
+
   this->CompilerId = mf->GetSafeDefinition("CMAKE_Fortran_COMPILER_ID");
   this->SModSep = mf->GetSafeDefinition("CMAKE_Fortran_SUBMODULE_SEP");
   this->SModExt = mf->GetSafeDefinition("CMAKE_Fortran_SUBMODULE_EXT");
@@ -127,12 +141,35 @@ bool cmDependsFortran::WriteDependencies(std::set<std::string> const& sources,
     // Get the information object for this source.
     cmFortranSourceInfo& info = this->Internal->CreateObjectInfo(obj, src);
 
+    std::string scan = src;
+    std::vector<std::string> includePath;
+    std::set<std::string> definitions;
+    auto const ppi = this->Internal->PreprocessedSources.find(obj);
+    bool const preprocessed = ppi != this->Internal->PreprocessedSources.end();
+    if (preprocessed) {
+      scan = ppi->second;
+      std::string srcDir = cmSystemTools::GetParentDirectory(src);
+      if (!srcDir.empty()) {
+        includePath.push_back(std::move(srcDir));
+      }
+      cm::append(includePath, this->IncludePath);
+    } else {
+      includePath = this->IncludePath;
+      definitions = this->PPDefinitions;
+    }
+
     // Create the parser object. The constructor takes info by reference,
     // so we may look into the resulting objects later.
-    cmFortranParser parser(fc, this->IncludePath, this->PPDefinitions, info);
+    cmFortranParser parser(fc, std::move(includePath), std::move(definitions),
+                           info);
 
     // Push on the starting file.
-    cmFortranParser_FilePush(&parser, src);
+    if (!cmFortranParser_FilePush(&parser, scan) && preprocessed) {
+      std::cerr << "warning: failed to open preprocessed Fortran source '"
+                << scan << "' to scan dependencies of '" << src << "'"
+                << std::endl;
+      continue;
+    }
 
     // Parse the translation unit.
     if (cmFortran_yyparse(parser.Scanner) != 0) {
@@ -144,6 +181,10 @@ bool cmDependsFortran::WriteDependencies(std::set<std::string> const& sources,
         "'" << src << "': " << parser.Error << std::endl
         ;
       /* clang-format on */
+    }
+
+    if (preprocessed) {
+      info.Includes.erase(src);
     }
   }
   return okay;
@@ -185,6 +226,10 @@ bool cmDependsFortran::Finalize(std::ostream& makeDepends,
                                      building_intrinsics)) {
       return false;
     }
+  }
+
+  for (std::string const& d : this->Internal->PreprocessedSourceDepends) {
+    makeDepends << '\n' << d << ":\n";
   }
 
   // Store the list of modules provided by this target.
@@ -340,7 +385,17 @@ bool cmDependsFortran::WriteDependenciesReal(std::string const& obj,
   // Write the include dependencies to the output stream.
   std::string obj_i = this->LocalGenerator->MaybeRelativeToTopBinDir(obj);
   std::string obj_m = cmSystemTools::ConvertToOutputPath(obj_i);
-  internalDepends << obj_i << "\n " << src << '\n';
+  internalDepends << obj_i << '\n';
+
+  std::string inc_m = obj_m;
+  auto const ppi = this->Internal->PreprocessedSources.find(obj);
+  bool const preprocessed = ppi != this->Internal->PreprocessedSources.end();
+  if (preprocessed) {
+    inc_m = cmSystemTools::ConvertToOutputPath(
+      this->LocalGenerator->MaybeRelativeToTopBinDir(ppi->second));
+    internalDepends << ' ' << ppi->second << '\n';
+  }
+  internalDepends << ' ' << src << '\n';
   if (!info.Includes.empty()) {
     auto const& lineContinue = static_cast<cmGlobalUnixMakefileGenerator3*>(
                                  this->LocalGenerator->GetGlobalGenerator())
@@ -349,7 +404,7 @@ bool cmDependsFortran::WriteDependenciesReal(std::string const& obj,
                                    this->LocalGenerator->GetGlobalGenerator())
                                    ->SupportsLongLineDependencies();
     if (supportLongLineDepend) {
-      makeDepends << obj_m << ':';
+      makeDepends << inc_m << ':';
     }
     for (std::string const& i : info.Includes) {
       std::string dependee = cmSystemTools::ConvertToOutputPath(
@@ -357,9 +412,12 @@ bool cmDependsFortran::WriteDependenciesReal(std::string const& obj,
       if (supportLongLineDepend) {
         makeDepends << ' ' << lineContinue << ' ' << dependee;
       } else {
-        makeDepends << obj_m << ": " << dependee << '\n';
+        makeDepends << inc_m << ": " << dependee << '\n';
       }
       internalDepends << ' ' << i << '\n';
+      if (preprocessed) {
+        this->Internal->PreprocessedSourceDepends.insert(std::move(dependee));
+      }
     }
     makeDepends << '\n';
   }

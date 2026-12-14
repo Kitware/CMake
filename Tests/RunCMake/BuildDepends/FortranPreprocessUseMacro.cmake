@@ -1,0 +1,2 @@
+set(FortranPreprocess_SOURCE FortranPreprocessUseMacro.f90)
+include(FortranPreprocess.cmake)

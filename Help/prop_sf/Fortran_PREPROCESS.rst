@@ -15,5 +15,14 @@ first preprocessed in order to generate module dependency
 information. Setting this property to ``OFF`` will make ``Ninja``
 skip this step.
 
+.. versionchanged:: 4.6
+  The :ref:`Makefile Generators` also have the compiler preprocess all
+  source files first, if the compiler supports it, scan the preprocessed
+  output for module dependencies, and compile it in place of the original
+  source.  Setting this property
+  to ``OFF`` makes them scan and compile the original source directly.
+  Previously, they scanned the original source with CMake's own limited
+  preprocessor emulation.
+
 Consider using the target-wide :prop_tgt:`Fortran_PREPROCESS` property
 if all source files in a target need to be preprocessed.

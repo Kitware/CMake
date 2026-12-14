@@ -15,6 +15,7 @@
 #include "cmGeneratorTarget.h"
 #include "cmLocalUnixMakefileGenerator3.h"
 #include "cmOSXBundleGenerator.h"
+#include "cmRulePlaceholderExpander.h"
 
 class cmCustomCommandGenerator;
 class cmGeneratedFileStream;
@@ -109,6 +110,14 @@ protected:
   // write the depend.make file for an object
   void WriteObjectDependRules(cmSourceFile const& source,
                               std::vector<std::string>& depends);
+
+  bool NeedFortranPreprocessRule(cmSourceFile const& source) const;
+
+  void WriteFortranPreprocessRule(
+    std::string const& pp, std::string const& launcher,
+    std::string const& flags, std::vector<std::string> const& depends,
+    cmRulePlaceholderExpander::RuleVariables vars,
+    cmRulePlaceholderExpander& rulePlaceholderExpander);
 
   // CUDA/SYCL device linking.
   void WriteDeviceLinkRule(std::vector<std::string>& commands,
@@ -262,6 +271,8 @@ protected:
 
   // Set of object file names that will be built in this directory.
   std::set<std::string> ObjectFiles;
+
+  std::map<std::string, std::string> FortranPreprocessedSources;
 
   // Set of extra output files to be driven by the build.
   std::set<std::string> ExtraFiles;
