@@ -659,6 +659,8 @@ std::string const& asString(std::string const& l)
   return l;
 }
 
+std::string const& asString(std::string&&) = delete;
+
 std::string const& asString(cmLinkItem const& l)
 {
   return l.AsStr();

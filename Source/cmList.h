@@ -1236,6 +1236,7 @@ private:
   }
 
   static std::string const& ToString(std::string const& s) { return s; }
+  static std::string ToString(std::string&& s) { return s; }
   static std::string ToString(std::string_view s) { return std::string{ s }; }
   static std::string const& ToString(BT<std::string> const&);
 

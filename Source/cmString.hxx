@@ -878,6 +878,7 @@ template <typename L, typename R>
 struct StringAdd<StringOpPlus<L, R>> : std::true_type
 {
   using temp_type = StringOpPlus<L, R> const&;
+  // NOLINTNEXTLINE(bugprone-return-const-ref-from-parameter)
   static temp_type temp(temp_type s) { return s; }
 };
 
