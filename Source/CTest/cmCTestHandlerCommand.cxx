@@ -123,6 +123,23 @@ bool cmCTestHandlerCommand::ExecuteHandlerCommand(
 {
   cmMakefile& mf = status.GetMakefile();
 
+  // The output directory is set by ctest_start().  If that call was never
+  // made or failed before getting that far, the handler would write its logs
+  // relative to an empty directory, i.e. into "/Temporary".
+  std::string const outputDir = this->CTest->GetOutputDir();
+  if (outputDir.empty()) {
+    status.SetError("cannot run because ctest_start() was not called or did "
+                    "not succeed.");
+    return false;
+  }
+  // ctest_start() creates the output directory, so it must still be there.
+  if (!cmSystemTools::FileIsDirectory(outputDir)) {
+    status.SetError(
+      cmStrCat("cannot run because the output directory\n  "_s, outputDir,
+               "\ncreated by ctest_start() no longer exists."_s));
+    return false;
+  }
+
   // Process input arguments.
   this->CheckArguments(args, status);
 

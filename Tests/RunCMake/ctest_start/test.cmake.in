@@ -33,6 +33,9 @@ endif()
 set(ctest_start_args "@CASE_CTEST_START_ARGS@")
 if("@CASE_NAME@" STREQUAL "FunctionScope")
   setup_tests()
+elseif("@CASE_NAME@" STREQUAL "StartOmittedThenTest")
+  # ctest_start() is deliberately not called.
 else()
   ctest_start(${ctest_start_args})
 endif()
+@CASE_CTEST_START_SUFFIX_CODE@

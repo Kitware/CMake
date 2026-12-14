@@ -51,6 +51,39 @@ run_ctest_start(TooManyArgs Experimental
 run_ctest_start(NoStartTimeExperimental Experimental)
 run_ctest_start(NoStartTimeNightly Nightly)
 
+# A failed ctest_start() leaves the output directory unset.  ctest_test() must
+# refuse to run instead of writing its logs into "/Temporary".
+block()
+  set(CASE_CTEST_START_SUFFIX_CODE [[ctest_test()]])
+  run_ctest_start(StartFailedThenTest Experimental
+                  ${RunCMake_BINARY_DIR}/StartFailedThenTest-no-such-source)
+endblock()
+
+# The same applies when ctest_start() is not called at all.
+block()
+  set(CASE_CTEST_START_SUFFIX_CODE [[ctest_test()]])
+  run_ctest_start(StartOmittedThenTest Experimental)
+endblock()
+
+# ctest_start() succeeds but its output directory is removed afterwards.
+block()
+  set(CASE_CTEST_START_SUFFIX_CODE [[
+file(REMOVE_RECURSE "${CTEST_BINARY_DIRECTORY}/Testing")
+ctest_test()
+]])
+  run_ctest_start(StartedThenOutputDirRemoved Experimental)
+endblock()
+
+# The failure is detectable with CAPTURE_CMAKE_ERROR, which ctest_start() lacks.
+block()
+  set(CASE_CTEST_START_SUFFIX_CODE [[
+ctest_test(CAPTURE_CMAKE_ERROR test_error)
+message(STATUS "test_error=${test_error}")
+]])
+  run_ctest_start(StartFailedThenTestCapture Experimental
+                  ${RunCMake_BINARY_DIR}/StartFailedThenTestCapture-no-such-source)
+endblock()
+
 block()
   set(CASE SetOutputDir)
   set(DEFAULT_OUTPUT_DIR "${RunCMake_BINARY_DIR}/${CASE}-build/Testing")
