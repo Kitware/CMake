@@ -267,7 +267,7 @@ cmVersion::CollectDependencyInfo()
 #  else
     info.type = DependencyType::Bundled;
     // Hardcoded in `update-librhash.bash` script
-    info.version = "1.4.4";
+    info.version = "1.4.7";
 #  endif
     deps.emplace_back(std::move(info));
   }
