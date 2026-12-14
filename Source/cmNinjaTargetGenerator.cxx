@@ -510,30 +510,8 @@ std::string cmNinjaTargetGenerator::GetClangTidyReplacementsFilePath(
 std::string cmNinjaTargetGenerator::GetPreprocessedFilePath(
   cmSourceFile const* source, std::string const& config) const
 {
-  // Choose an extension to compile already-preprocessed source.
-  std::string ppExt = source->GetExtension();
-  if (cmHasPrefix(ppExt, 'F')) {
-    // Some Fortran compilers automatically enable preprocessing for
-    // upper-case extensions.  Since the source is already preprocessed,
-    // use a lower-case extension.
-    ppExt = cmSystemTools::LowerCase(ppExt);
-  }
-  if (ppExt == "fpp") {
-    // Some Fortran compilers automatically enable preprocessing for
-    // the ".fpp" extension.  Since the source is already preprocessed,
-    // use the ".f" extension.
-    ppExt = "f";
-  }
-
-  // Take the object file name and replace the extension.
-  std::string const& objName = this->GeneratorTarget->GetObjectName(source);
-  std::string const& objExt =
-    this->GetGlobalGenerator()->GetLanguageOutputExtension(*source);
-  assert(objName.size() >= objExt.size());
-  std::string const ppName = cmStrCat(
-    objName.substr(0, objName.size() - objExt.size()), "-pp."_s, ppExt);
-
-  return cmStrCat(this->GetObjectFileDir(config), '/', ppName);
+  return cmStrCat(this->GetObjectFileDir(config), '/',
+                  this->GetPreprocessedFileName(*source));
 }
 
 std::string cmNinjaTargetGenerator::GetDyndepFilePath(
@@ -1774,17 +1752,9 @@ void cmNinjaTargetGenerator::WriteObjectBuildStatement(
   if (needDyndep) {
     // If source/target has preprocessing turned off, we still need to
     // generate an explicit dependency step
-    cmValue const srcpp = source->GetProperty("Fortran_PREPROCESS");
-    cmOutputConverter::FortranPreprocess preprocess =
-      cmOutputConverter::GetFortranPreprocess(*srcpp);
-    if (preprocess == cmOutputConverter::FortranPreprocess::Unset) {
-      cmValue const tgtpp =
-        this->GeneratorTarget->GetProperty("Fortran_PREPROCESS");
-      preprocess = cmOutputConverter::GetFortranPreprocess(*tgtpp);
-    }
-
     bool const compilePP = !compilationPreprocesses &&
-      (preprocess != cmOutputConverter::FortranPreprocess::NotNeeded);
+      (this->GetFortranPreprocess(*source) !=
+       cmOutputConverter::FortranPreprocess::NotNeeded);
     bool const compilePPWithDefines =
       compilePP && this->CompileWithDefines(language);
 
