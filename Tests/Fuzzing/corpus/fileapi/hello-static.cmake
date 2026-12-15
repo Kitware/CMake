@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 4.0)
+project(Fuzz1 LANGUAGES CXX)
+add_executable(hello main.cpp)
+target_include_directories(hello PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(hello PRIVATE $<$<CONFIG:Debug>:HELLO_DEBUG>)
+install(TARGETS hello EXPORT HelloTargets RUNTIME DESTINATION bin)
+install(EXPORT HelloTargets DESTINATION lib/cmake/Hello)

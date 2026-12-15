@@ -1,0 +1,6 @@
+?cmake_minimum_required(VERSION 4.0)
+project(Fuzz2 LANGUAGES CXX)
+list(APPEND CMAKE_PREFIX_PATH ${CMAKE_CURRENT_SOURCE_DIR}/stub)
+find_package(Stub 1.2 CONFIG REQUIRED)
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE Stub::Lib)
