@@ -81,6 +81,9 @@ add_fuzzer(cmCMakePresetsFuzzer cmCMakePresetsFuzzer.cxx)
 # GCC dependency file fuzzer
 add_fuzzer(cmGccDepfileFuzzer cmGccDepfileFuzzer.cxx)
 
+# Qt autogen initializer fuzzer
+add_fuzzer(cmQtAutogenFuzzer cmQtAutogenFuzzer.cxx)
+
 # String algorithms fuzzer
 add_fuzzer(cmStringAlgorithmsFuzzer cmStringAlgorithmsFuzzer.cxx)
 

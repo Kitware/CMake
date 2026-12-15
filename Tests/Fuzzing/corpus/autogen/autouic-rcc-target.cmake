@@ -1,0 +1,5 @@
+project(AutogenFuzz2 LANGUAGES CXX)
+add_executable(tool main.cpp)
+set_target_properties(tool PROPERTIES AUTOMOC ON AUTOUIC ON AUTORCC ON)
+target_sources(tool PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/resource.qrc)
+set_property(TARGET tool APPEND PROPERTY AUTOUIC_SEARCH_PATHS include)
