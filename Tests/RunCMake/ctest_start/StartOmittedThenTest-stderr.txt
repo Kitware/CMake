@@ -1,0 +1,4 @@
+^CMake Error at [^
+]*test\.cmake:[0-9]+ \(ctest_test\):
+  ctest_test cannot run because ctest_start\(\) was not called or did not
+  succeed\.$

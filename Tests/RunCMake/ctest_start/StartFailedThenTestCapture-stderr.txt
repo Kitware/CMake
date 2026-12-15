@@ -1,0 +1,9 @@
+^CMake Error at [^
+]*test\.cmake:[0-9]+ \(ctest_start\):
+  ctest_start given source path
+
+    [^
+]*StartFailedThenTestCapture-no-such-source
+
+  which is not an existing directory\.  Set CTEST_CHECKOUT_COMMAND to a
+  command line to create it\.

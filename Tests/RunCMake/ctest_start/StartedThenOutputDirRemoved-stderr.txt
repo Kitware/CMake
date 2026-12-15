@@ -1,0 +1,8 @@
+^CMake Error at [^
+]*test\.cmake:[0-9]+ \(ctest_test\):
+  ctest_test cannot run because the output directory
+
+    [^
+]*StartedThenOutputDirRemoved-build/Testing
+
+  created by ctest_start\(\) no longer exists\.$
