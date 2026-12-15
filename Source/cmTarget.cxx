@@ -2079,7 +2079,7 @@ void cmTarget::CopyCxxModulesProperties(cmTarget const* tgt)
     copyProperty(tgt, this, "EXPORT_COMPILE_COMMANDS");
   }
 
-  static cm::static_string_view const perConfigPropertiesToCopy[] = {
+  static cm::static_string_view constexpr perConfigPropertiesToCopy[] = {
     "EXCLUDE_FROM_DEFAULT_BUILD_"_s,
     "IMPORTED_CXX_MODULES_"_s,
     "MAP_IMPORTED_CONFIG_"_s,

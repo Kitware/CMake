@@ -4223,7 +4223,8 @@ bool cmGlobalGenerator::AddBuildDatabaseTargets()
 
   auto configs = mf->GetGeneratorConfigs(cmMakefile::ExcludeEmptyConfig);
 
-  static cm::static_string_view TargetPrefix = "cmake_build_database"_s;
+  static constexpr cm::static_string_view TargetPrefix =
+    "cmake_build_database"_s;
   auto AddMergeTarget =
     [&mf](std::string const& name, std::string const& comment,
           std::string const& output,
@@ -4447,7 +4448,7 @@ bool cmGlobalGenerator::IsReservedTarget(std::string const& name)
   // by one or more of the cmake generators.
 
   // Adding additional targets to this list will require a policy!
-  static cm::static_string_view const reservedTargets[] = {
+  static cm::static_string_view constexpr reservedTargets[] = {
     "all"_s,           "ALL_BUILD"_s,  "help"_s,  "install"_s,
     "INSTALL"_s,       "preinstall"_s, "clean"_s, "edit_cache"_s,
     "rebuild_cache"_s, "ZERO_CHECK"_s

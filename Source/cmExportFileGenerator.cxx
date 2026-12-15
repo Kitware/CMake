@@ -811,7 +811,7 @@ bool cmExportFileGenerator::PopulateCxxModuleExportProperties(
     }
   }
 
-  cm::static_string_view const exportedLinkModuleProperties[] = {
+  cm::static_string_view constexpr exportedLinkModuleProperties[] = {
     "LINK_LIBRARIES"_s,
   };
   for (auto const& propName : exportedLinkModuleProperties) {

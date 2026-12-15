@@ -56,20 +56,21 @@ bool cmAddCustomRuleCommand(std::vector<std::string> const& args,
   }
 
   // keywords
-  static cm::static_string_view const COMMAND{ "COMMAND"_s };
-  static cm::static_string_view const OUTPUT{ "OUTPUT"_s };
-  static cm::static_string_view const DEPENDS{ "DEPENDS"_s };
-  static cm::static_string_view const DEPFILE{ "DEPFILE"_s };
-  static cm::static_string_view const BYPRODUCTS{ "BYPRODUCTS"_s };
-  static cm::static_string_view const GLOBAL{ "GLOBAL"_s };
-  static cm::static_string_view const CONFIGURATOR{ "CONFIGURATOR"_s };
-  static cm::static_string_view const FOR_FILE_SET{ "FOR_FILE_SET"_s };
-  static cm::static_string_view const FOR_SOURCE{ "FOR_SOURCE"_s };
-  static cm::static_string_view const FROM_RULE{ "FROM_RULE"_s };
+  static cm::static_string_view constexpr COMMAND{ "COMMAND"_s };
+  static cm::static_string_view constexpr OUTPUT{ "OUTPUT"_s };
+  static cm::static_string_view constexpr DEPENDS{ "DEPENDS"_s };
+  static cm::static_string_view constexpr DEPFILE{ "DEPFILE"_s };
+  static cm::static_string_view constexpr BYPRODUCTS{ "BYPRODUCTS"_s };
+  static cm::static_string_view constexpr GLOBAL{ "GLOBAL"_s };
+  static cm::static_string_view constexpr CONFIGURATOR{ "CONFIGURATOR"_s };
+  static cm::static_string_view constexpr FOR_FILE_SET{ "FOR_FILE_SET"_s };
+  static cm::static_string_view constexpr FOR_SOURCE{ "FOR_SOURCE"_s };
+  static cm::static_string_view constexpr FROM_RULE{ "FROM_RULE"_s };
 
-  static std::string_view const Keywords[]{ COMMAND,      OUTPUT,     DEPENDS,
-                                            DEPFILE,      BYPRODUCTS, GLOBAL,
-                                            CONFIGURATOR, FROM_RULE };
+  static std::string_view constexpr Keywords[]{ COMMAND,      OUTPUT,
+                                                DEPENDS,      DEPFILE,
+                                                BYPRODUCTS,   GLOBAL,
+                                                CONFIGURATOR, FROM_RULE };
   cmMakefile& mf = status.GetMakefile();
   std::string const& ruleName = args[0];
 
