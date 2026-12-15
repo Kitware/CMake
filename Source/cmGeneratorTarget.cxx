@@ -2251,15 +2251,6 @@ bool IsSupportedClassifiedFlagsLanguage(std::string const& lang)
   return lang == "CXX"_s || lang == "SYCL"_s;
 }
 
-bool CanUseCompilerLauncher(std::string const& lang)
-{
-  // Also found in `cmCommonTargetGenerator::GetCompilerLauncher`.
-  return lang == "C"_s || lang == "CXX"_s || lang == "Fortran"_s ||
-    lang == "CUDA"_s || lang == "HIP"_s || lang == "ISPC"_s ||
-    lang == "SYCL"_s || lang == "OBJC"_s || lang == "OBJCXX"_s ||
-    lang == "Rust"_s || lang == "Swift"_s;
-}
-
 // FIXME: return a vector of `std::string_view` instead to avoid lots of tiny
 // allocations.
 std::vector<std::string> SplitFlags(std::string const& flags)
@@ -2275,6 +2266,14 @@ std::vector<std::string> SplitFlags(std::string const& flags)
   return options;
 }
 
+}
+
+bool cmGeneratorTarget::CanUseCompilerLauncher(std::string const& lang)
+{
+  return lang == "C"_s || lang == "CXX"_s || lang == "Fortran"_s ||
+    lang == "CUDA"_s || lang == "HIP"_s || lang == "ISPC"_s ||
+    lang == "SYCL"_s || lang == "OBJC"_s || lang == "OBJCXX"_s ||
+    lang == "Rust"_s || lang == "Swift"_s;
 }
 
 cmGeneratorTarget::ClassifiedFlags
@@ -2300,7 +2299,7 @@ cmGeneratorTarget::GetClassifiedFlagsForSource(cmSourceFile const* sf,
     this->GetFileSetForSource(config, sf);
 
   // Compute the compiler launcher flags.
-  if (CanUseCompilerLauncher(lang)) {
+  if (cmGeneratorTarget::CanUseCompilerLauncher(lang)) {
     // Compiler launchers are all execution flags and should not be relevant to
     // the actual compilation.
     FlagClassification cls = FlagClassification::ExecutionFlag;

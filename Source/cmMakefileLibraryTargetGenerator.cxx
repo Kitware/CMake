@@ -787,7 +787,7 @@ void cmMakefileLibraryTargetGenerator::WriteLibraryRules(
                              cmOutputConverter::SHELL));
     }
 
-    std::string const& aixExports = this->GetAIXExports(this->GetConfigName());
+    std::string const& aixExports = this->GetAIXExports();
 
     // maybe create .def file from list of objects
     this->GenDefFile(real_link_commands);
