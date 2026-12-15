@@ -145,3 +145,26 @@ if(unrecognized)
     "A filter program installed in an absolute PATH entry was not used:"
     "\n${output}")
 endif()
+
+# 4. On Windows, a PATH entry naming a drive without a separator, as in
+#    "C:programs", is resolved against the current directory of that drive
+#    rather than against its root, so it must not be used either.  The drive
+#    comes from the working directory, so that the entry names the drive
+#    whose current directory that is; a fixed letter would name a drive
+#    whose current directory is elsewhere and the case would prove nothing.
+if(CMAKE_HOST_WIN32)
+  string(SUBSTRING "${relative_parent}" 0 1 drive_letter)
+  place_program("${relative_dir}")
+  try_extract("${relative_parent}"
+    "${drive_letter}:programs${path_sep}${inherited_path}"
+    ran unrecognized output)
+  if(ran)
+    message(FATAL_ERROR
+      "A filter program in a drive-relative PATH entry was executed:"
+      "\n${output}")
+  endif()
+  if(NOT unrecognized)
+    message(FATAL_ERROR
+      "Expected no filter program to be available:\n${output}")
+  endif()
+endif()
