@@ -1,0 +1,6 @@
+if(step MATCHES "-offline$")
+  file(RENAME ${repo}-offline ${repo})
+endif()
+foreach(project IN LISTS projects)
+  check_revs(${project} HEAD ${arg_EXPECT_HEAD})
+endforeach()
