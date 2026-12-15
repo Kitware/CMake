@@ -237,17 +237,8 @@ void cmComputeTargetDepends::CollectTargetDepends(size_t depender_index)
         }
       }
 
-      // Build compile dependencies before the current target.
-      if (cmLinkImplementation const* impl = depender->GetLinkImplementation(
-            it, cmGeneratorTarget::UseTo::Compile)) {
-        for (cmLinkItem const& lib : impl->Libraries) {
-          // Don't emit the same library twice for this target.
-          if (emitted.insert(lib).second) {
-            this->AddTargetDepend(depender_index, lib, true, false, emitted);
-            this->AddInterfaceDepends(depender_index, lib, it, emitted);
-          }
-        }
-      }
+      // FIXME(#27792): Build compile dependencies before the current target.
+      // GetLinkImplementation(..., cmGeneratorTarget::UseTo::Compile)
 
       // Add dependencies on object libraries not otherwise handled above.
       std::vector<cmSourceFile const*> objectFiles;
