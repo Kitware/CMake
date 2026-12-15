@@ -114,6 +114,11 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size)
     fclose(fp);
   }
 
+  // Reset the process-global error state: without this, the first script
+  // that trips a fatal error (trivial to find while fuzzing) makes every
+  // subsequent iteration short-circuit and the corpus goes stale.
+  cmSystemTools::ResetErrorOccurredFlag();
+
   // Save CWD in case script uses file(CHDIR)
   std::string cwd = cmSystemTools::GetCurrentWorkingDirectory();
 

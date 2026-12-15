@@ -1,0 +1,6 @@
+set(prefix ${CMAKE_CURRENT_LIST_DIR}/mypkg)
+file(MAKE_DIRECTORY ${prefix})
+file(WRITE ${prefix}/FooConfig.cmake "set(FOO_VERSION 2.7)\nset(FOO_HINT_DIR ${prefix})\n")
+file(WRITE ${prefix}/FooConfigVersion.cmake "set(PACKAGE_VERSION 2.7)\nset(PACKAGE_VERSION_COMPATIBLE TRUE)\n")
+find_package(Foo 2.0 CONFIG QUIET HINTS ${prefix})
+message(STATUS "FOO_VERSION=${FOO_VERSION}")
