@@ -86,8 +86,8 @@
 
 #ifdef LIBRESSL_VERSION_NUMBER
 /* As of LibreSSL 2.0.0-4.0.0: OPENSSL_VERSION_NUMBER == 0x20000000L */
-#  if LIBRESSL_VERSION_NUMBER < 0x2090100fL /* 2019-04-13 */
-#    error "LibreSSL 2.9.1 or greater required"
+#  if LIBRESSL_VERSION_NUMBER < 0x3040100fL /* 2021-10-14 */
+#    error "LibreSSL 3.4.1 or greater required"
 #  endif
 #elif !defined(HAVE_BORINGSSL_LIKE)
 #  ifndef HAVE_OPENSSL3 /* 2021-09-07 */
@@ -102,7 +102,7 @@
 #define OPENSSL_HAS_PROVIDERS
 #endif
 
-/* AWS-LC fixed a bug with large buffers in v1.61.0 which also introduced
+/* AWS-LC fixed a bug with large buffers in 1.61.0 which also introduced
  * X509_V_ERR_EC_KEY_EXPLICIT_PARAMS. */
 #if !defined(LIBRESSL_VERSION_NUMBER) && !defined(OPENSSL_IS_BORINGSSL) && \
   (!defined(OPENSSL_IS_AWSLC) || defined(X509_V_ERR_EC_KEY_EXPLICIT_PARAMS))
@@ -131,10 +131,7 @@
  * LibreSSL: supported since 3.4.1 (released 2021-10-14)
  * OpenSSL: supported since 1.1.1 (commit a53b5be6a05)
  */
-#if (!defined(LIBRESSL_VERSION_NUMBER) || \
-     (defined(LIBRESSL_VERSION_NUMBER) && \
-      LIBRESSL_VERSION_NUMBER >= 0x3040100fL)) && \
-    !defined(OPENSSL_IS_BORINGSSL)
+#ifndef OPENSSL_IS_BORINGSSL
 #  define HAVE_SSL_CTX_SET_CIPHERSUITES
 #  ifndef OPENSSL_IS_AWSLC
 #    define HAVE_SSL_CTX_SET_POST_HANDSHAKE_AUTH
@@ -172,8 +169,10 @@ typedef unsigned long sslerr_t;
 #endif
 #define ossl_valsize_t numcert_t
 
-#if OPENSSL_VERSION_NUMBER < 0x40100000L
-static size_t ASN1_STRING_get_length(const ASN1_STRING *str)
+#if OPENSSL_VERSION_NUMBER >= 0x40100000L
+#define ossl_ASN1_STRING_get_length ASN1_STRING_get_length
+#else
+static size_t ossl_ASN1_STRING_get_length(const ASN1_STRING *str)
 {
    const int length = ASN1_STRING_length(str);
    return length >= 0 ? (size_t)length : 0;
@@ -429,7 +428,7 @@ static CURLcode ossl_certchain(struct Curl_easy *data, SSL *ssl)
     {
       ASN1_INTEGER *num = X509_get_serialNumber(x);
       const unsigned char *numdata = ASN1_STRING_get0_data(num);
-      const size_t numlen = ASN1_STRING_get_length(num);
+      const size_t numlen = ossl_ASN1_STRING_get_length(num);
       if(ASN1_STRING_type(num) == V_ASN1_NEG_INTEGER)
         BIO_puts(mem, "-");
       for(j = 0; j < numlen; j++)
@@ -480,7 +479,7 @@ static CURLcode ossl_certchain(struct Curl_easy *data, SSL *ssl)
     if(result)
       break;
 
-    pubkey = X509_get_pubkey(x);
+    pubkey = X509_get0_pubkey(x);
     if(!pubkey)
       infof(data, "   Unable to load public key");
     else {
@@ -499,12 +498,11 @@ static CURLcode ossl_certchain(struct Curl_easy *data, SSL *ssl)
         result = get_pkey_dh(data, pubkey, mem, i);
         break;
       }
-      EVP_PKEY_free(pubkey);
     }
 
     if(!result && psig) {
       const unsigned char *psigdata = ASN1_STRING_get0_data(psig);
-      const size_t psiglen = ASN1_STRING_get_length(psig);
+      const size_t psiglen = ossl_ASN1_STRING_get_length(psig);
       for(j = 0; j < psiglen; j++)
         BIO_printf(mem, "%02x:", psigdata[j]);
       result = push_certinfo(data, mem, "Signature", i);
@@ -545,7 +543,6 @@ static long ossl_bio_cf_ctrl(BIO *bio, int cmd, long num, void *ptr)
   struct Curl_cfilter *cf = BIO_get_data(bio);
   long ret = 1;
 
-  (void)cf;
   (void)ptr;
   switch(cmd) {
   case BIO_CTRL_GET_CLOSE:
@@ -903,9 +900,12 @@ static bool is_pkcs11_uri(const char *string)
 
 #endif
 
-static CURLcode ossl_set_engine(struct Curl_easy *data, const char *name);
+static CURLcode ossl_set_engine(struct Curl_easy *data, struct ossl_ctx *octx,
+                                const char *name);
 #ifdef OPENSSL_HAS_PROVIDERS
-static CURLcode ossl_set_provider(struct Curl_easy *data, const char *iname);
+static CURLcode ossl_set_provider(struct Curl_easy *data,
+                                  struct ossl_ctx *octx,
+                                  const char *iname);
 #endif
 
 static int use_certificate_blob(SSL_CTX *ctx, const struct curl_blob *blob,
@@ -1027,20 +1027,21 @@ end:
 }
 
 static int enginecheck(struct Curl_easy *data,
-                       SSL_CTX* ctx,
+                       struct ossl_ctx *octx,
                        const char *key_file,
                        const char *key_passwd)
 {
 #ifdef USE_OPENSSL_ENGINE
   EVP_PKEY *priv_key = NULL;
+  SSL_CTX *ctx = octx->ssl_ctx;
 
   /* Implicitly use pkcs11 engine if none was provided and the
    * key_file is a PKCS#11 URI */
-  if(!data->state.engine && is_pkcs11_uri(key_file) &&
-     ossl_set_engine(data, "pkcs11") != CURLE_OK)
+  if(!octx->p.engine && is_pkcs11_uri(key_file) &&
+     ossl_set_engine(data, octx, "pkcs11") != CURLE_OK)
     return 0;
 
-  if(data->state.engine) {
+  if(octx->p.engine) {
     UI_METHOD *ui_method = UI_create_method("curl user interface");
     if(!ui_method) {
       failf(data, "unable to create " OSSL_PACKAGE " user-interface method");
@@ -1050,7 +1051,7 @@ static int enginecheck(struct Curl_easy *data,
     UI_method_set_closer(ui_method, UI_method_get_closer(UI_OpenSSL()));
     UI_method_set_reader(ui_method, ssl_ui_reader);
     UI_method_set_writer(ui_method, ssl_ui_writer);
-    priv_key = ENGINE_load_private_key(data->state.engine, key_file,
+    priv_key = ENGINE_load_private_key(octx->p.engine, key_file,
                                        ui_method,
                                        CURL_UNCONST(key_passwd));
     UI_destroy_method(ui_method);
@@ -1071,7 +1072,7 @@ static int enginecheck(struct Curl_easy *data,
   }
   return 1;
 #else
-  (void)ctx;
+  (void)octx;
   (void)key_file;
   (void)key_passwd;
   failf(data, "SSL_FILETYPE_ENGINE not supported for private key");
@@ -1080,19 +1081,21 @@ static int enginecheck(struct Curl_easy *data,
 }
 
 static int providercheck(struct Curl_easy *data,
-                         SSL_CTX* ctx,
+                         struct ossl_ctx *octx,
                          const char *key_file)
 {
 #ifdef OPENSSL_HAS_PROVIDERS
   char error_buffer[256];
+  SSL_CTX *ctx = octx->ssl_ctx;
+
   /* Implicitly use pkcs11 provider if none was provided and the
    * key_file is a PKCS#11 URI */
-  if(!data->state.provider_loaded && is_pkcs11_uri(key_file) &&
-     ossl_set_provider(data, "pkcs11") != CURLE_OK) {
+  if(!octx->p.provider_loaded && is_pkcs11_uri(key_file) &&
+     ossl_set_provider(data, octx, "pkcs11") != CURLE_OK) {
     return 0;
   }
 
-  if(data->state.provider_loaded) {
+  if(octx->p.provider_loaded) {
     /* Load the private key from the provider */
     EVP_PKEY *priv_key = NULL;
     OSSL_STORE_CTX *store = NULL;
@@ -1107,8 +1110,8 @@ static int providercheck(struct Curl_easy *data,
     UI_method_set_reader(ui_method, ssl_ui_reader);
     UI_method_set_writer(ui_method, ssl_ui_writer);
 
-    store = OSSL_STORE_open_ex(key_file, data->state.libctx,
-                               data->state.propq, ui_method, NULL, NULL,
+    store = OSSL_STORE_open_ex(key_file, octx->p.libctx,
+                               octx->p.propq, ui_method, NULL, NULL,
                                NULL, NULL);
     if(!store) {
       failf(data, "Failed to open OpenSSL store: %s",
@@ -1155,7 +1158,7 @@ static int providercheck(struct Curl_easy *data,
   }
   return 1;
 #else
-  (void)ctx;
+  (void)octx;
   (void)key_file;
   failf(data, "SSL_FILETYPE_PROVIDER not supported for private key");
   return 0;
@@ -1163,19 +1166,21 @@ static int providercheck(struct Curl_easy *data,
 }
 
 static int engineload(struct Curl_easy *data,
-                      SSL_CTX* ctx,
+                      struct ossl_ctx *octx,
                       const char *cert_file)
 {
 /* ENGINE_CTRL_GET_CMD_FROM_NAME supported by OpenSSL, LibreSSL <=3.8.3 */
 #if defined(USE_OPENSSL_ENGINE) && defined(ENGINE_CTRL_GET_CMD_FROM_NAME)
   char error_buffer[256];
-  /* Implicitly use pkcs11 engine if none was provided and the
-   * cert_file is a PKCS#11 URI */
-  if(!data->state.engine && is_pkcs11_uri(cert_file) &&
-     ossl_set_engine(data, "pkcs11") != CURLE_OK)
+  SSL_CTX *ctx = octx->ssl_ctx;
+
+  /* Implicitly use pkcs11 engine if none was provided and the cert_file is a
+   * PKCS#11 URI */
+  if(!octx->p.engine && is_pkcs11_uri(cert_file) &&
+     ossl_set_engine(data, octx, "pkcs11") != CURLE_OK)
     return 0;
 
-  if(data->state.engine) {
+  if(octx->p.engine) {
     static const char cmd_name[] = "LOAD_CERT_CTRL";
     struct {
       const char *cert_id;
@@ -1186,14 +1191,14 @@ static int engineload(struct Curl_easy *data,
     params.cert = NULL;
 
     /* Does the engine supports LOAD_CERT_CTRL ? */
-    if(!ENGINE_ctrl(data->state.engine, ENGINE_CTRL_GET_CMD_FROM_NAME,
+    if(!ENGINE_ctrl(octx->p.engine, ENGINE_CTRL_GET_CMD_FROM_NAME,
                     0, CURL_UNCONST(cmd_name), NULL)) {
       failf(data, "SSL engine does not support loading certificates");
       return 0;
     }
 
     /* Load the certificate from the engine */
-    if(!ENGINE_ctrl_cmd(data->state.engine, cmd_name, 0, &params, NULL, 1)) {
+    if(!ENGINE_ctrl_cmd(octx->p.engine, cmd_name, 0, &params, NULL, 1)) {
       failf(data, "SSL engine cannot load client cert with id '%s' [%s]",
             cert_file,
             ossl_strerror(ERR_get_error(), error_buffer,
@@ -1221,7 +1226,7 @@ static int engineload(struct Curl_easy *data,
   }
   return 1;
 #else
-  (void)ctx;
+  (void)octx;
   (void)cert_file;
   failf(data, "SSL_FILETYPE_ENGINE not supported for certificate");
   return 0;
@@ -1229,23 +1234,25 @@ static int engineload(struct Curl_easy *data,
 }
 
 static int providerload(struct Curl_easy *data,
-                        SSL_CTX* ctx,
+                        struct ossl_ctx *octx,
                         const char *cert_file)
 {
 #ifdef OPENSSL_HAS_PROVIDERS
   char error_buffer[256];
-  /* Implicitly use pkcs11 provider if none was provided and the
-   * cert_file is a PKCS#11 URI */
-  if(!data->state.provider_loaded && is_pkcs11_uri(cert_file) &&
-     ossl_set_provider(data, "pkcs11") != CURLE_OK)
+  SSL_CTX *ctx = octx->ssl_ctx;
+
+  /* Implicitly use pkcs11 provider if none was provided and the cert_file is
+   * a PKCS#11 URI */
+  if(!octx->p.provider_loaded && is_pkcs11_uri(cert_file) &&
+     ossl_set_provider(data, octx, "pkcs11") != CURLE_OK)
     return 0;
 
-  if(data->state.provider_loaded) {
+  if(octx->p.provider_loaded) {
     /* Load the certificate from the provider */
     OSSL_STORE_INFO *info = NULL;
     X509 *cert = NULL;
     OSSL_STORE_CTX *store =
-      OSSL_STORE_open_ex(cert_file, data->state.libctx,
+      OSSL_STORE_open_ex(cert_file, octx->p.libctx,
                          NULL, NULL, NULL, NULL, NULL, NULL);
     int rc;
 
@@ -1293,7 +1300,7 @@ static int providerload(struct Curl_easy *data,
   }
   return 1;
 #else
-  (void)ctx;
+  (void)octx;
   (void)cert_file;
   failf(data, "SSL_FILETYPE_PROVIDER not supported for certificate");
   return 0;
@@ -1416,7 +1423,7 @@ fail:
 }
 
 static CURLcode client_cert(struct Curl_easy *data,
-                            SSL_CTX* ctx,
+                            struct ossl_ctx *octx,
                             char *cert_file,
                             const struct curl_blob *cert_blob,
                             const char *cert_type,
@@ -1428,12 +1435,13 @@ static CURLcode client_cert(struct Curl_easy *data,
   char error_buffer[256];
   bool check_privkey = TRUE;
   int file_type = ossl_do_file_type(cert_type);
+  SSL_CTX *ctx = octx->ssl_ctx;
 
   if(cert_file || cert_blob || (file_type == SSL_FILETYPE_ENGINE) ||
      (file_type == SSL_FILETYPE_PROVIDER)) {
     SSL *ssl;
     X509 *x509;
-    bool pcks12_done = FALSE;
+    bool pkcs12_done = FALSE;
     int cert_use_result;
 
     if(key_passwd) {
@@ -1482,19 +1490,19 @@ static CURLcode client_cert(struct Curl_easy *data,
       break;
 
     case SSL_FILETYPE_ENGINE:
-      if(!cert_file || !engineload(data, ctx, cert_file))
+      if(!cert_file || !engineload(data, octx, cert_file))
         return CURLE_SSL_CERTPROBLEM;
       break;
 
     case SSL_FILETYPE_PROVIDER:
-      if(!cert_file || !providerload(data, ctx, cert_file))
+      if(!cert_file || !providerload(data, octx, cert_file))
         return CURLE_SSL_CERTPROBLEM;
       break;
 
     case SSL_FILETYPE_PKCS12:
       if(!pkcs12load(data, ctx, cert_blob, cert_file, key_passwd))
         return CURLE_SSL_CERTPROBLEM;
-      pcks12_done = TRUE;
+      pkcs12_done = TRUE;
       break;
 
     default:
@@ -1523,17 +1531,17 @@ static CURLcode client_cert(struct Curl_easy *data,
       }
       break;
     case SSL_FILETYPE_ENGINE:
-      if(!enginecheck(data, ctx, key_file, key_passwd))
+      if(!enginecheck(data, octx, key_file, key_passwd))
         return CURLE_SSL_CERTPROBLEM;
       break;
 
     case SSL_FILETYPE_PROVIDER:
-      if(!providercheck(data, ctx, key_file))
+      if(!providercheck(data, octx, key_file))
         return CURLE_SSL_CERTPROBLEM;
       break;
 
     case SSL_FILETYPE_PKCS12:
-      if(!pcks12_done) {
+      if(!pkcs12_done) {
         failf(data, "file type P12 for private key not supported");
         return CURLE_SSL_CERTPROBLEM;
       }
@@ -1551,11 +1559,9 @@ static CURLcode client_cert(struct Curl_easy *data,
 
     x509 = SSL_get_certificate(ssl);
 
-    if(x509) {
-      EVP_PKEY *pktmp = X509_get_pubkey(x509);
-      EVP_PKEY_copy_parameters(pktmp, SSL_get_privatekey(ssl));
-      EVP_PKEY_free(pktmp);
-    }
+    if(x509)
+      EVP_PKEY_copy_parameters(X509_get0_pubkey(x509),
+                               SSL_get_privatekey(ssl));
 
 #if !defined(OPENSSL_NO_RSA) && !defined(OPENSSL_NO_DEPRECATED_3_0)
     {
@@ -1650,7 +1656,8 @@ static void ossl_cleanup(void)
 
 /* Selects an OpenSSL crypto engine or provider.
  */
-static CURLcode ossl_set_engine(struct Curl_easy *data, const char *name)
+static CURLcode ossl_set_engine(struct Curl_easy *data, struct ossl_ctx *octx,
+                                const char *name)
 {
 #ifdef USE_OPENSSL_ENGINE
   CURLcode result = CURLE_SSL_ENGINE_NOTFOUND;
@@ -1658,10 +1665,10 @@ static CURLcode ossl_set_engine(struct Curl_easy *data, const char *name)
 
   if(e) {
 
-    if(data->state.engine) {
-      ENGINE_finish(data->state.engine);
-      ENGINE_free(data->state.engine);
-      data->state.engine = NULL;
+    if(octx->p.engine) {
+      ENGINE_finish(octx->p.engine);
+      ENGINE_free(octx->p.engine);
+      octx->p.engine = NULL;
     }
     if(!ENGINE_init(e)) {
       char buf[256];
@@ -1675,13 +1682,14 @@ static CURLcode ossl_set_engine(struct Curl_easy *data, const char *name)
     else {
       result = CURLE_OK;
     }
-    data->state.engine = e;
+    octx->p.engine = e;
     return result;
   }
 #endif
 #ifdef OPENSSL_HAS_PROVIDERS
-  return ossl_set_provider(data, name);
+  return ossl_set_provider(data, octx, name);
 #else
+  (void)octx;
   (void)name;
   failf(data, "OpenSSL engine not found");
   return CURLE_SSL_ENGINE_NOTFOUND;
@@ -1690,22 +1698,24 @@ static CURLcode ossl_set_engine(struct Curl_easy *data, const char *name)
 
 /* Sets engine as default for all SSL operations
  */
-static CURLcode ossl_set_engine_default(struct Curl_easy *data)
+static CURLcode ossl_set_engine_default(struct Curl_easy *data,
+                                        struct ossl_ctx *octx)
 {
 #ifdef USE_OPENSSL_ENGINE
-  if(data->state.engine) {
-    if(ENGINE_set_default(data->state.engine, ENGINE_METHOD_ALL) > 0) {
+  if(octx->p.engine) {
+    if(ENGINE_set_default(octx->p.engine, ENGINE_METHOD_ALL) > 0) {
       infof(data, "set default crypto engine '%s'",
-            ENGINE_get_id(data->state.engine));
+            ENGINE_get_id(octx->p.engine));
     }
     else {
       failf(data, "set default crypto engine '%s' failed",
-            ENGINE_get_id(data->state.engine));
+            ENGINE_get_id(octx->p.engine));
       return CURLE_SSL_ENGINE_SETFAILED;
     }
   }
 #else
   (void)data;
+  (void)octx;
 #endif
   return CURLE_OK;
 }
@@ -1734,20 +1744,22 @@ static struct curl_slist *ossl_engines_list(struct Curl_easy *data)
 
 #ifdef OPENSSL_HAS_PROVIDERS
 
-static void ossl_provider_cleanup(struct Curl_easy *data)
+static void ossl_provider_cleanup(struct ossl_ctx *octx)
 {
-  if(data->state.baseprov) {
-    OSSL_PROVIDER_unload(data->state.baseprov);
-    data->state.baseprov = NULL;
+  if(!octx)
+    return;
+  if(octx->p.baseprov) {
+    OSSL_PROVIDER_unload(octx->p.baseprov);
+    octx->p.baseprov = NULL;
   }
-  if(data->state.provider) {
-    OSSL_PROVIDER_unload(data->state.provider);
-    data->state.provider = NULL;
+  if(octx->p.provider) {
+    OSSL_PROVIDER_unload(octx->p.provider);
+    octx->p.provider = NULL;
   }
-  OSSL_LIB_CTX_free(data->state.libctx);
-  data->state.libctx = NULL;
-  curlx_safefree(data->state.propq);
-  data->state.provider_loaded = FALSE;
+  OSSL_LIB_CTX_free(octx->p.libctx);
+  octx->p.libctx = NULL;
+  curlx_safefree(octx->p.propq);
+  octx->p.provider_loaded = FALSE;
 }
 
 #define MAX_PROVIDER_LEN 128 /* reasonable */
@@ -1760,7 +1772,9 @@ static void ossl_provider_cleanup(struct Curl_easy *data)
  *
  * An example provider + property looks like "tpm2:?provider=tpm2".
  */
-static CURLcode ossl_set_provider(struct Curl_easy *data, const char *iname)
+static CURLcode ossl_set_provider(struct Curl_easy *data,
+                                  struct ossl_ctx *octx,
+                                  const char *iname)
 {
   char name[MAX_PROVIDER_LEN + 1];
   struct Curl_str prov;
@@ -1768,7 +1782,7 @@ static CURLcode ossl_set_provider(struct Curl_easy *data, const char *iname)
 
   if(!iname) {
     /* clear and cleanup provider use */
-    ossl_provider_cleanup(data);
+    ossl_provider_cleanup(octx);
     return CURLE_OK;
   }
   if(curlx_str_until(&iname, &prov, MAX_PROVIDER_LEN, ':'))
@@ -1782,54 +1796,56 @@ static CURLcode ossl_set_provider(struct Curl_easy *data, const char *iname)
   memcpy(name, curlx_str(&prov), curlx_strlen(&prov));
   name[curlx_strlen(&prov)] = 0;
 
-  if(!data->state.libctx) {
+  if(!octx->p.libctx) {
     OSSL_LIB_CTX *libctx = OSSL_LIB_CTX_new();
     if(!libctx)
       return CURLE_OUT_OF_MEMORY;
     if(propq) {
-      data->state.propq = curlx_strdup(propq);
-      if(!data->state.propq) {
+      octx->p.propq = curlx_strdup(propq);
+      if(!octx->p.propq) {
         OSSL_LIB_CTX_free(libctx);
         return CURLE_OUT_OF_MEMORY;
       }
     }
-    data->state.libctx = libctx;
+    octx->p.libctx = libctx;
   }
 
 #ifndef CURL_DISABLE_OPENSSL_AUTO_LOAD_CONFIG
   /* load the configuration file into the library context before checking the
    * provider availability */
-  if(!OSSL_LIB_CTX_load_config(data->state.libctx, NULL)) {
+  if(!OSSL_LIB_CTX_load_config(octx->p.libctx, NULL)) {
     infof(data, "Failed to load default openssl config. Proceeding.");
   }
 #endif
 
-  if(OSSL_PROVIDER_available(data->state.libctx, name)) {
+  if(OSSL_PROVIDER_available(octx->p.libctx, name)) {
     /* already loaded through the configuration - no action needed */
-    data->state.provider_loaded = TRUE;
+    octx->p.provider_loaded = TRUE;
     return CURLE_OK;
   }
 
-  data->state.provider = OSSL_PROVIDER_try_load(data->state.libctx, name, 1);
-  if(!data->state.provider) {
+  octx->p.provider = OSSL_PROVIDER_try_load(octx->p.libctx, name, 1);
+  if(!octx->p.provider) {
     char error_buffer[256];
     failf(data, "Failed to initialize provider: %s",
           ossl_strerror(ERR_get_error(), error_buffer, sizeof(error_buffer)));
-    ossl_provider_cleanup(data);
+    ossl_provider_cleanup(octx);
     return CURLE_SSL_ENGINE_NOTFOUND;
   }
 
   /* load the base provider as well */
-  data->state.baseprov = OSSL_PROVIDER_try_load(data->state.libctx, "base", 1);
-  if(!data->state.baseprov) {
-    ossl_provider_cleanup(data);
+  octx->p.baseprov = OSSL_PROVIDER_try_load(octx->p.libctx, "base", 1);
+  if(!octx->p.baseprov) {
+    ossl_provider_cleanup(octx);
     failf(data, "Failed to load base");
     return CURLE_SSL_ENGINE_NOTFOUND;
   }
   else
-    data->state.provider_loaded = TRUE;
+    octx->p.provider_loaded = TRUE;
   return CURLE_OK;
 }
+#else /* OPENSSL_HAS_PROVIDERS */
+#define ossl_provider_cleanup(x)
 #endif
 
 static CURLcode ossl_shutdown(struct Curl_cfilter *cf,
@@ -1862,6 +1878,19 @@ static CURLcode ossl_shutdown(struct Curl_cfilter *cf,
         break;
     }
     err = SSL_get_error(octx->ssl, nread);
+    if(err == SSL_ERROR_SSL || err == SSL_ERROR_SYSCALL) {
+      /* OpenSSL forbids further I/O after these results. A peer close
+       * notify is SSL_ERROR_ZERO_RETURN and stays on the path below. */
+      VERBOSE(unsigned long sslerr = ERR_get_error());
+      CURL_TRC_CF(data, cf,
+                  "SSL shutdown, fatal recv before send: %s (%s), errno %d",
+                  SSL_ERROR_to_str(err),
+                  (sslerr ? ossl_strerror(sslerr, buf, sizeof(buf)) :
+                   "no OpenSSL error"),
+                  SOCKERRNO);
+      *done = TRUE;
+      goto out;
+    }
     if(!nread && err == SSL_ERROR_ZERO_RETURN) {
       bool input_pending;
       /* Yes, it did. */
@@ -1894,10 +1923,24 @@ static CURLcode ossl_shutdown(struct Curl_cfilter *cf,
       *done = TRUE;
       goto out;
     }
-    if(SSL_get_error(octx->ssl, rc) == SSL_ERROR_WANT_WRITE) {
-      CURL_TRC_CF(data, cf, "SSL shutdown still wants to send");
-      connssl->io_need = CURL_SSL_IO_NEED_SEND;
-      goto out;
+    if(rc < 0) {
+      err = SSL_get_error(octx->ssl, rc);
+      if(err == SSL_ERROR_WANT_WRITE) {
+        CURL_TRC_CF(data, cf, "SSL shutdown still wants to send");
+        connssl->io_need = CURL_SSL_IO_NEED_SEND;
+        goto out;
+      }
+      if(err != SSL_ERROR_WANT_READ) {
+        VERBOSE(unsigned long sslerr = ERR_get_error());
+        CURL_TRC_CF(data, cf,
+                    "SSL shutdown, ignore send error: %s (%s), errno %d",
+                    SSL_ERROR_to_str(err),
+                    (sslerr ? ossl_strerror(sslerr, buf, sizeof(buf)) :
+                     "no OpenSSL error"),
+                    SOCKERRNO);
+        *done = TRUE;
+        goto out;
+      }
     }
     /* Having sent the close notify, we use SSL_read() to get the
      * missing close notify from the server. */
@@ -1953,15 +1996,10 @@ out:
   return result;
 }
 
-static void ossl_close(struct Curl_cfilter *cf, struct Curl_easy *data)
+/* also used by quic-tls */
+void Curl_osslctx_cleanup(struct ossl_ctx *octx)
 {
-  struct ssl_connect_data *connssl = cf->ctx;
-  struct ossl_ctx *octx = (struct ossl_ctx *)connssl->backend;
-
-  (void)data;
   DEBUGASSERT(octx);
-
-  connssl->input_pending = FALSE;
   if(octx->ssl) {
     SSL_free(octx->ssl);
     octx->ssl = NULL;
@@ -1975,6 +2013,22 @@ static void ossl_close(struct Curl_cfilter *cf, struct Curl_easy *data)
     ossl_bio_cf_method_free(octx->bio_method);
     octx->bio_method = NULL;
   }
+#ifdef USE_OPENSSL_ENGINE
+  if(octx->p.engine) {
+    ENGINE_finish(octx->p.engine);
+    ENGINE_free(octx->p.engine);
+    octx->p.engine = NULL;
+  }
+#endif
+  ossl_provider_cleanup(octx);
+}
+
+static void ossl_close(struct Curl_cfilter *cf, struct Curl_easy *data)
+{
+  struct ssl_connect_data *connssl = cf->ctx;
+  struct ossl_ctx *octx = (struct ossl_ctx *)connssl->backend;
+  (void)data;
+  Curl_osslctx_cleanup(octx);
 }
 
 /*
@@ -1983,41 +2037,15 @@ static void ossl_close(struct Curl_cfilter *cf, struct Curl_easy *data)
  */
 static void ossl_close_all(struct Curl_easy *data)
 {
-#ifdef USE_OPENSSL_ENGINE
-  if(data->state.engine) {
-    ENGINE_finish(data->state.engine);
-    ENGINE_free(data->state.engine);
-    data->state.engine = NULL;
-  }
-#else
   (void)data;
-#endif
-#ifdef OPENSSL_HAS_PROVIDERS
-  ossl_provider_cleanup(data);
-#endif
 }
 
 /* ====================================================== */
 
-/* Quote from RFC2818 section 3.1 "Server Identity"
-
-   If a subjectAltName extension of type dNSName is present, that MUST
-   be used as the identity. Otherwise, the (most specific) Common Name
-   field in the Subject field of the certificate MUST be used. Although
-   the use of the Common Name is existing practice, it is deprecated and
-   Certification Authorities are encouraged to use the dNSName instead.
-
-   Matching is performed using the matching rules specified by
-   [RFC2459]. If more than one identity of a given type is present in
-   the certificate (e.g., more than one dNSName name, a match in any one
-   of the set is considered acceptable.) Names may contain the wildcard
-   character * which is considered to match any single domain name
-   component or component fragment. E.g., *.a.com matches foo.a.com but
-   not bar.foo.a.com. f*.com matches foo.com but not bar.com.
-
-   In some cases, the URI is specified as an IP address rather than a
-   hostname. In this case, the iPAddress subjectAltName must be present
-   in the certificate and must exactly match the IP in the URI.
+/* See RFC9525. Historically, this function checked both subjectAltName and
+   the Common Name in the Subject field. This was deprecated since RFC2818.
+   Checking it was downgraded to a SHOULD in RFC6125 and finally removed in
+   RFC9525.
 
    This function is now used from ngtcp2 (QUIC) as well.
  */
@@ -2036,21 +2064,19 @@ static CURLcode ossl_verifyhost(struct Curl_easy *data,
   struct in_addr addr;
 #endif
   CURLcode result = CURLE_OK;
-  bool dNSName = FALSE; /* if a dNSName field exists in the cert */
-  bool iPAddress = FALSE; /* if an iPAddress field exists in the cert */
   size_t hostlen = strlen(peer->origin->hostname);
 
   (void)conn;
   switch(peer->type) {
   case CURL_SSL_PEER_IPV4:
-    if(!curlx_inet_pton(AF_INET, peer->origin->hostname, &addr))
+    if(!curlx_inet_pton(PTON_V4, peer->origin->hostname, &addr))
       return CURLE_PEER_FAILED_VERIFICATION;
     target = GEN_IPADD;
     addrlen = sizeof(struct in_addr);
     break;
 #ifdef USE_IPV6
   case CURL_SSL_PEER_IPV6:
-    if(!curlx_inet_pton(AF_INET6, peer->origin->hostname, &addr))
+    if(!curlx_inet_pton(PTON_V6, peer->origin->hostname, &addr))
       return CURLE_PEER_FAILED_VERIFICATION;
     target = GEN_IPADD;
     addrlen = sizeof(struct in6_addr);
@@ -2086,16 +2112,11 @@ static CURLcode ossl_verifyhost(struct Curl_easy *data,
       /* get a handle to alternative name number i */
       const GENERAL_NAME *check = sk_GENERAL_NAME_value(altnames, i);
 
-      if(check->type == GEN_DNS)
-        dNSName = TRUE;
-      else if(check->type == GEN_IPADD)
-        iPAddress = TRUE;
-
       /* only check alternatives of the same type the target is */
       if(check->type == target) {
         /* get data and length */
         const char *altptr = (const char *)ASN1_STRING_get0_data(check->d.ia5);
-        size_t altlen = ASN1_STRING_get_length(check->d.ia5);
+        size_t altlen = ossl_ASN1_STRING_get_length(check->d.ia5);
 
         switch(target) {
         case GEN_DNS: /* name/pattern comparison */
@@ -2126,7 +2147,7 @@ static CURLcode ossl_verifyhost(struct Curl_easy *data,
   if(matched)
     /* an alternative name matched */
     ;
-  else if(dNSName || iPAddress) {
+  else {
     const char *tname = (peer->type == CURL_SSL_PEER_DNS) ? "hostname" :
                         (peer->type == CURL_SSL_PEER_IPV4) ?
                         "IPv4 address" : "IPv6 address";
@@ -2135,79 +2156,6 @@ static CURLcode ossl_verifyhost(struct Curl_easy *data,
     failf(data, "SSL: no alternative certificate subject name matches "
           "target %s '%s'", tname, peer->origin->user_hostname);
     result = CURLE_PEER_FAILED_VERIFICATION;
-  }
-  else {
-    /* we have to look to the last occurrence of a commonName in the
-       distinguished one to get the most significant one. */
-    int i = -1;
-    unsigned char *cn = NULL;
-    size_t cnlen = 0;
-    bool free_cn = FALSE;
-
-    /* The following is done because of a bug in 0.9.6b */
-    const X509_NAME *name = X509_get_subject_name(server_cert);
-    if(name) {
-      int j;
-      while((j = X509_NAME_get_index_by_NID(name, NID_commonName, i)) >= 0)
-        i = j;
-    }
-
-    /* we have the name entry and we now convert this to a string
-       that we can use for comparison. Doing this we support BMPstring,
-       UTF8, etc. */
-
-    if(i >= 0) {
-      const ASN1_STRING *tmp =
-        X509_NAME_ENTRY_get_data(X509_NAME_get_entry(name, i));
-
-      /* In OpenSSL 0.9.7d and earlier, ASN1_STRING_to_UTF8 fails if the input
-         is already UTF-8 encoded. We check for this case and copy the raw
-         string manually to avoid the problem. This code can be made
-         conditional in the future when OpenSSL has been fixed. */
-      if(tmp) {
-        if(ASN1_STRING_type(tmp) == V_ASN1_UTF8STRING) {
-          cnlen = ASN1_STRING_get_length(tmp);
-          cn = (unsigned char *)CURL_UNCONST(ASN1_STRING_get0_data(tmp));
-        }
-        else { /* not a UTF8 name */
-          const int utf8len = ASN1_STRING_to_UTF8(&cn, tmp);
-          if(utf8len < 0)
-            cnlen = 0;
-          else
-            cnlen = (size_t)utf8len;
-          free_cn = TRUE;
-        }
-
-        if((cnlen == 0) || !cn)
-          result = CURLE_OUT_OF_MEMORY;
-        else if(memchr(cn, '\0', cnlen)) {
-          /* there was a null-terminator before the end of string, this
-             cannot match and we return failure! */
-          failf(data, "SSL: illegal cert name field");
-          result = CURLE_PEER_FAILED_VERIFICATION;
-        }
-      }
-    }
-
-    if(result)
-      /* error already detected, pass through */
-      ;
-    else if(!cn) {
-      failf(data, "SSL: unable to obtain common name from peer certificate");
-      result = CURLE_PEER_FAILED_VERIFICATION;
-    }
-    else if(!Curl_cert_hostcheck((const char *)cn, cnlen,
-                                 peer->origin->hostname, hostlen)) {
-      failf(data, "SSL: certificate subject name '%.*s' does not match "
-            "target hostname '%s'", (int)cnlen, cn,
-            peer->origin->user_hostname);
-      result = CURLE_PEER_FAILED_VERIFICATION;
-    }
-    else {
-      infof(data, " common name: %.*s (matched)", (int)cnlen, cn);
-    }
-    if(free_cn)
-      OPENSSL_free(cn);
   }
 
   return result;
@@ -2270,7 +2218,12 @@ static CURLcode verifystatus(struct Curl_cfilter *cf,
     goto end;
   }
 
+#if !defined(HAVE_BORINGSSL_LIKE) && \
+  !(defined(LIBRESSL_VERSION_NUMBER) && LIBRESSL_VERSION_NUMBER < 0x3060000fL)
+  ch = SSL_get0_verified_chain(octx->ssl);
+#else
   ch = SSL_get_peer_cert_chain(octx->ssl);
+#endif
   if(!ch) {
     failf(data, "Could not get peer certificate chain");
     result = CURLE_SSL_INVALIDCERTSTATUS;
@@ -2327,8 +2280,8 @@ static CURLcode verifystatus(struct Curl_cfilter *cf,
    * - 3rd param: how many seconds of clock skew we allow between
    *   our clock and the instance that issued the OCSP response
    * - 4th param: how many seconds in the past `thisupd` may be, with
-   *   -1 meaning there is no limit. */
-  if(!OCSP_check_validity(thisupd, nextupd, 300L, -1L)) {
+   *   -1 meaning there is no limit. 345600 is four days. */
+  if(!OCSP_check_validity(thisupd, nextupd, 300L, 345600)) {
     failf(data, "OCSP response has expired");
     result = CURLE_SSL_INVALIDCERTSTATUS;
     goto end;
@@ -2687,7 +2640,7 @@ CURLcode Curl_ossl_add_session(struct Curl_cfilter *cf,
       sc_session->sectrust_verified = octx->sectrust_verified;
 #endif
     if(!result && psession &&  /* return a duplicate if asked for and FTP */
-       (cf->conn->scheme->family == CURLPROTO_FTP)) {
+       (CF_CONN(cf)->scheme->family == CURLPROTO_FTP)) {
         result = Curl_ssl_session_dup(sc_session, &sc_dup);
     }
     if(!result) {
@@ -2805,7 +2758,14 @@ static CURLcode ossl_win_load_store(struct Curl_easy *data,
 
   *padded = FALSE;
 
-  hStore = CertOpenSystemStoreA(0, win_store);
+  /* Open the store read-only: enumerating trusted CAs needs no write
+     access, and a restricted process (no write access to HKCU) gets
+     ERROR_ACCESS_DENIED from the default read/write open. */
+  hStore = CertOpenStore(CERT_STORE_PROV_SYSTEM_A, 0, 0,
+                         CERT_SYSTEM_STORE_CURRENT_USER |
+                         CERT_STORE_READONLY_FLAG |
+                         CERT_STORE_OPEN_EXISTING_FLAG,
+                         win_store);
   if(hStore) {
     PCCERT_CONTEXT pContext = NULL;
     /* The array of enhanced key usage OIDs varies per certificate and
@@ -2913,6 +2873,36 @@ static CURLcode ossl_win_load_store(struct Curl_easy *data,
       }
       else
         continue;
+
+      {
+        /* Skip import of eMudhra roots and intermediates.
+         *
+         * https://emudhra.we-have-a-problem.com/
+         *
+         * https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md#november-10-2026
+         *
+         * Microsoft has blocked or removed eMudhra certificates in supported
+         * versions of Windows that receive trust list updates, but they may be
+         * present on systems without those updates.
+         *
+         * Regardless we skip importing these certificates. OpenSSL does not
+         * check Microsoft's blocklist and assuming the user did not provide a
+         * CRL file it would otherwise be possible for verification to succeed.
+         */
+        char cert_name[256];
+        if(CertGetNameStringA(pContext, CERT_NAME_ATTR_TYPE, 0,
+                              CURL_UNCONST(szOID_COMMON_NAME),
+                              cert_name, sizeof(cert_name)) > 1) {
+          /* Skip old Sectigo root (AAA Certificate Services), eMudhra roots
+             (emSign prefix) and eMudhra intermediates (EM DV/EV/OV prefix) */
+          if(!strcmp(cert_name, "AAA Certificate Services") ||
+             !strncmp(cert_name, "emSign ", 7) ||
+             !strncmp(cert_name, "EM DV ", 6) ||
+             !strncmp(cert_name, "EM EV ", 6) ||
+             !strncmp(cert_name, "EM OV ", 6))
+            continue;
+        }
+      }
 
       x509 = d2i_X509(NULL, &encoded_cert, (long)pContext->cbCertEncoded);
       if(!x509)
@@ -3315,6 +3305,14 @@ static void ossl_set_cached_x509_store(struct Curl_cfilter *cf,
   }
 }
 
+#ifdef OPENSSL_HAS_PROVIDERS
+/* CApath certificates loaded under a provider libctx can outlive that libctx
+   when the store is shared with the multi handle. */
+#define USING_PROVIDER(octx) (octx)->p.libctx
+#else
+#define USING_PROVIDER(x) 0
+#endif
+
 CURLcode Curl_ssl_setup_x509_store(struct Curl_cfilter *cf,
                                    struct Curl_easy *data,
                                    struct ossl_ctx *octx)
@@ -3331,7 +3329,8 @@ CURLcode Curl_ssl_setup_x509_store(struct Curl_cfilter *cf,
     conn_config->verifypeer &&
     !conn_config->ca_info_blob &&
     !conn_config->CRLfile &&
-    !conn_config->native_ca_store;
+    !conn_config->native_ca_store &&
+    !USING_PROVIDER(octx);
 
   ERR_set_mark();
 
@@ -3403,7 +3402,7 @@ static bool ossl_apply_session(
 #ifdef HAVE_OPENSSL_EARLYDATA
         if(conn_cfg->earlydata && scs->alpn &&
            SSL_SESSION_get_max_early_data(ssl_session) &&
-           !cf->conn->bits.connect_only &&
+           !CF_CONN(cf)->bits.connect_only &&
            (SSL_version(octx->ssl) == TLS1_3_VERSION)) {
           bool do_early_data = FALSE;
           if(sess_reuse_cb)
@@ -3445,12 +3444,11 @@ static CURLcode ossl_init_session_and_alpns(
 
   octx->reused_session = FALSE;
 
-  if((cf->sockindex == SECONDARYSOCKET) && !(cf->cft->flags & CF_TYPE_PROXY)) {
+  if(!CF_IS_PRIMARY(cf) && !(cf->cft->flags & CF_TYPE_PROXY)) {
     /* FTP is a bitch. On TLS secured transfers, it is a common server
      * option to require the client to use the SAME TLS session as on
      * the control connection or it fails the request. See #22225. */
-    struct Curl_ssl_session *scs =
-      Curl_ssl_get_cf_session(data, cf->cft, FIRSTSOCKET);
+    struct Curl_ssl_session *scs = Curl_ssl_get_primary_session(data, cf->cft);
     if(scs) {
       if(ossl_apply_session(octx, cf, data, &alpns, sess_reuse_cb, scs))
         CURL_TRC_CF(data, cf, "applied SSL session from control connection");
@@ -3553,7 +3551,7 @@ static CURLcode ossl_init_ech(struct ossl_ctx *octx,
   }
   else {
     const struct Curl_https_rrinfo *rinfo =
-      Curl_conn_dns_get_https(data, cf->sockindex, peer->origin);
+      Curl_dns_cf_get_https(data, cf, peer->origin);
 
     if(Curl_httpsrr_is_for_peer(peer->origin, rinfo) && rinfo->echconfiglist) {
       const unsigned char *ecl = rinfo->echconfiglist;
@@ -3706,6 +3704,18 @@ static CURLcode ossl_init_method(struct Curl_cfilter *cf,
   return *pmethod ? CURLE_OK : CURLE_SSL_CONNECT_ERROR;
 }
 
+#ifdef USE_APPLE_SECTRUST
+static int ossl_verify_cb_continue(int preverify_ok, X509_STORE_CTX *ctx)
+{
+  /* This callback only gets installed when SecTrust is enabled.
+   * It declares success unconditionally, so SSL_connect() succeeds
+   * and we can do SecTrust checks afterwards. */
+  (void)preverify_ok;
+  (void)ctx;
+  return 1;
+}
+#endif
+
 CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
                             struct Curl_cfilter *cf,
                             struct Curl_easy *data,
@@ -3726,17 +3736,23 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
   char * const ssl_cert = conn_config->clientcert;
   const struct curl_blob *ssl_cert_blob = conn_config->cert_blob;
   const char * const ssl_cert_type = conn_config->cert_type;
-  unsigned int ssl_version_min;
+  unsigned int ssl_version_min = CURL_SSLVERSION_DEFAULT;
   char error_buffer[256];
 
   /* Make funny stuff to get random input */
   result = ossl_seed(data);
-  if(result)
-    return result;
+  if(!result) {
+    if(CURL_EASY_STR(data, STRING_SSL_ENGINE))
+      result = ossl_set_engine(data, octx,
+                               CURL_EASY_STR(data, STRING_SSL_ENGINE));
+    if(!result && data->set.engine_default)
+      result = ossl_set_engine_default(data, octx);
+  }
 
-  ssl_config->certverifyresult = !X509_V_OK;
-
-  result = ossl_init_method(cf, data, peer, &req_method, &ssl_version_min);
+  if(!result) {
+    ssl_config->certverifyresult = !X509_V_OK;
+    result = ossl_init_method(cf, data, peer, &req_method, &ssl_version_min);
+  }
   if(result)
     return result;
   DEBUGASSERT(req_method);
@@ -3744,8 +3760,8 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
   DEBUGASSERT(!octx->ssl_ctx);
   octx->ssl_ctx =
 #ifdef OPENSSL_HAS_PROVIDERS
-    data->state.libctx ?
-    SSL_CTX_new_ex(data->state.libctx, data->state.propq, req_method):
+    octx->p.libctx ?
+    SSL_CTX_new_ex(octx->p.libctx, octx->p.propq, req_method):
 #endif
     SSL_CTX_new(req_method);
 
@@ -3754,11 +3770,6 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
           ossl_strerror(ERR_peek_error(), error_buffer, sizeof(error_buffer)));
     return CURLE_OUT_OF_MEMORY;
   }
-#ifdef OPENSSL_HAS_PROVIDERS
-  if(data->state.libctx)
-    /* forbid connection reuse with provider/engine use */
-    connclose(data->conn);
-#endif
 
   if(cb_setup) {
     result = cb_setup(cf, data, cb_user_data);
@@ -3865,6 +3876,10 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
 
   /* We do retry writes sometimes from another buffer address */
   SSL_CTX_set_mode(octx->ssl_ctx, SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER);
+  /* Prevent OpenSSL from receiving more records from the BIO when
+   * TLS Meta records (like Session Tickets) are encountered. A server
+   * can stall us with only sending tickets and no data, otherwise. */
+  SSL_CTX_clear_mode(octx->ssl_ctx, SSL_MODE_AUTO_RETRY);
 
   ciphers = conn_config->cipher_list;
   if(!ciphers && (peer->transport != TRNSPRT_QUIC))
@@ -3894,7 +3909,7 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
 #endif
 
   if(ssl_cert || ssl_cert_blob || ssl_cert_type) {
-    result = client_cert(data, octx->ssl_ctx,
+    result = client_cert(data, octx,
                          ssl_cert, ssl_cert_blob, ssl_cert_type,
                          conn_config->key, conn_config->key_blob,
                          conn_config->key_type,
@@ -3939,11 +3954,20 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
   }
 #endif
 
-  /* OpenSSL always tries to verify the peer. By setting the failure mode
-   * to NONE, we allow the connect to complete, regardless of the outcome.
-   * We then explicitly check the result and may try alternatives like
-   * Apple's SecTrust for verification. */
-  SSL_CTX_set_verify(octx->ssl_ctx, SSL_VERIFY_NONE, NULL);
+  {
+    int (*verify_cb)(int, X509_STORE_CTX *) = NULL;
+    int verify_mode = conn_config->verifypeer ?
+                      SSL_VERIFY_PEER : SSL_VERIFY_NONE;
+#ifdef USE_APPLE_SECTRUST
+    if(conn_config->native_ca_store) {
+      /* We want to verify via SecTrust should OpenSSL's own verify fail.
+       * For this, we want SSL_connect() to succeed in spite of a verify
+       * fail. So we install a callback that is always happy. */
+      verify_cb = ossl_verify_cb_continue;
+    }
+#endif
+    SSL_CTX_set_verify(octx->ssl_ctx, verify_mode, verify_cb);
+  }
 
   /* Enable logging of secrets to the file specified in env SSLKEYLOGFILE. */
 #if !defined(HAVE_KEYLOG_UPSTREAM) && defined(HAVE_KEYLOG_CALLBACK)
@@ -4061,7 +4085,7 @@ static CURLcode ossl_connect_step1(struct Curl_cfilter *cf,
 
   BIO_set_data(bio, cf);
 #ifdef HAVE_SSL_SET0_WBIO
-  /* with OpenSSL v1.1.1 we get an alternative to SSL_set_bio() that works
+  /* with OpenSSL 1.1.1 we get an alternative to SSL_set_bio() that works
    * without backward compat quirks. Every call takes one reference, so we
    * up it and pass. SSL* then owns and frees it.
    * We check on the function in configure, since LibreSSL and friends
@@ -4209,7 +4233,7 @@ static CURLcode ossl_connect_step2(struct Curl_cfilter *cf,
 #ifdef SSL_ERROR_WANT_RETRY_VERIFY
     if(detail == SSL_ERROR_WANT_RETRY_VERIFY) {
       CURL_TRC_CF(data, cf, "SSL_connect() -> want retry_verify");
-      Curl_xfer_pause_recv(data, TRUE);
+      Curl_xfer_pause_recv(data, TRUE, FALSE);
       return CURLE_AGAIN;
     }
 #endif
@@ -4253,7 +4277,7 @@ static CURLcode ossl_connect_step2(struct Curl_cfilter *cf,
       }
 #ifdef SSL_R_TLSV13_ALERT_CERTIFICATE_REQUIRED
       /* SSL_R_TLSV13_ALERT_CERTIFICATE_REQUIRED is only available on
-         OpenSSL version above v1.1.1, not AWS-LC, BoringSSL, or LibreSSL */
+         OpenSSL version above 1.1.1, not AWS-LC, BoringSSL, or LibreSSL */
       else if((lib == ERR_LIB_SSL) &&
               (reason == SSL_R_TLSV13_ALERT_CERTIFICATE_REQUIRED)) {
         /* If client certificate is required, communicate the
@@ -4596,30 +4620,20 @@ out:
   return result;
 }
 
-static const char *pinned(struct Curl_cfilter *cf,
-                          struct Curl_easy *data)
-{
-  (void)cf;
-  return
-#ifndef CURL_DISABLE_PROXY
-    Curl_ssl_cf_is_proxy(cf) ?
-    CURL_EASY_STR(data, STRING_SSL_PINNEDPUBLICKEY_PROXY) :
-#endif
-    CURL_EASY_STR(data, STRING_SSL_PINNEDPUBLICKEY);
-}
-
 static CURLcode ossl_check_pinned_key(struct Curl_cfilter *cf,
                                       struct Curl_easy *data,
                                       X509 *server_cert)
 {
-  CURLcode result = CURLE_OK;
-  const char *ptr = pinned(cf, data);
-  if(ptr) {
-    result = ossl_pkp_pin_peer_pubkey(data, server_cert, ptr);
-    if(result)
+  struct ssl_filter_config *conn_config = Curl_ssl_cf_get_filter_config(cf);
+  if(conn_config->pinned_key) {
+    CURLcode result = ossl_pkp_pin_peer_pubkey(data, server_cert,
+                                               conn_config->pinned_key);
+    if(result) {
       failf(data, "SSL: public key does not match pinned public key");
+      return result;
+    }
   }
-  return result;
+  return CURLE_OK;
 }
 
 #ifdef CURLVERBOSE
@@ -4750,29 +4764,23 @@ static CURLcode ossl_apple_verify(struct Curl_cfilter *cf,
     unsigned char *ocsp_data = NULL;
 #endif
     long ocsp_len = 0;
-    bool ocsp_missing = FALSE;
-    if(conn_config->verifystatus && !octx->reused_session)
+    bool ocsp_required = (!octx->reused_session && conn_config->verifystatus);
+    if(!octx->reused_session)
       ocsp_len = (long)SSL_get_tlsext_status_ocsp_resp(octx->ssl, &ocsp_data);
-
     /* SSL_get_tlsext_status_ocsp_resp() returns the length of the OCSP
        response data or -1 if there is no OCSP response data.
        AWS-LC breaks the API and returns 0 when there is no data. */
     if(ocsp_len <= 0) {
       ocsp_len = 0; /* no data available */
-      ocsp_missing = TRUE;
+      ocsp_data = NULL;
     }
+
     result = Curl_vtls_apple_verify(cf, data, peer, chain.num_certs,
                                     ossl_chain_get_der, &chain,
-                                    ocsp_data, ocsp_len);
+                                    ocsp_data, ocsp_len,
+                                    ocsp_required);
     OPENSSL_free(chain.last_der);
     chain.last_der = NULL;
-    if(!result && ocsp_missing && conn_config->verifystatus &&
-       !octx->reused_session) {
-      /* verified, but OCSP stapling is required and server sent none */
-      octx->sectrust_verified = TRUE;
-      failf(data, "No OCSP response received");
-      return CURLE_SSL_INVALIDCERTSTATUS;
-    }
   }
   octx->sectrust_verified = !result;
   return result;
@@ -4784,13 +4792,19 @@ CURLcode Curl_ossl_check_peer_cert(struct Curl_cfilter *cf,
                                    struct ossl_ctx *octx,
                                    struct ssl_peer *peer)
 {
-  struct connectdata *conn = cf->conn;
+  struct connectdata *conn = CF_CONN(cf);
   struct ssl_easy_config *ssl_config = Curl_ssl_cf_get_easy_config(cf, data);
   struct ssl_filter_config *conn_config = Curl_ssl_cf_get_filter_config(cf);
   CURLcode result = CURLE_OK;
   long ossl_verify;
   X509 *server_cert;
   bool verified = FALSE;
+
+  /* we may have offered a session, but the server decides if it resumes */
+  if(octx->reused_session && !SSL_session_reused(octx->ssl)) {
+    infof(data, "SSL session not resumed by server, doing full checks");
+    octx->reused_session = FALSE;
+  }
 
   if(data->set.ssl.certinfo && !octx->reused_session) {
     /* asked to gather certificate info. Reused sessions do not have cert
@@ -4804,7 +4818,7 @@ CURLcode Curl_ossl_check_peer_cert(struct Curl_cfilter *cf,
   if(!server_cert) {
     /* no verification at all, this maybe acceptable */
     if(!(conn_config->verifypeer || conn_config->verifyhost) &&
-       !pinned(cf, data))
+       !conn_config->pinned_key)
       goto out;
 
     failf(data, "SSL: could not get peer certificate");
@@ -4864,12 +4878,10 @@ CURLcode Curl_ossl_check_peer_cert(struct Curl_cfilter *cf,
 #ifndef OPENSSL_NO_OCSP
   if(conn_config->verifystatus &&
 #ifdef USE_APPLE_SECTRUST
-     !octx->sectrust_verified && /* already verified via sectrust, cannot
-                                  * verifystate via OpenSSL in that case as it
-                                  * does not have the trust anchors */
+    /* When SecTrust did the verify and has the capability, no need. */
+     !(octx->sectrust_verified && Curl_vtls_apple_verifies_ocsp(cf, data)) &&
 #endif
      !octx->reused_session) {
-    /* do not do this after Session ID reuse */
     result = verifystatus(cf, data, octx);
     if(result)
       goto out;
@@ -5008,8 +5020,7 @@ static CURLcode ossl_connect(struct Curl_cfilter *cf,
 
   if(connssl->connecting_state == ssl_connect_1) {
     if(Curl_ssl_need_httpsrr(cf) &&
-       !Curl_conn_dns_resolved_https(data, cf->sockindex,
-                                     connssl->peer.peer)) {
+       !Curl_dns_cf_resolved_https(data, cf, connssl->peer.peer)) {
       CURL_TRC_CF(data, cf, "need HTTPS-RR, delaying connect");
       return CURLE_OK;
     }
@@ -5189,7 +5200,7 @@ static CURLcode ossl_recv(struct Curl_cfilter *cf,
                           size_t *pnread)
 {
   char error_buffer[256];
-  unsigned long sslerror;
+  sslerr_t sslerror;
   int buffsize;
   struct ssl_connect_data *connssl = cf->ctx;
   struct ossl_ctx *octx = (struct ossl_ctx *)connssl->backend;
@@ -5216,10 +5227,7 @@ static CURLcode ossl_recv(struct Curl_cfilter *cf,
       break;
     case SSL_ERROR_ZERO_RETURN: /* no more data */
       /* close_notify alert */
-      if(cf->sockindex == FIRSTSOCKET)
-        /* mark the connection for close if it is indeed the control
-           connection */
-        CURL_TRC_CF(data, cf, "TLS close_notify");
+      CURL_TRC_CF(data, cf, "TLS close_notify");
       break;
     case SSL_ERROR_WANT_READ:
       connssl->io_need = CURL_SSL_IO_NEED_RECV;
@@ -5238,6 +5246,17 @@ static CURLcode ossl_recv(struct Curl_cfilter *cf,
         goto out;
       }
       sslerror = ERR_get_error();
+#ifdef SSL_R_UNEXPECTED_EOF_WHILE_READING
+      if((err == SSL_ERROR_SSL) && (ERR_GET_LIB(sslerror) == ERR_LIB_SSL) &&
+         (ERR_GET_REASON(sslerror) == SSL_R_UNEXPECTED_EOF_WHILE_READING)) {
+        ossl_strerror(sslerror, error_buffer, sizeof(error_buffer));
+        infof(data, OSSL_PACKAGE " SSL_read: %s", error_buffer);
+        failf(data, "Unexpected TLS EOF (missing close_notify)");
+        result = CURLE_RECV_ERROR;
+        goto out;
+      }
+#endif
+
       if((nread < 0) || sslerror) {
         /* If the return code was negative or there actually is an error in the
            queue */
@@ -5298,7 +5317,6 @@ out:
 }
 
 static CURLcode ossl_get_channel_binding(struct Curl_easy *data,
-                                         int8_t sockindex,
                                          struct dynbuf *binding)
 {
   X509 *cert;
@@ -5311,7 +5329,7 @@ static CURLcode ossl_get_channel_binding(struct Curl_easy *data,
 
   static const char prefix[] = "tls-server-end-point:";
   struct connectdata *conn = data->conn;
-  struct Curl_cfilter *cf = conn->cfilter[sockindex];
+  struct Curl_cfilter *cf = conn->chain.cf;
   struct ossl_ctx *octx = NULL;
   CURLcode result = CURLE_OK;
 
@@ -5493,30 +5511,6 @@ static CURLcode ossl_random(struct Curl_easy *data,
   return rc == 1 ? CURLE_OK : CURLE_FAILED_INIT;
 }
 
-static CURLcode ossl_sha256sum(const unsigned char *input,
-                               size_t len,
-                               unsigned char *sha256sum /* output */,
-                               size_t unused)
-{
-  CURLcode result = CURLE_OK;
-  EVP_MD_CTX *mdctx;
-  (void)unused;
-
-  mdctx = EVP_MD_CTX_new();
-  if(!mdctx)
-    return CURLE_OUT_OF_MEMORY;
-  if(!EVP_DigestInit_ex(mdctx, EVP_sha256(), NULL)) {
-    result = CURLE_FAILED_INIT;
-    goto out;
-  }
-  if(!EVP_DigestUpdate(mdctx, input, len) ||
-     !EVP_DigestFinal_ex(mdctx, sha256sum, NULL))
-    result = CURLE_BAD_FUNCTION_ARGUMENT;
-out:
-  EVP_MD_CTX_free(mdctx);
-  return result;
-}
-
 static bool ossl_cert_status_request(void)
 {
 #ifndef OPENSSL_NO_OCSP
@@ -5575,10 +5569,7 @@ const struct Curl_ssl Curl_ssl_openssl = {
   ossl_get_internals,       /* get_internals */
   ossl_close,               /* close_one */
   ossl_close_all,           /* close_all */
-  ossl_set_engine,          /* set_engine or provider */
-  ossl_set_engine_default,  /* set_engine_default */
   ossl_engines_list,        /* engines_list */
-  ossl_sha256sum,           /* sha256sum */
   ossl_recv,                /* recv decrypted data */
   ossl_send,                /* send data to encrypt */
   ossl_get_channel_binding  /* get_channel_binding */

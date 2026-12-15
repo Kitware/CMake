@@ -138,8 +138,10 @@ struct tftp_conn {
   size_t          sbytes;
   unsigned int    blksize;
   unsigned int    requested_blksize;
+  unsigned int    packet_size;
   unsigned short  block;
   BIT(remote_pinned);
+  BIT(awaiting_ack1); /* first DATA after option negotiation */
 };
 
 /**********************************************************
@@ -315,10 +317,6 @@ static CURLcode tftp_parse_option_ack(struct tftp_conn *state,
          remote file? */
       if(!data->state.upload &&
          !curlx_str_number(&value, &tsize, CURL_OFF_T_MAX)) {
-        if(!tsize) {
-          failf(data, "invalid tsize -:%s:- value in OACK packet", value);
-          return CURLE_TFTP_ILLEGAL;
-        }
         infof(data, "tsize parsed from OACK (%" CURL_FORMAT_CURL_OFF_T ")",
               tsize);
         Curl_pgrsSetDownloadSize(data, tsize);
@@ -413,10 +411,13 @@ static CURLcode tftp_tx(struct tftp_conn *state, tftp_event_t event)
       /* This is the expected packet. Reset the counters and send the next
          block */
       state->rx_time = time(NULL);
+      state->awaiting_ack1 = FALSE;
       state->block++;
     }
-    else
+    else {
+      state->awaiting_ack1 = TRUE;
       state->block = 1; /* first data block is 1 when using OACK */
+    }
 
     state->retries = 0;
     setpacketevent(&state->spacket, TFTP_EVENT_DATA);
@@ -751,7 +752,7 @@ static CURLcode tftp_send_first(struct tftp_conn *state,
 #else
 #define CURL_SENDTO_ARG5(x) (x)
 #endif
-    remote_addr = Curl_conn_get_remote_addr(data, FIRSTSOCKET);
+    remote_addr = Curl_conn_get_remote_addr(data);
     if(!remote_addr)
       return CURLE_FAILED_INIT;
 
@@ -875,6 +876,12 @@ static CURLcode tftp_state_machine(struct tftp_conn *state,
     break;
   case TFTP_STATE_TX:
     DEBUGF(infof(data, "TFTP_STATE_TX"));
+    if(event == TFTP_EVENT_OACK) {
+      if(!state->awaiting_ack1)
+        break;
+      state->rx_time = time(NULL);
+      event = TFTP_EVENT_TIMEOUT;
+    }
     result = tftp_tx(state, event);
     break;
   case TFTP_STATE_FIN:
@@ -911,7 +918,6 @@ static CURLcode tftp_connect(struct Curl_easy *data, bool *done)
 {
   struct tftp_conn *state;
   int blksize;
-  int need_blksize;
   struct connectdata *conn = data->conn;
   const struct Curl_sockaddr_ex *remote_addr = NULL;
   CURLcode result;
@@ -928,20 +934,18 @@ static CURLcode tftp_connect(struct Curl_easy *data, bool *done)
     /* range checked when set */
     blksize = (int)data->set.tftp_blksize;
 
-  need_blksize = blksize;
   /* default size is the fallback when no OACK is received */
-  if(need_blksize < TFTP_BLKSIZE_DEFAULT)
-    need_blksize = TFTP_BLKSIZE_DEFAULT;
+  state->packet_size = CURLMAX(blksize, TFTP_BLKSIZE_DEFAULT) + 4;
 
   if(!state->rpacket.data) {
-    state->rpacket.data = curlx_calloc(1, need_blksize + 2 + 2);
+    state->rpacket.data = curlx_calloc(1, state->packet_size);
 
     if(!state->rpacket.data)
       return CURLE_OUT_OF_MEMORY;
   }
 
   if(!state->spacket.data) {
-    state->spacket.data = curlx_calloc(1, need_blksize + 2 + 2);
+    state->spacket.data = curlx_calloc(1, state->packet_size);
 
     if(!state->spacket.data)
       return CURLE_OUT_OF_MEMORY;
@@ -952,13 +956,13 @@ static CURLcode tftp_connect(struct Curl_easy *data, bool *done)
   connclose(conn);
 
   state->data = data;
-  state->sockfd = conn->sock[FIRSTSOCKET];
+  state->sockfd = conn->chain.sock;
   state->state = TFTP_STATE_START;
   state->error = TFTP_ERR_NONE;
   state->blksize = TFTP_BLKSIZE_DEFAULT; /* Unless updated by OACK response */
   state->requested_blksize = blksize;
 
-  remote_addr = Curl_conn_get_remote_addr(data, FIRSTSOCKET);
+  remote_addr = Curl_conn_get_remote_addr(data);
   DEBUGASSERT(remote_addr);
   if(!remote_addr)
     return CURLE_FAILED_INIT;
@@ -1030,7 +1034,7 @@ static CURLcode tftp_done(struct Curl_easy *data, CURLcode status,
 static CURLcode tftp_pollset(struct Curl_easy *data,
                              struct easy_pollset *ps)
 {
-  return Curl_pollset_add_in(data, ps, data->conn->sock[FIRSTSOCKET]);
+  return Curl_pollset_add_in(data, ps, data->conn->chain.sock);
 }
 
 /**********************************************************
@@ -1046,11 +1050,13 @@ static CURLcode tftp_receive_packet(struct Curl_easy *data,
   CURLcode result = CURLE_OK;
   struct Curl_sockaddr_storage remote_addr;
   curl_socklen_t fromlen = sizeof(remote_addr);
+  unsigned int recvsize = state->state == TFTP_STATE_TX ?
+    state->packet_size : state->blksize + 4;
 
   /* Receive the packet */
   state->rbytes = (int)recvfrom(state->sockfd,
                                 (void *)state->rpacket.data,
-                                (RECV_TYPE_ARG3)state->blksize + 4,
+                                (RECV_TYPE_ARG3)recvsize,
                                 0,
                                 (struct sockaddr *)&remote_addr,
                                 &fromlen);
@@ -1110,6 +1116,8 @@ static CURLcode tftp_receive_packet(struct Curl_easy *data,
     case TFTP_EVENT_ACK:
       break;
     case TFTP_EVENT_OACK:
+      if(state->state == TFTP_STATE_TX)
+        break;
       result = tftp_parse_option_ack(state,
                                      (const char *)state->rpacket.data + 2,
                                      state->rbytes-2);
@@ -1346,6 +1354,7 @@ static CURLcode tftp_setup_connection(struct Curl_easy *data,
  */
 const struct Curl_protocol Curl_protocol_tftp = {
   tftp_setup_connection,                /* setup_connection */
+  ZERO_NULL,                            /* setup_filters */
   tftp_do,                              /* do_it */
   tftp_done,                            /* done */
   ZERO_NULL,                            /* do_more */

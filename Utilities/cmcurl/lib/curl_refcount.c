@@ -1,5 +1,3 @@
-#ifndef HEADER_CURL_MD4_H
-#define HEADER_CURL_MD4_H
 /***************************************************************************
  *                                  _   _ ____  _
  *  Project                     ___| | | |  _ \| |
@@ -25,13 +23,46 @@
  ***************************************************************************/
 #include "curl_setup.h"
 
-#ifdef USE_CURL_NTLM_CORE
+#include "curl_refcount.h"
 
-#define MD4_DIGEST_LENGTH 16
+#if !defined(_WIN32) && !(defined(HAVE_ATOMIC) && defined(HAVE_STDATOMIC_H))
 
-CURLcode Curl_md4it(unsigned char *output, const unsigned char *input,
-                    const size_t len);
+#include "easy_lock.h"
 
-#endif /* USE_CURL_NTLM_CORE */
+#ifdef GLOBAL_INIT_IS_THREADSAFE
+static curl_simple_lock s_refcount_lock = CURL_SIMPLE_LOCK_INIT;
+#define refcount_lock()   curl_simple_lock_lock(&s_refcount_lock)
+#define refcount_unlock() curl_simple_lock_unlock(&s_refcount_lock)
+#else
+#define refcount_lock()   Curl_nop_stmt
+#define refcount_unlock() Curl_nop_stmt
+#endif
 
-#endif /* HEADER_CURL_MD4_H */
+uint32_t Curl_refcount_get(curl_refcount *c)
+{
+  uint32_t value;
+  refcount_lock();
+  value = *c;
+  refcount_unlock();
+  return value;
+}
+
+uint32_t Curl_refcount_incr(curl_refcount *c)
+{
+  uint32_t value;
+  refcount_lock();
+  value = ++(*c);
+  refcount_unlock();
+  return value;
+}
+
+uint32_t Curl_refcount_decr(curl_refcount *c)
+{
+  uint32_t value;
+  refcount_lock();
+  value = --(*c);
+  refcount_unlock();
+  return value;
+}
+
+#endif

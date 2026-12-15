@@ -29,13 +29,6 @@
 
 #include "urldata.h"
 
-enum Curl_proxy_use {
-  HEADER_SERVER,  /* direct to server */
-  HEADER_PROXY,   /* regular request to proxy */
-  HEADER_CONNECT, /* sending CONNECT to a proxy */
-  HEADER_CONNECT_UDP /* sending CONNECT-UDP to a proxy */
-};
-
 /* HTTP version for proxy tunnel request creation */
 typedef enum {
   PROXY_HTTP_V1 = 1,
@@ -52,16 +45,16 @@ typedef enum {
 
 /* Create CONNECT or CONNECT-UDP request */
 CURLcode Curl_http_proxy_create_tunnel_request(
-    struct httpreq **preq, struct Curl_cfilter *cf,
-    struct Curl_easy *data, struct Curl_peer *peer, struct Curl_peer *dest,
-    proxy_http_ver ver, bool udp_tunnel);
+  struct httpreq **preq, struct Curl_cfilter *cf,
+  struct Curl_easy *data, struct Curl_peer *peer, struct Curl_peer *dest,
+  proxy_http_ver ver, bool udp_tunnel);
 
 /* Inspect tunnel response for H2/H3 proxy (capsule-protocol, auth) */
 struct http_resp;
 CURLcode Curl_http_proxy_inspect_tunnel_response(
-    struct Curl_cfilter *cf, struct Curl_easy *data,
-    struct http_resp *resp, bool udp_tunnel,
-    proxy_inspect_result *presult);
+  struct Curl_cfilter *cf, struct Curl_easy *data,
+  struct http_resp *resp, bool udp_tunnel,
+  proxy_inspect_result *presult);
 
 /* Default proxy timeout in milliseconds */
 #define PROXY_TIMEOUT (3600 * 1000)

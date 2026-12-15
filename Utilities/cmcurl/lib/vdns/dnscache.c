@@ -836,6 +836,8 @@ static void dnscache_entry_dtor(void *entry)
 
 /*
  * Curl_dnscache_init() inits a new DNS cache.
+ *
+ * @unittest 1305
  */
 void Curl_dnscache_init(struct Curl_dnscache *dns, size_t size)
 {
@@ -843,27 +845,37 @@ void Curl_dnscache_init(struct Curl_dnscache *dns, size_t size)
                  dnscache_entry_dtor);
 }
 
+/* @unittest 1305 */
 void Curl_dnscache_destroy(struct Curl_dnscache *dns)
 {
   Curl_hash_destroy(&dns->entries);
 }
 
+/*
+ * @unittest 1607
+ * @unittest 3271
+ */
 CURLcode Curl_loadhostpairs(struct Curl_easy *data)
 {
   struct Curl_dnscache *dnscache = dnscache_get(data);
-  struct curl_slist *hostp;
   struct dnsc_id id;
   struct dnsc_key key;
+  const char *host, *entry;
+  size_t idx;
 
   if(!dnscache)
     return CURLE_FAILED_INIT;
 
+  if(data->state.resolve_loaded)
+    return CURLE_OK;
+
   /* Default is no wildcard found */
   data->state.wildcard_resolve = FALSE;
 
-  for(hostp = data->state.resolve; hostp; hostp = hostp->next) {
-    const char *host = hostp->data;
+  for(idx = 0; idx < Curl_frzn_strs_count(data->set.a.resolve); ++idx) {
     struct Curl_str source;
+
+    host = entry = Curl_frzn_strs_get_str(data->set.a.resolve, idx);
     if(!host)
       continue;
     if(*host == '-') {
@@ -981,7 +993,7 @@ CURLcode Curl_loadhostpairs(struct Curl_easy *data)
       error = FALSE;
 err:
       if(error) {
-        failf(data, "Could not parse CURLOPT_RESOLVE entry '%s'", hostp->data);
+        failf(data, "Could not parse CURLOPT_RESOLVE entry '%s'", entry);
         Curl_freeaddrinfo(head);
         return CURLE_SETOPT_OPTION_SYNTAX;
       }
@@ -1028,13 +1040,13 @@ err:
             addresses, permanent ? "" : " (non-permanent)");
 
       /* Wildcard hostname */
-      if(curlx_str_casecompare(&source, "*")) {
+      if(curlx_str_casecompare2(&source, STRCONST("*"))) {
         infof(data, "RESOLVE *:%u using wildcard", port);
         data->state.wildcard_resolve = TRUE;
       }
     }
   }
-  data->state.resolve = NULL; /* dealt with now */
 
+  data->state.resolve_loaded = TRUE;
   return CURLE_OK;
 }

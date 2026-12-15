@@ -81,7 +81,7 @@ static CURLcode rtsp_do_pollset(struct Curl_easy *data,
                                 struct easy_pollset *ps)
 {
   /* write mode */
-  return Curl_pollset_add_out(data, ps, data->conn->sock[FIRSTSOCKET]);
+  return Curl_pollset_add_out(data, ps, data->conn->chain.sock);
 }
 
 #define MAX_RTP_BUFFERSIZE 1000000 /* arbitrary */
@@ -108,6 +108,17 @@ static CURLcode rtsp_setup_connection(struct Curl_easy *data,
 {
   struct rtsp_conn *rtspc;
   struct RTSP *rtsp;
+
+  if(!(data->state.http_neg.wanted & CURL_HTTP_V1x) ||
+     !(data->state.http_neg.allowed & CURL_HTTP_V1x)) {
+    failf(data, "RTSP is only supported over HTTP/1.x");
+    return CURLE_FAILED_INIT;
+  }
+  /* zap any other http version */
+  data->state.http_neg.accept_09 = FALSE;
+  data->state.http_neg.only_10 = FALSE;
+  data->state.http_neg.wanted = CURL_HTTP_V1x;
+  data->state.http_neg.allowed = CURL_HTTP_V1x;
 
   rtspc = curlx_calloc(1, sizeof(*rtspc));
   if(!rtspc)
@@ -232,6 +243,10 @@ static CURLcode rtsp_setup_body(struct Curl_easy *data,
     }
 
     if(req_clen > 0) {
+      if(data->set.crlf) {
+        failf(data, "Cannot do CRLF conversions on upload");
+        return CURLE_UPLOAD_FAILED;
+      }
       /* As stated in the http comments, it is probably not wise to
        * actually set a custom Content-Length in the headers */
       if(!Curl_checkheaders(data, STRCONST("Content-Length"))) {
@@ -326,8 +341,8 @@ struct rtsp_blocks {
   const char *hd_auth;
   char *referrer;
   char *accept_encoding;
-  char *transport;
-  BIT(transport_alloc); /* if 'transport' is allocated */
+  const char *transport;
+  char *transport_allocated;
 };
 
 static CURLcode rtsp_setup_request(struct Curl_easy *data,
@@ -338,6 +353,8 @@ static CURLcode rtsp_setup_request(struct Curl_easy *data,
   struct connectdata *conn = data->conn;
 
   b->session_id = CURL_EASY_STR(data, STRING_RTSP_SESSION_ID);
+  if(!b->session_id)
+    b->session_id = data->state.session_id;
 
   /* Stream URI. Default to server '*' if not specified */
   if(CURL_EASY_STR(data, STRING_RTSP_STREAM_URI))
@@ -350,12 +367,13 @@ static CURLcode rtsp_setup_request(struct Curl_easy *data,
   if(rtspreq == RTSPREQ_SETUP && !b->transport) {
     /* New Transport: setting? */
     if(CURL_EASY_STR(data, STRING_RTSP_TRANSPORT)) {
+      curlx_safefree(b->transport_allocated);
       result = rtsp_header_alloc(
         "Transport", CURL_EASY_STR(data, STRING_RTSP_TRANSPORT),
-        &b->transport);
+        &b->transport_allocated);
       if(result)
         return result;
-      b->transport_alloc = TRUE;
+      b->transport = b->transport_allocated;
     }
     else {
       failf(data,
@@ -382,7 +400,7 @@ static CURLcode rtsp_setup_request(struct Curl_easy *data,
   }
 
   /* setup the authentication headers */
-  result = Curl_http_output_auth(data, conn, b->request, HTTPREQ_GET,
+  result = Curl_http_output_auth(data, conn, HTTPREQ_GET, b->request,
                                  b->stream_uri, NULL, FALSE);
   if(result)
     return result;
@@ -451,7 +469,7 @@ static CURLcode rtsp_do(struct Curl_easy *data, bool *done)
     goto out;
 
   if(rtspreq == RTSPREQ_RECEIVE) {
-    Curl_xfer_setup_recv(data, FIRSTSOCKET, -1);
+    Curl_xfer_setup_recv(data, -1);
     goto out;
   }
 
@@ -533,7 +551,7 @@ static CURLcode rtsp_do(struct Curl_easy *data, bool *done)
       goto out;
   }
 
-  result = Curl_add_custom_headers(data, FALSE, HTTPVERSION, &req_buffer);
+  result = Curl_add_custom_headers(data, HTTPVERSION, &req_buffer);
   if(result)
     goto out;
 
@@ -546,7 +564,7 @@ static CURLcode rtsp_do(struct Curl_easy *data, bool *done)
   if(result)
     goto out;
 
-  Curl_xfer_setup_sendrecv(data, FIRSTSOCKET, -1);
+  Curl_xfer_setup_sendrecv(data, -1);
 
   /* issue the request */
   result = Curl_req_send(data, &req_buffer, HTTPVERSION);
@@ -565,8 +583,7 @@ static CURLcode rtsp_do(struct Curl_easy *data, bool *done)
     result = Curl_pgrsUpdate(data);
   }
 out:
-  if(block.transport_alloc)
-    curlx_free(block.transport);
+  curlx_safefree(block.transport_allocated);
   curlx_free(block.accept_encoding);
   curlx_free(block.referrer);
   curlx_dyn_free(&req_buffer);
@@ -1002,9 +1019,12 @@ CURLcode Curl_rtsp_parseheader(struct Curl_easy *data, const char *header)
       end++;
     idlen = end - start;
 
-    str = CURL_EASY_STR(data, STRING_RTSP_SESSION_ID);
-    if(str) {
+    if(!data->state.session_id)
+      str = CURL_EASY_STR(data, STRING_RTSP_SESSION_ID);
+    else
+      str = data->state.session_id;
 
+    if(str) {
       /* If the Session ID is set, then compare */
       if(strlen(str) != idlen ||
          strncmp(start, str, idlen)) {
@@ -1014,13 +1034,13 @@ CURLcode Curl_rtsp_parseheader(struct Curl_easy *data, const char *header)
       }
     }
     else {
-      /* If the Session ID is not set, and we find it in a response, then set
-       * it.
-       * Copy the id substring into a new buffer */
+      /* If the Session ID is not set for the handle, and we find it in a
+       * response, then remember it.
+       */
       void *mem = curlx_memdup0(start, idlen);
-      if(!mem ||
-         CURL_EASY_STR_SETN(data, STRING_RTSP_SESSION_ID, mem))
+      if(!mem)
         return CURLE_OUT_OF_MEMORY;
+      data->state.session_id = mem;
       Curl_peer_link(&data->state.rtsp_session_origin, data->state.origin);
     }
   }
@@ -1038,6 +1058,7 @@ CURLcode Curl_rtsp_parseheader(struct Curl_easy *data, const char *header)
  */
 const struct Curl_protocol Curl_protocol_rtsp = {
   rtsp_setup_connection,                /* setup_connection */
+  Curl_http_setup_filters,              /* setup_filters */
   rtsp_do,                              /* do_it */
   rtsp_done,                            /* done */
   ZERO_NULL,                            /* do_more */

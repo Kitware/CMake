@@ -169,6 +169,46 @@ static bool hash_key_is_valid(uint8_t type, size_t key_len)
 }
 
 #if 0 /* useful function for debugging hashes and their contents */
+static struct Curl_hash_element *hash_next_element(
+  struct Curl_hash_iterator *iter)
+{
+  struct Curl_hash *h;
+  DEBUGASSERT(iter->init == ITERINIT);
+  h = iter->hash;
+  if(!h->table)
+    return NULL; /* empty hash, nothing to return */
+
+  /* Get the next element in the current list, if any */
+  if(iter->current)
+    iter->current = iter->current->next;
+
+  /* If we have reached the end of the list, find the next one */
+  if(!iter->current) {
+    size_t i;
+    for(i = iter->slot_index; i < h->slots; i++) {
+      if(h->table[i]) {
+        iter->current = h->table[i];
+        iter->slot_index = i + 1;
+        break;
+      }
+    }
+  }
+
+  return iter->current;
+}
+
+static void hash_start_iterate(struct Curl_hash *hash,
+                               struct Curl_hash_iterator *iter)
+{
+  DEBUGASSERT(hash->init == HASHINIT);
+  iter->hash = hash;
+  iter->slot_index = 0;
+  iter->current = NULL;
+#ifdef DEBUGBUILD
+  iter->init = ITERINIT;
+#endif
+}
+
 void Curl_hash_print(struct Curl_hash *h, void (*func)(void *))
 {
   struct Curl_hash_iterator iter;
@@ -180,9 +220,9 @@ void Curl_hash_print(struct Curl_hash *h, void (*func)(void *))
 
   curl_mfprintf(stderr, "=Hash dump=\n");
 
-  Curl_hash_start_iterate(h, &iter);
+  hash_start_iterate(h, &iter);
 
-  he = Curl_hash_next_element(&iter);
+  he = hash_next_element(&iter);
   while(he) {
     if(iter.slot_index != last_index) {
       curl_mfprintf(stderr, "index %d:", (int)iter.slot_index);
@@ -199,7 +239,7 @@ void Curl_hash_print(struct Curl_hash *h, void (*func)(void *))
                     (int)he->key_len, hash_elem_key(he),
                     (void *)he, (void *)he->ptr);
 
-    he = Curl_hash_next_element(&iter);
+    he = hash_next_element(&iter);
   }
   curl_mfprintf(stderr, "\n");
 }
@@ -207,8 +247,8 @@ void Curl_hash_print(struct Curl_hash *h, void (*func)(void *))
 
 /* Initializes a hash structure.
  *
- * @unittest: 1602
- * @unittest: 1603
+ * @unittest 1602
+ * @unittest 1603
  */
 void Curl_hash_init(struct Curl_hash *h,
                     size_t slots,
@@ -288,6 +328,7 @@ static void hash_elem_link(struct Curl_hash *h,
   ++h->size;
 }
 
+/* @unittest 1603 */
 void *Curl_hash_add2(struct Curl_hash *h,
                      const void *key, size_t key_len, void *p,
                      Curl_hash_elem_dtor dtor)
@@ -330,9 +371,9 @@ void *Curl_hash_add2(struct Curl_hash *h,
  * data is replaced. This function also "lazily" allocates the table if
  * needed, as it is not done in the _init function (anymore).
  *
- * @unittest: 1305
- * @unittest: 1602
- * @unittest: 1603
+ * @unittest 1305
+ * @unittest 1602
+ * @unittest 1603
  */
 void *Curl_hash_add(struct Curl_hash *h,
                     const void *key, size_t key_len, void *p)
@@ -343,7 +384,7 @@ void *Curl_hash_add(struct Curl_hash *h,
 /* Remove the identified hash entry.
  * Returns non-zero on failure.
  *
- * @unittest: 1603
+ * @unittest 1603
  */
 int Curl_hash_delete(struct Curl_hash *h, const void *key, size_t key_len)
 {
@@ -374,7 +415,7 @@ int Curl_hash_delete(struct Curl_hash *h, const void *key, size_t key_len)
 
 /* Retrieves a hash element.
  *
- * @unittest: 1603
+ * @unittest 1603
  */
 void *Curl_hash_pick(struct Curl_hash *h, const void *key, size_t key_len)
 {
@@ -402,9 +443,10 @@ void *Curl_hash_pick(struct Curl_hash *h, const void *key, size_t key_len)
 /* Destroys all the entries in the given hash and resets its attributes,
  * prepping the given hash for [static|dynamic] deallocation.
  *
- * @unittest: 1305
- * @unittest: 1602
- * @unittest: 1603
+ * @unittest 1602
+ * @unittest 1603
+ * @unittest 4998
+ * @unittest 4999
  */
 void Curl_hash_destroy(struct Curl_hash *h)
 {
@@ -419,7 +461,7 @@ void Curl_hash_destroy(struct Curl_hash *h)
 
 /* Removes all the entries in the given hash.
  *
- * @unittest: 1602
+ * @unittest 1602
  */
 void Curl_hash_clean(struct Curl_hash *h)
 {
@@ -438,6 +480,7 @@ void Curl_hash_clean(struct Curl_hash *h)
   }
 }
 
+/* @unittest 1603 */
 size_t Curl_hash_count(struct Curl_hash *h)
 {
   DEBUGASSERT(h->init == HASHINIT);
@@ -467,44 +510,4 @@ void Curl_hash_clean_with_criterium(struct Curl_hash *h, void *user,
         he_anchor = &(*he_anchor)->next;
     }
   }
-}
-
-void Curl_hash_start_iterate(struct Curl_hash *hash,
-                             struct Curl_hash_iterator *iter)
-{
-  DEBUGASSERT(hash->init == HASHINIT);
-  iter->hash = hash;
-  iter->slot_index = 0;
-  iter->current = NULL;
-#ifdef DEBUGBUILD
-  iter->init = ITERINIT;
-#endif
-}
-
-struct Curl_hash_element *Curl_hash_next_element(
-  struct Curl_hash_iterator *iter)
-{
-  struct Curl_hash *h;
-  DEBUGASSERT(iter->init == ITERINIT);
-  h = iter->hash;
-  if(!h->table)
-    return NULL; /* empty hash, nothing to return */
-
-  /* Get the next element in the current list, if any */
-  if(iter->current)
-    iter->current = iter->current->next;
-
-  /* If we have reached the end of the list, find the next one */
-  if(!iter->current) {
-    size_t i;
-    for(i = iter->slot_index; i < h->slots; i++) {
-      if(h->table[i]) {
-        iter->current = h->table[i];
-        iter->slot_index = i + 1;
-        break;
-      }
-    }
-  }
-
-  return iter->current;
 }

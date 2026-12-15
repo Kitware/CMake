@@ -45,6 +45,7 @@ const char *Curl_ssh_statename(sshstate state)
     "SSH_AUTHLIST",
     "SSH_AUTH_PKEY_INIT",
     "SSH_AUTH_PKEY",
+    "SSH_AUTH_PKEY_AUTO",
     "SSH_AUTH_PASS_INIT",
     "SSH_AUTH_PASS",
     "SSH_AUTH_AGENT_INIT",
@@ -200,6 +201,7 @@ CURLcode Curl_getworkingpath(struct Curl_easy *data,
 
 #define MAX_PATHLENGTH 65535 /* arbitrary long */
 
+/* @unittest 2604 */
 CURLcode Curl_get_pathname(const char **cpp, char **path, const char *homedir)
 {
   const char *cp = *cpp;
@@ -287,6 +289,7 @@ fail:
   return CURLE_QUOTE_ERROR;
 }
 
+/* @unittest 2605 */
 CURLcode Curl_ssh_range(struct Curl_easy *data,
                         const char *range, curl_off_t filesize,
                         curl_off_t *startp, curl_off_t *sizep)
@@ -339,7 +342,7 @@ CURLcode Curl_ssh_pollset(struct Curl_easy *data, struct easy_pollset *ps)
 {
   struct connectdata *conn = data->conn;
   struct ssh_conn *sshc = Curl_conn_meta_get(conn, CURL_META_SSH_CONN);
-  curl_socket_t sock = conn->sock[FIRSTSOCKET];
+  curl_socket_t sock = conn->chain.sock;
   int waitfor;
 
   if(!sshc || (sock == CURL_SOCKET_BAD))

@@ -639,7 +639,7 @@ static CURLcode send_telnet_data(struct Curl_easy *data,
     /* Make sure socket is writable to avoid EWOULDBLOCK condition */
     struct pollfd pfd[1];
     timediff_t timeout_ms = Curl_timeleft_ms(data);
-    pfd[0].fd = conn->sock[FIRSTSOCKET];
+    pfd[0].fd = conn->chain.sock;
     pfd[0].events = POLLOUT;
     if(timeout_ms < 0)
       return CURLE_OPERATION_TIMEDOUT;
@@ -828,9 +828,9 @@ static bool str_is_nonascii(const char *str)
 static CURLcode check_telnet_options(struct Curl_easy *data,
                                      struct TELNET *tn)
 {
-  struct curl_slist *head;
-  struct curl_slist *beg;
+  struct curl_slist *tvars = NULL;
   CURLcode result = CURLE_OK;
+  size_t i;
 
   /* Add the username as an environment variable if it
      was given on the command line */
@@ -842,24 +842,26 @@ static CURLcode check_telnet_options(struct Curl_easy *data,
     }
     curl_msnprintf(buffer, sizeof(buffer), "USER,%s",
                    Curl_creds_user(data->conn->creds));
-    beg = curl_slist_append(tn->telnet_vars, buffer);
-    if(!beg) {
+    tvars = curl_slist_append(tn->telnet_vars, buffer);
+    if(!tvars) {
       curl_slist_free_all(tn->telnet_vars);
       tn->telnet_vars = NULL;
       return CURLE_OUT_OF_MEMORY;
     }
-    tn->telnet_vars = beg;
+    tn->telnet_vars = tvars;
     tn->us_preferred[CURL_TELOPT_NEW_ENVIRON] = CURL_YES;
   }
 
-  for(head = data->set.telnet_options; head && !result; head = head->next) {
-    size_t olen;
-    const char *option = head->data;
-    const char *arg;
-    const char *sep = strchr(option, '=');
+  for(i = 0; i < Curl_frzn_strs_count(data->set.a.telnet_options); ++i) {
+    const char *option = Curl_frzn_strs_get_str(data->set.a.telnet_options, i);
+    const char *sep;
+
+    if(!option)
+      continue;
+    sep = strchr(option, '=');
     if(sep) {
-      olen = sep - option;
-      arg = ++sep;
+      size_t olen = sep - option;
+      const char *arg = ++sep;
       if(str_is_nonascii(arg))
         continue;
       switch(olen) {
@@ -886,12 +888,12 @@ static CURLcode check_telnet_options(struct Curl_easy *data,
       case 7:
         /* Environment variable */
         if(curl_strnequal(option, "NEW_ENV", 7)) {
-          beg = curl_slist_append(tn->telnet_vars, arg);
-          if(!beg) {
+          tvars = curl_slist_append(tn->telnet_vars, arg);
+          if(!tvars) {
             result = CURLE_OUT_OF_MEMORY;
             break;
           }
-          tn->telnet_vars = beg;
+          tn->telnet_vars = tvars;
           tn->us_preferred[CURL_TELOPT_NEW_ENVIRON] = CURL_YES;
         }
         else
@@ -907,7 +909,7 @@ static CURLcode check_telnet_options(struct Curl_easy *data,
           if(curlx_str_number(&p, &x, 0xffff) ||
              curlx_str_single(&p, 'x') ||
              curlx_str_number(&p, &y, 0xffff)) {
-            failf(data, "Syntax error in telnet option: %s", head->data);
+            failf(data, "Syntax error in telnet option: %s", option);
             result = CURLE_SETOPT_OPTION_SYNTAX;
           }
           else {
@@ -935,13 +937,13 @@ static CURLcode check_telnet_options(struct Curl_easy *data,
           result = CURLE_UNKNOWN_OPTION;
         break;
       default:
-        failf(data, "Unknown telnet option %s", head->data);
+        failf(data, "Unknown telnet option %s", option);
         result = CURLE_UNKNOWN_OPTION;
         break;
       }
     }
     else {
-      failf(data, "Syntax error in telnet option: %s", head->data);
+      failf(data, "Syntax error in telnet option: %s", option);
       result = CURLE_SETOPT_OPTION_SYNTAX;
     }
   }
@@ -1221,7 +1223,7 @@ static CURLcode telnet_do(struct Curl_easy *data, bool *done)
 {
   CURLcode result;
   struct connectdata *conn = data->conn;
-  curl_socket_t sockfd = conn->sock[FIRSTSOCKET];
+  curl_socket_t sockfd = conn->chain.sock;
 #ifdef USE_WINSOCK
   WSAEVENT event_handle;
   WSANETWORKEVENTS events;
@@ -1307,8 +1309,9 @@ static CURLcode telnet_do(struct Curl_easy *data, bool *done)
           /* read from user-supplied method */
           n = data->state.fread_func(buffer, 1, buf_size, data->state.in);
           if(n == CURL_READFUNC_ABORT) {
+            failf(data, "operation aborted by callback");
             keepon = FALSE;
-            result = CURLE_READ_ERROR;
+            result = CURLE_ABORTED_BY_CALLBACK;
             break;
           }
 
@@ -1451,6 +1454,7 @@ static CURLcode telnet_do(struct Curl_easy *data, bool *done)
     DEBUGF(infof(data, "telnet_do, poll %d fds", poll_cnt));
     switch(Curl_poll(pfd, (unsigned int)poll_cnt, interval_ms)) {
     case -1:                    /* error, stop reading */
+      result = CURLE_RECV_ERROR;
       keepon = FALSE;
       continue;
     case 0:                     /* timeout */
@@ -1510,6 +1514,8 @@ static CURLcode telnet_do(struct Curl_easy *data, bool *done)
         snread = (int)data->state.fread_func(buffer, 1, sizeof(buffer),
                                              data->state.in);
         if(snread == CURL_READFUNC_ABORT) {
+          failf(data, "operation aborted by callback");
+          result = CURLE_ABORTED_BY_CALLBACK;
           keepon = FALSE;
           break;
         }
@@ -1525,8 +1531,11 @@ static CURLcode telnet_do(struct Curl_easy *data, bool *done)
         }
         Curl_pgrs_upload_inc(data, (size_t)snread);
       }
-      else if(snread < 0)
+      else if(snread < 0) {
+        failf(data, "Failed to read input");
+        result = CURLE_READ_ERROR;
         keepon = FALSE;
+      }
 
       break;
     } /* poll switch statement */
@@ -1555,6 +1564,7 @@ static CURLcode telnet_do(struct Curl_easy *data, bool *done)
  */
 const struct Curl_protocol Curl_protocol_telnet = {
   ZERO_NULL,                            /* setup_connection */
+  ZERO_NULL,                            /* setup_filters */
   telnet_do,                            /* do_it */
   telnet_done,                          /* done */
   ZERO_NULL,                            /* do_more */
