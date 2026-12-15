@@ -9,7 +9,8 @@ extern "C" {
 #endif
 
 /* Compile-time assertion: condition must be an integer constant expression */
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L && \
+  !(defined(_MSC_VER) && _MSC_VER < 1940)
 # define RHASH_ASSERT(condition) \
     ((void)sizeof(struct { _Static_assert((condition), #condition); int dummy; }))
 #else

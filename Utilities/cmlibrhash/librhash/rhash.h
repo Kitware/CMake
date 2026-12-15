@@ -19,6 +19,7 @@ extern "C" {
  */
 enum rhash_ids
 {
+#if 0
 	RHASH_CRC32 = 0x01,
 	RHASH_MD4   = 0x02,
 	RHASH_MD5   = 0x04,
@@ -85,6 +86,32 @@ enum rhash_ids
 
 	RHASH_GOST = RHASH_GOST94, /* deprecated constant name */
 	RHASH_GOST_CRYPTOPRO = RHASH_GOST94_CRYPTOPRO /* deprecated constant name */
+#else
+	RHASH_MD5        = 0x01,
+	RHASH_SHA1       = 0x02,
+	RHASH_SHA224     = 0x04,
+	RHASH_SHA256     = 0x08,
+	RHASH_SHA384     = 0x10,
+	RHASH_SHA512     = 0x20,
+	RHASH_SHA3_224   = 0x40,
+	RHASH_SHA3_256   = 0x80,
+	RHASH_SHA3_384   = 0x100,
+	RHASH_SHA3_512   = 0x200,
+	RHASH_HASH_COUNT = 10,
+	RHASH_EXTENDED_BIT = (int)0x80000000,
+	RHASH_ALL_HASHES =
+		RHASH_MD5 |
+		RHASH_SHA1 |
+		RHASH_SHA224 |
+		RHASH_SHA256 |
+		RHASH_SHA384 |
+		RHASH_SHA512 |
+		RHASH_SHA3_224 |
+		RHASH_SHA3_256 |
+		RHASH_SHA3_384 |
+		RHASH_SHA3_512,
+	RHASH_LOW_HASHES_MASK = RHASH_ALL_HASHES
+#endif
 };
 
 /**
@@ -350,6 +377,7 @@ RHASH_API const char* rhash_get_magnet_name(unsigned hash_id); /* get name part 
 
 /* HASH SUM OUTPUT INTERFACE */
 
+#if 0
 /**
  * Flags for printing a message digest.
  */
@@ -397,6 +425,7 @@ enum rhash_print_sum_flags
 	 */
 	RHPR_URLENCODE  = 0x80
 };
+#endif
 
 
 /**

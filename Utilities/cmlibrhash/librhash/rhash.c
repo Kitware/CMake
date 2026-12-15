@@ -24,12 +24,12 @@
 #define _LARGEFILE64_SOURCE
 #define _FILE_OFFSET_BITS 64
 
+#include "ustd.h"   /* Need this first within CMake.  */
+
 #include "rhash.h"
 #include "algorithms.h"
 #include "byte_order.h"
 #include "hex.h"
-#include "plug_openssl.h"
-#include "torrent.h"
 #include "util.h"
 #include <assert.h>
 #include <errno.h>
@@ -39,6 +39,8 @@
 
 #if defined(_WIN32)
 # include <io.h>
+#else
+# include <unistd.h>
 #endif
 
 #define STATE_ACTIVE  0xb01dbabe
@@ -143,9 +145,11 @@ static rhash_context_ext* rhash_alloc_multi(size_t count, const unsigned hash_id
 		rctx->vector[i].hash_info = info;
 		rctx->vector[i].context = phash_ctx;
 
+#if 0
 		/* BTIH initialization is a bit complicated, so store the context pointer for later usage */
 		if (info->info->hash_id == EXTENDED_BTIH)
 			rctx->bt_ctx = phash_ctx;
+#endif
 		phash_ctx += GET_CTX_ALIGNED(info->context_size);
 
 		/* initialize the i-th hash context */
@@ -702,11 +706,13 @@ RHASH_API int rhash_wfile(unsigned hash_id, const wchar_t* filepath, unsigned ch
 
 /* RHash information functions */
 
+#if 0
 RHASH_API int rhash_is_base32(unsigned hash_id)
 {
 	/* fast method is just to test a bit-mask */
 	return ((hash_id & (RHASH_TTH | RHASH_AICH)) != 0);
 }
+#endif
 
 /**
  * Returns information about a hash function by its hash_id.
@@ -745,6 +751,7 @@ RHASH_API const char* rhash_get_magnet_name(unsigned hash_id)
 	return (info ? info->magnet_name : NULL);
 }
 
+#if 0
 static size_t rhash_get_magnet_url_size(const char* filepath,
 	rhash_context_ext* ectx, uint64_t hash_mask, int flags)
 {
@@ -1173,3 +1180,4 @@ RHASH_API rhash_uptr_t rhash_transmit(unsigned msg_id, void* dst, rhash_uptr_t l
 	}
 	return 0;
 }
+#endif

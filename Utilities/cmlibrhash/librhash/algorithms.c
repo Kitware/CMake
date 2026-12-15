@@ -20,6 +20,7 @@
 #include "util.h"
 
 /* header files of all supported hash functions */
+#if 0
 #include "aich.h"
 #include "blake2b.h"
 #include "blake2s.h"
@@ -32,18 +33,22 @@
 #include "gost94.h"
 #include "has160.h"
 #include "md4.h"
+#endif
 #include "md5.h"
+#if 0
 #include "ripemd-160.h"
 #include "snefru.h"
 #include "sha_ni.h"
+#endif
 #include "sha1.h"
 #include "sha256.h"
 #include "sha512.h"
 #include "sha3.h"
+#if 0
 #include "tiger.h"
-#include "torrent.h"
 #include "tth.h"
 #include "whirlpool.h"
+#endif
 
 #ifdef USE_OPENSSL
 # include "plug_openssl.h"
@@ -55,6 +60,7 @@ static unsigned algorithms_initialized_flag = 0;
 rhash_hash_info* rhash_info_table = rhash_hash_info_default;
 int rhash_info_size = RHASH_HASH_COUNT;
 
+#if 0
 rhash_info info_crc32      = { EXTENDED_HASH_ID(0),  F_BE32, 4, "CRC32", "crc32" };
 rhash_info info_crc32c     = { EXTENDED_HASH_ID(26), F_BE32, 4, "CRC32C", "crc32c" };
 rhash_info info_md4        = { EXTENDED_HASH_ID(1),  F_LE32, 16, "MD4", "md4" };
@@ -91,6 +97,18 @@ rhash_info info_crc64_ecma = { EXTENDED_HASH_ID(32), F_BE64, 8, "CRC64/ECMA", "c
 rhash_info info_crc64_nvme = { EXTENDED_HASH_ID(33), F_BE64, 8, "CRC64/NVME", "crc64-nvme" };
 rhash_info info_crc64_we   = { EXTENDED_HASH_ID(34), F_BE64, 8, "CRC64/WE", "crc64-we" };
 rhash_info info_crc64_xz   = { EXTENDED_HASH_ID(35), F_BE64, 8, "CRC64/XZ", "crc64-xz" };
+#else
+rhash_info info_md5        = { EXTENDED_HASH_ID(0),  F_LE32, 16, "MD5", "md5" };
+rhash_info info_sha1       = { EXTENDED_HASH_ID(1),  F_BE32, 20, "SHA1", "sha1" };
+rhash_info info_sha224     = { EXTENDED_HASH_ID(2),  F_BE32, 28, "SHA-224", "sha224" };
+rhash_info info_sha256     = { EXTENDED_HASH_ID(3),  F_BE32, 32, "SHA-256", "sha256" };
+rhash_info info_sha384     = { EXTENDED_HASH_ID(4),  F_BE64, 48, "SHA-384", "sha384" };
+rhash_info info_sha512     = { EXTENDED_HASH_ID(5),  F_BE64, 64, "SHA-512", "sha512" };
+rhash_info info_sha3_224   = { EXTENDED_HASH_ID(6),  F_LE64, 28, "SHA3-224", "sha3-224" };
+rhash_info info_sha3_256   = { EXTENDED_HASH_ID(7),  F_LE64, 32, "SHA3-256", "sha3-256" };
+rhash_info info_sha3_384   = { EXTENDED_HASH_ID(8),  F_LE64, 48, "SHA3-384", "sha3-384" };
+rhash_info info_sha3_512   = { EXTENDED_HASH_ID(9),  F_LE64, 64, "SHA3-512", "sha3-512" };
+#endif
 
 /* some helper macros */
 #define dgshft(name) ((uintptr_t)((char*)&((name##_ctx*)0)->hash))
@@ -103,15 +121,17 @@ rhash_info info_crc64_xz   = { EXTENDED_HASH_ID(35), F_BE64, 8, "CRC64/XZ", "crc
 #define iuf_crc64(name) ini(rhash_crc64), upd(name), fin(rhash_crc64)
 
 /* information about all supported hash functions */
-rhash_hash_info rhash_hash_info_default[36] =
+rhash_hash_info rhash_hash_info_default[RHASH_HASH_COUNT] =
 {
+#if 0
 	{ &info_crc32, sizeof(uint32_t), 0, iuf(rhash_crc32), 0 }, /* 32 bit */
 	{ &info_md4, sizeof(md4_ctx), dgshft(md4), iuf(rhash_md4), 0 }, /* 128 bit */
+#endif
 	{ &info_md5, sizeof(md5_ctx), dgshft(md5), iuf(rhash_md5), 0 }, /* 128 bit */
 	{ &info_sha1, sizeof(sha1_ctx), dgshft(sha1), iuf(rhash_sha1), 0 }, /* 160 bit */
+#if 0
 	{ &info_tiger, sizeof(tiger_ctx), dgshft(tiger), iuf(rhash_tiger), 0 }, /* 192 bit */
 	{ &info_tth, sizeof(tth_ctx), dgshft2(tth, tiger.hash), iuf(rhash_tth), 0 }, /* 192 bit */
-	{ &info_btih, sizeof(torrent_ctx), dgshft2(torrent, btih), iuf(bt), (pcleanup_t)bt_cleanup }, /* 160 bit */
 	{ &info_ed2k, sizeof(ed2k_ctx), dgshft2(ed2k, md4_context_inner.hash), iuf(rhash_ed2k), 0 }, /* 128 bit */
 	{ &info_aich, sizeof(aich_ctx), dgshft2(aich, sha1_context.hash), iuf(rhash_aich), (pcleanup_t)rhash_aich_cleanup }, /* 160 bit */
 	{ &info_whirlpool, sizeof(whirlpool_ctx), dgshft(whirlpool), iuf(rhash_whirlpool), 0 }, /* 512 bit */
@@ -121,16 +141,20 @@ rhash_hash_info rhash_hash_info_default[36] =
 	{ &info_has160, sizeof(has160_ctx), dgshft(has160), iuf(rhash_has160), 0 }, /* 160 bit */
 	{ &info_gost12_256, sizeof(gost12_ctx), dgshft2(gost12, h) + 32, iuf2(rhash_gost12_256, rhash_gost12), 0 }, /* 256 bit */
 	{ &info_gost12_512, sizeof(gost12_ctx), dgshft2(gost12, h), iuf2(rhash_gost12_512, rhash_gost12), 0 }, /* 512 bit */
+#endif
 	{ &info_sha224, sizeof(sha256_ctx), dgshft(sha256), iuf2(rhash_sha224, rhash_sha256), 0 }, /* 224 bit */
 	{ &info_sha256, sizeof(sha256_ctx), dgshft(sha256), iuf(rhash_sha256), 0 },  /* 256 bit */
 	{ &info_sha384, sizeof(sha512_ctx), dgshft(sha512), iuf2(rhash_sha384, rhash_sha512), 0 }, /* 384 bit */
 	{ &info_sha512, sizeof(sha512_ctx), dgshft(sha512), iuf(rhash_sha512), 0 },  /* 512 bit */
+#if 0
 	{ &info_edr256, sizeof(edonr_ctx),  dgshft2(edonr, u.data256.hash) + 32, iuf(rhash_edonr256), 0 },  /* 256 bit */
 	{ &info_edr512, sizeof(edonr_ctx),  dgshft2(edonr, u.data512.hash) + 64, iuf(rhash_edonr512), 0 },  /* 512 bit */
+#endif
 	{ &info_sha3_224, sizeof(sha3_ctx), dgshft(sha3), iuf2(rhash_sha3_224, rhash_sha3), 0 }, /* 224 bit */
 	{ &info_sha3_256, sizeof(sha3_ctx), dgshft(sha3), iuf2(rhash_sha3_256, rhash_sha3), 0 }, /* 256 bit */
 	{ &info_sha3_384, sizeof(sha3_ctx), dgshft(sha3), iuf2(rhash_sha3_384, rhash_sha3), 0 }, /* 384 bit */
 	{ &info_sha3_512, sizeof(sha3_ctx), dgshft(sha3), iuf2(rhash_sha3_512, rhash_sha3), 0 }, /* 512 bit */
+#if 0
 	{ &info_crc32c, sizeof(uint32_t), 0, iuf(rhash_crc32c), 0 }, /* 32 bit */
 	{ &info_snf128, sizeof(snefru_ctx), dgshft(snefru), iuf2(rhash_snefru128, rhash_snefru), 0 }, /* 128 bit */
 	{ &info_snf256, sizeof(snefru_ctx), dgshft(snefru), iuf2(rhash_snefru256, rhash_snefru), 0 }, /* 256 bit */
@@ -141,6 +165,7 @@ rhash_hash_info rhash_hash_info_default[36] =
 	{ &info_crc64_nvme, sizeof(crc64_ctx),  0, iuf_crc64(rhash_crc64_nvme), 0 },    /* 64 bit */
 	{ &info_crc64_we, sizeof(crc64_ctx),  0, iuf_crc64(rhash_crc64_we), 0 },        /* 64 bit */
 	{ &info_crc64_xz, sizeof(crc64_ctx), 0, iuf_crc64(rhash_crc64_xz), 0 },         /* 64 bit */
+#endif
 };
 
 #if defined(RHASH_SSE4_SHANI) && !defined(RHASH_DISABLE_SHANI)
@@ -230,16 +255,22 @@ const unsigned* rhash_get_all_hash_ids(unsigned all_id, size_t* count)
 	static const unsigned all_ids[] = {
 		EXTENDED_HASH_ID(0), EXTENDED_HASH_ID(1), EXTENDED_HASH_ID(2), EXTENDED_HASH_ID(3),
 		EXTENDED_HASH_ID(4), EXTENDED_HASH_ID(5), EXTENDED_HASH_ID(6), EXTENDED_HASH_ID(7),
-		EXTENDED_HASH_ID(8), EXTENDED_HASH_ID(9), EXTENDED_HASH_ID(10), EXTENDED_HASH_ID(11),
+		EXTENDED_HASH_ID(8), EXTENDED_HASH_ID(9)
+#if 0
+		, EXTENDED_HASH_ID(10), EXTENDED_HASH_ID(11),
 		EXTENDED_HASH_ID(12), EXTENDED_HASH_ID(13), EXTENDED_HASH_ID(14), EXTENDED_HASH_ID(15),
 		EXTENDED_HASH_ID(16), EXTENDED_HASH_ID(17), EXTENDED_HASH_ID(18), EXTENDED_HASH_ID(19),
 		EXTENDED_HASH_ID(20), EXTENDED_HASH_ID(21), EXTENDED_HASH_ID(22), EXTENDED_HASH_ID(23),
 		EXTENDED_HASH_ID(24), EXTENDED_HASH_ID(25), EXTENDED_HASH_ID(26), EXTENDED_HASH_ID(27),
 		EXTENDED_HASH_ID(28), EXTENDED_HASH_ID(29), EXTENDED_HASH_ID(30), EXTENDED_HASH_ID(31),
 		EXTENDED_HASH_ID(32), EXTENDED_HASH_ID(33), EXTENDED_HASH_ID(34), EXTENDED_HASH_ID(35)
+#endif
 	};
 #if defined(rhash_popcount)
 	static const unsigned count_low = rhash_popcount(RHASH_LOW_HASHES_MASK);
+#elif 1
+	RHASH_ASSERT(RHASH_LOW_HASHES_MASK == 0x3ff);
+	static const unsigned count_low = 10; /* popcount(RHASH_LOW_HASHES_MASK) */
 #else
 	RHASH_ASSERT(RHASH_LOW_HASHES_MASK == 0x7fffffff);
 	static const unsigned count_low = 31; /* popcount(RHASH_LOW_HASHES_MASK) */
@@ -270,9 +301,6 @@ size_t rhash_export_alg(unsigned hash_id, const void* ctx, void* out, size_t siz
 		case RHASH_TTH:
 		case EXTENDED_TTH:
 			return rhash_tth_export((const tth_ctx*)ctx, out, size);
-		case RHASH_BTIH:
-		case EXTENDED_BTIH:
-			return bt_export((const torrent_ctx*)ctx, out, size);
 		case RHASH_AICH:
 		case EXTENDED_AICH:
 			return rhash_aich_export((const aich_ctx*)ctx, out, size);
@@ -298,9 +326,6 @@ size_t rhash_import_alg(unsigned hash_id, void* ctx, const void* in, size_t size
 		case RHASH_TTH:
 		case EXTENDED_TTH:
 			return rhash_tth_import((tth_ctx*)ctx, in, size);
-		case RHASH_BTIH:
-		case EXTENDED_BTIH:
-			return bt_import((torrent_ctx*)ctx, in, size);
 		case RHASH_AICH:
 		case EXTENDED_AICH:
 			return rhash_aich_import((aich_ctx*)ctx, in, size);
