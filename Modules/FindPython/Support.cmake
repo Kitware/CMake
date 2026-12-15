@@ -855,10 +855,15 @@ endfunction()
 
 function (_PYTHON_GET_SOSABI)
   _python_get_config_var (sosabi SOSABI)
-  if (sosabi MATCHES "(^|.+;)(abi${${_PYTHON_PREFIX}_VERSION_MAJOR}t?)(;.+|$)")
+  unset(threaded)
+  if (${_PYTHON_PREFIX}_FREE_THREADED
+      AND "${${_PYTHON_PREFIX}_VERSION_MAJOR}.${${_PYTHON_PREFIX}_VERSION_MINOR}" VERSION_GREATER_EQUAL "3.15")
+    set(threaded "t")
+  endif()
+  if (sosabi MATCHES "(^|.+;)(abi${${_PYTHON_PREFIX}_VERSION_MAJOR}${threaded})(;.+|$)")
     set (${_PYTHON_PREFIX}_SOSABI "${CMAKE_MATCH_2}")
   endif()
-  if (sosabi MATCHES "(^|.+;)(abi${${_PYTHON_PREFIX}_VERSION_MAJOR}t?-[^;]+)(;.+|$)")
+  if (sosabi MATCHES "(^|.+;)(abi${${_PYTHON_PREFIX}_VERSION_MAJOR}${threaded}-[^;]+)(;.+|$)")
     set (${_PYTHON_PREFIX}_SOSABI_PLATFORM "${CMAKE_MATCH_2}")
   endif()
 
