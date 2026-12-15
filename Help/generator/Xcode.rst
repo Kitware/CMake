@@ -6,6 +6,32 @@ Generate Xcode project files.
 .. versionchanged:: 3.15
   This generator supports Xcode 5.0 and above.
 
+Built-In Targets
+^^^^^^^^^^^^^^^^
+
+The Xcode generator uses the following reserved target names.  See
+:ref:`Target Names` for more details.
+
+``ALL_BUILD``
+  Builds the default set of project targets.
+
+``ZERO_CHECK``
+  Checks whether CMake needs to regenerate the build system.  See
+  :variable:`CMAKE_SUPPRESS_REGENERATION`.
+
+``install``
+  Runs the install step when the project has install rules.  Builds
+  ``ALL_BUILD`` first by default, unless
+  :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is enabled.
+
+``RUN_TESTS``
+  Runs :manual:`ctest(1)` when testing is enabled.  Does not build ``ALL_BUILD``
+  first, unless :variable:`CMAKE_SKIP_TEST_ALL_DEPENDENCY` is disabled.
+
+``package``
+  Runs :manual:`cpack(1)` to generate binary packages.  See the
+  :ref:`packaging targets` section of the :module:`CPack` module for details.
+
 .. _`Xcode Build System Selection`:
 
 Toolset and Build System Selection
