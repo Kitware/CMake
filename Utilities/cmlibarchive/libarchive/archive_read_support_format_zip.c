@@ -2083,7 +2083,11 @@ zipx_xz_init(struct archive_read *a, struct zip *zip)
 	}
 
 	memset(&zip->zipx_lzma_stream, 0, sizeof(zip->zipx_lzma_stream));
-	r = lzma_stream_decoder(&zip->zipx_lzma_stream, UINT64_MAX, 0);
+	/* Cap decoder memory: a tiny entry must not be able to claim a
+	 * multi-GiB dictionary. 1 GiB matches the pre-liblzma-5 fallback
+	 * used by the xz filter and xar/7zip handlers. */
+	r = lzma_stream_decoder(&zip->zipx_lzma_stream,
+	    (uint64_t)1 << 30, 0);
 	if (r != LZMA_OK) {
 		archive_set_error(&(a->archive), ARCHIVE_ERRNO_MISC,
 		    "xz initialization failed (%d)",

@@ -1423,13 +1423,6 @@ init_decompression(struct archive_read *a, struct _7zip *zip,
 
 	case _7Z_LZMA: case _7Z_LZMA2:
 #ifdef HAVE_LZMA_H
-#if LZMA_VERSION_MAJOR >= 5
-/* Effectively disable the limiter. */
-#define LZMA_MEMLIMIT   UINT64_MAX
-#else
-/* NOTE: This needs to check memory size which running system has. */
-#define LZMA_MEMLIMIT   (1U << 30)
-#endif
 	{
 		lzma_options_delta delta_opt;
 		lzma_filter filters[LZMA_FILTERS_MAX], *ff;
@@ -1556,6 +1549,20 @@ init_decompression(struct archive_read *a, struct _7zip *zip,
 		    coder1->properties, coder1->propertiesSize);
 		if (r != LZMA_OK) {
 			set_error(a, r);
+			return (ARCHIVE_FAILED);
+		}
+		/*
+		 * lzma_raw_decoder() has no memlimit parameter, so bound
+		 * the dictionary size claimed by the coder properties
+		 * directly. 1 GiB matches the memlimit used by the
+		 * stream/alone decoders in the zip and xar handlers; a
+		 * tiny archive must not claim a multi-GiB dictionary.
+		 */
+		if (((lzma_options_lzma *)ff->options)->dict_size >
+		    (uint32_t)1 << 30) {
+			free(ff->options);
+			archive_set_error(&a->archive, ENOMEM,
+			    "LZMA dictionary size exceeds limit");
 			return (ARCHIVE_FAILED);
 		}
 		fi++;

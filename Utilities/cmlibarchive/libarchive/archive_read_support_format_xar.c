@@ -1543,13 +1543,9 @@ decompression_init(struct archive_read *a, enum enctype encoding)
 		break;
 #endif
 #if defined(HAVE_LZMA_H) && defined(HAVE_LIBLZMA)
-#if LZMA_VERSION_MAJOR >= 5
-/* Effectively disable the limiter. */
-#define LZMA_MEMLIMIT   UINT64_MAX
-#else
-/* NOTE: This needs to check memory size which running system has. */
-#define LZMA_MEMLIMIT   (1U << 30)
-#endif
+/* Cap decoder memory so a tiny entry cannot claim a multi-GiB
+ * dictionary. 1 GiB matches the historical pre-liblzma-5 fallback. */
+#define LZMA_MEMLIMIT   ((uint64_t)1 << 30)
 	case XZ:
 	case LZMA:
 		if (xar->lzstream_valid) {
