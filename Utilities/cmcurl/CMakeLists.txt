@@ -24,7 +24,6 @@ set(CURL_USE_SCHANNEL OFF)
 set(CURL_USE_WOLFSSL OFF)
 set(CURL_BROTLI "OFF" CACHE INTERNAL "Build curl with BROTLI support (AUTO, ON or OFF)")
 set(CURL_DEBUG_GLOBAL_MEM OFF)
-set(CURL_ENABLE_NTLM OFF)
 set(CURL_ENABLE_SMB OFF)
 set(CURL_DISABLE_ALTSVC ON)
 set(CURL_DISABLE_AWS OFF)
@@ -575,9 +574,11 @@ if(WIN32)
   endif()
 endif()
 
+if(0) # XXX(cmake): not needed for build within cmake
 if(MSVC AND NOT "$ENV{CURL_CI}" STREQUAL "")
   set_property(DIRECTORY APPEND PROPERTY COMPILE_DEFINITIONS "CURL_DEBUG_MSVC_CRTDBG")
 endif()
+endif() # XXX(cmake): end
 
 # Override to force-disable or force-enable the use of CMake Configs.
 if(MSVC AND NOT VCPKG_TOOLCHAIN AND NOT CMAKE_CROSSCOMPILING)
