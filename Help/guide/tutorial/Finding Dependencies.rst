@@ -142,7 +142,8 @@ Build and Run
 -------------
 
 First we must install the ``SimpleTest`` framework. Navigate to the
-``Help/guide/Step10/SimpleTest`` directory and run the following commands.
+``Help/guide/tutorial/Step10/SimpleTest`` directory and run the following
+commands.
 
 .. code-block:: console
 
@@ -159,7 +160,7 @@ We can observe that the ``Step10/install`` directory has now been populated by
 the ``SimpleTest`` header and package files.
 
 Now we can configure and build the Tutorial project as per usual, navigating to
-the ``Help/guide/Step10/TutorialProject`` and running:
+the ``Help/guide/tutorial/Step10/TutorialProject`` and running:
 
 .. code-block:: console
 
@@ -324,7 +325,8 @@ Build and Run
 -------------
 
 We need to reinstall the SimpleTest framework. Navigate to the
-``Help/guide/Step10/SimpleTest`` directory and run the same commands as before.
+``Help/guide/tutorial/Step10/SimpleTest`` directory and run the same commands
+as before.
 
 .. code-block:: console
 
@@ -332,7 +334,8 @@ We need to reinstall the SimpleTest framework. Navigate to the
   cmake --install build
 
 Now we can reconfigure and rebuild the ``TutorialProject``, navigate to
-``Help/guide/Step10/TutorialProject`` and perform the usual steps to do so.
+``Help/guide/tutorial/Step10/TutorialProject`` and perform the usual steps to
+do so.
 
 .. code-block:: console
 
@@ -462,7 +465,7 @@ Build and Run
 -------------
 
 There are no special build steps for this exercise, navigate to
-``Help/guide/Step10/TutorialProject`` and perform the usual build.
+``Help/guide/tutorial/Step10/TutorialProject`` and perform the usual build.
 
 .. code-block:: console
 
