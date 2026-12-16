@@ -2,6 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCallVisualStudioMacro.h"
 
+#include <cstdio>
 #include <sstream>
 
 #include <cmext/string_view>
@@ -99,41 +100,35 @@ HRESULT InstanceCallMacro(IDispatch* vsIDE, std::string const& macro,
       hr = vsIDE->Invoke(dispid, IID_NULL, LOCALE_USER_DEFAULT,
                          DISPATCH_METHOD, &params, &result, &excep, &arg);
 
-      std::ostringstream oss;
-      /* clang-format off */
-      oss << "\nInvoke(ExecuteCommand)\n"
-             "  Macro: " << macro << "\n"
-             "  Args: " << args << '\n';
-      /* clang-format on */
+      std::string exstr = cmStrCat("\nInvoke(ExecuteCommand)\n  Macro: "_s,
+                                   macro, "\n  Args: "_s, args, '\n');
 
       if (DISP_E_EXCEPTION == hr) {
-        /* clang-format off */
-        oss << "DISP_E_EXCEPTION EXCEPINFO:" << excep.wCode << "\n"
-               "  wCode: " << excep.wCode << "\n"
-               "  wReserved: " << excep.wReserved << '\n';
-        /* clang-format on */
+        exstr = cmStrCat(std::move(exstr), "DISP_E_EXCEPTION EXCEPINFO:"_s,
+                         excep.wCode, "\n  wCode: "_s, excep.wCode,
+                         "\n  wReserved: "_s, excep.wReserved, '\n');
         if (excep.bstrSource) {
-          oss << "  bstrSource: " << (char const*)(_bstr_t)excep.bstrSource
-              << '\n';
+          exstr = cmStrCat(std::move(exstr), "  bstrSource: "_s,
+                           (char const*)(_bstr_t)excep.bstrSource, '\n');
         }
         if (excep.bstrDescription) {
-          oss << "  bstrDescription: "
-              << (char const*)(_bstr_t)excep.bstrDescription << '\n';
+          exstr = cmStrCat(std::move(exstr), "  bstrDescription: "_s,
+                           (char const*)(_bstr_t)excep.bstrDescription, '\n');
         }
         if (excep.bstrHelpFile) {
-          oss << "  bstrHelpFile: " << (char const*)(_bstr_t)excep.bstrHelpFile
-              << '\n';
+          exstr = cmStrCat(std::move(exstr), "  bstrHelpFile: "_s,
+                           (char const*)(_bstr_t)excep.bstrHelpFile, '\n');
         }
-        /* clang-format off */
-        oss << "  dwHelpContext: " << excep.dwHelpContext << "\n"
-               "  pvReserved: " << excep.pvReserved << "\n"
-               "  pfnDeferredFillIn: "
-            << reinterpret_cast<void*>(excep.pfnDeferredFillIn) << "\n"
-               "  scode: " << excep.scode << '\n';
-        /* clang-format on */
+        char reserved[32];
+        char deferred[32];
+        snprintf(reserved, sizeof(reserved), "%p", excep.pvReserved);
+        snprintf(deferred, sizeof(deferred), "%p",
+                 reinterpret_cast<void*>(excep.pfnDeferredFillIn));
+        exstr = cmStrCat(std::move(exstr), "  dwHelpContext: "_s,
+                         excep.dwHelpContext, "\n  pvReserved: 0x"_s, reserved,
+                         "\n  pfnDeferredFillIn: 0x"_s, deferred,
+                         "\n  scode: "_s, excep.scode, '\n');
       }
-
-      std::string exstr(oss.str());
       ReportHRESULT(hr, exstr.c_str());
 
       VariantClear(&result);

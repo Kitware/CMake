@@ -2,8 +2,6 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmXCodeScheme.h"
 
-#include <iomanip>
-#include <sstream>
 #include <utility>
 
 #include <cmext/algorithm>
@@ -505,9 +503,9 @@ void cmXCodeScheme::WriteCustomLLDBInitFile(cmXMLWriter& xout,
 
 std::string cmXCodeScheme::WriteVersionString()
 {
-  std::ostringstream v;
-  v << std::setfill('0') << std::setw(4) << this->XcodeVersion * 10;
-  return v.str();
+  char version[8];
+  snprintf(version, sizeof(version), "%04u", this->XcodeVersion * 10U);
+  return version;
 }
 
 std::string cmXCodeScheme::FindConfiguration(std::string const& name)

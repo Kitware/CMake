@@ -8,6 +8,7 @@ valid:
   - 'cmStrCat("literal", variable, variable)'
   - 'cmStrCat(variable, "literal", variable)'
   - 'cmStrCat("literal", binary + expr, "literal")'
+  - 'cmStrCat("literal", (char const*)expr, "literal")'
   - 'cmStrCat("literal", cond ? t : f, "literal")'
   - 'cmStrCat("literal", field.expr, "literal")'
   - 'cmStrCat("literal", identifier, "literal")'

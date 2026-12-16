@@ -1423,39 +1423,38 @@ bool cmFindPackageCommand::FindPackage(
       // implicitly assumed)
       if (this->UseFindModules && this->UseConfigFiles &&
           this->Makefile->IsOn("CMAKE_FIND_PACKAGE_WARN_NO_MODULE")) {
-        std::ostringstream aw;
+        std::string const lowerName = cmSystemTools::LowerCase(this->Name);
+        std::string aw;
         if (this->RequiredCMakeVersion >= CMake_VERSION_ENCODE(2, 8, 8)) {
-          aw << "find_package called without either MODULE or CONFIG option "
-                "and "
-                "no Find"
-             << this->Name
-             << ".cmake module is in CMAKE_MODULE_PATH.  "
-                "Add MODULE to exclusively request Module mode and fail if "
-                "Find"
-             << this->Name
-             << ".cmake is missing.  "
-                "Add CONFIG to exclusively request Config mode and search for "
-                "a "
-                "package configuration file provided by "
-             << this->Name << " (" << this->Name << "Config.cmake or "
-             << cmSystemTools::LowerCase(this->Name) << "-config.cmake).  ";
+          aw = cmStrCat(
+            "find_package called without either MODULE or CONFIG option "
+            "and no Find"_s,
+            this->Name,
+            ".cmake module is in CMAKE_MODULE_PATH.  "
+            "Add MODULE to exclusively request Module mode and fail if "
+            "Find"_s,
+            this->Name,
+            ".cmake is missing.  "
+            "Add CONFIG to exclusively request Config mode and search for "
+            "a package configuration file provided by "_s,
+            this->Name, " ("_s, this->Name, "Config.cmake or "_s, lowerName,
+            "-config.cmake).  "_s);
         } else {
-          aw << "find_package called without NO_MODULE option and no "
-                "Find"
-             << this->Name
-             << ".cmake module is in CMAKE_MODULE_PATH.  "
-                "Add NO_MODULE to exclusively request Config mode and search "
-                "for a "
-                "package configuration file provided by "
-             << this->Name << " (" << this->Name << "Config.cmake or "
-             << cmSystemTools::LowerCase(this->Name)
-             << "-config.cmake).  Otherwise make Find" << this->Name
-             << ".cmake available in CMAKE_MODULE_PATH.";
+          aw = cmStrCat(
+            "find_package called without NO_MODULE option and no Find"_s,
+            this->Name,
+            ".cmake module is in CMAKE_MODULE_PATH.  "
+            "Add NO_MODULE to exclusively request Config mode and search "
+            "for a package configuration file provided by "_s,
+            this->Name, " ("_s, this->Name, "Config.cmake or "_s, lowerName,
+            "-config.cmake).  Otherwise make Find"_s, this->Name,
+            ".cmake available in CMAKE_MODULE_PATH."_s);
         }
-        aw << "\n"
-              "(Variable CMAKE_FIND_PACKAGE_WARN_NO_MODULE enabled this "
-              "warning.)";
-        this->Makefile->IssueDiagnostic(cmDiagnostics::CMD_AUTHOR, aw.str());
+        aw = cmStrCat(
+          std::move(aw),
+          "\n(Variable CMAKE_FIND_PACKAGE_WARN_NO_MODULE enabled this "
+          "warning.)"_s);
+        this->Makefile->IssueDiagnostic(cmDiagnostics::CMD_AUTHOR, aw);
       }
 
       if (this->UseConfigFiles) {
@@ -1664,19 +1663,21 @@ void cmFindPackageCommand::ReportMissingFindModule() const
   bool const explicitlyOptional =
     (this->Required == RequiredStatus::OptionalExplicit);
   if (required || !(this->Quiet || explicitlyOptional)) {
-    std::ostringstream e;
-    e << "No \"Find" << this->Name << ".cmake\" found in CMAKE_MODULE_PATH.";
+    std::string e = cmStrCat("No \"Find"_s, this->Name,
+                             ".cmake\" found in CMAKE_MODULE_PATH."_s);
     if (this->Required == RequiredStatus::RequiredFromFindVar) {
-      e << "\nThis package is considered required because the "
-           "CMAKE_FIND_REQUIRED variable has been enabled.\n";
+      e = cmStrCat(std::move(e),
+                   "\nThis package is considered required because the "
+                   "CMAKE_FIND_REQUIRED variable has been enabled.\n"_s);
     } else if (this->Required == RequiredStatus::RequiredFromPackageVar) {
-      e << "\nThis package is considered required because the "
-        << cmStrCat("CMAKE_REQUIRE_FIND_PACKAGE_"_s, this->Name)
-        << " variable has been enabled.\n";
+      e = cmStrCat(std::move(e),
+                   "\nThis package is considered required because the "
+                   "CMAKE_REQUIRE_FIND_PACKAGE_"_s,
+                   this->Name, " variable has been enabled.\n"_s);
     }
 
     this->Makefile->IssueMessage(
-      required ? MessageType::FATAL_ERROR : MessageType::WARNING, e.str());
+      required ? MessageType::FATAL_ERROR : MessageType::WARNING, e);
     if (required) {
       cmSystemTools::SetFatalErrorOccurred();
     }

@@ -1231,25 +1231,18 @@ public:
     std::string const& processed =
       this->cmGeneratorExpressionInterpreter::Evaluate(expression, property);
     if (this->CompiledGeneratorExpression->GetHadContextSensitiveCondition()) {
-      std::ostringstream e;
+      std::string e;
       if (this->SourceFile) {
-        /* clang-format off */
-        e <<
-            "Xcode does not support per-config per-source " << property << ":\n"
-            "  " << expression << "\n"
-            "specified for source:\n"
-            "  " << this->SourceFile->ResolveFullPath() << '\n';
-        /* clang-format on */
+        e =
+          cmStrCat("Xcode does not support per-config per-source "_s, property,
+                   ":\n  "_s, expression, "\nspecified for source:\n  "_s,
+                   this->SourceFile->ResolveFullPath(), '\n');
       } else {
-        /* clang-format off */
-        e <<
-            "Xcode does not support per-config " << property << ":\n"
-            "  " << expression << "\n"
-            "specified for target:\n"
-            "  " << this->Target->GetName() << '\n';
-        /* clang-format on */
+        e = cmStrCat("Xcode does not support per-config "_s, property,
+                     ":\n  "_s, expression, "\nspecified for target:\n  "_s,
+                     this->Target->GetName(), '\n');
       }
-      this->LocalGenerator->IssueMessage(MessageType::FATAL_ERROR, e.str());
+      this->LocalGenerator->IssueMessage(MessageType::FATAL_ERROR, e);
     }
 
     return processed;

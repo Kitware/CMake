@@ -9,7 +9,6 @@
 #include <memory>
 #include <optional>
 #include <set>
-#include <sstream>
 #include <string_view>
 
 #include <cm/vector>
@@ -324,19 +323,16 @@ cmVisualStudio10TargetGenerator::~cmVisualStudio10TargetGenerator() = default;
 std::string cmVisualStudio10TargetGenerator::CalcCondition(
   std::string const& config) const
 {
-  std::ostringstream oss;
-  oss << "'$(Configuration)|$(Platform)'=='" << config << '|' << this->Platform
-      << '\'';
+  std::string condition = cmStrCat("'$(Configuration)|$(Platform)'=='"_s,
+                                   config, '|', this->Platform, '\'');
   // handle special case for 32 bit C# targets
   if (this->ProjectType == VsProjectType::csproj &&
       this->Platform == "Win32"_s) {
-    oss << " Or "
-           "'$(Configuration)|$(Platform)'=='"
-        << config
-        << "|x86"
-           "'";
+    condition =
+      cmStrCat(std::move(condition), " Or '$(Configuration)|$(Platform)'=='"_s,
+               config, "|x86'"_s);
   }
-  return oss.str();
+  return condition;
 }
 
 void cmVisualStudio10TargetGenerator::Elem::WritePlatformConfigTag(
@@ -1407,22 +1403,16 @@ void cmVisualStudio10TargetGenerator::WriteTargetSpecificReferences(Elem& e0)
 void cmVisualStudio10TargetGenerator::WriteTargetsFileReferences(Elem& e1)
 {
   for (TargetsFileAndConfigs const& tac : this->TargetsFileAndConfigsVec) {
-    std::ostringstream oss;
-    oss << "Exists('" << tac.File << "')";
+    std::string condition = cmStrCat("Exists('"_s, tac.File, "')"_s);
     if (!tac.Configs.empty()) {
-      oss << " And (";
-      for (size_t j = 0; j < tac.Configs.size(); ++j) {
-        if (j > 0) {
-          oss << " Or ";
-        }
-        oss << "'$(Configuration)'=='" << tac.Configs[j] << '\'';
-      }
-      oss << ')';
+      condition = cmStrCat(
+        std::move(condition), " And ("_s,
+        cmWrap("'$(Configuration)'=='"_s, tac.Configs, "'"_s, " Or "_s), ')');
     }
 
     Elem(e1, "Import")
       .Attribute("Project", tac.File)
-      .Attribute("Condition", oss.str());
+      .Attribute("Condition", condition);
   }
 }
 
@@ -5438,12 +5428,12 @@ void cmVisualStudio10TargetGenerator::WriteEvent(
     strippedComment.erase(
       std::remove(strippedComment.begin(), strippedComment.end(), '\t'),
       strippedComment.end());
-    std::ostringstream oss;
+    std::string command;
     if (!comment.empty() && !strippedComment.empty()) {
-      oss << "echo " << comment << "\n";
+      command = cmStrCat("echo "_s, comment, '\n');
     }
-    oss << script << "\n";
-    e1.Element(name, oss.str());
+    command = cmStrCat(std::move(command), script, '\n');
+    e1.Element(name, command);
   }
 }
 
@@ -5502,14 +5492,14 @@ void cmVisualStudio10TargetGenerator::WriteSdkStyleEvent(
   strippedComment.erase(
     std::remove(strippedComment.begin(), strippedComment.end(), '\t'),
     strippedComment.end());
-  std::ostringstream oss;
+  std::string command;
   if (!comment.empty() && !strippedComment.empty()) {
-    oss << "echo " << comment << "\n";
+    command = cmStrCat("echo "_s, comment, '\n');
   }
-  oss << script << "\n";
+  command = cmStrCat(std::move(command), script, '\n');
 
   Elem e2(e1, "Exec");
-  e2.Attribute("Command", oss.str());
+  e2.Attribute("Command", command);
 }
 
 void cmVisualStudio10TargetGenerator::WriteProjectReferences(Elem& e0)

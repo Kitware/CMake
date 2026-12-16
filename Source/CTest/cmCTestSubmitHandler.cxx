@@ -521,33 +521,29 @@ int cmCTestSubmitHandler::HandleCDashUploadFile(std::string const& file,
   cmValue subproject =
     this->CMake->GetState()->GetGlobalProperty("SubProject");
   // TODO: Encode values for a URL instead of trusting caller.
-  std::ostringstream str;
-  if (subproject) {
-    str << "subproject=" << curl.Escape(*subproject) << "&";
-  }
-  auto timeNow =
-    std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-  str << "stamp=" << curl.Escape(this->CTest->GetCurrentTag()) << "-"
-      << curl.Escape(this->CTest->GetTestGroupString()) << "&"
-      << "model=" << curl.Escape(this->CTest->GetTestGroupString()) << "&"
-      << "build="
-      << curl.Escape(this->CTest->GetCTestConfiguration("BuildName")) << "&"
-      << "site=" << curl.Escape(this->CTest->GetCTestConfiguration("Site"))
-      << "&"
-      << "group=" << curl.Escape(this->CTest->GetTestGroupString())
-      << "&"
-      // For now, we send both "track" and "group" to CDash in case we're
-      // submitting to an older instance that still expects the prior
-      // terminology.
-      << "track=" << curl.Escape(this->CTest->GetTestGroupString()) << "&"
-      << "starttime=" << timeNow << "&"
-      << "endtime=" << timeNow << "&"
-      << "datafilesmd5[0]=" << md5sum << "&"
-      << "type=" << curl.Escape(typeString);
   if (!fields.empty()) {
     fields += '&';
   }
-  fields += str.str();
+  if (subproject) {
+    fields = cmStrCat(std::move(fields), "subproject="_s,
+                      curl.Escape(*subproject), '&');
+  }
+  auto timeNow =
+    std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+  fields = cmStrCat(
+    std::move(fields), "stamp="_s, curl.Escape(this->CTest->GetCurrentTag()),
+    '-', curl.Escape(this->CTest->GetTestGroupString()), "&model="_s,
+    curl.Escape(this->CTest->GetTestGroupString()), "&build="_s,
+    curl.Escape(this->CTest->GetCTestConfiguration("BuildName")), "&site="_s,
+    curl.Escape(this->CTest->GetCTestConfiguration("Site")), "&group="_s,
+    curl.Escape(this->CTest->GetTestGroupString()),
+    // For now, we send both "track" and "group" to CDash in case we're
+    // submitting to an older instance that still expects the prior
+    // terminology.
+    "&track="_s, curl.Escape(this->CTest->GetTestGroupString()),
+    "&starttime="_s, static_cast<long long>(timeNow), "&endtime="_s,
+    static_cast<long long>(timeNow), "&datafilesmd5[0]="_s, md5sum, "&type="_s,
+    curl.Escape(typeString));
   cmCTestOptionalLog(this->CTest, DEBUG, this->Quiet, "fields: "_s, fields,
                      "\nurl:"_s, url, "\nfile: "_s, file, '\n');
   std::string response;
@@ -612,15 +608,13 @@ int cmCTestSubmitHandler::HandleCDashUploadFile(std::string const& file,
   }
 
   std::string upload_as = cmSystemTools::GetFilenameName(file);
-  std::ostringstream fstr;
-  fstr << "type=" << curl.Escape(typeString) << "&"
-       << "md5=" << md5sum << "&"
-       << "filename=" << curl.Escape(upload_as) << "&"
-       << "buildid=" << json["buildid"].asString();
+  std::string fstr = cmStrCat("type="_s, curl.Escape(typeString), "&md5="_s,
+                              md5sum, "&filename="_s, curl.Escape(upload_as),
+                              "&buildid="_s, json["buildid"].asString());
 
   bool uploadSucceeded = false;
   if (!internalTest) {
-    uploadSucceeded = curl.UploadFile(file, url, fstr.str(), response);
+    uploadSucceeded = curl.UploadFile(file, url, fstr, response);
   }
 
   if (!uploadSucceeded) {
@@ -640,7 +634,7 @@ int cmCTestSubmitHandler::HandleCDashUploadFile(std::string const& file,
                          retryCount, '\n');
 
       if (!internalTest) {
-        uploadSucceeded = curl.UploadFile(file, url, fstr.str(), response);
+        uploadSucceeded = curl.UploadFile(file, url, fstr, response);
       }
       if (uploadSucceeded) {
         break;
@@ -650,7 +644,7 @@ int cmCTestSubmitHandler::HandleCDashUploadFile(std::string const& file,
 
   if (!uploadSucceeded) {
     cmCTestLog(this->CTest, ERROR_MESSAGE, "error uploading to CDash. "_s,
-               file, ' ', url, ' ', fstr.str());
+               file, ' ', url, ' ', fstr);
     return -1;
   }
   iss = std::istringstream(response);

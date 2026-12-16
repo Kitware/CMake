@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <map>
-#include <sstream>
 
 #include <cmext/string_view>
 
@@ -83,38 +82,32 @@ int cmCPackProductBuildGenerator::PackageFiles()
 
   // combine package(s) into a distribution
   WriteDistributionFile(packageDirFileName.c_str(), "PRODUCTBUILD");
-  std::ostringstream pkgCmd;
-
   std::string version = this->GetOption("CPACK_PACKAGE_VERSION");
   std::string productbuild = this->GetOption("CPACK_COMMAND_PRODUCTBUILD");
   cmValue identityName = this->GetOption("CPACK_PRODUCTBUILD_IDENTITY_NAME");
   cmValue keychainPath = this->GetOption("CPACK_PRODUCTBUILD_KEYCHAIN_PATH");
   cmValue identifier = this->GetOption("CPACK_PRODUCTBUILD_IDENTIFIER");
 
-  pkgCmd << productbuild << " --distribution \"" << packageDirFileName
-         << "/Contents/distribution.dist\""
-            " --package-path \""
-         << packageDirFileName
-         << "/Contents/Packages"
-            "\""
-            " --resources \""
-         << resDir
-         << "\""
-            " --version \""
-         << version << '"';
+  std::string pkgCmd =
+    cmStrCat(productbuild, " --distribution \""_s, packageDirFileName,
+             "/Contents/distribution.dist\" --package-path \""_s,
+             packageDirFileName, "/Contents/Packages\" --resources \""_s,
+             resDir, "\" --version \""_s, version, '"');
   if (identifier) {
-    pkgCmd << " --identifier \"" << identifier << '"';
+    pkgCmd =
+      cmStrCat(std::move(pkgCmd), " --identifier \""_s, identifier, '"');
   }
   if (identityName) {
-    pkgCmd << " --sign \"" << identityName << '"';
+    pkgCmd = cmStrCat(std::move(pkgCmd), " --sign \""_s, identityName, '"');
   }
   if (keychainPath) {
-    pkgCmd << " --keychain \"" << keychainPath << '"';
+    pkgCmd =
+      cmStrCat(std::move(pkgCmd), " --keychain \""_s, keychainPath, '"');
   }
-  pkgCmd << " \"" << packageFileNames[0] << '"';
+  pkgCmd = cmStrCat(std::move(pkgCmd), " \""_s, packageFileNames[0], '"');
 
   // Run ProductBuild
-  return RunProductBuild(pkgCmd.str());
+  return RunProductBuild(pkgCmd);
 }
 
 int cmCPackProductBuildGenerator::InitializeInternal()
@@ -205,9 +198,6 @@ bool cmCPackProductBuildGenerator::GenerateComponentPackage(
     this->CopyInstallScript(scriptDir, *postflight, "postinstall");
   }
 
-  // The command that will be used to run ProductBuild
-  std::ostringstream pkgCmd;
-
   std::string pkgId;
   if (cmValue n = this->GetOption("CPACK_PRODUCTBUILD_IDENTIFIER")) {
     pkgId = *n;
@@ -225,32 +215,26 @@ bool cmCPackProductBuildGenerator::GenerateComponentPackage(
   cmValue identityName = this->GetOption("CPACK_PKGBUILD_IDENTITY_NAME");
   cmValue keychainPath = this->GetOption("CPACK_PKGBUILD_KEYCHAIN_PATH");
 
-  pkgCmd << pkgbuild << " --root \"" << packageDir
-         << "\""
-            " --identifier \""
-         << pkgId
-         << "\""
-            " --scripts \""
-         << scriptDir
-         << "\""
-            " --version \""
-         << version
-         << "\""
-            " --install-location \"/\"";
+  std::string pkgCmd =
+    cmStrCat(pkgbuild, " --root \""_s, packageDir, "\" --identifier \""_s,
+             pkgId, "\" --scripts \""_s, scriptDir, "\" --version \""_s,
+             version, "\" --install-location \"/\""_s);
   if (identityName) {
-    pkgCmd << " --sign \"" << identityName << '"';
+    pkgCmd = cmStrCat(std::move(pkgCmd), " --sign \""_s, identityName, '"');
   }
   if (keychainPath) {
-    pkgCmd << " --keychain \"" << keychainPath << '"';
+    pkgCmd =
+      cmStrCat(std::move(pkgCmd), " --keychain \""_s, keychainPath, '"');
   }
-  pkgCmd << " \"" << packageFile << '"';
+  pkgCmd = cmStrCat(std::move(pkgCmd), " \""_s, packageFile, '"');
 
   if (component && !component->Plist.empty()) {
-    pkgCmd << " --component-plist \"" << component->Plist << '"';
+    pkgCmd = cmStrCat(std::move(pkgCmd), " --component-plist \""_s,
+                      component->Plist, '"');
   }
 
   // Run ProductBuild
-  return RunProductBuild(pkgCmd.str());
+  return RunProductBuild(pkgCmd);
 }
 
 cmValue cmCPackProductBuildGenerator::GetComponentScript(

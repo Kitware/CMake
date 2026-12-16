@@ -5,6 +5,7 @@ rule:
   any:
     - kind: binary_expression
     - kind: call_expression
+    - kind: cast_expression
     - kind: char_literal
     - kind: concatenated_string
     - kind: conditional_expression

@@ -154,13 +154,14 @@ int cmCPackGenerator::PrepareNames()
     }
     cmCPackLogger(cmCPackLog::LOG_VERBOSE,
                   "Read description file: " << *descFileName << std::endl);
-    std::ostringstream ostr;
+    std::string description;
     std::string line;
     while (ifs && cmSystemTools::GetLineFromStream(ifs, line)) {
-      ostr << cmXMLSafe(line) << std::endl;
+      description =
+        cmStrCat(std::move(description), cmXMLSafe(line).str(), '\n');
     }
 
-    this->SetOption("CPACK_PACKAGE_DESCRIPTION", ostr.str());
+    this->SetOption("CPACK_PACKAGE_DESCRIPTION", description);
     cmValue defFileName =
       this->GetOption("CPACK_DEFAULT_PACKAGE_DESCRIPTION_FILE");
     if (defFileName && (*defFileName == *descFileName)) {

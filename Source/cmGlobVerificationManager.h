@@ -4,7 +4,6 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
-#include <iosfwd>
 #include <map>
 #include <string>
 #include <utility>
@@ -64,7 +63,7 @@ private:
     {
     }
     bool operator<(CacheEntryKey const& r) const;
-    void PrintGlobCommand(std::ostream& out, std::string const& cmdVar);
+    std::string PrintGlobCommand(std::string const& cmdVar) const;
   };
 
   struct CacheEntryValue

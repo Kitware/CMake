@@ -1551,7 +1551,7 @@ void cmMakefileTargetGenerator::WriteTargetDependRules()
 
   // Add a command to call CMake to scan dependencies.  CMake will
   // touch the corresponding depends file after scanning dependencies.
-  std::ostringstream depCmd;
+  std::string depCmd;
 // TODO: Account for source file properties and directory-level
 // definitions when scanning for dependencies.
 #if !defined(_WIN32) || defined(__CYGWIN__)
@@ -1559,11 +1559,11 @@ void cmMakefileTargetGenerator::WriteTargetDependRules()
   // paths.  Make sure PWD is set to the original name of the home
   // output directory to help cmSystemTools to create the same
   // translation table for the dependency scanning process.
-  depCmd << "cd "
-         << (this->LocalGenerator->ConvertToOutputFormat(
-              this->LocalGenerator->GetBinaryDirectory(),
-              cmOutputConverter::SHELL))
-         << " && ";
+  depCmd = cmStrCat(
+    "cd "_s,
+    this->LocalGenerator->ConvertToOutputFormat(
+      this->LocalGenerator->GetBinaryDirectory(), cmOutputConverter::SHELL),
+    " && "_s);
 #endif
   // Generate a call this signature:
   //
@@ -1575,33 +1575,33 @@ void cmMakefileTargetGenerator::WriteTargetDependRules()
   //
   // This gives the dependency scanner enough information to recreate
   // the state of our local generator sufficiently for its needs.
-  depCmd << "$(CMAKE_COMMAND) -E cmake_depends \""
-         << this->GlobalGenerator->GetName() << "\" "
-         << this->LocalGenerator->ConvertToOutputFormat(
-              this->LocalGenerator->GetSourceDirectory(),
-              cmOutputConverter::SHELL)
-         << " "
-         << this->LocalGenerator->ConvertToOutputFormat(
-              this->LocalGenerator->GetCurrentSourceDirectory(),
-              cmOutputConverter::SHELL)
-         << " "
-         << this->LocalGenerator->ConvertToOutputFormat(
-              this->LocalGenerator->GetBinaryDirectory(),
-              cmOutputConverter::SHELL)
-         << " "
-         << this->LocalGenerator->ConvertToOutputFormat(
-              this->LocalGenerator->GetCurrentBinaryDirectory(),
-              cmOutputConverter::SHELL)
-         << " "
-         << this->LocalGenerator->ConvertToOutputFormat(
-              this->InfoFileNameFull, cmOutputConverter::SHELL);
+  depCmd = cmStrCat(
+    std::move(depCmd), "$(CMAKE_COMMAND) -E cmake_depends \""_s,
+    this->GlobalGenerator->GetName(), "\" "_s,
+    this->LocalGenerator->ConvertToOutputFormat(
+      this->LocalGenerator->GetSourceDirectory(), cmOutputConverter::SHELL),
+    ' ',
+    this->LocalGenerator->ConvertToOutputFormat(
+      this->LocalGenerator->GetCurrentSourceDirectory(),
+      cmOutputConverter::SHELL),
+    ' ',
+    this->LocalGenerator->ConvertToOutputFormat(
+      this->LocalGenerator->GetBinaryDirectory(), cmOutputConverter::SHELL),
+    ' ',
+    this->LocalGenerator->ConvertToOutputFormat(
+      this->LocalGenerator->GetCurrentBinaryDirectory(),
+      cmOutputConverter::SHELL),
+    ' ',
+    this->LocalGenerator->ConvertToOutputFormat(this->InfoFileNameFull,
+                                                cmOutputConverter::SHELL));
   if (this->LocalGenerator->GetColorMakefile()) {
-    depCmd << " \"--color=$(COLOR)\"";
+    depCmd = cmStrCat(std::move(depCmd), " \"--color=$(COLOR)\""_s);
   }
-  depCmd << ' '
-         << this->LocalGenerator->ConvertToOutputFormat(
-              this->GeneratorTarget->GetName(), cmOutputConverter::SHELL);
-  commands.push_back(depCmd.str());
+  depCmd =
+    cmStrCat(std::move(depCmd), ' ',
+             this->LocalGenerator->ConvertToOutputFormat(
+               this->GeneratorTarget->GetName(), cmOutputConverter::SHELL));
+  commands.push_back(std::move(depCmd));
 
   // Make sure all custom command outputs in this target are built.
   if (this->CustomCommandDriver == OnDepends) {

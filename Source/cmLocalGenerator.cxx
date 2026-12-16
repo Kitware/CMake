@@ -11,7 +11,7 @@
 #include <iterator>
 #include <memory>
 #include <optional>
-#include <sstream>
+#include <ostream>
 #include <string_view>
 #include <unordered_set>
 #include <utility>
@@ -1082,7 +1082,7 @@ std::string cmLocalGenerator::GetIncludeFlags(
   MoveSystemIncludesToEnd(includes, config, lang, target);
 
   OutputFormat shellFormat = forResponseFile ? RESPONSE : SHELL;
-  std::ostringstream includeFlags;
+  std::string includeFlags;
 
   std::string const& includeFlag =
     this->Makefile->GetSafeDefinition(cmStrCat("CMAKE_INCLUDE_FLAG_"_s, lang));
@@ -1130,12 +1130,13 @@ std::string cmLocalGenerator::GetIncludeFlags(
       if (emitted.insert(frameworkDir).second) {
         if (sysFwSearchFlag && target &&
             target->IsSystemIncludeDirectory(frameworkDir, config, lang)) {
-          includeFlags << *sysFwSearchFlag;
+          includeFlags = cmStrCat(std::move(includeFlags), *sysFwSearchFlag);
         } else {
-          includeFlags << *fwSearchFlag;
+          includeFlags = cmStrCat(std::move(includeFlags), *fwSearchFlag);
         }
-        includeFlags << this->ConvertToOutputFormat(frameworkDir, shellFormat)
-                     << " ";
+        includeFlags = cmStrCat(
+          std::move(includeFlags),
+          this->ConvertToOutputFormat(frameworkDir, shellFormat), ' ');
       }
       continue;
     }
@@ -1143,27 +1144,27 @@ std::string cmLocalGenerator::GetIncludeFlags(
     if (!flagUsed || repeatFlag) {
       if (sysIncludeFlag && target &&
           target->IsSystemIncludeDirectory(i, config, lang)) {
-        includeFlags << *sysIncludeFlag;
+        includeFlags = cmStrCat(std::move(includeFlags), *sysIncludeFlag);
         sysIncludeFlagUsed = true;
       } else {
-        includeFlags << includeFlag;
+        includeFlags = cmStrCat(std::move(includeFlags), includeFlag);
       }
       flagUsed = true;
     }
     std::string includePath = this->ConvertToIncludeReference(i, shellFormat);
     if (quotePaths && !includePath.empty() && includePath.front() != '\"') {
-      includeFlags << "\"";
+      includeFlags = cmStrCat(std::move(includeFlags), '"');
     }
-    includeFlags << includePath;
+    includeFlags = cmStrCat(std::move(includeFlags), includePath);
     if (quotePaths && !includePath.empty() && includePath.front() != '\"') {
-      includeFlags << "\"";
+      includeFlags = cmStrCat(std::move(includeFlags), '"');
     }
-    includeFlags << sep;
+    includeFlags = cmStrCat(std::move(includeFlags), sep);
   }
   if (sysIncludeFlagUsed && sysIncludeFlagWarning) {
-    includeFlags << *sysIncludeFlagWarning;
+    includeFlags = cmStrCat(std::move(includeFlags), *sysIncludeFlagWarning);
   }
-  std::string flags = includeFlags.str();
+  std::string& flags = includeFlags;
   // remove trailing separators
   if ((sep[0] != ' ') && !flags.empty() && flags.back() == sep[0]) {
     flags.back() = ' ';

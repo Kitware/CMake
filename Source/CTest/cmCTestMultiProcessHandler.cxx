@@ -17,7 +17,6 @@
 #include <memory>
 #include <optional>
 #include <set>
-#include <sstream>
 #include <stack>
 #include <string>
 #include <string_view>
@@ -493,38 +492,41 @@ void cmCTestMultiProcessHandler::StartTestProcess(int test)
   }
 
   if (!this->ResourceAvailabilityErrors[test].empty()) {
-    std::ostringstream e;
-    e << "Insufficient resources for test " << this->Properties[test]->Name
-      << ":\n\n";
+    std::string e = cmStrCat("Insufficient resources for test "_s,
+                             this->Properties[test]->Name, ":\n\n"_s);
     for (auto const& it : this->ResourceAvailabilityErrors[test]) {
       switch (it.second) {
         case ResourceAvailabilityError::NoResourceType:
-          e << "  Test requested resources of type '" << it.first
-            << "' which does not exist\n";
+          e = cmStrCat(std::move(e), "  Test requested resources of type '"_s,
+                       it.first, "' which does not exist\n"_s);
           break;
 
         case ResourceAvailabilityError::InsufficientResources:
-          e << "  Test requested resources of type '" << it.first
-            << "' in the following amounts:\n";
+          e = cmStrCat(std::move(e), "  Test requested resources of type '"_s,
+                       it.first, "' in the following amounts:\n"_s);
           for (auto const& group : this->Properties[test]->ResourceGroups) {
             for (auto const& requirement : group) {
               if (requirement.ResourceType == it.first) {
-                e << "    " << requirement.SlotsNeeded
-                  << (requirement.SlotsNeeded == 1 ? " slot\n" : " slots\n");
+                e = cmStrCat(std::move(e), "    "_s, requirement.SlotsNeeded,
+                             requirement.SlotsNeeded == 1 ? " slot\n"_s
+                                                          : " slots\n"_s);
               }
             }
           }
-          e << "  but only the following units were available:\n";
+          e = cmStrCat(std::move(e),
+                       "  but only the following units were available:\n"_s);
           for (auto const& res :
                this->ResourceAllocator.GetResources().at(it.first)) {
-            e << "    '" << res.first << "': " << res.second.Total
-              << (res.second.Total == 1 ? " slot\n" : " slots\n");
+            e = cmStrCat(std::move(e), "    '"_s, res.first, "': "_s,
+                         res.second.Total,
+                         res.second.Total == 1 ? " slot\n"_s : " slots\n"_s);
           }
           break;
       }
-      e << "\n";
+      e = cmStrCat(std::move(e), '\n');
     }
-    e << "Resource spec file:\n\n  " << this->ResourceSpecFile;
+    e = cmStrCat(std::move(e), "Resource spec file:\n\n  "_s,
+                 this->ResourceSpecFile);
 
     // Handle insufficient resources
     auto const errorAction =
@@ -535,7 +537,7 @@ void cmCTestMultiProcessHandler::StartTestProcess(int test)
       cmCTestRunTest::StartFailure(std::move(testRun), this->Total, "",
                                    "SKIP_INSUFFICIENT_RESOURCES");
     } else { // "FAIL"
-      cmCTestRunTest::StartFailure(std::move(testRun), this->Total, e.str(),
+      cmCTestRunTest::StartFailure(std::move(testRun), this->Total, e,
                                    "Insufficient resources");
     }
     return;

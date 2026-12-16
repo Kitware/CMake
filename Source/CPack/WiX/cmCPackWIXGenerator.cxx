@@ -131,25 +131,23 @@ bool cmCPackWIXGenerator::RunCandleCommand(std::string const& sourceFile,
         << arch << " . " << std::endl);
   }
 
-  std::ostringstream command;
-  command << QuotePath(executable)
-          << " -nologo"
-             " -arch "
-          << arch << " -out " << QuotePath(objectFile);
+  std::string command = cmStrCat(QuotePath(executable), " -nologo -arch "_s,
+                                 arch, " -out "_s, QuotePath(objectFile));
 
   for (std::string const& ext : CandleExtensions) {
-    command << " -ext " << QuotePath(ext);
+    command = cmStrCat(std::move(command), " -ext "_s, QuotePath(ext));
   }
 
   if (!cmHasPrefix(sourceFile, this->CPackTopLevel)) {
-    command << ' ' << QuotePath(cmStrCat("-I"_s, this->CPackTopLevel));
+    command = cmStrCat(std::move(command), ' ',
+                       QuotePath(cmStrCat("-I"_s, this->CPackTopLevel)));
   }
 
   AddCustomFlags("CPACK_WIX_CANDLE_EXTRA_FLAGS", command);
 
-  command << ' ' << QuotePath(sourceFile);
+  command = cmStrCat(std::move(command), ' ', QuotePath(sourceFile));
 
-  return RunWiXCommand(command.str());
+  return RunWiXCommand(command);
 }
 
 bool cmCPackWIXGenerator::RunLightCommand(std::string const& objectFiles)
@@ -159,32 +157,30 @@ bool cmCPackWIXGenerator::RunLightCommand(std::string const& objectFiles)
     return false;
   }
 
-  std::ostringstream command;
-  command << QuotePath(executable)
-          << " -nologo"
-             " -out "
-          << QuotePath(CMakeToWixPath(packageFileNames.at(0)));
+  std::string command =
+    cmStrCat(QuotePath(executable), " -nologo -out "_s,
+             QuotePath(CMakeToWixPath(packageFileNames.at(0))));
 
   for (std::string const& ext : this->LightExtensions) {
-    command << " -ext " << QuotePath(ext);
+    command = cmStrCat(std::move(command), " -ext "_s, QuotePath(ext));
   }
 
   cmValue const cultures = GetOption("CPACK_WIX_CULTURES");
   if (cultures) {
-    command << " -cultures:" << cultures;
+    command = cmStrCat(std::move(command), " -cultures:"_s, cultures);
   }
 
   // ICE57 flags the HKMU key paths of shortcut components because ICEs
   // ignore ALLUSERS.  At install time the shortcut folders follow it too.
   if (GetInstallScope() == cmWIXInstallScope::PER_USER_OR_MACHINE) {
-    command << " -sice:ICE57";
+    command = cmStrCat(std::move(command), " -sice:ICE57"_s);
   }
 
   AddCustomFlags("CPACK_WIX_LIGHT_EXTRA_FLAGS", command);
 
-  command << ' ' << objectFiles;
+  command = cmStrCat(std::move(command), ' ', objectFiles);
 
-  return RunWiXCommand(command.str());
+  return RunWiXCommand(command);
 }
 
 int cmCPackWIXGenerator::PackageFiles()
@@ -352,39 +348,40 @@ bool cmCPackWIXGenerator::PackageWithWix()
         << arch << ". " << std::endl);
   }
 
-  std::ostringstream command;
-  command << QuotePath(wixExecutable) << " build"
-          << " -arch " << arch << " -out "
-          << QuotePath(CMakeToWixPath(packageFileNames.at(0)));
+  std::string command =
+    cmStrCat(QuotePath(wixExecutable), " build -arch "_s, arch, " -out "_s,
+             QuotePath(CMakeToWixPath(packageFileNames.at(0))));
 
   for (std::string const& ext : this->WixExtensions) {
-    command << " -ext " << QuotePath(ext);
+    command = cmStrCat(std::move(command), " -ext "_s, QuotePath(ext));
   }
 
   cmList cultures{ GetOption("CPACK_WIX_CULTURES") };
   for (std::string const& culture : cultures) {
-    command << " -culture \"" << culture << "\"";
+    command = cmStrCat(std::move(command), " -culture \""_s, culture, '"');
   }
 
   AddCustomFlags("CPACK_WIX_BUILD_EXTRA_FLAGS", command);
 
   bool includeCPackTopLevel = false;
   for (std::string const& sourceFilename : this->WixSources) {
-    command << " -src " << QuotePath(CMakeToWixPath(sourceFilename));
+    command = cmStrCat(std::move(command), " -src "_s,
+                       QuotePath(CMakeToWixPath(sourceFilename)));
     includeCPackTopLevel |= !cmHasPrefix(sourceFilename, this->CPackTopLevel);
   }
   if (includeCPackTopLevel) {
-    command << " -i " << QuotePath(this->CPackTopLevel);
+    command =
+      cmStrCat(std::move(command), " -i "_s, QuotePath(this->CPackTopLevel));
   }
 
-  return RunWiXCommand(command.str());
+  return RunWiXCommand(command);
 }
 
 bool cmCPackWIXGenerator::PackageWithWix3()
 {
   std::set<std::string> usedBaseNames;
 
-  std::ostringstream objectFiles;
+  std::string objectFiles;
   for (std::string const& sourceFilename : this->WixSources) {
     std::string baseName =
       cmSystemTools::GetFilenameWithoutLastExtension(sourceFilename);
@@ -406,12 +403,13 @@ bool cmCPackWIXGenerator::PackageWithWix3()
       return false;
     }
 
-    objectFiles << ' ' << QuotePath(CMakeToWixPath(objectFilename));
+    objectFiles = cmStrCat(std::move(objectFiles), ' ',
+                           QuotePath(CMakeToWixPath(objectFilename)));
   }
 
   AppendUserSuppliedExtraObjects(objectFiles);
 
-  return RunLightCommand(objectFiles.str());
+  return RunLightCommand(objectFiles);
 }
 
 void cmCPackWIXGenerator::AppendUserSuppliedExtraSources()
@@ -424,7 +422,8 @@ void cmCPackWIXGenerator::AppendUserSuppliedExtraSources()
   cmExpandList(cpackWixExtraSources, this->WixSources);
 }
 
-void cmCPackWIXGenerator::AppendUserSuppliedExtraObjects(std::ostream& stream)
+void cmCPackWIXGenerator::AppendUserSuppliedExtraObjects(
+  std::string& objectFiles)
 {
   cmValue cpackWixExtraObjects = GetOption("CPACK_WIX_EXTRA_OBJECTS");
   if (!cpackWixExtraObjects) {
@@ -434,7 +433,7 @@ void cmCPackWIXGenerator::AppendUserSuppliedExtraObjects(std::ostream& stream)
   cmList expandedExtraObjects{ cpackWixExtraObjects };
 
   for (std::string const& obj : expandedExtraObjects) {
-    stream << " " << QuotePath(obj);
+    objectFiles = cmStrCat(std::move(objectFiles), ' ', QuotePath(obj));
   }
 }
 
@@ -1308,8 +1307,7 @@ std::string cmCPackWIXGenerator::CreateNewIdForPath(std::string const& path)
     idPrefix = "H";
   }
 
-  std::ostringstream result;
-  result << idPrefix << '_' << identifier;
+  std::string resultString = cmStrCat(idPrefix, '_', identifier);
 
   size_t ambiguityCount = ++IdAmbiguityCounter[identifier];
 
@@ -1321,10 +1319,8 @@ std::string cmCPackWIXGenerator::CreateNewIdForPath(std::string const& path)
     return std::string();
   }
   if (ambiguityCount > 1) {
-    result << '_' << ambiguityCount;
+    resultString = cmStrCat(std::move(resultString), '_', ambiguityCount);
   }
-
-  std::string resultString = result.str();
 
   PathToIdMap[path] = resultString;
 
@@ -1420,7 +1416,7 @@ void cmCPackWIXGenerator::CollectXmlNamespaces(std::string const& variableName,
 }
 
 void cmCPackWIXGenerator::AddCustomFlags(std::string const& variableName,
-                                         std::ostream& stream)
+                                         std::string& command)
 {
   cmValue variableContent = GetOption(variableName);
   if (!variableContent) {
@@ -1430,7 +1426,7 @@ void cmCPackWIXGenerator::AddCustomFlags(std::string const& variableName,
   cmList list{ variableContent };
 
   for (std::string const& i : list) {
-    stream << ' ' << QuotePath(i);
+    command = cmStrCat(std::move(command), ' ', QuotePath(i));
   }
 }
 

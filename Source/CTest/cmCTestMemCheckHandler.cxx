@@ -8,7 +8,6 @@
 #include <iostream>
 #include <iterator>
 #include <optional>
-#include <sstream>
 #include <utility>
 
 #include <cmext/algorithm>
@@ -906,7 +905,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckSanitizerOutput(
   int defects = 0;
   std::vector<std::string> lines;
   cmsys::SystemTools::Split(str, lines);
-  std::ostringstream ostr;
   log.clear();
   for (std::string const& l : lines) {
     std::string resultFound;
@@ -923,11 +921,11 @@ bool cmCTestMemCheckHandler::ProcessMemCheckSanitizerOutput(
         result[idx]++;
       }
       defects++;
-      ostr << "<b>" << this->ResultStrings[idx] << "</b> ";
+      log =
+        cmStrCat(std::move(log), "<b>"_s, this->ResultStrings[idx], "</b> "_s);
     }
-    ostr << l << std::endl;
+    log = cmStrCat(std::move(log), l, '\n');
   }
-  log = ostr.str();
   this->DefectCount += defects;
   return defects == 0;
 }
@@ -936,7 +934,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckPurifyOutput(
 {
   std::vector<std::string> lines;
   cmsys::SystemTools::Split(str, lines);
-  std::ostringstream ostr;
   log.clear();
 
   cmsys::RegularExpression pfW("^\\[[WEI]\\] ([A-Z][A-Z][A-Z][A-Z]*): ");
@@ -956,19 +953,19 @@ bool cmCTestMemCheckHandler::ProcessMemCheckPurifyOutput(
       if (cc == this->ResultStrings.size()) {
         cmCTestLog(this->CTest, ERROR_MESSAGE,
                    "Unknown Purify memory fault: "_s, pfW.match(1), '\n');
-        ostr << "*** Unknown Purify memory fault: " << pfW.match(1)
-             << std::endl;
+        log = cmStrCat(std::move(log), "*** Unknown Purify memory fault: "_s,
+                       pfW.match(1), '\n');
       }
     }
     if (failure != this->ResultStrings.size()) {
-      ostr << "<b>" << this->ResultStrings[failure] << "</b> ";
+      log = cmStrCat(std::move(log), "<b>"_s, this->ResultStrings[failure],
+                     "</b> "_s);
       results[failure]++;
       defects++;
     }
-    ostr << l << std::endl;
+    log = cmStrCat(std::move(log), l, '\n');
   }
 
-  log = ostr.str();
   this->DefectCount += defects;
   return defects == 0;
 }
@@ -986,7 +983,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckValgrindOutput(
 
   std::string::size_type cc;
 
-  std::ostringstream ostr;
   log.clear();
 
   int defects = 0;
@@ -1062,12 +1058,13 @@ bool cmCTestMemCheckHandler::ProcessMemCheckValgrindOutput(
       }
 
       if (failure != cmCTestMemCheckHandler::NO_MEMORY_FAULT) {
-        ostr << "<b>" << this->ResultStrings[failure] << "</b> ";
+        log = cmStrCat(std::move(log), "<b>"_s, this->ResultStrings[failure],
+                       "</b> "_s);
         results[failure]++;
         defects++;
       }
       totalOutputSize += lines[cc].size();
-      ostr << lines[cc] << std::endl;
+      log = cmStrCat(std::move(log), lines[cc], '\n');
     } else {
       nonValGrindOutput.push_back(cc);
     }
@@ -1077,15 +1074,16 @@ bool cmCTestMemCheckHandler::ProcessMemCheckValgrindOutput(
   // limiting code
   for (std::string::size_type i : nonValGrindOutput) {
     totalOutputSize += lines[i].size();
-    ostr << lines[i] << std::endl;
+    log = cmStrCat(std::move(log), lines[i], '\n');
     if (!unlimitedOutput &&
         totalOutputSize >
           static_cast<size_t>(this->TestOptions.OutputSizeFailed)) {
-      ostr << "....\n";
-      ostr << "Test Output for this test has been truncated see testing"
-              " machine logs for full output,\n";
-      ostr << "or put CTEST_FULL_OUTPUT in the output of "
-              "this test program.\n";
+      log = cmStrCat(std::move(log),
+                     "....\n"
+                     "Test Output for this test has been truncated see testing"
+                     " machine logs for full output,\n"
+                     "or put CTEST_FULL_OUTPUT in the output of "
+                     "this test program.\n"_s);
       break; // stop the copy of output if we are full
     }
   }
@@ -1093,7 +1091,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckValgrindOutput(
     this->CTest, DEBUG, this->Quiet, "End test (elapsed: "_s,
     cmDurationTo<unsigned int>(std::chrono::steady_clock::now() - sttime),
     "s)\n"_s);
-  log = ostr.str();
   this->DefectCount += defects;
   return defects == 0;
 }
@@ -1103,6 +1100,7 @@ bool cmCTestMemCheckHandler::ProcessMemCheckDrMemoryOutput(
 {
   std::vector<std::string> lines;
   cmsys::SystemTools::Split(str, lines);
+  log.clear();
 
   cmsys::RegularExpression drMemoryError("^Error #[0-9]+");
 
@@ -1114,9 +1112,8 @@ bool cmCTestMemCheckHandler::ProcessMemCheckDrMemoryOutput(
 
   int defects = 0;
 
-  std::ostringstream ostr;
   for (auto const& l : lines) {
-    ostr << l << std::endl;
+    log = cmStrCat(std::move(log), l, '\n');
     if (drMemoryError.find(l)) {
       defects++;
       if (unaddressableAccess.find(l) || uninitializedRead.find(l)) {
@@ -1128,8 +1125,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckDrMemoryOutput(
       }
     }
   }
-
-  log = ostr.str();
 
   this->DefectCount += defects;
   return defects == 0;
@@ -1196,7 +1191,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
 
   std::string::size_type cc;
 
-  std::ostringstream ostr;
   log.clear();
 
   int defects = 0;
@@ -1266,7 +1260,8 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
       }
 
       if (failure >= 0) {
-        ostr << "<b>" << this->ResultStrings[failure] << "</b> ";
+        log = cmStrCat(std::move(log), "<b>"_s, this->ResultStrings[failure],
+                       "</b> "_s);
         if (results.empty() ||
             static_cast<unsigned>(failure) > results.size() - 1) {
           results.push_back(1);
@@ -1276,7 +1271,7 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
         defects++;
       }
       totalOutputSize += lines[cc].size();
-      ostr << lines[cc] << std::endl;
+      log = cmStrCat(std::move(log), lines[cc], '\n');
     } else {
       nonMemcheckOutput.push_back(cc);
     }
@@ -1286,15 +1281,16 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
   // limiting code
   for (std::string::size_type i : nonMemcheckOutput) {
     totalOutputSize += lines[i].size();
-    ostr << lines[i] << std::endl;
+    log = cmStrCat(std::move(log), lines[i], '\n');
     if (!unlimitedOutput &&
         totalOutputSize >
           static_cast<size_t>(this->TestOptions.OutputSizeFailed)) {
-      ostr << "....\n";
-      ostr << "Test Output for this test has been truncated see testing"
-              " machine logs for full output,\n";
-      ostr << "or put CTEST_FULL_OUTPUT in the output of "
-              "this test program.\n";
+      log = cmStrCat(std::move(log),
+                     "....\n"
+                     "Test Output for this test has been truncated see testing"
+                     " machine logs for full output,\n"
+                     "or put CTEST_FULL_OUTPUT in the output of "
+                     "this test program.\n"_s);
       break; // stop the copy of output if we are full
     }
   }
@@ -1302,7 +1298,6 @@ bool cmCTestMemCheckHandler::ProcessMemCheckCudaOutput(
     this->CTest, DEBUG, this->Quiet, "End test (elapsed: "_s,
     cmDurationTo<unsigned int>(std::chrono::steady_clock::now() - sttime),
     "s)\n"_s);
-  log = ostr.str();
   this->DefectCount += defects;
   return defects == 0;
 }

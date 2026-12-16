@@ -62,7 +62,7 @@ int cmCPackNSISGenerator::PackageFiles()
   std::string tmpFile = cmStrCat(nsisFileName, "/NSISOutput.log"_s);
   std::string nsisInstallOptions = nsisFileName + "/NSIS.InstallOptions.ini";
   nsisFileName += "/project.nsi";
-  std::ostringstream str;
+  std::string str;
   for (std::string const& file : this->files) {
     std::string outputDir = "$INSTDIR";
     std::string fileN = cmSystemTools::RelativePath(this->toplevel, file);
@@ -82,14 +82,15 @@ int cmCPackNSISGenerator::PackageFiles()
     }
     std::replace(fileN.begin(), fileN.end(), '/', '\\');
 
-    str << "  Delete \"" << outputDir << "\\" << fileN << "\"" << std::endl;
+    str = cmStrCat(std::move(str), "  Delete \""_s, outputDir, '\\', fileN,
+                   "\"\n"_s);
   }
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Uninstall Files: " << str.str() << std::endl);
-  this->SetOptionIfNotSet("CPACK_NSIS_DELETE_FILES", str.str());
+                "Uninstall Files: " << str << std::endl);
+  this->SetOptionIfNotSet("CPACK_NSIS_DELETE_FILES", str);
   std::vector<std::string> dirs;
   this->GetListOfSubdirectories(this->toplevel, dirs);
-  std::ostringstream dstr;
+  std::string dstr;
   for (std::string const& dir : dirs) {
     std::string componentName;
     std::string fileN = cmSystemTools::RelativePath(this->toplevel, dir);
@@ -114,15 +115,15 @@ int cmCPackNSISGenerator::PackageFiles()
     std::string const componentOutputDir =
       this->CustomComponentInstallDirectory(componentName);
 
-    dstr << "  RMDir \"" << componentOutputDir << "\\" << fileN << "\""
-         << std::endl;
+    dstr = cmStrCat(std::move(dstr), "  RMDir \""_s, componentOutputDir, '\\',
+                    fileN, "\"\n"_s);
     if (!componentName.empty()) {
       this->Components[componentName].Directories.push_back(std::move(fileN));
     }
   }
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Uninstall Dirs: " << dstr.str() << std::endl);
-  this->SetOptionIfNotSet("CPACK_NSIS_DELETE_DIRECTORIES", dstr.str());
+                "Uninstall Dirs: " << dstr << std::endl);
+  this->SetOptionIfNotSet("CPACK_NSIS_DELETE_DIRECTORIES", dstr);
 
   cmCPackLogger(cmCPackLog::LOG_VERBOSE,
                 "Configure file: " << nsisInFileName << " to " << nsisFileName

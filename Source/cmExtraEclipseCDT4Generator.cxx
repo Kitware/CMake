@@ -381,25 +381,22 @@ void cmExtraEclipseCDT4Generator::CreateProjectFile()
   AppendDictionary(xml, "org.eclipse.cdt.make.core.autoBuildTarget", "all");
 
   // set error parsers
-  std::ostringstream errorOutputParser;
-
+  std::string errorOutputParser;
   if (compilerId == "MSVC") {
-    errorOutputParser << "org.eclipse.cdt.core.VCErrorParser;";
+    errorOutputParser = "org.eclipse.cdt.core.VCErrorParser;";
   } else if (compilerId == "Intel") {
-    errorOutputParser << "org.eclipse.cdt.core.ICCErrorParser;";
+    errorOutputParser = "org.eclipse.cdt.core.ICCErrorParser;";
   }
 
-  if (this->SupportsGmakeErrorParser) {
-    errorOutputParser << "org.eclipse.cdt.core.GmakeErrorParser;";
-  } else {
-    errorOutputParser << "org.eclipse.cdt.core.MakeErrorParser;";
-  }
-
-  errorOutputParser << "org.eclipse.cdt.core.GCCErrorParser;"
-                       "org.eclipse.cdt.core.GASErrorParser;"
-                       "org.eclipse.cdt.core.GLDErrorParser;";
+  errorOutputParser = cmStrCat(std::move(errorOutputParser),
+                               this->SupportsGmakeErrorParser
+                                 ? "org.eclipse.cdt.core.GmakeErrorParser;"_s
+                                 : "org.eclipse.cdt.core.MakeErrorParser;"_s,
+                               "org.eclipse.cdt.core.GCCErrorParser;"
+                               "org.eclipse.cdt.core.GASErrorParser;"
+                               "org.eclipse.cdt.core.GLDErrorParser;"_s);
   AppendDictionary(xml, "org.eclipse.cdt.core.errorOutputParser",
-                   errorOutputParser.str());
+                   errorOutputParser);
 
   xml.EndElement(); // arguments
   xml.EndElement(); // buildCommand
