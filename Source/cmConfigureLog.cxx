@@ -5,7 +5,6 @@
 #include <cassert>
 #include <cstdio>
 #include <iterator>
-#include <sstream>
 #include <utility>
 
 #include <cmext/algorithm>
@@ -71,9 +70,7 @@ void cmConfigureLog::WriteBacktrace(cmMakefile const& mf)
     auto t = bt.Top();
     if (!t.Name.empty() || t.Line == cmListFileContext::DeferPlaceholderLine) {
       t.FilePath = cmSystemTools::RelativeIfUnder(root, t.FilePath);
-      std::ostringstream s;
-      s << t;
-      backtrace.emplace_back(s.str());
+      backtrace.emplace_back(t.to_string());
     }
   }
   this->WriteValue("backtrace"_s, backtrace);

@@ -131,6 +131,8 @@ public:
   {
   }
 
+  std::string to_string() const;
+
   static cmListFileContext FromListFilePath(std::string const& filePath)
   {
     // We are entering a file-level scope but have not yet reached any specific
