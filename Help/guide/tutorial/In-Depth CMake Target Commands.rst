@@ -319,7 +319,7 @@ variable which tells us the style of flags supported by the compiler frontend.
 
 Even if a compiler accepts the flags we pass, the semantics of compiler flags
 change over time. This is especially true with regards to warnings. Projects
-should not turn warnings-as-error flags by default, as this can break their
+should not turn on warnings-as-error flags by default, as this can break their
 build on otherwise innocuous compiler warnings included in later releases.
 
 .. note::
@@ -421,7 +421,7 @@ Of course, passing a link directory doesn't tell the compiler to link anything
 into the build. For that we need :command:`target_link_libraries`. When
 :command:`target_link_libraries` is given an argument which does not map to
 a target name, it will add the string directly to the link line as a library
-to be linked into the build (prepending any appropriate flags, such a ``-l``).
+to be linked into the build (prepending any appropriate flags, such as ``-l``).
 
 Goal
 ----

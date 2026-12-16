@@ -254,7 +254,7 @@ we don't intend to install the library.
   </details>
 
 Now we can add the ``MathLogger`` library to the ``MathFunctions`` linked
-libraries, and at the ``MathLogger`` folder to the project.
+libraries, and add the ``MathLogger`` folder to the project.
 
 .. raw:: html
 

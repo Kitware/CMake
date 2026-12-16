@@ -60,7 +60,7 @@ For this step we will only be editing the ``TutorialProject`` project in the
 Build and Run
 -------------
 
-To build the project we first need configure and install ``SimpleTest``.
+To build the project we first need to configure and install ``SimpleTest``.
 Navigate to ``Help/guide/Step11/SimpleTest`` and run the appropriate commands.
 
 .. code-block:: console
@@ -146,7 +146,7 @@ For this step we will only be editing the ``SimpleTest`` project in the
 Build and Run
 -------------
 
-To build the project we first need configure and install ``SimpleTest``.
+To build the project we first need to configure and install ``SimpleTest``.
 Navigate to ``Help/guide/Step11/SimpleTest`` and run the appropriate commands.
 
 .. code-block:: console

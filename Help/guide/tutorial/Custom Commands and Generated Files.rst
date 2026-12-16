@@ -74,7 +74,7 @@ to explain in a modern context. The curious should consult the
 
 The ``Tool`` executable target appears both in the ``COMMAND`` and ``DEPENDS``
 parameters. While ``COMMAND`` is sufficient for the code to build correctly,
-adding the ``Tool`` itself as a dependency of the custom command ensure that
+adding the ``Tool`` itself as a dependency of the custom command ensures that
 if ``Tool`` is updated, the custom command will be rerun.
 
 For header-only file generation, additional commands are necessary because the

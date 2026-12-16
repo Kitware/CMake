@@ -331,7 +331,7 @@ that variable to determine the result of the conditional.
   Defined Variable: True
 
 .. note::
-    This is a good a time as any to discuss quoting in CMake. All objects in
+    This is as good a time as any to discuss quoting in CMake. All objects in
     CMake are strings, thus the double quote, ``"``, is often unnecessary.
     CMake knows the object is a string, everything is a string.
 
