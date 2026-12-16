@@ -1186,15 +1186,15 @@ void cmCTestRunTest::CollectLLVMCoverage()
   }
   std::string profDataPath = this->GenerateLLVMPath(".profdata");
 #ifdef __APPLE__
-  covargs.push_back("xcrun");
+  covargs.emplace_back("xcrun");
 #endif
   covargs.push_back(mergeExecutable);
-  covargs.push_back("merge");
-  covargs.push_back("-sparse");
+  covargs.emplace_back("merge");
+  covargs.emplace_back("-sparse");
   covargs.push_back(cmStrCat("--input-files="_s, profManifestPath));
-  covargs.push_back("-o");
+  covargs.emplace_back("-o");
   covargs.push_back(profDataPath);
-  covargs.push_back("--failure-mode=all");
+  covargs.emplace_back("--failure-mode=all");
 
   std::string output;
   std::string errors;

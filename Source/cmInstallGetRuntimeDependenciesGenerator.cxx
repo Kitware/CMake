@@ -121,7 +121,7 @@ void cmInstallGetRuntimeDependenciesGenerator::GetInstallBuildDependencies(
   std::vector<cmGeneratorTarget const*> targets;
   this->RuntimeDependencySet->GetInstallBuildDependencies(targets);
   for (cmGeneratorTarget const* target : targets) {
-    dependencies.push_back({ target, BuildDependencyType::Normal });
+    dependencies.emplace_back(target, BuildDependencyType::Normal);
   }
 }
 

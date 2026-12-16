@@ -170,7 +170,7 @@ bool cmCTestDiscoverTests(cmTestDiscoveryArgs const& args,
       testProperties.push_back(replace(args.TestProperties[i + 1]));
     }
     if (!args.BuildDepends.empty()) {
-      testProperties.push_back("_CMAKE_TEST_BUILD_DEPENDS");
+      testProperties.emplace_back("_CMAKE_TEST_BUILD_DEPENDS");
       testProperties.push_back(cmList::to_string(args.BuildDepends));
     }
     if (!handler->SetTestsProperties(testProperties)) {

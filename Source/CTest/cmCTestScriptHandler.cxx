@@ -79,7 +79,7 @@ int cmCTestScriptHandler::ExecuteScript(std::string const& total_script_arg)
   // arguments from this invocation of cmake
   std::vector<std::string> argv;
   argv.push_back(cmSystemTools::GetCTestCommand());
-  argv.push_back("-SR");
+  argv.emplace_back("-SR");
   argv.push_back(total_script_arg);
 
   cmCTestLog(this->CTest, HANDLER_VERBOSE_OUTPUT,

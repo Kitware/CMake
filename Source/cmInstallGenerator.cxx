@@ -376,7 +376,7 @@ void cmInstallGenerator::AddBuildDependsDependencies(
   std::vector<BuildDependency>& dependencies)
 {
   for (cmGeneratorTarget const* target : entries.Targets) {
-    dependencies.push_back({ target, BuildDependencyType::Normal });
+    dependencies.emplace_back(target, BuildDependencyType::Normal);
   }
   AddGeneratedFileDependencies(lg->GetGlobalGenerator(), config, nullptr,
                                entries.Files, dependencies);
@@ -401,14 +401,14 @@ void cmInstallGenerator::AddGeneratedFileDependencies(
 {
   for (std::string const& file : files) {
     if (cmGeneratorTarget const* owner = gg->FindOutputOwningTarget(file)) {
-      dependencies.push_back(
-        { owner, BuildDependencyType::GeneratedFile, file });
+      dependencies.emplace_back(owner, BuildDependencyType::GeneratedFile,
+                                file);
     } else if (cmGeneratorTarget const* linker =
                  gg->FindArtifactOwningTarget(file, config)) {
-      dependencies.push_back({ linker, BuildDependencyType::Normal });
+      dependencies.emplace_back(linker, BuildDependencyType::Normal);
     } else if (gg->IsGeneratedByBuild(file)) {
-      dependencies.push_back(
-        { target, BuildDependencyType::GeneratedFile, file });
+      dependencies.emplace_back(target, BuildDependencyType::GeneratedFile,
+                                file);
     }
   }
 }

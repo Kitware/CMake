@@ -62,7 +62,7 @@ bool cmInstallImportedRuntimeArtifactsGenerator::Compute(cmLocalGenerator* lg)
 void cmInstallImportedRuntimeArtifactsGenerator::GetInstallBuildDependencies(
   std::string const&, std::vector<BuildDependency>& dependencies) const
 {
-  dependencies.push_back({ this->Target, BuildDependencyType::Normal });
+  dependencies.emplace_back(this->Target, BuildDependencyType::Normal);
 }
 
 std::string cmInstallImportedRuntimeArtifactsGenerator::GetDestination(

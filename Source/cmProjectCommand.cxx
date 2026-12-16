@@ -273,7 +273,7 @@ bool cmProjectCommand(std::vector<std::string> const& args,
   auto checkAndClearVariables = [&](std::string_view var) {
     std::vector<std::string> vv = { "PROJECT_", cmStrCat(projectName, '_') };
     if (mf.IsRootMakefile()) {
-      vv.push_back("CMAKE_PROJECT_");
+      vv.emplace_back("CMAKE_PROJECT_");
     }
     for (std::string const& prefix : vv) {
       std::string def = cmStrCat(prefix, var);

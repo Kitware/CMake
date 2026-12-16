@@ -5101,8 +5101,8 @@ static const struct TargetObjectsNode : public cmGeneratorExpressionNode
         std::size_t start = 0;
         for (;;) {
           std::size_t const semicolon = listView.find(';', start);
-          sourceFilePaths.push_back(
-            std::string{ listView.substr(start, semicolon - start) });
+          sourceFilePaths.emplace_back(
+            listView.substr(start, semicolon - start));
           if (semicolon == std::string_view::npos) {
             break;
           }
