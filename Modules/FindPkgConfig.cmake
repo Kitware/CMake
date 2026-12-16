@@ -1189,8 +1189,6 @@ macro(_pkg_check_modules_internal _is_required _is_silent _no_cmake_path _no_cma
 
     # iterate through module list and check whether they exist and match the required version
     foreach (_pkg_check_modules_pkg ${_pkg_check_modules_list})
-      set(_pkg_check_modules_exist_query)
-
       # check whether version is given while ignoring whitespace
       if (_pkg_check_modules_pkg MATCHES "(.*[^>< \t])[ \t]*(=|[><]=?)[ \t]*(.*)")
         set(_pkg_check_modules_pkg_name "${CMAKE_MATCH_1}")
@@ -1207,19 +1205,29 @@ macro(_pkg_check_modules_internal _is_required _is_silent _no_cmake_path _no_cma
       _pkgconfig_unset(${_prefix}_${_pkg_check_modules_pkg_name}_INCLUDEDIR)
       _pkgconfig_unset(${_prefix}_${_pkg_check_modules_pkg_name}_LIBDIR)
 
-      # --modversion validates any version constraint and prints the module version.
-      # pkgconf also honors --variable=prefix and prints the prefix
-      # on a second line, but freedesktop.org pkg-config ignores it
-      list(APPEND _pkg_check_modules_exist_query --print-errors --short-errors --modversion --variable=prefix)
+      # Construct a general-purpose query.
+      set(_pkg_check_modules_query
+        # Verbose errors.
+        --print-errors
+
+        # Omit advice.
+        --short-errors
+
+        # Check version constraints and print the version number.
+        --modversion
+
+        # Print the installation prefix.
+        --variable=prefix
+      )
       if (_pkg_check_modules_pkg_op)
-        list(APPEND _pkg_check_modules_exist_query "${_pkg_check_modules_pkg_name} ${_pkg_check_modules_pkg_op} ${_pkg_check_modules_pkg_ver}")
+        list(APPEND _pkg_check_modules_query "${_pkg_check_modules_pkg_name} ${_pkg_check_modules_pkg_op} ${_pkg_check_modules_pkg_ver}")
       else()
-        list(APPEND _pkg_check_modules_exist_query "${_pkg_check_modules_pkg_name}")
+        list(APPEND _pkg_check_modules_query "${_pkg_check_modules_pkg_name}")
       endif()
 
       # execute the query
       execute_process(
-        COMMAND ${PKG_CONFIG_EXECUTABLE} ${PKG_CONFIG_ARGN} ${_pkg_check_modules_exist_query}
+        COMMAND ${PKG_CONFIG_EXECUTABLE} ${PKG_CONFIG_ARGN} ${_pkg_check_modules_query}
         OUTPUT_VARIABLE _pkgconfig_module_version
         RESULT_VARIABLE _pkgconfig_retval
         ERROR_VARIABLE _pkgconfig_error
