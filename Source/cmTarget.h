@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <iosfwd>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -24,6 +25,14 @@
 #include "cmTargetLinkLibraryType.h"
 #include "cmTargetTypes.h"
 #include "cmValue.h"
+
+namespace cm {
+struct GeneratedHeader
+{
+  std::string path;
+  cm::FileSetMetadata::Visibility scope;
+};
+}
 
 class cmCustomCommand;
 class cmFileSet;
@@ -417,6 +426,15 @@ public:
   std::string GetInterfaceFileSetsPropertyName(std::string const& type) const;
 
   bool HasFileSets() const;
+
+  /// Returns the mapping of language to generated language interop header path
+  cm::GeneratedHeader const* GetLanguageCInteropHeader(
+    std::string const& lang) const;
+  void SetLanguageCInteropHeader(std::string const& lang,
+                                 cm::GeneratedHeader&& header);
+  /// Returns all registered language interop headers, keyed by language
+  std::map<std::string, cm::GeneratedHeader> const&
+  GetLanguageCInteropHeaders() const;
 
 private:
   // Internal representation details.

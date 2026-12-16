@@ -152,6 +152,85 @@ or ``PRIVATE`` and accepts the following arguments:
   are treated as relative to the target's source directory after evaluation
   of generator expressions.
 
+Generated Interoperability Headers
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. versionadded:: 4.6
+
+.. code-block:: cmake
+
+  target_sources(<target>
+    [{INTERFACE|PUBLIC|PRIVATE}
+     [GENERATE_INTEROP_HEADER <lang> <filename>
+                              [BASE_DIR <dir>] [FILE_SET <set>]]...
+    ]...)
+
+
+Declare and generate a C/C++ interoperability header for the target.
+
+Each ``target_sources(GENERATE_INTEROP_HEADER)`` entry starts with
+``INTERFACE``, ``PUBLIC``, or ``PRIVATE``. The scope determines whether the
+generated header is part of the target's interface (``INTERFACE``), is used
+only to build the target (``PRIVATE``), or both (``PUBLIC``). In addition to
+scope, the signature accepts the following arguments:
+
+``<lang>``
+
+  The language exporting the C/C++ interoperability header.
+
+``<filename>``
+
+  The filename of the generated header. The file must be located in the base
+  directory or a subdirectory of the base directory. This argument
+  supports :manual:`generator expressions <cmake-generator-expressions(7)>`.
+
+  If a relative path is specified, the path is considered relative to
+  :variable:`CMAKE_CURRENT_BINARY_DIR` at the time ``target_sources()`` is
+  called, unless the path starts with ``$<``. Paths starting with a generator
+  expression must evaluate to an absolute path.
+
+``BASE_DIR <dir>``
+
+  An optional base directory of the generated header. ``PRIVATE`` and
+  ``PUBLIC`` entries add the directory to the target's
+  :prop_tgt:`INCLUDE_DIRECTORIES`. ``PUBLIC`` and ``INTERFACE`` entries add
+  it to the target's :prop_tgt:`INTERFACE_INCLUDE_DIRECTORIES` as part of the
+  build interface.  If a ``FILE_SET`` is specified, the directory is also
+  added to its base directories.
+
+  The header is included using its path relative to ``BASE_DIR``. If no
+  ``BASE_DIR`` is specified, the value of :variable:`CMAKE_CURRENT_BINARY_DIR`
+  is used. If a relative path is specified, the path is considered relative to
+  :variable:`CMAKE_CURRENT_BINARY_DIR` at the time ``target_sources()`` is
+  called, unless the path starts with ``$<``. Paths starting with a generator
+  expression must evaluate to an absolute path. This argument supports
+  :manual:`generator expressions <cmake-generator-expressions(7)>`.
+
+  Unlike ``BASE_DIRS`` in the `file set signature <File Sets_>`__,
+  ``BASE_DIR`` accepts a single directory, relative paths are relative to
+  :variable:`CMAKE_CURRENT_BINARY_DIR`, and the default value is set to
+  :variable:`CMAKE_CURRENT_BINARY_DIR` instead of
+  :variable:`CMAKE_CURRENT_SOURCE_DIR`.
+
+  When a ``FILE_SET`` is specified, the base directory is subject to the same
+  restriction as ``BASE_DIRS``. No two base directories of a file set may be
+  sub-directories of each other, including those added by other calls to
+  ``target_sources()``.
+
+``FILE_SET <set>``
+
+  An optional file set name to add the generated header to. The name must
+  follow the same naming rules as in the `file set signature <File Sets_>`__.
+  If the file set does not exist, a new file set is created with the
+  ``HEADERS`` type. The named file set must have the same visibility scope
+  as the generated header.
+
+.. note::
+
+  ``GENERATE_INTEROP_HEADER`` is currently implemented only for the ``Swift``
+  language, and only for the :ref:`Ninja Generators` and the :generator:`Xcode`
+  generator.
+
 See Also
 ^^^^^^^^
 
