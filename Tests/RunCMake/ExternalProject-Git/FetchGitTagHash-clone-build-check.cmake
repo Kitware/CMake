@@ -1,0 +1,6 @@
+check_revs(full HEAD ${firstCommit})
+if(shallow IN_LIST projects)
+  check_revs(shallow HEAD ${firstCommit})
+endif()
+check_revs(tagged HEAD ${firstCommit})
+check_revs(tagged_cloner HEAD ${secondCommit})
