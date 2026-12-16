@@ -15,20 +15,33 @@ be created, containing the following targets:
   Depends on all targets required by the subdirectory.
 
 ``install``
-  Runs the install step in the subdirectory, if any.
+  Runs the install step for the directory when the project has install rules.
+  Builds ``all`` first by default, unless
+  :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is enabled.
+
+``install/local``
+  Runs the install rules for the current directory only, skipping its
+  subdirectories. Available when the ``install`` target exists.
 
 ``install/strip``
-  Runs the install step in the subdirectory followed by a :variable:`CMAKE_STRIP`
-  command, if any.
-
-  The :variable:`CMAKE_STRIP` variable will contain the platform's ``strip``
-  utility, which removes symbols information from generated binaries.
+  Runs the install step for the directory with binary stripping enabled.
+  Available when the ``install`` target exists and :variable:`CMAKE_STRIP`
+  is set.
 
 ``test``
-  Runs the test step in the subdirectory, if any.
+  Runs :manual:`ctest(1)` for the directory when testing is enabled. Does not
+  build ``all`` first by default, unless
+  :variable:`CMAKE_SKIP_TEST_ALL_DEPENDENCY` is disabled.
 
 ``package``
-  Runs the package step in the subdirectory, if any.
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
 
 ``install_prep/<component>``
 

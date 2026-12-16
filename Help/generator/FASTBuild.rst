@@ -32,6 +32,19 @@ This writes a FASTBuild configuration file named ``fbuild.bff`` into
 Built-in Targets
 ----------------
 
+``install``
+  Runs the install step when the project has install rules. Builds ``all``
+  first by default, unless :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is
+  enabled.
+
+``install/local``
+  Runs the install rules for the top-level directory only, skipping its
+  subdirectories. Available when the ``install`` target exists.
+
+``install/strip``
+  Runs the install step with binary stripping enabled. Available when the
+  ``install`` target exists and :variable:`CMAKE_STRIP` is set.
+
 ``install_prep/<component>``
 
   .. versionadded:: 4.5
@@ -52,6 +65,20 @@ Built-in Targets
     :variable:`CMAKE_SKIP_INSTALL_RULES` variable is enabled. Builds all known
     build dependencies for an installation that does not select a component.
     See :ref:`Install Preparation Targets`.
+
+``package``
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``RUN_TESTS``
+  Runs :manual:`ctest(1)` when testing is enabled. Does not build ``all`` first
+  by default, unless :variable:`CMAKE_SKIP_TEST_ALL_DEPENDENCY` is disabled.
 
 ``test_prep/<test-name>``
 
@@ -80,6 +107,34 @@ Built-in Targets
     enabled. Depends on every generated ``test_prep/<test-name>`` target. Also
     builds dependencies recorded by the :prop_dir:`CMAKE_TEST_BUILD_DEPENDS`
     directory property.
+
+For each subdirectory ``sub/dir`` of the project, additional targets
+are generated:
+
+``sub/dir/install``
+  Runs the install step for the subdirectory when the project has install
+  rules.
+
+``sub/dir/install/local``
+  Runs the install rules for ``sub/dir`` only, skipping its subdirectories.
+  Available when ``sub/dir/install`` exists.
+
+``sub/dir/install/strip``
+  Runs the install step for the subdirectory with binary stripping enabled.
+  Available when ``sub/dir/install`` exists and :variable:`CMAKE_STRIP` is set.
+
+``sub/dir/RUN_TESTS``
+  Runs :manual:`ctest(1)` for the subdirectory when testing is enabled.
+
+``sub/dir/package``
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``sub/dir/package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
 
 Caching
 -------

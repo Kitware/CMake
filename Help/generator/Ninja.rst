@@ -6,6 +6,9 @@ Generates a ``build.ninja`` file into the build tree.
 Built-In Targets
 ^^^^^^^^^^^^^^^^
 
+The install targets below are also available with
+:generator:`Ninja Multi-Config`.
+
 ``all``
 
   Depends on all targets required by the project, except those with
@@ -13,16 +16,21 @@ Built-In Targets
 
 ``install``
 
-  Runs the install step.
+  Runs the install step when the project has install rules. Builds ``all``
+  first by default, unless :variable:`CMAKE_SKIP_INSTALL_ALL_DEPENDENCY` is
+  enabled.
+
+``install/local``
+
+  Runs the install rules for the top-level directory only, skipping its
+  subdirectories. Available when the ``install`` target exists.
 
 ``install/strip``
 
   .. versionadded:: 3.7
 
-    Runs the install followed by a :variable:`CMAKE_STRIP` command, if any.
-
-    The :variable:`CMAKE_STRIP` variable will contain the platform's ``strip``
-    utility, which removes symbols information from generated binaries.
+    Runs the install step with binary stripping enabled. Available when the
+    ``install`` target exists and :variable:`CMAKE_STRIP` is set.
 
 ``install/parallel``
 
@@ -51,6 +59,20 @@ Built-In Targets
     :variable:`CMAKE_SKIP_INSTALL_RULES` variable is enabled. Builds all known
     build dependencies for an installation that does not select a component.
     See :ref:`Install Preparation Targets`.
+
+``package``
+  Runs :manual:`cpack(1)` to generate binary packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``package_source``
+  Runs :manual:`cpack(1)` to generate source packages. See the
+  :ref:`packaging targets` section of the :module:`CPack` module for more
+  details.
+
+``test``
+  Runs :manual:`ctest(1)` when testing is enabled. Does not build ``all`` first
+  by default, unless :variable:`CMAKE_SKIP_TEST_ALL_DEPENDENCY` is disabled.
 
 ``test_prep/<test-name>``
 
@@ -103,26 +125,45 @@ are generated:
 
   .. versionadded:: 3.7
 
-    Runs the install step in the subdirectory, if any.
+    Runs the install step for the subdirectory when the project has install
+    rules.
+
+``sub/dir/install/local``
+
+  .. versionadded:: 3.7
+
+    Runs the install rules for ``sub/dir`` only, skipping its subdirectories.
+    Available when ``sub/dir/install`` exists.
 
 ``sub/dir/install/strip``
 
   .. versionadded:: 3.7
 
-    Runs the install step in the subdirectory followed by a
-    :variable:`CMAKE_STRIP` command, if any.
+    Runs the install step for the subdirectory with binary stripping enabled.
+    Available when ``sub/dir/install`` exists and :variable:`CMAKE_STRIP` is
+    set.
 
 ``sub/dir/test``
 
   .. versionadded:: 3.7
 
-    Runs the test step in the subdirectory, if any.
+    Runs :manual:`ctest(1)` for the subdirectory when testing is enabled.
 
 ``sub/dir/package``
 
   .. versionadded:: 3.7
 
-    Runs the package step in the subdirectory, if any.
+    Runs :manual:`cpack(1)` to generate binary packages in the subdirectory, if
+    any. See the :ref:`packaging targets` section of the :module:`CPack` module
+    for more details.
+
+``sub/dir/package_source``
+
+  .. versionadded:: 3.7
+
+    Runs :manual:`cpack(1)` to generate source packages in the subdirectory, if
+    any. See the :ref:`packaging targets` section of the :module:`CPack` module
+    for more details.
 
 Fortran Support
 ^^^^^^^^^^^^^^^
