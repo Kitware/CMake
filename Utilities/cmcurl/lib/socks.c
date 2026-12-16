@@ -34,6 +34,7 @@
 
 #include "urldata.h"
 #include "bufq.h"
+#include "cf-ip-happy.h"
 #include "curl_addrinfo.h"
 #include "curl_trc.h"
 #include "select.h"
@@ -97,15 +98,17 @@ static const char * const cf_socks_statename[] = {
 struct socks_ctx {
   enum socks_state_t state;
   struct bufq iobuf;
+  struct Curl_peer *peer;
   struct Curl_peer *dest;
   struct Curl_creds *creds;
   CURLproxycode presult;
-  uint32_t resolv_id;
   uint8_t ip_version;
+  uint8_t ipv_used;
   uint8_t proxy_type;
   unsigned char version;
   BIT(resolve_local);
   BIT(socks4a);
+  BIT(socks5_addr_retried);
 };
 
 #if defined(HAVE_GSSAPI) || defined(USE_WINDOWS_SSPI)
@@ -127,7 +130,7 @@ CURLcode Curl_blockread_all(struct Curl_cfilter *cf,
   *pnread = 0;
   for(;;) {
     timediff_t timeout_ms = Curl_timeleft_ms(data);
-    curl_socket_t sock = Curl_conn_cf_get_socket(cf, data);
+    curl_socket_t sock = cf->chain->sock;
 
     if(timeout_ms < 0) {
       /* we already got the timeout */
@@ -319,7 +322,7 @@ static CURLproxycode socks4_resolving(struct socks_ctx *sx,
   size_t nwritten;
 
   *done = FALSE;
-  result = Curl_conn_dns_addr_result(cf->conn, cf->sockindex, sx->dest);
+  result = Curl_dns_cf_addr_result(cf, sx->dest);
   if(result) {
     if(result != CURLE_AGAIN) {
       failf(data, "error %d resolving SOCKS destination %s:%u",
@@ -329,11 +332,12 @@ static CURLproxycode socks4_resolving(struct socks_ctx *sx,
     return CURLPX_OK;
   }
 
-  ai = Curl_conn_dns_get_ai(data, sx->dest, cf->sockindex, AF_INET, 0);
+  ai = Curl_dns_cf_get_ai(data, cf, sx->dest, AF_INET, 0);
   if(ai) {
     struct sockaddr_in *saddr_in;
     char ipbuf[64];
 
+    sx->ipv_used = CURL_IPRESOLVE_V4;
     Curl_printable_address(ai, ipbuf, sizeof(ipbuf));
     CURL_TRC_CF(data, cf, "SOCKS4 connect to IPv4 %s (locally resolved)",
                 ipbuf);
@@ -571,7 +575,6 @@ static CURLproxycode socks5_req0_init(struct Curl_cfilter *cf,
   size_t req_len, nwritten;
   CURLcode result;
 
-  (void)cf;
   /* RFC1928 chapter 5 specifies max 255 chars for domain name in packet */
   if(!sx->resolve_local && strlen(sx->dest->hostname) > 255) {
     failf(data, "SOCKS5: the destination hostname is too long to be "
@@ -586,9 +589,9 @@ static CURLproxycode socks5_req0_init(struct Curl_cfilter *cf,
     /* disable username/password auth */
     Curl_creds_unlink(&sx->creds);
 
-  if(cf->sockindex == FIRSTSOCKET)
+  if(CF_IS_PRIMARY(cf))
     /* the reuse of this connection depends on how this negotiation ends */
-    cf->conn->bits.socks5_authenticated = FALSE;
+    CF_CONN(cf)->bits.socks5_authenticated = FALSE;
 
   req[0] = 5;   /* version */
   nauths = 0;
@@ -651,8 +654,8 @@ static CURLproxycode socks5_check_resp0(struct socks_ctx *sx,
     return CURLPX_OK;
   case 1:
     if(data->set.socks5auth & CURLAUTH_GSSAPI) {
-      if(cf->sockindex == FIRSTSOCKET)
-        cf->conn->bits.socks5_authenticated = TRUE;
+      if(CF_IS_PRIMARY(cf))
+        CF_CONN(cf)->bits.socks5_authenticated = TRUE;
       sxstate(sx, cf, data, SOCKS5_ST_GSSAPI_INIT);
       return CURLPX_OK;
     }
@@ -661,8 +664,8 @@ static CURLproxycode socks5_check_resp0(struct socks_ctx *sx,
   case 2:
     /* regular name + password authentication */
     if(data->set.socks5auth & CURLAUTH_BASIC) {
-      if(cf->sockindex == FIRSTSOCKET)
-        cf->conn->bits.socks5_authenticated = TRUE;
+      if(CF_IS_PRIMARY(cf))
+        CF_CONN(cf)->bits.socks5_authenticated = TRUE;
       sxstate(sx, cf, data, SOCKS5_ST_AUTH_INIT);
       return CURLPX_OK;
     }
@@ -783,12 +786,12 @@ static CURLproxycode socks5_req1_init(struct socks_ctx *sx,
     desttype = 4;
     destination = ipbuf;
     destlen = 16;
-    if(curlx_inet_pton(AF_INET6, sx->dest->hostname, ipbuf) != 1)
+    if(!curlx_inet_pton(PTON_V6, sx->dest->hostname, ipbuf))
       return CURLPX_BAD_ADDRESS_TYPE;
   }
   else
 #endif
-  if(curlx_inet_pton(AF_INET, sx->dest->hostname, ipbuf) == 1) {
+  if(curlx_inet_pton(PTON_V4, sx->dest->hostname, ipbuf)) {
     desttype = 1;
     destination = ipbuf;
     destlen = 4;
@@ -839,7 +842,7 @@ static CURLproxycode socks5_resolving(struct socks_ctx *sx,
   size_t nwritten;
 
   *done = FALSE;
-  result = Curl_conn_dns_addr_result(cf->conn, cf->sockindex, sx->dest);
+  result = Curl_dns_cf_addr_result(cf, sx->dest);
   if(result) {
     if(result != CURLE_AGAIN) {
       failf(data, "error %d resolving SOCKS destination %s:%u",
@@ -850,11 +853,13 @@ static CURLproxycode socks5_resolving(struct socks_ctx *sx,
   }
 
 #ifdef USE_IPV6
-  if(data->set.ipver != CURL_IPRESOLVE_V4)
-    ai = Curl_conn_dns_get_ai(data, sx->dest, cf->sockindex, AF_INET6, 0);
+  if(sx->ip_version != CURL_IPRESOLVE_V4)
+    ai = Curl_dns_cf_get_ai(data, cf, sx->dest, AF_INET6, 0);
 #endif
-  if(!ai)
-    ai = Curl_conn_dns_get_ai(data, sx->dest, cf->sockindex, AF_INET, 0);
+  if(!ai && ((sx->ip_version != CURL_IPRESOLVE_V6) ||
+             (!sx->socks5_addr_retried &&
+              Curl_is_ipv4addr(sx->dest->hostname))))
+    ai = Curl_dns_cf_get_ai(data, cf, sx->dest, AF_INET, 0);
 
   if(!ai) {
     failf(data, "Failed to resolve \"%s\" for SOCKS5 connect.",
@@ -873,6 +878,7 @@ static CURLproxycode socks5_resolving(struct socks_ctx *sx,
     destination = (const unsigned char *)&saddr_in->sin_addr.s_addr;
     CURL_TRC_CF(data, cf, "SOCKS5 connect to %s:%u (locally resolved)",
                 dest, sx->dest->port);
+    sx->ipv_used = CURL_IPRESOLVE_V4;
   }
 #ifdef USE_IPV6
   else if(ai->ai_family == AF_INET6) {
@@ -883,6 +889,7 @@ static CURLproxycode socks5_resolving(struct socks_ctx *sx,
     destination = (const unsigned char *)&saddr_in6->sin6_addr.s6_addr;
     CURL_TRC_CF(data, cf, "SOCKS5 connect to [%s]:%u (locally resolved)",
                 dest, sx->dest->port);
+    sx->ipv_used = CURL_IPRESOLVE_V6;
   }
 #endif
 
@@ -920,12 +927,14 @@ out:
 static CURLproxycode socks5_recv_resp1(struct socks_ctx *sx,
                                        struct Curl_cfilter *cf,
                                        struct Curl_easy *data,
+                                       int *sx_code,
                                        bool *done)
 {
   const unsigned char *resp;
   size_t rlen, resp_len = 8; /* minimum response length */
   CURLproxycode presult;
 
+  *sx_code = 0;
   presult = socks_recv(sx, cf, data, resp_len, done);
   if(presult)
     return presult;
@@ -953,31 +962,10 @@ static CURLproxycode socks5_recv_resp1(struct socks_ctx *sx,
      o IPv6 address: 0x04, BND.ADDR = 16-byte
    */
   if(resp[0] != 5) { /* version */
-    failf(data, "SOCKS5 reply has wrong version, version should be 5.");
+    failf(data, "SOCKS5 reply has version %d, version should be 5.", resp[0]);
     return CURLPX_BAD_VERSION;
   }
-  else if(resp[1]) { /* Anything besides 0 is an error */
-    CURLproxycode rc = CURLPX_REPLY_UNASSIGNED;
-    int code = resp[1];
-    failf(data, "cannot complete SOCKS5 connection to %s. (%d)",
-          sx->dest->hostname, code);
-    if(code < 9) {
-      /* RFC 1928 section 6 lists: */
-      static const CURLproxycode lookup[] = {
-        CURLPX_OK,
-        CURLPX_REPLY_GENERAL_SERVER_FAILURE,
-        CURLPX_REPLY_NOT_ALLOWED,
-        CURLPX_REPLY_NETWORK_UNREACHABLE,
-        CURLPX_REPLY_HOST_UNREACHABLE,
-        CURLPX_REPLY_CONNECTION_REFUSED,
-        CURLPX_REPLY_TTL_EXPIRED,
-        CURLPX_REPLY_COMMAND_NOT_SUPPORTED,
-        CURLPX_REPLY_ADDRESS_TYPE_NOT_SUPPORTED,
-      };
-      rc = lookup[code];
-    }
-    return rc;
-  }
+  *sx_code = resp[1];
 
   /* Calculate real packet size */
   switch(resp[3]) {
@@ -1006,7 +994,28 @@ static CURLproxycode socks5_recv_resp1(struct socks_ctx *sx,
     failf(data, "SOCKS5 response is incomplete.");
     return CURLPX_RECV_CONNECT;
   }
+
   /* got it all */
+  if(*sx_code) { /* Anything besides 0 is an error */
+    CURLproxycode rc = CURLPX_REPLY_UNASSIGNED;
+    CURL_TRC_CF(data, cf, "proxy replied with code=%d", *sx_code);
+    if(*sx_code < 9) {
+      /* RFC 1928 section 6 lists: */
+      static const CURLproxycode lookup[] = {
+        CURLPX_OK,
+        CURLPX_REPLY_GENERAL_SERVER_FAILURE,
+        CURLPX_REPLY_NOT_ALLOWED,
+        CURLPX_REPLY_NETWORK_UNREACHABLE,
+        CURLPX_REPLY_HOST_UNREACHABLE,
+        CURLPX_REPLY_CONNECTION_REFUSED,
+        CURLPX_REPLY_TTL_EXPIRED,
+        CURLPX_REPLY_COMMAND_NOT_SUPPORTED,
+        CURLPX_REPLY_ADDRESS_TYPE_NOT_SUPPORTED,
+      };
+      rc = lookup[*sx_code];
+    }
+    return rc;
+  }
   *done = TRUE;
   return CURLPX_OK;
 }
@@ -1017,15 +1026,20 @@ static CURLproxycode socks5_recv_resp1(struct socks_ctx *sx,
  */
 static CURLproxycode socks5_connect(struct Curl_cfilter *cf,
                                     struct socks_ctx *sx,
-                                    struct Curl_easy *data)
+                                    struct Curl_easy *data,
+                                    bool *pretry)
 {
   CURLproxycode presult;
   bool done;
 
+  *pretry = FALSE;
+
 process_state:
+  CURL_TRC_CF(data, cf, "socks5_connect, state=%d", (int)sx->state);
   switch(sx->state) {
   case SOCKS_ST_INIT:
     sx->version = 5;
+    Curl_bufq_reset(&sx->iobuf);
     sxstate(sx, cf, data, SOCKS5_ST_START);
     FALLTHROUGH();
 
@@ -1133,7 +1147,7 @@ process_state:
     else if(!done)
       return CURLPX_OK;
 #if defined(HAVE_GSSAPI) || defined(USE_WINDOWS_SSPI)
-    if(cf->conn->socks5_gssapi_enctype) {
+    if(CF_CONN(cf)->socks5_gssapi_enctype) {
       failf(data, "SOCKS5 GSS-API protection not yet implemented.");
       return CURLPX_GSSAPI_PROTECTION;
     }
@@ -1141,15 +1155,42 @@ process_state:
     sxstate(sx, cf, data, SOCKS5_ST_RESP1_RECV);
     FALLTHROUGH();
 
-  case SOCKS5_ST_RESP1_RECV:
-    presult = socks5_recv_resp1(sx, cf, data, &done);
-    if(presult)
+  case SOCKS5_ST_RESP1_RECV: {
+    int sx_code;
+    presult = socks5_recv_resp1(sx, cf, data, &sx_code, &done);
+#ifdef USE_IPV6
+    if((presult == CURLPX_REPLY_ADDRESS_TYPE_NOT_SUPPORTED) &&
+       sx->resolve_local && !sx->socks5_addr_retried &&
+       !Curl_is_ipaddr(sx->dest->hostname) &&
+       (sx->ip_version == CURL_IPRESOLVE_WHATEVER)) {
+      /* Socks5 proxy could not initiate a connection with the passed
+       * ip family. Is there an alternative? */
+      uint8_t alt_ipv = (sx->ipv_used == CURL_IPRESOLVE_V6) ?
+                        CURL_IPRESOLVE_V4 : CURL_IPRESOLVE_V6;
+      if(Curl_dns_cf_get_ai(data, cf, sx->dest,
+         (alt_ipv == CURL_IPRESOLVE_V6) ? AF_INET6 : AF_INET, 0)) {
+        CURL_TRC_CF(data, cf, "proxy does not support %s, "
+                    "trying the other one",
+                    (alt_ipv == CURL_IPRESOLVE_V4) ? "ipv6" : "ipv4");
+        sx->socks5_addr_retried = TRUE;
+        sx->ip_version = alt_ipv;
+        *pretry = TRUE;
+        sxstate(sx, cf, data, SOCKS_ST_INIT);
+        return presult;
+      }
+    }
+#endif
+    if(presult) {
+      failf(data, "cannot complete SOCKS5 connection to %s. (%d)",
+            sx->dest->hostname, sx_code);
       return socks_failed(sx, cf, data, presult);
+    }
     if(!done)
       return CURLPX_OK;
     CURL_TRC_CF(data, cf, "SOCKS5 request granted.");
     sxstate(sx, cf, data, SOCKS_ST_SUCCESS);
     FALLTHROUGH();
+  }
 
   case SOCKS_ST_SUCCESS:
     return CURLPX_OK;
@@ -1167,6 +1208,7 @@ process_state:
 static void socks_proxy_ctx_free(struct socks_ctx *ctx)
 {
   if(ctx) {
+    Curl_peer_unlink(&ctx->peer);
     Curl_peer_unlink(&ctx->dest);
     Curl_creds_unlink(&ctx->creds);
     Curl_bufq_free(&ctx->iobuf);
@@ -1186,12 +1228,14 @@ static CURLcode socks_proxy_cf_connect(struct Curl_cfilter *cf,
   struct socks_ctx *ctx = cf->ctx;
   CURLproxycode pxresult = CURLPX_OK;
   CURLcode result;
+  bool retry = FALSE;
 
   if(cf->connected) {
     *done = TRUE;
     return CURLE_OK;
   }
 
+do_connect:
   result = cf->next->cft->do_connect(cf->next, data, done);
   if(result || !*done)
     return result;
@@ -1199,7 +1243,19 @@ static CURLcode socks_proxy_cf_connect(struct Curl_cfilter *cf,
   switch(ctx->proxy_type) {
   case CURLPROXY_SOCKS5:
   case CURLPROXY_SOCKS5_HOSTNAME:
-    pxresult = socks5_connect(cf, ctx, data);
+    pxresult = socks5_connect(cf, ctx, data, &retry);
+    if(pxresult && retry) {
+      /* tear down the filters below and connect again to the socks proxy */
+      Curl_conn_cf_discard_chain(&cf->next, data);
+      result = Curl_cf_ip_happy_insert_after(
+        cf, data, ctx->peer, ctx->peer,
+        ctx->peer->unix_socket ? TRNSPRT_UNIX : TRNSPRT_TCP,
+        NULL, TRNSPRT_TCP);
+      if(!result) {
+        CURL_TRC_CF(data, cf, "opening new connection for retry");
+        goto do_connect;
+      }
+    }
     break;
 
   case CURLPROXY_SOCKS4:
@@ -1228,13 +1284,13 @@ static CURLcode socks_proxy_cf_connect(struct Curl_cfilter *cf,
     if(!Curl_conn_cf_get_ip_info(cf->next, data, &is_ipv6, &ipquad))
       infof(data, "Opened %sSOCKS connection from %s port %d to %s port %d "
             "(via %s port %u)",
-            (cf->sockindex == SECONDARYSOCKET) ? "2nd " : "",
+            !CF_IS_PRIMARY(cf) ? "2nd " : "",
             ipquad.local_ip, ipquad.local_port,
             ctx->dest->hostname, ctx->dest->port,
             ipquad.remote_ip, ipquad.remote_port);
     else
       infof(data, "Opened %sSOCKS connection",
-            (cf->sockindex == SECONDARYSOCKET) ? "2nd " : "");
+            !CF_IS_PRIMARY(cf) ? "2nd " : "");
   }
 #endif
   cf->connected = TRUE;
@@ -1256,7 +1312,7 @@ static CURLcode socks_cf_adjust_pollset(struct Curl_cfilter *cf,
   if(!cf->connected && sx) {
     /* If we are not connected, the filter below is and has nothing
      * to wait on, we determine what to wait for. */
-    curl_socket_t sock = Curl_conn_cf_get_socket(cf, data);
+    curl_socket_t sock = cf->chain->sock;
     switch(sx->state) {
     case SOCKS4_ST_SEND:
     case SOCKS5_ST_REQ0_SEND:
@@ -1329,6 +1385,7 @@ struct Curl_cftype Curl_cft_socks_proxy = {
 
 CURLcode Curl_cf_socks_proxy_insert_after(struct Curl_cfilter *cf_at,
                                           struct Curl_easy *data,
+                                          struct Curl_peer *peer,
                                           struct Curl_peer *dest,
                                           uint8_t ip_version,
                                           uint8_t proxy_type,
@@ -1366,6 +1423,7 @@ CURLcode Curl_cf_socks_proxy_insert_after(struct Curl_cfilter *cf_at,
     return CURLE_OUT_OF_MEMORY;
   }
 
+  Curl_peer_link(&ctx->peer, peer);
   Curl_peer_link(&ctx->dest, dest);
   ctx->ip_version = ip_version;
   ctx->proxy_type = proxy_type;
@@ -1378,10 +1436,8 @@ CURLcode Curl_cf_socks_proxy_insert_after(struct Curl_cfilter *cf_at,
   if(!result) {
     Curl_conn_cf_insert_after(cf_at, cf);
     if(ctx->resolve_local) {
-      result = Curl_conn_dns_add_addr_resolve(data, cf_at->conn,
-                                              cf_at->sockindex,
-                                              ctx->dest, dns_queries,
-                                              TRNSPRT_TCP);
+      result = Curl_dns_cf_add_addr_resolve(data, cf_at, ctx->dest,
+                                            dns_queries, TRNSPRT_TCP);
     }
   }
   else

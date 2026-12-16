@@ -48,14 +48,16 @@
  * cidr4_match() returns TRUE if the given IPv4 address is within the
  * specified CIDR address range.
  *
+ * bits is passed as -1 if not provided.
+ *
  * @unittest 1614
  */
 UNITTEST bool cidr4_match(const char *ipv4,    /* 1.2.3.4 address */
                           const char *network, /* 1.2.3.4 address */
-                          unsigned int bits);
+                          int bits);
 UNITTEST bool cidr4_match(const char *ipv4,    /* 1.2.3.4 address */
                           const char *network, /* 1.2.3.4 address */
-                          unsigned int bits)
+                          int bits)
 {
   unsigned int address = 0;
   unsigned int check = 0;
@@ -64,12 +66,12 @@ UNITTEST bool cidr4_match(const char *ipv4,    /* 1.2.3.4 address */
     /* strange input */
     return FALSE;
 
-  if(curlx_inet_pton(AF_INET, ipv4, &address) != 1)
+  if(!curlx_inet_pton(PTON_V4, ipv4, &address))
     return FALSE;
-  if(curlx_inet_pton(AF_INET, network, &check) != 1)
+  if(!curlx_inet_pton(PTON_V4, network, &check))
     return FALSE;
 
-  if(bits && (bits != 32)) {
+  if((bits > 0) && (bits != 32)) {
     unsigned int mask = 0xffffffff << (32 - bits);
     unsigned int haddr = htonl(address);
     unsigned int hcheck = htonl(check);
@@ -83,14 +85,25 @@ UNITTEST bool cidr4_match(const char *ipv4,    /* 1.2.3.4 address */
       return FALSE;
     return TRUE;
   }
+  else if(!bits)
+    /* a /0 prefix matches everything */
+    return TRUE;
+
   return address == check;
 }
 
-/* @unittest 1614 */
+/*
+ * cidr6_match() returns TRUE if the given IPv6 address is within the
+ * specified CIDR address range.
+ *
+ * bits is passed as -1 if not provided.
+ *
+ * @unittest 1614
+ */
 UNITTEST bool cidr6_match(const char *ipv6, const char *network,
-                          unsigned int bits);
+                          int bits);
 UNITTEST bool cidr6_match(const char *ipv6, const char *network,
-                          unsigned int bits)
+                          int bits)
 {
 #ifdef USE_IPV6
   unsigned int bytes;
@@ -98,16 +111,16 @@ UNITTEST bool cidr6_match(const char *ipv6, const char *network,
   unsigned char address[16];
   unsigned char check[16];
 
-  if(!bits)
+  if(bits == -1)
     bits = 128;
 
   bytes = bits / 8;
   rest = bits & 0x07;
   if((bytes > 16) || ((bytes == 16) && rest))
     return FALSE;
-  if(curlx_inet_pton(AF_INET6, ipv6, address) != 1)
+  if(!curlx_inet_pton(PTON_V6, ipv6, address))
     return FALSE;
-  if(curlx_inet_pton(AF_INET6, network, check) != 1)
+  if(!curlx_inet_pton(PTON_V6, network, check))
     return FALSE;
   if(bytes && memcmp(address, check, bytes))
     return FALSE;
@@ -163,7 +176,7 @@ static bool match_ip(int type, const char *token, size_t tokenlen,
                      const char *name)
 {
   char *slash;
-  unsigned int bits = 0;
+  int bits = -1; /* negative means not provided */
   char checkip[128];
   if(tokenlen >= sizeof(checkip))
     /* this cannot match */
@@ -180,7 +193,7 @@ static bool match_ip(int type, const char *token, size_t tokenlen,
     if(curlx_str_number(&p, &value, 128) || *p)
       return FALSE;
     /* a too large value is rejected in the cidr function below */
-    bits = (unsigned int)value;
+    bits = (int)value;
     *slash = 0; /* null-terminate there */
   }
   if(type == TYPE_IPV6)
@@ -221,10 +234,10 @@ UNITTEST bool proxy_check_noproxy(const char *name, const char *no_proxy)
 
     /* Check if name is an IP address; if not, assume it being a hostname. */
     namelen = strlen(name);
-    if(curlx_inet_pton(AF_INET, name, &address) == 1)
+    if(curlx_inet_pton(PTON_V4, name, &address))
       type = TYPE_IPV4;
 #ifdef USE_IPV6
-    else if(curlx_inet_pton(AF_INET6, name, &address) == 1)
+    else if(curlx_inet_pton(PTON_V6, name, &address))
       type = TYPE_IPV6;
 #endif
     else {

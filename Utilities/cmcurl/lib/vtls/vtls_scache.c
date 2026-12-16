@@ -51,8 +51,8 @@ struct Curl_ssl_scache_peer {
   struct Curl_llist sessions;
   void *sobj;              /* object instance or NULL */
   Curl_ssl_scache_obj_dtor *sobj_free; /* free `sobj` callback */
-  unsigned char key_salt[CURL_SHA256_DIGEST_LENGTH]; /* for entry export */
-  unsigned char key_hmac[CURL_SHA256_DIGEST_LENGTH]; /* for entry export */
+  uint8_t key_salt[CURL_SHA256_DIGEST_LEN]; /* for entry export */
+  uint8_t key_hmac[CURL_SHA256_DIGEST_LEN]; /* for entry export */
   size_t max_sessions;
   long age;                /* a number, the higher the more recent */
   BIT(hmac_set);           /* if key_salt and key_hmac are present */
@@ -62,6 +62,14 @@ struct Curl_ssl_scache_peer {
 #define CURL_SCACHE_MAGIC 0x000e1551
 
 #define GOOD_SCACHE(x) ((x) && (x)->magic == CURL_SCACHE_MAGIC)
+
+/* Prefix the length to keep field boundaries unambiguous. */
+static CURLcode cf_ssl_peer_key_add_string(struct dynbuf *buf,
+                                           const char *name,
+                                           const char *value)
+{
+  return curlx_dyn_addf(buf, ":%s-%zu:%s", name, strlen(value), value);
+}
 
 static CURLcode cf_ssl_peer_key_add_path(struct dynbuf *buf,
                                          const char *name,
@@ -75,7 +83,7 @@ static CURLcode cf_ssl_peer_key_add_path(struct dynbuf *buf,
 #ifdef _WIN32
     char *abspath = _fullpath(NULL, path, 0);
     if(abspath) {
-      CURLcode result = curlx_dyn_addf(buf, ":%s-%s", name, abspath);
+      CURLcode result = cf_ssl_peer_key_add_string(buf, name, abspath);
       /* !checksrc! disable BANNEDFUNC 1 */
       free(abspath); /* allocated by CRT, use system free() */
       return result;
@@ -85,15 +93,17 @@ static CURLcode cf_ssl_peer_key_add_path(struct dynbuf *buf,
     if(path[0] != '/') {
       char *abspath = realpath(path, NULL);
       if(abspath) {
-        CURLcode result = curlx_dyn_addf(buf, ":%s-%s", name, abspath);
+        CURLcode result = cf_ssl_peer_key_add_string(buf, name, abspath);
         /* !checksrc! disable BANNEDFUNC 1 */
         free(abspath); /* allocated by libc, free without memdebug */
         return result;
       }
       *is_local = TRUE;
     }
+#else
+    (void)is_local;
 #endif
-    return curlx_dyn_addf(buf, ":%s-%s", name, path);
+    return cf_ssl_peer_key_add_string(buf, name, path);
   }
   return CURLE_OK;
 }
@@ -104,7 +114,7 @@ static CURLcode cf_ssl_peer_key_add_hash(struct dynbuf *buf,
 {
   CURLcode result = CURLE_OK;
   if(blob && blob->len) {
-    unsigned char hash[CURL_SHA256_DIGEST_LENGTH];
+    uint8_t hash[CURL_SHA256_DIGEST_LEN];
     size_t i;
 
     result = curlx_dyn_addf(buf, ":%s-", name);
@@ -113,7 +123,7 @@ static CURLcode cf_ssl_peer_key_add_hash(struct dynbuf *buf,
     result = Curl_sha256it(hash, blob->data, blob->len);
     if(result)
       goto out;
-    for(i = 0; i < CURL_SHA256_DIGEST_LENGTH; ++i) {
+    for(i = 0; i < CURL_SHA256_DIGEST_LEN; ++i) {
       result = curlx_dyn_addf(buf, "%02x", hash[i]);
       if(result)
         goto out;
@@ -145,7 +155,7 @@ static CURLcode cf_ssl_peer_key_add_mtls(struct dynbuf *buf,
   }
   if(ssl->cert_type && ssl->cert_type[0]) {
     size_t i;
-    result = curlx_dyn_add(buf, ":CT-");
+    result = curlx_dyn_addf(buf, ":CT-%zu:", strlen(ssl->cert_type));
     for(i = 0; !result && ssl->cert_type[i]; i++) {
       char c = Curl_raw_toupper(ssl->cert_type[i]);
       result = curlx_dyn_addn(buf, &c, 1);
@@ -155,7 +165,7 @@ static CURLcode cf_ssl_peer_key_add_mtls(struct dynbuf *buf,
   }
   if(ssl->key_type && ssl->key_type[0]) {
     size_t i;
-    result = curlx_dyn_add(buf, ":KT-");
+    result = curlx_dyn_addf(buf, ":KT-%zu:", strlen(ssl->key_type));
     for(i = 0; !result && ssl->key_type[i]; i++) {
       char c = Curl_raw_toupper(ssl->key_type[i]);
       result = curlx_dyn_addn(buf, &c, 1);
@@ -216,9 +226,9 @@ static CURLcode ssl_peer_key_add_vrfy(struct dynbuf *buf,
   }
   if((!ssl->verifypeer || !ssl->verifyhost) &&
      peer->peer && !Curl_peer_equal(peer->origin, peer->peer)) {
-    result = curlx_dyn_addf(buf, ":CHOST-%s:CPORT-%u",
-                            peer->peer->hostname,
-                            peer->peer->port);
+    result = cf_ssl_peer_key_add_string(buf, "CHOST", peer->peer->hostname);
+    if(!result)
+      result = curlx_dyn_addf(buf, ":CPORT-%u", peer->peer->port);
     if(result)
       return result;
   }
@@ -238,7 +248,8 @@ static CURLcode ssl_peer_key_build(struct ssl_filter_config *ssl,
   *ppeer_key = NULL;
   curlx_dyn_init(&buf, 10 * 1024);
 
-  result = curlx_dyn_addf(&buf, "%s:%d",
+  result = curlx_dyn_addf(&buf, "%s:%s:%d:KEY-V3",
+                          peer->origin->scheme->name,
                           peer->origin->hostname, peer->origin->port);
   if(result)
     goto out;
@@ -260,34 +271,35 @@ static CURLcode ssl_peer_key_build(struct ssl_filter_config *ssl,
       goto out;
   }
   if(ssl->cipher_list) {
-    result = curlx_dyn_addf(&buf, ":CIPHER-%s", ssl->cipher_list);
+    result = cf_ssl_peer_key_add_string(&buf, "CIPHER", ssl->cipher_list);
     if(result)
       goto out;
   }
   if(ssl->cipher_list13) {
-    result = curlx_dyn_addf(&buf, ":CIPHER13-%s", ssl->cipher_list13);
+    result = cf_ssl_peer_key_add_string(&buf, "CIPHER13", ssl->cipher_list13);
     if(result)
       goto out;
   }
   if(ssl->curves) {
-    result = curlx_dyn_addf(&buf, ":CURVES-%s", ssl->curves);
+    result = cf_ssl_peer_key_add_string(&buf, "CURVES", ssl->curves);
     if(result)
       goto out;
   }
   if(ssl->signature_algorithms) {
-    result = curlx_dyn_addf(&buf, ":SIGALGS-%s",
-                            ssl->signature_algorithms);
+    result = cf_ssl_peer_key_add_string(&buf, "SIGALGS",
+                                        ssl->signature_algorithms);
     if(result)
       goto out;
   }
   if(ssl->verifypeer) {
     result = cf_ssl_peer_key_add_path(&buf, "CA", ssl->CAfile, &is_local);
-    if(result)
-      goto out;
-    result = cf_ssl_peer_key_add_path(&buf, "CApath", ssl->CApath, &is_local);
-    if(result)
-      goto out;
-    result = cf_ssl_peer_key_add_path(&buf, "CRL", ssl->CRLfile, &is_local);
+    if(!result)
+      result = cf_ssl_peer_key_add_path(&buf, "CApath",
+                                        ssl->CApath, &is_local);
+    if(!result && ssl->native_ca_store)
+      result = curlx_dyn_add(&buf, ":NATIVE-CA");
+    if(!result)
+      result = cf_ssl_peer_key_add_path(&buf, "CRL", ssl->CRLfile, &is_local);
     if(result)
       goto out;
     result = cf_ssl_peer_key_add_path(&buf, "Issuer", ssl->issuercert,
@@ -312,7 +324,12 @@ static CURLcode ssl_peer_key_build(struct ssl_filter_config *ssl,
       goto out;
   }
   if(ssl->pinned_key && ssl->pinned_key[0]) {
-    result = curlx_dyn_addf(&buf, ":Pinned-%s", ssl->pinned_key);
+    result = cf_ssl_peer_key_add_string(&buf, "Pinned", ssl->pinned_key);
+    if(result)
+      goto out;
+  }
+  if(ssl->auto_client_cert) {
+    result = curlx_dyn_add(&buf, ":AUTOC");
     if(result)
       goto out;
   }
@@ -325,7 +342,7 @@ static CURLcode ssl_peer_key_build(struct ssl_filter_config *ssl,
     result = CURLE_FAILED_INIT;
     goto out;
   }
-  result = curlx_dyn_addf(&buf, ":IMPL-%s", tls_id);
+  result = cf_ssl_peer_key_add_string(&buf, "IMPL", tls_id);
   if(result)
     goto out;
 
@@ -343,6 +360,7 @@ out:
   return result;
 }
 
+/* @unittest 3304 */
 CURLcode Curl_ssl_peer_key_make(const struct ssl_peer *peer,
                                 struct ssl_filter_config *sslc,
                                 const char *tls_id,
@@ -545,8 +563,8 @@ static CURLcode cf_ssl_scache_peer_init(struct Curl_ssl_scache_peer *peer,
                                         const char *ssl_peer_key,
                                         const char *clientcert,
                                         const char *key_passwd,
-                                        const unsigned char *salt,
-                                        const unsigned char *hmac)
+                                        const uint8_t *salt,
+                                        const uint8_t *hmac)
 {
   CURLcode result = CURLE_OUT_OF_MEMORY;
 
@@ -788,14 +806,13 @@ static CURLcode cf_ssl_find_peer_by_key(struct Curl_easy *data,
        scache->peers[i].hmac_set &&
        cf_ssl_scache_match_auth(&scache->peers[i], conn_config)) {
       /* possible entry with unknown peer_key, check hmac */
-      unsigned char my_hmac[CURL_SHA256_DIGEST_LENGTH];
+      uint8_t my_hmac[CURL_SHA256_DIGEST_LEN];
       if(!peer_key_len) /* we are lazy */
         peer_key_len = strlen(ssl_peer_key);
       result = Curl_hmacit(&Curl_HMAC_SHA256,
                            scache->peers[i].key_salt,
                            sizeof(scache->peers[i].key_salt),
-                           (const unsigned char *)ssl_peer_key,
-                           peer_key_len,
+                           ssl_peer_key, peer_key_len,
                            my_hmac);
       if(result)
         goto out;
@@ -1119,7 +1136,6 @@ void Curl_ssl_scache_remove_all(struct Curl_cfilter *cf,
   struct Curl_ssl_scache_peer *peer = NULL;
   CURLcode result;
 
-  (void)cf;
   if(!scache)
     return;
 
@@ -1149,8 +1165,7 @@ static CURLcode cf_ssl_scache_peer_set_hmac(struct Curl_ssl_scache_peer *peer)
 
   result = Curl_hmacit(&Curl_HMAC_SHA256,
                        peer->key_salt, sizeof(peer->key_salt),
-                       (const unsigned char *)peer->ssl_peer_key,
-                       strlen(peer->ssl_peer_key),
+                       peer->ssl_peer_key, strlen(peer->ssl_peer_key),
                        peer->key_hmac);
   if(!result)
     peer->hmac_set = TRUE;
@@ -1158,8 +1173,8 @@ static CURLcode cf_ssl_scache_peer_set_hmac(struct Curl_ssl_scache_peer *peer)
 }
 
 static CURLcode cf_ssl_find_peer_by_hmac(struct Curl_ssl_scache *scache,
-                                         const unsigned char *salt,
-                                         const unsigned char *hmac,
+                                         const uint8_t *salt,
+                                         const uint8_t *hmac,
                                          struct Curl_ssl_scache_peer **ppeer)
 {
   size_t i;
@@ -1183,12 +1198,11 @@ static CURLcode cf_ssl_find_peer_by_hmac(struct Curl_ssl_scache *scache,
       goto out;
     }
     else if(peer->ssl_peer_key) {
-      unsigned char my_hmac[CURL_SHA256_DIGEST_LENGTH];
+      uint8_t my_hmac[CURL_SHA256_DIGEST_LEN];
       /* compute hmac for the passed salt */
       result = Curl_hmacit(&Curl_HMAC_SHA256,
                            salt, sizeof(peer->key_salt),
-                           (const unsigned char *)peer->ssl_peer_key,
-                           strlen(peer->ssl_peer_key),
+                           peer->ssl_peer_key, strlen(peer->ssl_peer_key),
                            my_hmac);
       if(result)
         goto out;
@@ -1210,7 +1224,7 @@ out:
 
 CURLcode Curl_ssl_session_import(struct Curl_easy *data,
                                  const char *ssl_peer_key,
-                                 const unsigned char *shmac, size_t shmac_len,
+                                 const uint8_t *shmac, size_t shmac_len,
                                  const void *sdata, size_t sdata_len)
 {
   struct Curl_ssl_scache *scache = cf_ssl_scache_get(data);
@@ -1247,8 +1261,8 @@ CURLcode Curl_ssl_session_import(struct Curl_easy *data,
     goto out;
   }
   else {
-    const unsigned char *salt = shmac;
-    const unsigned char *hmac = shmac + sizeof(peer->key_salt);
+    const uint8_t *salt = shmac;
+    const uint8_t *hmac = shmac + sizeof(peer->key_salt);
 
     result = cf_ssl_find_peer_by_hmac(scache, salt, hmac, &peer);
     if(result)
@@ -1300,7 +1314,7 @@ CURLcode Curl_ssl_session_export(struct Curl_easy *data,
 
   Curl_ssl_scache_lock(data);
 
-  curlx_dyn_init(&hbuf, (CURL_SHA256_DIGEST_LENGTH * 2) + 1);
+  curlx_dyn_init(&hbuf, (CURL_SHA256_DIGEST_LEN * 2) + 1);
   curlx_dyn_init(&sbuf, CURL_SSL_TICKET_MAX);
 
   for(i = 0; scache && i < scache->peer_count; i++) {

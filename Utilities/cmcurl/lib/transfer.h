@@ -25,9 +25,9 @@
  ***************************************************************************/
 #define Curl_headersep(x) ((((x) == ':') || ((x) == ';')))
 
-char *Curl_checkheaders(const struct Curl_easy *data,
-                        const char *thisheader,
-                        const size_t thislen);
+const char *Curl_checkheaders(const struct Curl_easy *data,
+                              const char *thisheader,
+                              const size_t thislen);
 
 void Curl_init_CONNECT(struct Curl_easy *data);
 
@@ -67,29 +67,15 @@ CURLcode Curl_xfer_write_resp_hd(struct Curl_easy *data,
 /* The transfer is neither receiving nor sending. */
 void Curl_xfer_setup_nop(struct Curl_easy *data);
 
-/* The transfer sends data on the given socket index */
-void Curl_xfer_setup_send(struct Curl_easy *data,
-                          int8_t sockindex);
+/* The transfer sends data. */
+void Curl_xfer_setup_send(struct Curl_easy *data);
 
-/* The transfer receives data on the given socket index, the
- * amount to receive (or -1 if unknown). */
-void Curl_xfer_setup_recv(struct Curl_easy *data,
-                          int8_t sockindex,
-                          curl_off_t recv_size);
+/* The transfer receives data, the amount to receive (or -1 if unknown). */
+void Curl_xfer_setup_recv(struct Curl_easy *data, curl_off_t recv_size);
 
-/* *After* Curl_xfer_setup_xxx(), tell the transfer to shutdown the
- * connection at the end. Let the transfer either fail or ignore any
- * errors during shutdown. */
-void Curl_xfer_set_shutdown(struct Curl_easy *data,
-                            bool shutdown,
-                            bool ignore_errors);
-
-/**
- * The transfer will use socket 1 to send/recv. `recv_size` is
- * the amount to receive or -1 if unknown.
- */
+/* The transfer will send and receive.
+ * `recv_size` is the amount to receive or -1 if unknown. */
 void Curl_xfer_setup_sendrecv(struct Curl_easy *data,
-                              int8_t sockindex,
                               curl_off_t recv_size);
 
 /**
@@ -118,6 +104,11 @@ CURLcode Curl_xfer_send(struct Curl_easy *data,
                         const void *buf, size_t blen, bool eos,
                         size_t *pnwritten);
 
+/* Same as above, but return CURLE_AGAIN on block. */
+CURLcode Curl_xfer_try_send(struct Curl_easy *data,
+                            const void *buf, size_t blen, bool eos,
+                            size_t *pnwritten);
+
 /**
  * Receive data on the socket/connection filter designated
  * for transfer's incoming data.
@@ -126,9 +117,6 @@ CURLcode Curl_xfer_send(struct Curl_easy *data,
 CURLcode Curl_xfer_recv(struct Curl_easy *data,
                         char *buf, size_t blen,
                         size_t *pnrcvd);
-
-CURLcode Curl_xfer_send_close(struct Curl_easy *data);
-CURLcode Curl_xfer_send_shutdown(struct Curl_easy *data, bool *done);
 
 /* Return TRUE if the transfer is not done, but further progress
  * is blocked. For example when it is only receiving and its writer
@@ -141,7 +129,7 @@ bool Curl_xfer_recv_is_paused(struct Curl_easy *data);
 
 /* Enable/Disable pausing of send/recv for the transfer. */
 CURLcode Curl_xfer_pause_send(struct Curl_easy *data, bool enable);
-CURLcode Curl_xfer_pause_recv(struct Curl_easy *data, bool enable);
+CURLcode Curl_xfer_pause_recv(struct Curl_easy *data, bool enable, bool flush);
 
 /* TRUE if the transfer is secure, e.g. uses TLS and does not
  * use a forward proxy. */
