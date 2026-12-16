@@ -719,7 +719,10 @@ class cmMakefile;
          4, 6, 0, WARN)                                                       \
   SELECT(POLICY, CMP0237,                                                     \
          "include(CTest) does not create the Testing directory.", 4, 6, 0,    \
-         WARN)
+         WARN)                                                                \
+  SELECT(POLICY, CMP0238,                                                     \
+         "Swift thread and job counts are controlled independently.", 4, 6,   \
+         0, WARN)
 
 #define CM_SELECT_ID(F, A1, A2, A3, A4, A5, A6) F(A1)
 #define CM_FOR_EACH_POLICY_ID(POLICY)                                         \
@@ -787,7 +790,8 @@ class cmMakefile;
   F(CMP0232)                                                                  \
   F(CMP0233)                                                                  \
   F(CMP0234)                                                                  \
-  F(CMP0235)
+  F(CMP0235)                                                                  \
+  F(CMP0238)
 
 #define CM_FOR_EACH_CUSTOM_COMMAND_POLICY(F)                                  \
   F(CMP0116)                                                                  \

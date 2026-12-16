@@ -5,13 +5,13 @@ if(EXISTS "${RunCMake_TEST_BINARY_DIR}/no-swift-module-triple")
 endif()
 
 if(NOT actual_stdout MATCHES
-    "swiftc(\\.exe)?\"? [^\n]* @CMakeFiles(/|\\\\)L\\.dir(/|\\\\)(Debug(/|\\\\))?L\\.o(bj)?\\.swift\\.rsp")
+    "swiftc(\\.exe)?\"? +@CMakeFiles(/|\\\\)L\\.dir(/|\\\\)(Debug(/|\\\\))?L\\.o(bj)?\\.swift\\.rsp")
   string(APPEND RunCMake_TEST_FAILED
     "No Swift compile response-file command found for target L.\n")
 endif()
 
 if(NOT actual_stdout MATCHES
-    "swiftc(\\.exe)?\"? [^\n]* @[^\n]*L\\.swiftmodule(/|\\\\)[^\n]*\\.swiftmodule\\.rsp")
+    "swiftc(\\.exe)?\"? +@[^\n]*L\\.swiftmodule(/|\\\\)[^\n]*\\.swiftmodule\\.rsp")
   string(APPEND RunCMake_TEST_FAILED
     "No Swift emit-module response-file command found for target L.\n")
 endif()

@@ -35,6 +35,7 @@
 #include "cmNinjaTypes.h"
 #include "cmOSXBundleGenerator.h"
 #include "cmOutputConverter.h"
+#include "cmPolicies.h"
 #include "cmRulePlaceholderExpander.h"
 #include "cmSourceFile.h"
 #include "cmState.h"
@@ -1266,6 +1267,14 @@ void cmNinjaNormalTargetGenerator::WriteLinkStatement(
   // back on the old one-step "build/link" logic.
   if (!this->GetLocalGenerator()->IsSplitSwiftBuild() &&
       this->TargetLinkLanguage(config) == "Swift") {
+    if (gt->GetPolicyStatusCMP0238() == cmPolicies::NEW) {
+      this->GetMakefile()->IssueMessage(
+        MessageType::WARNING,
+        cmStrCat("Policy CMP0238 is set to NEW, but it requires policy "
+                 "CMP0157 to be NEW as well.  The Swift thread and job "
+                 "counts of target \""_s,
+                 gt->GetName(), "\" are not controlled independently."_s));
+    }
     vars["SWIFT_LIBRARY_NAME"] = [this, config]() -> std::string {
       cmGeneratorTarget::Names targetNames =
         this->GetGeneratorTarget()->GetLibraryNames(config);

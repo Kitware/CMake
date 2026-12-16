@@ -475,6 +475,8 @@ Properties on Targets
    /prop_tgt/Swift_LANGUAGE_VERSION
    /prop_tgt/Swift_MODULE_DIRECTORY
    /prop_tgt/Swift_MODULE_NAME
+   /prop_tgt/Swift_NUM_JOBS
+   /prop_tgt/Swift_NUM_THREADS
    /prop_tgt/Swift_PACKAGE_NAME
    /prop_tgt/Swift_SEPARATE_MODULE_EMISSION
    /prop_tgt/SYCL_CXX_STANDARD
