@@ -8,9 +8,9 @@
 #include <initializer_list>
 #include <iterator>
 #include <numeric>
-#include <sstream>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -70,24 +70,6 @@ std::size_t cmLevenshteinDistance(std::string_view a, std::string_view b);
 std::string cmFindClosestString(std::string_view input,
                                 std::vector<std::string> const& candidates);
 
-/** Joins elements of a range with separator into a single string.  */
-template <typename Range>
-std::string cmJoin(Range const& rng, std::string_view separator)
-{
-  if (rng.empty()) {
-    return std::string();
-  }
-
-  std::ostringstream os;
-  auto it = rng.begin();
-  auto const end = rng.end();
-  os << *it;
-  while (++it != end) {
-    os << separator << *it;
-  }
-  return os.str();
-}
-
 /** Generic function to join strings range with separator
  *  and initial leading string into a single string.
  */
@@ -104,7 +86,7 @@ std::string cmJoinStrings(Range const& rng, std::string_view separator,
     std::begin(rng), std::end(rng),
     initial.size() + (rng.size() - 1) * separator.size(),
     [](std::size_t sum, typename Range::value_type const& item) {
-      return sum + item.size();
+      return sum + std::string_view(item).size();
     }));
   result.append(std::begin(initial), std::end(initial));
 
@@ -119,17 +101,6 @@ std::string cmJoinStrings(Range const& rng, std::string_view separator,
 
   return result;
 }
-
-/**
- * Faster overloads for std::string ranges.
- * If @a initial is provided, it prepends the resulted string without
- * @a separator between them.
- */
-std::string cmJoin(std::vector<std::string> const& rng,
-                   std::string_view separator, std::string_view initial = {});
-
-std::string cmJoin(cmStringRange rng, std::string_view separator,
-                   std::string_view initial = {});
 
 enum class cmTokenizerMode
 {
@@ -280,6 +251,39 @@ inline std::string cmStrCat(A&& a, B&& b, AV&&... args)
                       makePair(std::forward<B>(b)),
                       makePair(std::forward<AV>(args))... });
 }
+
+/** Joins elements of a range with separator into a single string.  */
+template <typename Range>
+std::string cmJoin(Range const& rng, std::string_view separator)
+{
+  if constexpr (std::is_convertible_v<typename Range::value_type,
+                                      std::string_view>) {
+    return cmJoinStrings(rng, separator, {});
+  } else {
+    if (rng.empty()) {
+      return std::string();
+    }
+
+    auto it = rng.begin();
+    auto const end = rng.end();
+    std::string result(cmAlphaNum(*it).View());
+    while (++it != end) {
+      result = cmStrCat(std::move(result), separator, cmAlphaNum(*it));
+    }
+    return result;
+  }
+}
+
+/**
+ * Faster overloads for std::string ranges.
+ * If @a initial is provided, it prepends the resulted string without
+ * @a separator between them.
+ */
+std::string cmJoin(std::vector<std::string> const& rng,
+                   std::string_view separator, std::string_view initial = {});
+
+std::string cmJoin(cmStringRange rng, std::string_view separator,
+                   std::string_view initial = {});
 
 /** Joins wrapped elements of a range with separator into a single string.  */
 template <typename Range>

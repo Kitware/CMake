@@ -12,6 +12,8 @@
 
 #include <cmext/string_view>
 
+#include "cmGraphAdjacencyList.h"
+#include "cmListFileCache.h"
 #include "cmStringAlgorithms.h"
 
 int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
@@ -97,6 +99,13 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
                   "cmJoin std::vector multiple");
     assert_string(cmJoin(VT{ "a", "b", "c" }, "<=>"), "a<=>b<=>c",
                   "cmJoin std::vector long sep");
+    cmGraphEdgeList edges;
+    edges.push_back({ 1, false, false, {} });
+    edges.push_back({ 2, false, false, {} });
+    assert_string(cmJoin(edges, ";"), "1;2", "cmJoin graph edges");
+
+    std::vector<BT<std::string>> const values{ { "a" }, { "b" } };
+    assert_string(cmJoin(values, ";"), "a;b", "cmJoin backtraced strings");
   }
 
   // ----------------------------------------------------------------------

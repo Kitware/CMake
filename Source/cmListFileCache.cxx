@@ -527,9 +527,10 @@ bool operator!=(cmListFileContext const& lhs, cmListFileContext const& rhs)
   return !(lhs == rhs);
 }
 
-std::ostream& operator<<(std::ostream& os, BT<std::string> const& s)
+template <>
+BT<std::string>::operator cmAlphaNum() const
 {
-  return os << s.Value;
+  return cmAlphaNum(this->Value);
 }
 
 std::vector<BT<std::string>> cmExpandListWithBacktrace(
