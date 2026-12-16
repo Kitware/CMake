@@ -1234,6 +1234,19 @@ macro(_pkg_check_modules_internal _is_required _is_silent _no_cmake_path _no_cma
         OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_STRIP_TRAILING_WHITESPACE)
 
+      if(_pkgconfig_retval EQUAL 0)
+        # The --modversion check passed, but it implied --maximum-traverse-depth=1.
+        # The --exists check enforces dependencies.
+        execute_process(
+          COMMAND ${PKG_CONFIG_EXECUTABLE} ${PKG_CONFIG_ARGN}
+            --exists --print-errors --short-errors "${_pkg_check_modules_pkg_name}"
+          OUTPUT_VARIABLE _pkgconfig_module_exists
+          RESULT_VARIABLE _pkgconfig_retval
+          ERROR_VARIABLE _pkgconfig_error
+          OUTPUT_STRIP_TRAILING_WHITESPACE
+          ERROR_STRIP_TRAILING_WHITESPACE)
+      endif()
+
       # evaluate result and tell failures
       if (_pkgconfig_retval)
         if(NOT ${_is_silent})

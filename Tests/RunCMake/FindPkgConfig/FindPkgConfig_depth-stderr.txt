@@ -1,0 +1,6 @@
+^CMake Error at [^
+]*/Modules/FindPkgConfig\.cmake:[0-9]+ \(message\):
+  None of the required 'depth' found
+Call Stack \(most recent call first\):
+  FindPkgConfig_depth\.cmake:[0-9]+ \(pkg_search_module\)
+  CMakeLists\.txt:[0-9]+ \(include\)$
