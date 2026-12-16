@@ -460,8 +460,8 @@ Changes made since CMake 4.4.0 include the following.
   to require policies :policy:`CMP0157` and :policy:`CMP0195` to also
   be set to ``NEW``.
 
-4.4.4, 4.4.5
-------------
+4.4.4, 4.4.5, 4.4.6
+-------------------
 
 * These versions made no changes to documented features or interfaces.
   Some implementation updates were made to support ecosystem changes
