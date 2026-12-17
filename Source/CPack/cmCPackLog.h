@@ -121,23 +121,3 @@ private:
   std::ostream* LogOutput = nullptr;
   std::unique_ptr<std::ostream> LogOutputStream;
 };
-
-class cmCPackLogWrite
-{
-public:
-  cmCPackLogWrite(char const* data, size_t length)
-    : Data(data)
-    , Length(length)
-  {
-  }
-
-  char const* Data;
-  std::streamsize Length;
-};
-
-inline std::ostream& operator<<(std::ostream& os, cmCPackLogWrite const& c)
-{
-  os.write(c.Data, c.Length);
-  os.flush();
-  return os;
-}
