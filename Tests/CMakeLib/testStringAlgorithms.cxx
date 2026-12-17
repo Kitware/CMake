@@ -161,7 +161,7 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
     float const val = 1.5f;
     float const div = 0.00001f;
     float f = 0.0f;
-    std::istringstream(cmStrCat(""_s, val)) >> f;
+    std::istringstream(cmStrCat(val, ""_s)) >> f;
     f -= val;
     assert_ok((f < div) && (f > -div), "cmStrCat float");
   }
@@ -169,7 +169,7 @@ int testStringAlgorithms(int /*unused*/, char* /*unused*/[])
     double const val = 1.5;
     double const div = 0.00001;
     double d = 0.0;
-    std::istringstream(cmStrCat(""_s, val)) >> d;
+    std::istringstream(cmStrCat(val, ""_s)) >> d;
     d -= val;
     assert_ok((d < div) && (d > -div), "cmStrCat double");
   }

@@ -390,7 +390,7 @@ private:
 
 #define cmCPackLogger(logType, ...)                                           \
   do {                                                                        \
-    std::string const cmCPackLog_msg = cmStrCat(""_s, __VA_ARGS__);           \
+    std::string const cmCPackLog_msg = cmStrCat(__VA_ARGS__, ""_s);           \
     this->Logger->Log(logType, __FILE__, __LINE__, cmCPackLog_msg.c_str(),    \
                       cmCPackLog_msg.length());                               \
   } while (false)
