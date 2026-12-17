@@ -2432,14 +2432,9 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
 
     if (firstForConfig) {
       this->ExportSwiftObjectCompileCommand(
-        sources, moduleObjectFilename,
-        cmStrCat(commonVariables["FLAGS"], ' ', moduleVariables["FLAGS"], ' ',
-                 objectVariables["FLAGS"]),
-        cmStrCat(commonVariables["DEFINES"], ' ', moduleVariables["DEFINES"],
-                 ' ', objectVariables["DEFINES"]),
-        cmStrCat(commonVariables["INCLUDES"], ' ', moduleVariables["INCLUDES"],
-                 ' ', objectVariables["INCLUDES"]),
-        config, isSingleOutput);
+        sources, moduleObjectFilename, objectVariables["FLAGS"],
+        objectVariables["DEFINES"], objectVariables["INCLUDES"], config,
+        isSingleOutput);
     }
 
     this->GetGlobalGenerator()->WriteBuild(this->GetImplFileStream(fileConfig),
