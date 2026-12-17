@@ -38,24 +38,24 @@ available artifact kinds (in CMake 3.23) are:
 
   ``LIBRARY``
     Shared libraries (``.so``), modules, and other dynamically loadable
-    objects. **Not** Window's DLL files (``.dll``) or MacOS frameworks.
+    objects. **Not** Windows DLL files (``.dll``) or MacOS frameworks.
 
   ``RUNTIME``
-    Executables of all kinds except MacOS bundles; and Window's DLLs (``.dll``).
+    Executables of all kinds except MacOS bundles; and Windows DLLs (``.dll``).
 
   ``OBJECT``
     Objects from ``OBJECT`` libraries.
 
   ``FRAMEWORK``
-    Both static and shared MacOS frameworks
+    Both static and shared MacOS frameworks.
 
   ``BUNDLE``
-    MacOS bundle executables
+    MacOS bundle executables.
 
   ``PUBLIC_HEADER`` / ``PRIVATE_HEADER`` / ``RESOURCE``
     Files described by the :prop_tgt:`PUBLIC_HEADER`, :prop_tgt:`PRIVATE_HEADER`
     and :prop_tgt:`RESOURCE` target properties, typically used with MacOS
-    frameworks
+    frameworks.
 
   ``FILE_SET <set-name>``
     A file set associated with the target. This is how headers are typically

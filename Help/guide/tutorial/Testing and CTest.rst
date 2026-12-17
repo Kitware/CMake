@@ -20,7 +20,7 @@ have returned zero or non-zero values. This is the level we will be dealing
 with CTest at.
 
 CMake provides direct integration with CTest via the :command:`enable_testing`
-and :command:`add_test` commands. These allow CMake to setup the necessary
+and :command:`add_test` commands. These allow CMake to set up the necessary
 infrastructure in the build folder for CTest to discover, run, and report
 on various tests we might be interested in.
 
@@ -39,7 +39,7 @@ expressions.
   ctest --test-dir build -R SpecificTest
 
 CTest also has advanced mechanisms for scripting, fixtures, sanitizers,
-job servers, metric reportings, and much more. See the :manual:`ctest(1)`
+job servers, metrics reporting, and much more. See the :manual:`ctest(1)`
 manual for more information.
 
 Exercise 1 - Adding Tests

@@ -8,7 +8,7 @@ kinds.
 
 However, for correctly packaged projects there is no need to use these advanced
 tools. Many popular library and utility projects today produce correct install
-trees, like the one we set up in ``Step 9``, which are easy is to integrate
+trees, like the one we set up in ``Step 9``, which are easy to integrate
 into CMake.
 
 In this best-case scenario, we only need the :command:`find_package` to
@@ -17,7 +17,7 @@ import dependencies into our project.
 Background
 ^^^^^^^^^^
 
-There are five principle commands used for discovering dependencies with
+There are five principal commands used for discovering dependencies with
 CMake, the first four are:
 
   :command:`find_file`
@@ -34,7 +34,7 @@ CMake, the first four are:
     :command:`target_include_directories`.
 
   :command:`find_program`
-    Finds and reports and invocable name or path for a program. Often used in
+    Finds and reports an invocable name or path for a program. Often used in
     combination with :command:`execute_process` or :command:`add_custom_command`.
 
 These commands should be considered "backup", used when the primary find command
@@ -142,7 +142,8 @@ Build and Run
 -------------
 
 First we must install the ``SimpleTest`` framework. Navigate to the
-``Help/guide/Step10/SimpleTest`` directory and run the following commands.
+``Help/guide/tutorial/Step10/SimpleTest`` directory and run the following
+commands.
 
 .. code-block:: console
 
@@ -159,7 +160,7 @@ We can observe that the ``Step10/install`` directory has now been populated by
 the ``SimpleTest`` header and package files.
 
 Now we can configure and build the Tutorial project as per usual, navigating to
-the ``Help/guide/Step10/TutorialProject`` and running:
+the ``Help/guide/tutorial/Step10/TutorialProject`` and running:
 
 .. code-block:: console
 
@@ -324,7 +325,8 @@ Build and Run
 -------------
 
 We need to reinstall the SimpleTest framework. Navigate to the
-``Help/guide/Step10/SimpleTest`` directory and run the same commands as before.
+``Help/guide/tutorial/Step10/SimpleTest`` directory and run the same commands
+as before.
 
 .. code-block:: console
 
@@ -332,7 +334,8 @@ We need to reinstall the SimpleTest framework. Navigate to the
   cmake --install build
 
 Now we can reconfigure and rebuild the ``TutorialProject``, navigate to
-``Help/guide/Step10/TutorialProject`` and perform the usual steps to do so.
+``Help/guide/tutorial/Step10/TutorialProject`` and perform the usual steps to
+do so.
 
 .. code-block:: console
 
@@ -342,7 +345,7 @@ Now we can reconfigure and rebuild the ``TutorialProject``, navigate to
 If the build passed we have likely successfully propagated the transitive
 dependency. Verify this by searching the ``CMakeCache.txt`` of
 ``TutorialProject`` for an entry named ``TransitiveDep_DIR``. This demonstrates
-the ``TutorialProject`` searched for an found ``TransitiveDep`` even though it
+the ``TutorialProject`` searched for and found ``TransitiveDep`` even though it
 has no direct requirement for it.
 
 Solution
@@ -462,7 +465,7 @@ Build and Run
 -------------
 
 There are no special build steps for this exercise, navigate to
-``Help/guide/Step10/TutorialProject`` and perform the usual build.
+``Help/guide/tutorial/Step10/TutorialProject`` and perform the usual build.
 
 .. code-block:: console
 

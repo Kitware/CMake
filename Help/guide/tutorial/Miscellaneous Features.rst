@@ -60,15 +60,17 @@ For this step we will only be editing the ``TutorialProject`` project in the
 Build and Run
 -------------
 
-To build the project we first need configure and install ``SimpleTest``.
-Navigate to ``Help/guide/Step11/SimpleTest`` and run the appropriate commands.
+To build the project we first need to configure and install ``SimpleTest``.
+Navigate to ``Help/guide/tutorial/Step11/SimpleTest`` and run the appropriate
+commands.
 
 .. code-block:: console
 
   cmake --preset tutorial
   cmake --install build
 
-Then navigate to ``Help/guide/Step11/TutorialProject`` and perform the usual build.
+Then navigate to ``Help/guide/tutorial/Step11/TutorialProject`` and perform the
+usual build.
 
 .. code-block:: console
 
@@ -146,15 +148,17 @@ For this step we will only be editing the ``SimpleTest`` project in the
 Build and Run
 -------------
 
-To build the project we first need configure and install ``SimpleTest``.
-Navigate to ``Help/guide/Step11/SimpleTest`` and run the appropriate commands.
+To build the project we first need to configure and install ``SimpleTest``.
+Navigate to ``Help/guide/tutorial/Step11/SimpleTest`` and run the appropriate
+commands.
 
 .. code-block:: console
 
   cmake --preset tutorial
   cmake --install build
 
-Then navigate to ``Help/guide/Step11/TutorialProject`` and perform the usual build.
+Then navigate to ``Help/guide/tutorial/Step11/TutorialProject`` and perform the
+usual build.
 
 .. code-block:: console
 

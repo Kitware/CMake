@@ -198,7 +198,7 @@ compiler-builtins. For these scenarios we have :module:`CheckSourceCompiles`.
 
 .. note::
   By default :module:`CheckSourceCompiles` builds and links an executable. The
-  code to be check must provide a valid ``int main()`` in order to succeed.
+  code to be checked must provide a valid ``int main()`` in order to succeed.
 
 After performing the check, this system introspection can be applied identically
 to how we discussed with header files.
@@ -250,7 +250,7 @@ we provided to ``check_source_compiles()``.
   -- Performing Test HAS_GNU_BUILTIN - Success
 
 If the builtins are available on your compiler, verify the ``Tutorial`` output
-contains the message about using GNU-builting. Conversely, if the builtins are
+contains the message about using GNU-builtins. Conversely, if the builtins are
 not available you should see the previous behavior from ``Tutorial``.
 
 Solution
@@ -314,7 +314,7 @@ availability of IPO flags via :module:`CheckIPOSupported`.
   )
 
 .. note::
-  There a couple important caveats with regard to in-project IPO configuration:
+  There are a couple important caveats with regard to in-project IPO configuration:
 
   * CMake does not know about every IPO/LTO flag on every compiler, better
     results can often be achieved with individual tuning for a known toolchain.
