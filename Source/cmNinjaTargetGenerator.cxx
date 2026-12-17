@@ -2363,7 +2363,6 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
           this->ConvertToNinjaPath(this->GetObjectFilePath(sf, config));
         this->EnsureParentDirectoryExists(objectFilePath);
         objectOutputs.push_back(objectFilePath);
-        this->Configs[config].Objects.push_back(objectFilePath);
 
         this->EmitSwiftDependencyInfo(sf, config);
       }
@@ -2371,9 +2370,11 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
 
     if (isSingleOutput) {
       objectOutputs.push_back(moduleObjectFilename);
-      this->Configs[config].Objects.push_back(moduleObjectFilename);
     } else {
       this->GenerateSwiftOutputFileMap(config, targetFlags);
+    }
+    if (firstForConfig) {
+      cm::append(this->Configs[config].Objects, objectOutputs);
     }
   }
 
