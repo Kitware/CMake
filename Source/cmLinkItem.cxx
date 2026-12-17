@@ -66,11 +66,6 @@ bool operator==(cmLinkItem const& l, cmLinkItem const& r)
   return l.Target == r.Target && l.String == r.String && l.Cross == r.Cross;
 }
 
-std::ostream& operator<<(std::ostream& os, cmLinkItem const& item)
-{
-  return os << item.AsStr();
-}
-
 namespace {
 std::string_view const LL_BEGIN = "<LINK_LIBRARY:"_s;
 std::string_view const LL_END = "</LINK_LIBRARY:"_s;

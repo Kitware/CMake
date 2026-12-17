@@ -6,7 +6,6 @@
 
 #include <map>
 #include <optional>
-#include <ostream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -47,7 +46,6 @@ public:
   cmListFileBacktrace Backtrace;
   friend bool operator<(cmLinkItem const& l, cmLinkItem const& r);
   friend bool operator==(cmLinkItem const& l, cmLinkItem const& r);
-  friend std::ostream& operator<<(std::ostream& os, cmLinkItem const& item);
 };
 
 /** The link implementation specifies the direct library
