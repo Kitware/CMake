@@ -4544,6 +4544,19 @@ std::string cmGeneratorTarget::GetObjectDirectory(
   return obj_dir;
 }
 
+std::vector<std::string> cmGeneratorTarget::GetObjectLibraryArtifacts(
+  std::string const& config) const
+{
+  std::vector<cmSourceFile const*> sources;
+  this->GetObjectSources(sources, config);
+  auto const dir = this->GetObjectDirectory(config);
+  std::vector<std::string> objects;
+  for (cmSourceFile const* source : sources) {
+    objects.push_back(dir + this->GetObjectName(source));
+  }
+  return objects;
+}
+
 void cmGeneratorTarget::GetTargetObjectNames(
   std::string const& config, std::vector<std::string>& objects) const
 {

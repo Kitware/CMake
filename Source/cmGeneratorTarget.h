@@ -335,6 +335,10 @@ public:
                                 cmStateEnums::ArtifactType artifact =
                                   cmStateEnums::RuntimeBinaryArtifact) const;
 
+  /** Return full paths to the primary objects for export and the File API. */
+  std::vector<std::string> GetObjectLibraryArtifacts(
+    std::string const& config) const;
+
   /** Get the names of an object library's object files underneath
       its object file directory for the build.  */
   void GetTargetObjectNames(std::string const& config,

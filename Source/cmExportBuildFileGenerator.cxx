@@ -24,8 +24,6 @@
 #include "cmTargetExport.h"
 #include "cmValue.h"
 
-class cmSourceFile;
-
 cmExportBuildFileGenerator::cmExportBuildFileGenerator(
   cmDiagnosticContext context)
   : Context(std::move(context))
@@ -80,19 +78,8 @@ void cmExportBuildFileGenerator::SetImportLocationProperty(
   if (target->GetType() == cm::TargetType::OBJECT_LIBRARY) {
     std::string prop = cmStrCat("IMPORTED_OBJECTS"_s, suffix);
 
-    // Compute all the object files inside this target and setup
-    // IMPORTED_OBJECTS as a list of object files
-    std::vector<cmSourceFile const*> objectSources;
-    target->GetObjectSources(objectSources, config);
-    std::string const obj_dir = target->GetObjectDirectory(config);
-    std::vector<std::string> objects;
-    for (cmSourceFile const* sf : objectSources) {
-      std::string const& obj = target->GetObjectName(sf);
-      objects.push_back(obj_dir + obj);
-    }
-
-    // Store the property.
-    properties[prop] = cmList::to_string(objects);
+    properties[prop] =
+      cmList::to_string(target->GetObjectLibraryArtifacts(config));
   } else {
     // Add the main target file.
     {
