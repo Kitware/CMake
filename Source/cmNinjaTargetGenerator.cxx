@@ -2167,6 +2167,15 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   std::string const moduleObjectFilename = this->ConvertToNinjaPath(
     cmStrCat(this->GetObjectFileDir(config), '/',
              compilation.ModuleObject.LongLoc.GetPath()));
+  if (isSingleOutput && firstForConfig &&
+      cm::contains(this->Configs[config].Objects, moduleObjectFilename)) {
+    this->GetMakefile()->IssueMessage(
+      MessageType::FATAL_ERROR,
+      cmStrCat("Swift module object '"_s, moduleObjectFilename,
+               "' conflicts with another object in target '"_s,
+               target.GetName(), "'."_s));
+    return;
+  }
 
   // Does this swift target emit a module file for importing into other
   // targets?

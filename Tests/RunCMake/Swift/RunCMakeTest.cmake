@@ -265,6 +265,7 @@ if(RunCMake_GENERATOR MATCHES "Ninja")
     endblock()
   endforeach()
   run_cmake(CMP0238-NEW-CMP0157-OLD)
+  run_cmake(WholeModuleCollision)
 
   block()
     set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/WholeModuleObjects-build")
