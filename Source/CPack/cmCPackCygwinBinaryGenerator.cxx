@@ -65,8 +65,7 @@ char const* cmCPackCygwinBinaryGenerator::GetOutputExtension()
   if (!patchNumber) {
     this->OutputExtension += '1';
     cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "CPACK_CYGWIN_PATCH_NUMBER not specified using 1"
-                    << std::endl);
+                  "CPACK_CYGWIN_PATCH_NUMBER not specified using 1\n"_s);
   } else {
     this->OutputExtension += patchNumber;
   }

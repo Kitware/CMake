@@ -33,11 +33,11 @@ bool cmCPackInnoSetupGenerator::CanGenerate()
 int cmCPackInnoSetupGenerator::InitializeInternal()
 {
   if (GetOption("CPACK_INCLUDE_TOPLEVEL_DIRECTORY").IsOn()) {
-    cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "Inno Setup Generator cannot work with "
-                  "CPACK_INCLUDE_TOPLEVEL_DIRECTORY set. "
-                  "This option will be reset to 0 (for this generator only)."
-                    << std::endl);
+    cmCPackLogger(
+      cmCPackLog::LOG_WARNING,
+      "Inno Setup Generator cannot work with "
+      "CPACK_INCLUDE_TOPLEVEL_DIRECTORY set. "
+      "This option will be reset to 0 (for this generator only).\n"_s);
     SetOption("CPACK_INCLUDE_TOPLEVEL_DIRECTORY", nullptr);
   }
 
@@ -55,40 +55,38 @@ int cmCPackInnoSetupGenerator::InitializeInternal()
   if (isccPath.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "Cannot find Inno Setup compiler ISCC: "
-                  "likely it is not installed, or not in your PATH"
-                    << std::endl);
+                  "likely it is not installed, or not in your PATH\n"_s);
 
     return 0;
   }
 
   std::string const isccCmd =
     cmStrCat(QuotePath(isccPath, PathType::Native), "/?"_s);
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Test Inno Setup version: " << isccCmd << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Test Inno Setup version: "_s,
+                isccCmd, '\n');
   std::string output;
   cmSystemTools::RunSingleCommand(isccCmd, &output, &output, nullptr, nullptr,
                                   this->GeneratorVerbose, cmDuration::zero());
   cmsys::RegularExpression vRex("Inno Setup ([0-9]+)");
   if (!vRex.find(output)) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem checking Inno Setup version with command: "
-                    << isccCmd << std::endl
-                    << "Have you downloaded Inno Setup from "
-                       "https://jrsoftware.org/isinfo.php?"
-                    << std::endl);
+                  "Problem checking Inno Setup version with command: "_s,
+                  isccCmd,
+                  "\nHave you downloaded Inno Setup from "
+                  "https://jrsoftware.org/isinfo.php?\n"_s);
     return 0;
   }
 
   int const isccVersion = atoi(vRex.match(1).c_str());
   int const minIsccVersion = 6;
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Inno Setup Version: " << isccVersion << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Inno Setup Version: "_s, isccVersion,
+                '\n');
 
   if (isccVersion < minIsccVersion) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "CPack requires Inno Setup Version 6 or greater. "
-                  "Inno Setup found on the system was: "
-                    << isccVersion << std::endl);
+                  "Inno Setup found on the system was: "_s,
+                  isccVersion, '\n');
     return 0;
   }
 
@@ -279,8 +277,7 @@ bool cmCPackInnoSetupGenerator::ProcessSetupSection()
       architecture != "arm64" && architecture != "ia64") {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "CPACK_INNOSETUP_ARCHITECTURE must be either x86, x64, "
-                  "arm64 or ia64"
-                    << std::endl);
+                  "arm64 or ia64\n"_s);
     return false;
   }
 
@@ -314,8 +311,7 @@ bool cmCPackInnoSetupGenerator::ProcessFiles()
     if (instructions.size() % 2 != 0) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPACK_INNOSETUP_CUSTOM_INSTALL_INSTRUCTIONS should "
-                    "contain pairs of <path> and <instruction>"
-                      << std::endl);
+                    "contain pairs of <path> and <instruction>\n"_s);
       return false;
     }
 
@@ -335,8 +331,7 @@ bool cmCPackInnoSetupGenerator::ProcessFiles()
     if (executables.size() % 2 != 0) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPACK_PACKAGE_EXECUTABLES should should contain pairs of "
-                    "<executable> and <text label>"
-                      << std::endl);
+                    "<executable> and <text label>\n"_s);
       return false;
     }
 
@@ -513,10 +508,10 @@ bool cmCPackInnoSetupGenerator::ProcessFiles()
   if (cmValue v = GetOptionIfSet("CPACK_INNOSETUP_MENU_LINKS")) {
     cmList const menuIcons(*v);
     if (menuIcons.size() % 2 != 0) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_INNOSETUP_MENU_LINKS should "
-                    "contain pairs of <shortcut target> and <shortcut label>"
-                      << std::endl);
+      cmCPackLogger(
+        cmCPackLog::LOG_ERROR,
+        "CPACK_INNOSETUP_MENU_LINKS should "
+        "contain pairs of <shortcut target> and <shortcut label>\n"_s);
       return false;
     }
 
@@ -679,8 +674,8 @@ bool cmCPackInnoSetupGenerator::ProcessComponents()
     if (!cmSystemTools::FileExists(uploadDirectory)) {
       if (!cmSystemTools::MakeDirectory(uploadDirectory)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Unable to create Inno Setup upload directory "
-                        << uploadDirectory << std::endl);
+                      "Unable to create Inno Setup upload directory "_s,
+                      uploadDirectory, '\n');
         return false;
       }
     }
@@ -752,8 +747,7 @@ bool cmCPackInnoSetupGenerator::ProcessComponents()
     FindTemplate("ISComponents.pas");
   if (componentsScriptTemplate.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Could not find additional Inno Setup script file."
-                    << std::endl);
+                  "Could not find additional Inno Setup script file.\n"_s);
     return false;
   }
 
@@ -771,8 +765,7 @@ bool cmCPackInnoSetupGenerator::ConfigureISScript()
 
   if (isScriptTemplate.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Could not find Inno Setup installer template file."
-                    << std::endl);
+                  "Could not find Inno Setup installer template file.\n"_s);
     return false;
   }
 
@@ -834,9 +827,8 @@ bool cmCPackInnoSetupGenerator::ConfigureISScript()
             codeIncludes.empty() ? "{ No extra code files specified }"
                                  : cmJoin(codeIncludes, "\n"));
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Configure file: " << isScriptTemplate << " to "
-                                   << isScriptFile << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Configure file: "_s,
+                isScriptTemplate, " to "_s, isScriptFile, '\n');
 
   return ConfigureFile(isScriptTemplate, isScriptFile);
 }
@@ -868,7 +860,7 @@ bool cmCPackInnoSetupGenerator::Compile()
     cmStrCat(QuotePath(GetOption("CPACK_INSTALLER_PROGRAM"), PathType::Native),
              ' ', cmJoin(isccArgs, " "), ' ', QuotePath(isScriptFile));
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: " << isccCmd << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: "_s, isccCmd, '\n');
 
   std::string output;
   int retVal = 1;
@@ -882,8 +874,8 @@ bool cmCPackInnoSetupGenerator::Compile()
         << "# Output:" << std::endl
         << output << std::endl;
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem running ISCC. Please check "
-                    << isccLogFile << " for errors." << std::endl);
+                  "Problem running ISCC. Please check "_s, isccLogFile,
+                  " for errors.\n"_s);
     return false;
   }
 
@@ -898,13 +890,12 @@ bool cmCPackInnoSetupGenerator::BuildDownloadedComponentArchive(
   std::string const& archiveFile =
     cmStrCat(uploadDirectory, '/', component->ArchiveFile);
   cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "-   Building downloaded component archive: " << archiveFile
-                                                              << std::endl);
+                "-   Building downloaded component archive: "_s, archiveFile,
+                '\n');
   if (cmSystemTools::FileExists(archiveFile, true)) {
     if (!cmSystemTools::RemoveFile(archiveFile)) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Unable to remove archive file " << archiveFile
-                                                     << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Unable to remove archive file "_s,
+                    archiveFile, '\n');
       return false;
     }
   }
@@ -914,8 +905,7 @@ bool cmCPackInnoSetupGenerator::BuildDownloadedComponentArchive(
     ReadListFile("Internal/CPack/CPackZIP.cmake");
 
     if (!IsSet("ZIP_EXECUTABLE")) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Unable to find ZIP program" << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Unable to find ZIP program\n"_s);
       return false;
     }
   }
@@ -959,11 +949,8 @@ bool cmCPackInnoSetupGenerator::BuildDownloadedComponentArchive(
     ofs << "# Run command: " << cmd << std::endl
         << "# Output:" << std::endl
         << output << std::endl;
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem running zip command: " << cmd << std::endl
-                                                  << "Please check " << tmpFile
-                                                  << " for errors"
-                                                  << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem running zip command: "_s,
+                  cmd, "\nPlease check "_s, tmpFile, " for errors\n"_s);
     return false;
   }
 
@@ -983,15 +970,14 @@ bool cmCPackInnoSetupGenerator::BuildDownloadedComponentArchive(
     this->GeneratorVerbose, cmDuration::zero());
   if (!hashRes || hashRetVal) {
     cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "Problem running certutil command: " << hashCmd
-                                                       << std::endl);
+                  "Problem running certutil command: "_s, hashCmd, '\n');
   }
   *hash = cmTrimWhitespace(cmTokenizedView(hashOutput, '\n').at(1));
 
   if (hash->length() != 64) {
     cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "Problem parsing certutil output of command: " << hashCmd
-                                                                 << std::endl);
+                  "Problem parsing certutil output of command: "_s, hashCmd,
+                  '\n');
     hash->clear();
   }
 #endif
@@ -1004,8 +990,8 @@ cmValue cmCPackInnoSetupGenerator::RequireOption(std::string const& key)
   cmValue value = GetOption(key);
 
   if (!value) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Required variable " << key << " not set" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Required variable "_s, key,
+                  " not set\n"_s);
   }
 
   return value;

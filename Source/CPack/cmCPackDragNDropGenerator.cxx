@@ -78,16 +78,14 @@ int cmCPackDragNDropGenerator::InitializeInternal()
 
   std::string const sync_path = cmSystemTools::FindProgram("sync");
   if (sync_path.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot locate sync command" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot locate sync command\n"_s);
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_COMMAND_SYNC", sync_path);
 
   std::string const hdiutil_path = cmSystemTools::FindProgram("hdiutil");
   if (hdiutil_path.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot locate hdiutil command" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot locate hdiutil command\n"_s);
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_COMMAND_HDIUTIL", hdiutil_path);
@@ -95,16 +93,14 @@ int cmCPackDragNDropGenerator::InitializeInternal()
   std::string const setfile_path =
     cmSystemTools::FindProgram("SetFile", paths);
   if (setfile_path.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot locate SetFile command" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot locate SetFile command\n"_s);
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_COMMAND_SETFILE", setfile_path);
 
   std::string const rez_path = cmSystemTools::FindProgram("Rez", paths);
   if (rez_path.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot locate Rez command" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot locate Rez command\n"_s);
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_COMMAND_REZ", rez_path);
@@ -121,8 +117,8 @@ int cmCPackDragNDropGenerator::InitializeInternal()
         cmCPackLogger(
           cmCPackLog::LOG_OUTPUT,
           "Both CPACK_DMG_SLA_DIR and CPACK_RESOURCE_FILE_LICENSE specified, "
-          "using CPACK_RESOURCE_FILE_LICENSE as a license for all languages."
-            << std::endl);
+          "using CPACK_RESOURCE_FILE_LICENSE as a license for all "
+          "languages.\n"_s);
         singleLicense = true;
       }
     }
@@ -130,20 +126,19 @@ int cmCPackDragNDropGenerator::InitializeInternal()
     if (!lang) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPACK_DMG_SLA_DIR set but no languages defined "
-                    "(set CPACK_DMG_SLA_LANGUAGES)"
-                      << std::endl);
+                    "(set CPACK_DMG_SLA_LANGUAGES)\n"_s);
       return 0;
     }
     if (!cmSystemTools::FileExists(slaDirectory, false)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_DMG_SLA_DIR does not exist" << std::endl);
+                    "CPACK_DMG_SLA_DIR does not exist\n"_s);
       return 0;
     }
 
     cmList languages{ *lang };
     if (languages.empty()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_DMG_SLA_LANGUAGES set but empty" << std::endl);
+                    "CPACK_DMG_SLA_LANGUAGES set but empty\n"_s);
       return 0;
     }
     for (auto const& language : languages) {
@@ -154,18 +149,16 @@ int cmCPackDragNDropGenerator::InitializeInternal()
       if (!singleLicense) {
         if (!cmSystemTools::FileExists(license) &&
             !cmSystemTools::FileExists(license_rtf)) {
-          cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        "Missing license file "
-                          << language << ".license.txt"
-                          << " / " << language << ".license.rtf" << std::endl);
+          cmCPackLogger(cmCPackLog::LOG_ERROR, "Missing license file "_s,
+                        language, ".license.txt / "_s, language,
+                        ".license.rtf\n"_s);
           return 0;
         }
       }
       std::string menu = cmStrCat(slaDirectory, '/', language, ".menu.txt"_s);
       if (!cmSystemTools::FileExists(menu)) {
-        cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Missing menu file " << language << ".menu.txt"
-                                           << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_ERROR, "Missing menu file "_s, language,
+                      ".menu.txt\n"_s);
         return 0;
       }
     }
@@ -228,8 +221,8 @@ bool cmCPackDragNDropGenerator::CopyFile(std::string const& source,
                                          std::string const& target)
 {
   if (!cmSystemTools::CopyFileIfDifferent(source, target)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error copying " << source << " to " << target << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error copying "_s, source, " to "_s,
+                  target, '\n');
 
     return false;
   }
@@ -264,8 +257,7 @@ bool cmCPackDragNDropGenerator::RunCommand(std::string const& command,
     cmDuration::zero());
 
   if (!result || exit_code) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error executing: " << command << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error executing: "_s, command, '\n');
 
     return false;
   }
@@ -315,8 +307,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
       !cpack_dmg_ds_store_setup_script->empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "CPACK_DMG_DS_STORE_SETUP_CMAKE_SCRIPT and "
-                  "CPACK_DMG_DS_STORE_SETUP_SCRIPT cannot both be set."
-                    << std::endl);
+                  "CPACK_DMG_DS_STORE_SETUP_SCRIPT cannot both be set.\n"_s);
     return 0;
   }
 
@@ -356,8 +347,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
     if (!this->CopyFile(package_icon_source, package_icon_destination)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error copying disk volume icon.  "
-                    "Check the value of CPACK_PACKAGE_ICON."
-                      << std::endl);
+                    "Check the value of CPACK_PACKAGE_ICON.\n"_s);
 
       return 0;
     }
@@ -375,8 +365,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
                         package_settings_destination)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error copying disk volume settings file.  "
-                    "Check the value of CPACK_DMG_DS_STORE."
-                      << std::endl);
+                    "Check the value of CPACK_DMG_DS_STORE.\n"_s);
 
       return 0;
     }
@@ -397,8 +386,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
                         package_background_destination)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error copying disk volume background image.  "
-                    "Check the value of CPACK_DMG_BACKGROUND_IMAGE."
-                      << std::endl);
+                    "Check the value of CPACK_DMG_BACKGROUND_IMAGE.\n"_s);
 
       return 0;
     }
@@ -417,7 +405,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
       cmStrCat(staging, "/.dummy-padding-file"_s);
     if (!this->CreateEmptyFile(dummy_padding, 1048576)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error creating dummy padding file." << std::endl);
+                    "Error creating dummy padding file.\n"_s);
 
       return 0;
     }
@@ -432,9 +420,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
   std::string sync_command = this->GetOption("CPACK_COMMAND_SYNC");
   std::string sync_error;
   if (!this->RunCommand(sync_command, &sync_error)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error running sync command." << std::endl
-                                                << sync_error << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error running sync command.\n"_s,
+                  sync_error, '\n');
     return 0;
   }
 
@@ -457,9 +444,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
 
   if (!this->RunCommand(temp_image_command, &create_error)) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error generating temporary disk image." << std::endl
-                                                           << create_error
-                                                           << std::endl);
+                  "Error generating temporary disk image.\n"_s, create_error,
+                  '\n');
 
     return 0;
   }
@@ -477,7 +463,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
     std::string attach_output;
     if (!this->RunCommand(attach_command, &attach_output)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error attaching temporary disk image." << std::endl);
+                    "Error attaching temporary disk image.\n"_s);
 
       return 0;
     }
@@ -493,7 +479,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
       cmStrCat(temp_mount, "/.dummy-padding-file"_s);
     if (!cmSystemTools::RemoveFile(dummy_padding)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error removing dummy padding file." << std::endl);
+                    "Error removing dummy padding file.\n"_s);
 
       had_error = true;
     }
@@ -507,10 +493,10 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
                                       temp_mount, '"');
 
       if (!this->RunCommand(setfile_command, &error)) {
-        cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Error assigning custom icon to temporary disk image."
-                        << std::endl
-                        << error << std::endl);
+        cmCPackLogger(
+          cmCPackLog::LOG_ERROR,
+          "Error assigning custom icon to temporary disk image.\n"_s, error,
+          '\n');
 
         had_error = true;
       }
@@ -528,9 +514,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
       std::string error;
       if (!this->RunCommand(setup_script_command, &error)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Error executing custom script on disk image."
-                        << std::endl
-                        << error << std::endl);
+                      "Error executing custom script on disk image.\n"_s,
+                      error, '\n');
 
         had_error = true;
       }
@@ -548,15 +533,13 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
             this->GetOption("CPACK_TOPLEVEL_DIRECTORY")->c_str(),
             this->GeneratorVerbose, cmDuration::zero())) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Error executing CMake setup script on disk image."
-                        << std::endl
-                        << output << std::endl);
+                      "Error executing CMake setup script on disk image.\n"_s,
+                      output, '\n');
         had_error = true;
       } else if (!cmSystemTools::FileExists(
                    cmStrCat(temp_mount, "/.DS_Store"_s), true)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "CMake setup script did not create .DS_Store."
-                        << std::endl);
+                      "CMake setup script did not create .DS_Store.\n"_s);
         had_error = true;
       }
     }
@@ -568,7 +551,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
 
     if (!this->RunCommand(detach_command)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error detaching temporary disk image." << std::endl);
+                    "Error detaching temporary disk image.\n"_s);
 
       return 0;
     }
@@ -592,10 +575,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
   std::string convert_error;
 
   if (!this->RunCommand(final_image_command, &convert_error)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error compressing disk image." << std::endl
-                                                  << convert_error
-                                                  << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error compressing disk image.\n"_s,
+                  convert_error, '\n');
 
     return 0;
   }
@@ -647,9 +628,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
             nullptr, language_cfstring);
         CFRelease(language_cfstring);
         if (!iso_language) {
-          cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        language << " is not a recognized language"
-                                 << std::endl);
+          cmCPackLogger(cmCPackLog::LOG_ERROR, language,
+                        " is not a recognized language\n"_s);
           return 0;
         }
         char iso_language_cstr[65];
@@ -666,8 +646,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
 #endif
         {
           cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        "No language/region code available for "
-                          << iso_language_cstr << std::endl);
+                        "No language/region code available for "_s,
+                        iso_language_cstr, '\n');
           return 0;
         }
 #if HAVE_CoreServices
@@ -722,9 +702,7 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
 
     if (have_write_license_error) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error writing license file to SLA." << std::endl
-                                                         << error
-                                                         << std::endl);
+                    "Error writing license file to SLA.\n"_s, error, '\n');
       return 0;
     }
 
@@ -742,10 +720,8 @@ int cmCPackDragNDropGenerator::CreateDMG(std::string const& src_dir,
                                       output_file, '"');
     std::string embed_error;
     if (!this->RunCommand(embed_sla_command, &embed_error)) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error compressing disk image." << std::endl
-                                                    << embed_error
-                                                    << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Error compressing disk image.\n"_s,
+                    embed_error, '\n');
 
       return 0;
     }

@@ -44,17 +44,17 @@ int cmCPackNSISGenerator::PackageFiles()
 
   std::string nsisInFileName = this->FindTemplate("NSIS.template.in");
   if (nsisInFileName.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPack error: Could not find NSIS installer template file."
-                    << std::endl);
+    cmCPackLogger(
+      cmCPackLog::LOG_ERROR,
+      "CPack error: Could not find NSIS installer template file.\n"_s);
     return false;
   }
   std::string nsisInInstallOptions =
     this->FindTemplate("NSIS.InstallOptions.ini.in");
   if (nsisInInstallOptions.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPack error: Could not find NSIS installer options file."
-                    << std::endl);
+    cmCPackLogger(
+      cmCPackLog::LOG_ERROR,
+      "CPack error: Could not find NSIS installer options file.\n"_s);
     return false;
   }
 
@@ -85,8 +85,7 @@ int cmCPackNSISGenerator::PackageFiles()
     str = cmStrCat(std::move(str), "  Delete \""_s, outputDir, '\\', fileN,
                    "\"\n"_s);
   }
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Uninstall Files: " << str << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Uninstall Files: "_s, str, '\n');
   this->SetOptionIfNotSet("CPACK_NSIS_DELETE_FILES", str);
   std::vector<std::string> dirs;
   this->GetListOfSubdirectories(this->toplevel, dirs);
@@ -121,13 +120,11 @@ int cmCPackNSISGenerator::PackageFiles()
       this->Components[componentName].Directories.push_back(std::move(fileN));
     }
   }
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Uninstall Dirs: " << dstr << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Uninstall Dirs: "_s, dstr, '\n');
   this->SetOptionIfNotSet("CPACK_NSIS_DELETE_DIRECTORIES", dstr);
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Configure file: " << nsisInFileName << " to " << nsisFileName
-                                   << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Configure file: "_s, nsisInFileName,
+                " to "_s, nsisFileName, '\n');
   if (this->IsSet("CPACK_NSIS_MUI_ICON") ||
       this->IsSet("CPACK_NSIS_MUI_UNIICON")) {
     std::string installerIconCode;
@@ -225,8 +222,8 @@ int cmCPackNSISGenerator::PackageFiles()
                                                        "RIGHT" };
         if (!cm::contains(possiblePositions, *wantedPosition)) {
           cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        "Unsupported branding text trim position "
-                          << *wantedPosition << std::endl);
+                        "Unsupported branding text trim position "_s,
+                        *wantedPosition, '\n');
           return false;
         }
         brandingTextPosition = *wantedPosition;
@@ -401,7 +398,7 @@ int cmCPackNSISGenerator::PackageFiles()
   if (!nsisPostArguments.empty()) {
     nsisCmd = cmStrCat(std::move(nsisCmd), ' ', nsisPostArguments);
   }
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: " << nsisCmd << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: "_s, nsisCmd, '\n');
   std::string output;
   int retVal = 1;
   bool res = cmSystemTools::RunSingleCommand(
@@ -412,11 +409,8 @@ int cmCPackNSISGenerator::PackageFiles()
     ofs << "# Run command: " << nsisCmd << std::endl
         << "# Output:" << std::endl
         << output << std::endl;
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem running NSIS command: " << nsisCmd << std::endl
-                                                   << "Please check "
-                                                   << tmpFile << " for errors"
-                                                   << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem running NSIS command: "_s,
+                  nsisCmd, "\nPlease check "_s, tmpFile, " for errors\n"_s);
     return 0;
   }
   return 1;
@@ -428,13 +422,12 @@ int cmCPackNSISGenerator::InitializeInternal()
     cmCPackLogger(
       cmCPackLog::LOG_WARNING,
       "NSIS Generator cannot work with CPACK_INCLUDE_TOPLEVEL_DIRECTORY set. "
-      "This option will be reset to 0 (for this generator only)."
-        << std::endl);
+      "This option will be reset to 0 (for this generator only).\n"_s);
     this->SetOption("CPACK_INCLUDE_TOPLEVEL_DIRECTORY", nullptr);
   }
 
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "cmCPackNSISGenerator::Initialize()" << std::endl);
+                "cmCPackNSISGenerator::Initialize()\n"_s);
   std::vector<std::string> path;
   std::string nsisPath;
   bool gotRegValue = false;
@@ -490,24 +483,22 @@ int cmCPackNSISGenerator::InitializeInternal()
     cmCPackLogger(
       cmCPackLog::LOG_ERROR,
       "Cannot find NSIS compiler makensis: likely it is not installed, "
-      "or not in your PATH"
-        << std::endl);
+      "or not in your PATH\n"_s);
 
     if (!gotRegValue) {
       cmCPackLogger(
         cmCPackLog::LOG_ERROR,
         "Could not read NSIS registry value. This is usually caused by "
         "NSIS not being installed. Please install NSIS from "
-        "http://nsis.sourceforge.net"
-          << std::endl);
+        "http://nsis.sourceforge.net\n"_s);
     }
 
     return 0;
   }
 
   std::string nsisCmd = cmStrCat('"', nsisPath, "\" " NSIS_OPT "VERSION");
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Test NSIS version: " << nsisCmd << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Test NSIS version: "_s, nsisCmd,
+                '\n');
   std::string output;
   int retVal = 1;
   bool resS = cmSystemTools::RunSingleCommand(
@@ -525,29 +516,27 @@ int cmCPackNSISGenerator::InitializeInternal()
         << "# Output:" << std::endl
         << output << std::endl;
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem checking NSIS version with command: "
-                    << nsisCmd << std::endl
-                    << "Please check " << tmpFile << " for errors"
-                    << std::endl);
+                  "Problem checking NSIS version with command: "_s, nsisCmd,
+                  "\nPlease check "_s, tmpFile, " for errors\n"_s);
     return 0;
   }
   if (versionRex.find(output)) {
     double nsisVersion = atof(versionRex.match(1).c_str());
     double minNSISVersion = 3.03;
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "NSIS Version: " << nsisVersion << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "NSIS Version: "_s, nsisVersion,
+                  '\n');
     if (nsisVersion < minNSISVersion) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPack requires NSIS Version 3.03 or greater. "
-                    "NSIS found on the system was: "
-                      << nsisVersion << std::endl);
+                    "NSIS found on the system was: "_s,
+                    nsisVersion, '\n');
       return 0;
     }
   }
   if (versionRexCVS.find(output)) {
     // No version check for NSIS cvs build
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "NSIS Version: CVS " << versionRexCVS.match(1) << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "NSIS Version: CVS "_s,
+                  versionRexCVS.match(1), '\n');
   }
   this->SetOptionIfNotSet("CPACK_INSTALLER_PROGRAM", nsisPath);
   this->SetOptionIfNotSet("CPACK_NSIS_EXECUTABLES_DIRECTORY", "bin");
@@ -559,34 +548,31 @@ int cmCPackNSISGenerator::InitializeInternal()
     this->GetOption("CPACK_NSIS_EXECUTABLES_DIRECTORY");
   cmList cpackPackageDesktopLinksList;
   if (cpackPackageDeskTopLinks) {
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "CPACK_CREATE_DESKTOP_LINKS: " << cpackPackageDeskTopLinks
-                                                 << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "CPACK_CREATE_DESKTOP_LINKS: "_s,
+                  cpackPackageDeskTopLinks, '\n');
 
     cpackPackageDesktopLinksList.assign(cpackPackageDeskTopLinks);
     for (std::string const& cpdl : cpackPackageDesktopLinksList) {
-      cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                    "CPACK_CREATE_DESKTOP_LINKS: " << cpdl << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "CPACK_CREATE_DESKTOP_LINKS: "_s,
+                    cpdl, '\n');
     }
   } else {
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "CPACK_CREATE_DESKTOP_LINKS: " << "not set" << std::endl);
+                  "CPACK_CREATE_DESKTOP_LINKS: not set\n"_s);
   }
 
   std::ostringstream str;
   std::ostringstream deleteStr;
 
   if (cpackPackageExecutables) {
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "The cpackPackageExecutables: " << cpackPackageExecutables
-                                                  << "." << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "The cpackPackageExecutables: "_s,
+                  cpackPackageExecutables, ".\n"_s);
     cmList cpackPackageExecutablesList{ cpackPackageExecutables };
     if (cpackPackageExecutablesList.size() % 2 != 0) {
       cmCPackLogger(
         cmCPackLog::LOG_ERROR,
         "CPACK_PACKAGE_EXECUTABLES should contain pairs of <executable> and "
-        "<icon name>."
-          << std::endl);
+        "<icon name>.\n"_s);
       return 0;
     }
     cmList::iterator it;
@@ -630,15 +616,14 @@ void cmCPackNSISGenerator::CreateMenuLinks(std::ostream& str,
   if (!cpackMenuLinks) {
     return;
   }
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "The cpackMenuLinks: " << cpackMenuLinks << "." << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "The cpackMenuLinks: "_s,
+                cpackMenuLinks, ".\n"_s);
   cmList cpackMenuLinksList{ cpackMenuLinks };
   if (cpackMenuLinksList.size() % 2 != 0) {
     cmCPackLogger(
       cmCPackLog::LOG_ERROR,
       "CPACK_NSIS_MENU_LINKS should contain pairs of <shortcut target> and "
-      "<shortcut label>."
-        << std::endl);
+      "<shortcut label>.\n"_s);
     return;
   }
 
@@ -769,8 +754,8 @@ std::string cmCPackNSISGenerator::CreateComponentDescription(
     if (!cmSystemTools::FileExists(uploadDirectory)) {
       if (!cmSystemTools::MakeDirectory(uploadDirectory)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Unable to create NSIS upload directory "
-                        << uploadDirectory << std::endl);
+                      "Unable to create NSIS upload directory "_s,
+                      uploadDirectory, '\n');
         return "";
       }
     }
@@ -779,13 +764,12 @@ std::string cmCPackNSISGenerator::CreateComponentDescription(
     std::string archiveFile =
       cmStrCat(uploadDirectory, '/', component->ArchiveFile);
     cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "-   Building downloaded component archive: " << archiveFile
-                                                                << std::endl);
+                  "-   Building downloaded component archive: "_s, archiveFile,
+                  '\n');
     if (cmSystemTools::FileExists(archiveFile, true)) {
       if (!cmSystemTools::RemoveFile(archiveFile)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Unable to remove archive file " << archiveFile
-                                                       << std::endl);
+                      "Unable to remove archive file "_s, archiveFile, '\n');
         return "";
       }
     }
@@ -795,8 +779,7 @@ std::string cmCPackNSISGenerator::CreateComponentDescription(
       this->ReadListFile("Internal/CPack/CPackZIP.cmake");
 
       if (!this->IsSet("ZIP_EXECUTABLE")) {
-        cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Unable to find ZIP program" << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_ERROR, "Unable to find ZIP program\n"_s);
         return "";
       }
     }
@@ -844,11 +827,8 @@ std::string cmCPackNSISGenerator::CreateComponentDescription(
       ofs << "# Run command: " << cmd << std::endl
           << "# Output:" << std::endl
           << output << std::endl;
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem running zip command: " << cmd << std::endl
-                                                    << "Please check "
-                                                    << tmpFile << " for errors"
-                                                    << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem running zip command: "_s,
+                    cmd, "\nPlease check "_s, tmpFile, " for errors\n"_s);
       return "";
     }
 

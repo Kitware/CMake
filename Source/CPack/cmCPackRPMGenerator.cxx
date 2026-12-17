@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <map>
-#include <ostream>
 #include <utility>
 #include <vector>
 
@@ -102,7 +101,7 @@ int cmCPackRPMGenerator::PackageOnePack(std::string const& initialToplevel,
   this->SetOption("CPACK_RPM_PACKAGE_COMPONENT_PART_PATH", component_path);
   if (!this->ReadListFile("Internal/CPack/CPackRPM.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while execution CPackRPM.cmake" << std::endl);
+                  "Error while execution CPackRPM.cmake\n"_s);
     return 0;
   }
 
@@ -196,13 +195,11 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
     }
 
     if (shouldSet) {
-      cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "Setting "
-                      << "CPACK_RPM_DEBUGINFO_PACKAGE because "
-                      << "CPACK_RPM_DEBUGINFO_SINGLE_PACKAGE is set but "
-                      << " none of the "
-                      << "CPACK_RPM_<component>_DEBUGINFO_PACKAGE variables "
-                      << "are set." << std::endl);
+      cmCPackLogger(
+        cmCPackLog::LOG_VERBOSE,
+        "Setting CPACK_RPM_DEBUGINFO_PACKAGE because "
+        "CPACK_RPM_DEBUGINFO_SINGLE_PACKAGE is set but  none of the "
+        "CPACK_RPM_<component>_DEBUGINFO_PACKAGE variables are set.\n"_s);
       this->SetOption("CPACK_RPM_DEBUGINFO_PACKAGE", "ON");
     }
   }
@@ -234,9 +231,8 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
           continue;
         }
 
-        cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                      "Packaging component group: " << compGIt->first
-                                                    << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Packaging component group: "_s,
+                      compGIt->first, '\n');
         retval &= this->PackageOnePack(initialTopLevel, compGIt->first);
       }
       // Handle Orphan components (components not belonging to any groups)
@@ -257,11 +253,8 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
           }
 
           cmCPackLogger(
-            cmCPackLog::LOG_VERBOSE,
-            "Component <"
-              << compIt->second.Name
-              << "> does not belong to any group, package it separately."
-              << std::endl);
+            cmCPackLog::LOG_VERBOSE, "Component <"_s, compIt->second.Name,
+            "> does not belong to any group, package it separately.\n"_s);
           retval &= this->PackageOnePack(initialTopLevel, compIt->first);
         }
       }
@@ -274,9 +267,9 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
         } else if (mainCompIt != this->Components.end()) {
           retval &= this->PackageOnePack(initialTopLevel, mainCompIt->first);
         } else {
-          cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        "CPACK_RPM_MAIN_COMPONENT set"
-                          << " to non existing component.\n");
+          cmCPackLogger(
+            cmCPackLog::LOG_ERROR,
+            "CPACK_RPM_MAIN_COMPONENT set to non existing component.\n"_s);
           retval = 0;
         }
       }
@@ -308,9 +301,9 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
         if (mainCompIt != this->Components.end()) {
           retval &= this->PackageOnePack(initialTopLevel, mainCompIt->first);
         } else {
-          cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        "CPACK_RPM_MAIN_COMPONENT set"
-                          << " to non existing component.\n");
+          cmCPackLogger(
+            cmCPackLog::LOG_ERROR,
+            "CPACK_RPM_MAIN_COMPONENT set to non existing component.\n"_s);
           retval = 0;
         }
       }
@@ -323,9 +316,8 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
       std::map<std::string, cmCPackComponentGroup>::iterator compGIt;
       for (compGIt = this->ComponentGroups.begin();
            compGIt != this->ComponentGroups.end(); ++compGIt) {
-        cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                      "Packaging component group: " << compGIt->first
-                                                    << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Packaging component group: "_s,
+                      compGIt->first, '\n');
         retval &= this->PackageOnePack(initialTopLevel, compGIt->first);
       }
       // Handle Orphan components (components not belonging to any groups)
@@ -335,11 +327,8 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
         // Does the component belong to a group?
         if (!compIt->second.Group) {
           cmCPackLogger(
-            cmCPackLog::LOG_VERBOSE,
-            "Component <"
-              << compIt->second.Name
-              << "> does not belong to any group, package it separately."
-              << std::endl);
+            cmCPackLog::LOG_VERBOSE, "Component <"_s, compIt->second.Name,
+            "> does not belong to any group, package it separately.\n"_s);
           retval &= this->PackageOnePack(initialTopLevel, compIt->first);
         }
       }
@@ -354,11 +343,9 @@ int cmCPackRPMGenerator::PackageComponents(bool ignoreGroup)
       }
     }
   } else {
-    cmCPackLogger(
-      cmCPackLog::LOG_ERROR,
-      "CPACK_RPM_MAIN_COMPONENT not set but"
-        << " it is mandatory with CPACK_RPM_DEBUGINFO_SINGLE_PACKAGE"
-        << " being set.\n");
+    cmCPackLogger(cmCPackLog::LOG_ERROR,
+                  "CPACK_RPM_MAIN_COMPONENT not set but it is mandatory with "
+                  "CPACK_RPM_DEBUGINFO_SINGLE_PACKAGE being set.\n"_s);
     retval = 0;
   }
 
@@ -385,8 +372,7 @@ int cmCPackRPMGenerator::PackageComponentsAllInOne(
 
   cmCPackLogger(cmCPackLog::LOG_VERBOSE,
                 "Packaging all groups in one package..."
-                "(CPACK_COMPONENTS_ALL_[GROUPS_]IN_ONE_PACKAGE is set)"
-                  << std::endl);
+                "(CPACK_COMPONENTS_ALL_[GROUPS_]IN_ONE_PACKAGE is set)\n"_s);
 
   // The ALL GROUPS in ONE package case
   std::string localToplevel(initialTopLevel);
@@ -416,7 +402,7 @@ int cmCPackRPMGenerator::PackageComponentsAllInOne(
     this->AddGeneratedPackageNames();
   } else {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while execution CPackRPM.cmake" << std::endl);
+                  "Error while execution CPackRPM.cmake\n"_s);
     retval = 0;
   }
 
@@ -425,8 +411,7 @@ int cmCPackRPMGenerator::PackageComponentsAllInOne(
 
 int cmCPackRPMGenerator::PackageFiles()
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Toplevel: " << this->toplevel << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Toplevel: "_s, this->toplevel, '\n');
 
   /* Are we in the component packaging case */
   if (this->WantsComponentInstallation()) {

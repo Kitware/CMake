@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include <cmext/string_view>
+
 #include <fcntl.h>
 
 #include "cmsys/FStream.hxx"
@@ -33,8 +35,8 @@ int cmCPackSTGZGenerator::InitializeInternal()
 
   std::string inFile = this->FindTemplate("CPack.STGZ_Header.sh.in");
   if (inFile.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot find template file: " << inFile << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot find template file: "_s,
+                  inFile, '\n');
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_STGZ_HEADER_FILE", inFile);
@@ -71,7 +73,7 @@ int cmCPackSTGZGenerator::PackageFiles()
 
 int cmCPackSTGZGenerator::GenerateHeader(std::ostream* os)
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Writing header" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Writing header\n"_s);
   int counter = 0;
 
   std::string inLicFile = this->GetOption("CPACK_RESOURCE_FILE_LICENSE");
@@ -106,8 +108,7 @@ int cmCPackSTGZGenerator::GenerateHeader(std::ostream* os)
     ++ptr;
   }
   counter++;
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Number of lines: " << counter << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Number of lines: "_s, counter, '\n');
   char buffer[1024];
   snprintf(buffer, sizeof(buffer), "%d", counter);
   cmSystemTools::ReplaceString(res, headerLengthTag, buffer);

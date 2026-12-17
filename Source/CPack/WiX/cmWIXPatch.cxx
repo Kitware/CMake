@@ -13,9 +13,8 @@ bool cmWIXPatch::LoadFragments(std::string const& patchFilePath)
 {
   cmWIXPatchParser parser(Fragments, Logger);
   if (!parser.ParseFile(patchFilePath.c_str())) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Failed parsing XML patch file: '" << patchFilePath << '\''
-                                                     << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Failed parsing XML patch file: '"_s,
+                  patchFilePath, "'\n"_s);
     return false;
   }
 
@@ -83,8 +82,8 @@ bool cmWIXPatch::CheckForUnappliedFragments()
 
   if (!fragmentList.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Some XML patch fragments did not have matching IDs: "
-                    << fragmentList << std::endl);
+                  "Some XML patch fragments did not have matching IDs: "_s,
+                  fragmentList, '\n');
     return false;
   }
 
