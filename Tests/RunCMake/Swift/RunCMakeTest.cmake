@@ -265,6 +265,24 @@ if(RunCMake_GENERATOR MATCHES "Ninja")
     endblock()
   endforeach()
   run_cmake(CMP0238-NEW-CMP0157-OLD)
+
+  block()
+    set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/WholeModuleObjects-build")
+    set(configs Release)
+    if(RunCMake_GENERATOR_IS_MULTI_CONFIG)
+      list(APPEND configs Debug)
+    else()
+      list(APPEND RunCMake_TEST_OPTIONS -DCMAKE_BUILD_TYPE=Release)
+    endif()
+    run_cmake(WholeModuleObjects)
+    set(RunCMake_TEST_NO_CLEAN 1)
+    foreach(config IN LISTS configs)
+      run_cmake_command(WholeModuleObjects-build-${config}
+        ${CMAKE_COMMAND} --build . --config ${config})
+      run_cmake_command(WholeModuleObjects-install-${config}
+        ${CMAKE_COMMAND} --install . --config ${config} --prefix "${RunCMake_TEST_BINARY_DIR}/install")
+    endforeach()
+  endblock()
 endif()
 
 if(NOT RunCMake_GENERATOR STREQUAL "Xcode" OR

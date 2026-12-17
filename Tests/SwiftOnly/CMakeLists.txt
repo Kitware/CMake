@@ -75,7 +75,6 @@ if(NOT CMAKE_GENERATOR STREQUAL "Xcode")
 endif()
 
 if(NOT XCODE_VERSION OR XCODE_VERSION VERSION_GREATER_EQUAL 9.0)
-  # TODO: Add a wholemodule object-library test once that is working
   add_library(O OBJECT O.swift L.swift)
   target_link_libraries(N PUBLIC O)
   set_target_properties(O PROPERTIES Swift_COMPILATION_MODE "incremental")

@@ -16,6 +16,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -4544,16 +4545,47 @@ std::string cmGeneratorTarget::GetObjectDirectory(
   return obj_dir;
 }
 
+namespace {
+/// Visit the primary objects in source order. A whole-module Swift object
+/// belongs to every contributing source, but appears only once per selection.
+void VisitObjectLocations(
+  cmGeneratorTarget const* target, std::string const& config,
+  std::vector<cmSourceFile const*> const& sources,
+  std::map<cmSourceFile const*, cmObjectLocations> const& mapping,
+  std::function<void(cmObjectLocations const&)> const& visit)
+{
+  bool const splitSwift = target->GetGlobalGenerator()->IsNinja() &&
+    target->GetLocalGenerator()->IsSplitSwiftBuild();
+  bool visitedSwift = false;
+  for (cmSourceFile const* src : sources) {
+    if (splitSwift && target->GetSourceFileLanguage(src, config) == "Swift" &&
+        target->GetSwiftCompilation(config).SingleOutput) {
+      if (!visitedSwift) {
+        visit(target->GetSwiftCompilation(config).ModuleObject);
+        visitedSwift = true;
+      }
+    } else {
+      visit(mapping.at(src));
+    }
+  }
+}
+} // namespace
+
 std::vector<std::string> cmGeneratorTarget::GetObjectLibraryArtifacts(
   std::string const& config) const
 {
   std::vector<cmSourceFile const*> sources;
   this->GetObjectSources(sources, config);
+  this->ComputeObjectMapping();
   auto const dir = this->GetObjectDirectory(config);
+  auto const useShortPaths = this->GetUseShortObjectNames()
+    ? cmObjectLocations::UseShortPath::Yes
+    : cmObjectLocations::UseShortPath::No;
   std::vector<std::string> objects;
-  for (cmSourceFile const* source : sources) {
-    objects.push_back(dir + this->GetObjectName(source));
-  }
+  VisitObjectLocations(this, config, sources, this->Objects,
+                       [&](cmObjectLocations const& loc) {
+                         objects.push_back(dir + loc.GetPath(useShortPaths));
+                       });
   return objects;
 }
 
@@ -4604,19 +4636,17 @@ void cmGeneratorTarget::GetTargetObjectLocations(
     : cmObjectLocations::UseShortPath::No;
   auto const installUseShortPaths = this->GetUseShortObjectNamesForInstall();
 
-  for (cmSourceFile const* src : objectSources) {
-    if (filter(*src)) {
-      // Find the object file name corresponding to this source file.
-      auto map_it = mapping.find(src);
-      auto const& buildLoc = map_it->second.GetLocation(buildUseShortPaths);
+  cm::erase_if(objectSources,
+               [&](cmSourceFile const* src) { return !filter(*src); });
+  VisitObjectLocations(
+    this, config, objectSources, mapping, [&](cmObjectLocations const& loc) {
+      auto const& buildLoc = loc.GetLocation(buildUseShortPaths);
       auto const& installLoc =
-        map_it->second.GetInstallLocation(installUseShortPaths, config);
-      // It must exist because we populated the mapping just above.
+        loc.GetInstallLocation(installUseShortPaths, config);
       assert(!buildLoc.GetPath().empty());
       assert(!installLoc.GetPath().empty());
       cb(buildLoc, installLoc);
-    }
-  }
+    });
 
   // We need to compute the relative path from the root of
   // of the object directory to handle subdirectory paths
