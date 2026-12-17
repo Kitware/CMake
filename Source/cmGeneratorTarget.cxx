@@ -26,6 +26,7 @@
 #include "cmCryptoHash.h"
 #include "cmCxxModuleMetadata.h"
 #include "cmCxxModuleUsageEffects.h"
+#include "cmDiagnostics.h"
 #include "cmExperimental.h"
 #include "cmFileSet.h"
 #include "cmFileSetMetadata.h"
@@ -6667,6 +6668,76 @@ std::string cmGeneratorTarget::BuildDatabasePath(
 
   return cmStrCat(this->GetSupportDirectory(), '/', lang,
                   "_build_database.json"_s);
+}
+
+namespace {
+/// Get the number of jobs or threads to run a Swift invocation with.
+/// Used for getting the value of `Swift_NUM_THREADS` or `Swift_NUM_JOBS`
+unsigned long GetSwiftParallelismCount(cmGeneratorTarget const* target,
+                                       cmLocalGenerator* lg,
+                                       char const* property,
+                                       std::string const& config)
+{
+  unsigned long count = 0;
+  if (cmValue value = target->GetProperty(property)) {
+    std::string const expanded =
+      cmGeneratorExpression::Evaluate(*value, lg, config, target);
+    if (cmStrToULong(expanded, &count)) {
+      return count;
+    }
+    lg->IssueDiagnostic(cmDiagnosticCategory::CMD_AUTHOR,
+                        cmStrCat("Invalid value '"_s, expanded,
+                                 "' for property "_s, property,
+                                 " on target '"_s, target->GetName(), '\''));
+  }
+
+  if (cmValue threadCount =
+        lg->GetMakefile()->GetDefinition(cmStrCat("CMAKE_"_s, property))) {
+    if (cmStrToULong(*threadCount, &count)) {
+      return count;
+    }
+  }
+  return 1;
+}
+} // namespace
+
+cmGeneratorTarget::SwiftCompilation const&
+cmGeneratorTarget::GetSwiftCompilation(std::string const& config) const
+{
+  auto& cached = this->Configs[config].Swift;
+  if (cached) {
+    return *cached;
+  }
+
+  cached = std::make_unique<SwiftCompilation>();
+  auto& result = *cached;
+  result.ModuleObject.LongLoc.Update(
+    cmStrCat(this->GetSwiftModuleName(),
+             this->GlobalGenerator->GetLanguageOutputExtension("Swift")));
+  bool const wholeModule = this->LocalGenerator->GetSwiftCompileMode(
+                             this, config) == cmSwiftCompileMode::Wholemodule;
+  if (this->GetPolicyStatusCMP0238() != cmPolicies::NEW) {
+    std::string const threads =
+      this->Makefile->GetSafeDefinition("CMAKE_Swift_NUM_THREADS");
+    unsigned long numThreads = 0;
+    cmStrToULong(threads, &numThreads);
+    result.ParallelismFlags =
+      cmStrCat("-j "_s, threads, " -num-threads "_s, threads);
+    result.SingleOutput = wholeModule && numThreads == 0;
+  } else if (wholeModule) {
+    unsigned long const threads = GetSwiftParallelismCount(
+      this, this->LocalGenerator, "Swift_NUM_THREADS", config);
+    result.ParallelismFlags = cmStrCat("-num-threads "_s, threads);
+    result.SingleOutput = threads == 0;
+  } else {
+    // `-j` must be at least 1 compile job.
+    unsigned long const jobs =
+      std::max(1UL,
+               GetSwiftParallelismCount(this, this->LocalGenerator,
+                                        "Swift_NUM_JOBS", config));
+    result.ParallelismFlags = cmStrCat("-j "_s, jobs);
+  }
+  return result;
 }
 
 std::string cmGeneratorTarget::GetSwiftPackageName() const

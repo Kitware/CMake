@@ -665,6 +665,17 @@ public:
 
   std::string GetClangTidyExportFixesDirectory(std::string const& lang) const;
 
+  struct SwiftCompilation
+  {
+    std::string ParallelismFlags;
+    cmObjectLocations ModuleObject;
+    bool SingleOutput = false;
+  };
+
+  /** Resolve the parallelism flags and object output of a split Swift build.
+   */
+  SwiftCompilation const& GetSwiftCompilation(std::string const& config) const;
+
   /** Return the Swift package name for this target. */
   std::string GetSwiftPackageName() const;
 
@@ -1691,6 +1702,7 @@ private:
     std::map<cmGeneratorTarget const*, std::set<cmGeneratorTarget const*>>
       SyntheticDeps;
     std::map<cmSourceFile const*, ClassifiedFlags> SourceFlags;
+    std::unique_ptr<SwiftCompilation> Swift;
   };
   mutable std::map<std::string, cmGeneratorTarget*> SynthCxxTargets;
   mutable std::map<std::string, cmCxxModuleUsageEffects> CxxModuleUsageEffects;
