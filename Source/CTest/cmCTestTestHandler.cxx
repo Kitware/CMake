@@ -11,6 +11,7 @@
 #include <ctime>
 #include <functional>
 #include <iomanip>
+#include <istream>
 #include <iterator>
 #include <memory>
 #include <ratio>
@@ -1882,6 +1883,22 @@ bool cmCTestTestHandler::ParseResourceGroupsProperty(
   return lexer.ParseString(val);
 }
 
+static std::optional<std::set<std::string>> ReadTestListFromStream(
+  std::istream& is)
+{
+  std::set<std::string> testNames;
+  std::string line;
+  while (cmSystemTools::GetLineFromStream(is, line)) {
+    if (!line.empty()) {
+      testNames.insert(line);
+    }
+  }
+  if (is.bad()) {
+    return std::nullopt;
+  }
+  return testNames;
+}
+
 bool cmCTestTestHandler::GetListOfTests()
 {
   if (!this->TestOptions.IncludeRegularExpression.empty()) {
@@ -2135,23 +2152,15 @@ void cmCTestTestHandler::ExpandTestsToRunInformationForRerunFailed()
 std::optional<std::set<std::string>> cmCTestTestHandler::ReadTestListFile(
   std::string const& testListFileName) const
 {
-  std::optional<std::set<std::string>> result;
   cmsys::ifstream ifs(testListFileName.c_str());
   if (ifs) {
-    std::set<std::string> testNames;
-    std::string line;
-    while (cmSystemTools::GetLineFromStream(ifs, line)) {
-      if (!line.empty()) {
-        testNames.insert(line);
-      }
+    if (auto result = ReadTestListFromStream(ifs)) {
+      return result;
     }
-    result = std::move(testNames);
-  } else {
-    cmCTestLog(this->CTest, ERROR_MESSAGE,
-               "Problem reading test list file: "_s, testListFileName,
-               " while generating list of tests to run.\n"_s);
   }
-  return result;
+  cmCTestLog(this->CTest, ERROR_MESSAGE, "Problem reading test list file: "_s,
+             testListFileName, " while generating list of tests to run.\n"_s);
+  return std::nullopt;
 }
 
 void cmCTestTestHandler::RecordCustomTestMeasurements(cmXMLWriter& xml,
