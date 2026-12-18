@@ -288,12 +288,12 @@ bool cmLocalGenerator::GetDirectoryTestPrepTarget(DirectoryTestPrepTarget& out,
     this, config, this->Makefile->GetBacktrace(), "directory_test_prep", {},
     buildDepends, deps, this->Makefile);
   for (cmGeneratorTarget* target : deps.Targets) {
-    out.Dependencies.push_back({ target->GetName(), target });
+    out.Dependencies.emplace_back(target->GetName(), target);
   }
   for (cmTestGenerator::BuildDependencies::FileDependency const& file :
        deps.Files) {
-    out.Dependencies.push_back(
-      { file.Path, nullptr, file.Owner, file.Generated });
+    out.Dependencies.emplace_back(file.Path, nullptr, file.Owner,
+                                  file.Generated);
   }
   return !out.Dependencies.empty();
 }
@@ -3029,7 +3029,7 @@ void cmLocalGenerator::AddISPCDependencies(cmGeneratorTarget* target)
           std::vector<std::pair<cmSourceFile const*, std::string>> objs;
           for (auto& obj : detail::ComputeISPCExtraObjects(
                  objectName, rootObjectDir, ispcArchSuffixes)) {
-            objs.push_back({ sf, std::move(obj) });
+            objs.emplace_back(sf, std::move(obj));
           }
           target->AddISPCGeneratedObject(std::move(objs), config);
         }

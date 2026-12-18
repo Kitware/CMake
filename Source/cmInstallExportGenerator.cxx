@@ -58,7 +58,7 @@ void cmInstallExportGenerator::GetInstallBuildDependencies(
     auto const* target = targetExport->Target;
     if (!targetExport->NamelinkOnly && target &&
         target->HaveCxx20ModuleSources()) {
-      dependencies.push_back({ target, BuildDependencyType::Normal });
+      dependencies.emplace_back(target, BuildDependencyType::Normal);
     }
   }
 }

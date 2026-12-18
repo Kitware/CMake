@@ -564,8 +564,8 @@ void cmInstallTargetGenerator::GetInstallBuildDependencies(
   std::string const& config, std::vector<BuildDependency>& dependencies) const
 {
   if (!this->GetFiles(config).From.empty()) {
-    dependencies.push_back(
-      { this->Target, BuildDependencyType::InstallArtifact });
+    dependencies.emplace_back(this->Target,
+                              BuildDependencyType::InstallArtifact);
   }
 }
 

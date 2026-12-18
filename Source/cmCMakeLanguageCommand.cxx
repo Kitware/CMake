@@ -1295,27 +1295,27 @@ bool cmCMakeLanguageCommandPRINT_PROPERTIES(
   std::vector<std::string> items;
   EntityKind kind = EntityKind::Target;
   if (!parsedArgsMode.Targets.empty()) {
-    modes.push_back("TARGETS");
+    modes.emplace_back("TARGETS");
     items = parsedArgsMode.Targets;
     kind = EntityKind::Target;
   }
   if (!parsedArgsMode.Sources.empty()) {
-    modes.push_back("SOURCES");
+    modes.emplace_back("SOURCES");
     items = parsedArgsMode.Sources;
     kind = EntityKind::Source;
   }
   if (!parsedArgsMode.Tests.empty()) {
-    modes.push_back("TESTS");
+    modes.emplace_back("TESTS");
     items = parsedArgsMode.Tests;
     kind = EntityKind::Test;
   }
   if (!parsedArgsMode.Directories.empty()) {
-    modes.push_back("DIRECTORIES");
+    modes.emplace_back("DIRECTORIES");
     items = parsedArgsMode.Directories;
     kind = EntityKind::Directory;
   }
   if (!parsedArgsMode.CacheEntries.empty()) {
-    modes.push_back("CACHE_ENTRIES");
+    modes.emplace_back("CACHE_ENTRIES");
     items = parsedArgsMode.CacheEntries;
     kind = EntityKind::Cache;
   }

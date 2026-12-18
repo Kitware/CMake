@@ -73,15 +73,15 @@ static bool testStrVersCmp()
 
   // test sorting using standard strvercmp input
   std::vector<std::string> testString;
-  testString.push_back("000");
-  testString.push_back("00");
-  testString.push_back("01");
-  testString.push_back("010");
-  testString.push_back("09");
-  testString.push_back("0");
-  testString.push_back("1");
-  testString.push_back("9");
-  testString.push_back("10");
+  testString.emplace_back("000");
+  testString.emplace_back("00");
+  testString.emplace_back("01");
+  testString.emplace_back("010");
+  testString.emplace_back("09");
+  testString.emplace_back("0");
+  testString.emplace_back("1");
+  testString.emplace_back("9");
+  testString.emplace_back("10");
 
   // test global ordering of input strings
   for (size_t i = 0; i < testString.size() - 1; i++) {

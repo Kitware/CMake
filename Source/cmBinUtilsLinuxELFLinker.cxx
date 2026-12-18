@@ -113,7 +113,7 @@ bool cmBinUtilsLinuxELFLinker::ScanDependencies(std::string const& mainFile)
 {
   std::unordered_set<std::string> resolvedDependencies;
   std::queue<std::pair<std::string, std::vector<std::string>>> queueToResolve;
-  queueToResolve.push(std::make_pair(mainFile, std::vector<std::string>{}));
+  queueToResolve.emplace(mainFile, std::vector<std::string>{});
 
   while (!queueToResolve.empty()) {
     std::string file = std::move(queueToResolve.front().first);
@@ -172,7 +172,7 @@ bool cmBinUtilsLinuxELFLinker::ScanDependencies(std::string const& mainFile)
             combinedParentRpaths.insert(combinedParentRpaths.end(),
                                         rpaths.begin(), rpaths.end());
 
-            queueToResolve.push(std::make_pair(path, combinedParentRpaths));
+            queueToResolve.emplace(path, combinedParentRpaths);
           }
         }
       } else {

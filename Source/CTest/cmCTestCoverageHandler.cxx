@@ -1259,16 +1259,16 @@ int cmCTestCoverageHandler::HandleClangSourceCodeCoverage(
   // (xcrun) llvm-profdata merge -sparse <>.profraw <.....> -o default.profdata
   std::vector<std::string> covargs;
 #ifdef __APPLE__
-  covargs.push_back("xcrun");
+  covargs.emplace_back("xcrun");
 #endif
   covargs.push_back(
     this->CTest->GetCTestConfiguration("CTestTestCoverageMergeExecutable"));
-  covargs.push_back("merge");
-  covargs.push_back("-sparse");
+  covargs.emplace_back("merge");
+  covargs.emplace_back("-sparse");
   covargs.push_back("--input-files=" + cmStrCat(dir, "/coverage.manifest"_s));
-  covargs.push_back("-o");
-  covargs.push_back("default.profdata");
-  covargs.push_back("--failure-mode=all");
+  covargs.emplace_back("-o");
+  covargs.emplace_back("default.profdata");
+  covargs.emplace_back("--failure-mode=all");
 
   std::string output;
   std::string errors;
@@ -1299,13 +1299,13 @@ int cmCTestCoverageHandler::HandleClangSourceCodeCoverage(
   // (xcrun) llvm-cov export ./hello -instr-profile=default.profdata
   std::vector<std::string> covExportArgs;
 #ifdef __APPLE__
-  covExportArgs.push_back("xcrun");
+  covExportArgs.emplace_back("xcrun");
 #endif
   covExportArgs.push_back(
     this->CTest->GetCTestConfiguration("CTestTestCoverageDataExecutable"));
-  covExportArgs.push_back("export");
-  covExportArgs.push_back("-instr-profile=default.profdata");
-  covExportArgs.push_back("-format=lcov");
+  covExportArgs.emplace_back("export");
+  covExportArgs.emplace_back("-instr-profile=default.profdata");
+  covExportArgs.emplace_back("-format=lcov");
   for (std::string const& f : objectFiles) {
 
     covExportArgs.push_back(f);

@@ -720,10 +720,7 @@ public:
   }
 
   void push_back(std::string const& value) { this->Values.push_back(value); }
-  void push_back(std::string_view value)
-  {
-    this->Values.push_back(std::string{ value });
-  }
+  void push_back(std::string_view value) { this->Values.emplace_back(value); }
   void push_back(std::string&& value)
   {
     this->Values.push_back(std::move(value));

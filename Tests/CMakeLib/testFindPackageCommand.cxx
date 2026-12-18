@@ -21,12 +21,12 @@ int testFindPackageCommand(int /*unused*/, char* /*unused*/[])
   // ----------------------------------------------------------------------
   // Test cmFindPackage::Sort
   std::vector<std::string> testString;
-  testString.push_back("lib-0.0");
-  testString.push_back("lib-1.2");
-  testString.push_back("lib-2.0");
-  testString.push_back("lib-19.0.1");
-  testString.push_back("lib-20.01.1");
-  testString.push_back("lib-20.2.2a");
+  testString.emplace_back("lib-0.0");
+  testString.emplace_back("lib-1.2");
+  testString.emplace_back("lib-2.0");
+  testString.emplace_back("lib-19.0.1");
+  testString.emplace_back("lib-20.01.1");
+  testString.emplace_back("lib-20.2.2a");
 
   cmFindPackageCommand::Sort(testString.begin(), testString.end(),
                              cmFindPackageCommand::Natural,

@@ -40,7 +40,7 @@ cmInstallScriptHandler::cmInstallScriptHandler(
   , BinaryDir(std::move(binaryDir))
 {
   if (this->Components.empty()) {
-    this->Components.emplace_back(std::string{});
+    this->Components.emplace_back();
   }
 
   std::string const& file =
@@ -86,7 +86,7 @@ cmInstallScriptHandler::cmInstallScriptHandler(
     }
     if (installConfig.empty() && value.isMember("Configs")) {
       for (auto const& config : value["Configs"]) {
-        this->Configs.push_back(config.asCString());
+        this->Configs.emplace_back(config.asCString());
       }
     } else {
       this->Configs.push_back(installConfig);

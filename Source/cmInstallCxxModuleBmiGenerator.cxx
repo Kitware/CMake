@@ -50,7 +50,7 @@ void cmInstallCxxModuleBmiGenerator::GetInstallBuildDependencies(
 {
   if (this->Target && this->Target->HaveInterfaceCxx20ModuleSources() &&
       !this->GetDestination(config).empty()) {
-    dependencies.push_back({ this->Target, BuildDependencyType::Normal });
+    dependencies.emplace_back(this->Target, BuildDependencyType::Normal);
   }
 }
 

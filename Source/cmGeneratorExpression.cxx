@@ -239,7 +239,7 @@ static std::string extractAllGeneratorExpressions(
             starts.top() < colons.top()) {
           if (collected) {
             (*collected)[std::string(starts.top() + 2, colons.top())]
-              .push_back(std::string(colons.top() + 1, c));
+              .emplace_back(colons.top() + 1, c);
           }
           colons.pop();
         }

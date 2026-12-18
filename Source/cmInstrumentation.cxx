@@ -403,7 +403,7 @@ int cmInstrumentation::CollectTimingData(cmInstrumentationQuery::Hook hook)
       if (fname.rfind('.', 0) == 0 || d.FileIsDirectory(i)) {
         continue;
       }
-      files.push_back(Snippet(fname, std::move(fpath)));
+      files.emplace_back(fname, std::move(fpath));
     }
   }
 
@@ -1045,7 +1045,7 @@ int cmInstrumentation::SpawnBuildDaemon()
   if (ppid) {
     std::vector<std::string> args;
     args.push_back(cmSystemTools::GetCTestCommand());
-    args.push_back("--wait-and-collect-instrumentation");
+    args.emplace_back("--wait-and-collect-instrumentation");
     args.push_back(this->BinaryDir);
     args.push_back(std::to_string(ppid));
     cmUVProcessChainBuilder builder =
