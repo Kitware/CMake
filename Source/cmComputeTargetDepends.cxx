@@ -276,8 +276,11 @@ void cmComputeTargetDepends::AddInterfaceDepends(
   std::set<cmLinkItem>& emitted)
 {
   cmGeneratorTarget const* depender = this->Targets[depender_index];
-  if (cmLinkInterface const* iface =
-        dependee->GetLinkInterface(config, depender)) {
+
+  // Build link dependencies before the current target.
+  if (cmLinkInterfaceLibraries const* iface =
+        dependee->GetLinkInterfaceLibraries(config, depender,
+                                            cmGeneratorTarget::UseTo::Link)) {
     for (cmLinkItem const& lib : iface->Libraries) {
       // Don't emit the same library twice for this target.
       if (emitted.insert(lib).second) {
@@ -297,6 +300,9 @@ void cmComputeTargetDepends::AddInterfaceDepends(
       }
     }
   }
+
+  // FIXME(#27792): Build compile dependencies before the current target.
+  // GetLinkInterfaceLibraries(..., cmGeneratorTarget::UseTo::Compile)
 }
 
 void cmComputeTargetDepends::AddInterfaceDepends(
