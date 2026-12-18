@@ -517,3 +517,10 @@ Changes made since CMake 4.5.0 include the following.
   namespace targets and changed the existing ``CUDA::`` namespace targets
   to be alias targets.  This has been reverted because the compatibility
   aliases did not extend to exports for consumers using CMake 4.4 and below.
+
+4.5.2
+-----
+
+* This version made no changes to documented features or interfaces.
+  Some implementation updates were made to support ecosystem changes
+  and/or fix regressions.
