@@ -17,6 +17,8 @@
 #include "cmList.h"
 #include "cmSystemTools.h"
 
+class cmAlphaNum;
+
 /** \class cmListFileCache
  * \brief A class to cache list file contents.
  *
@@ -129,6 +131,8 @@ public:
   {
   }
 
+  std::string to_string() const;
+
   static cmListFileContext FromListFilePath(std::string const& filePath)
   {
     // We are entering a file-level scope but have not yet reached any specific
@@ -193,9 +197,12 @@ public:
   }
   friend bool operator==(BT<T> const& l, T const& r) { return l.Value == r; }
   friend bool operator==(T const& l, BT<T> const& r) { return l == r.Value; }
+
+  operator cmAlphaNum() const;
 };
 
-std::ostream& operator<<(std::ostream& os, BT<std::string> const& s);
+template <>
+BT<std::string>::operator cmAlphaNum() const;
 
 namespace cm {
 // Helpers for basic type retrieval

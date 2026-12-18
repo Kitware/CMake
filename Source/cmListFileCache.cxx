@@ -497,16 +497,21 @@ template class cmConstStack<cmListFileContext, cmListFileBacktrace>;
 
 std::ostream& operator<<(std::ostream& os, cmListFileContext const& lfc)
 {
-  os << lfc.FilePath;
-  if (lfc.Line > 0) {
-    os << ':' << lfc.Line;
-    if (!lfc.Name.empty()) {
-      os << " (" << lfc.Name << ')';
+  return os << lfc.to_string();
+}
+
+std::string cmListFileContext::to_string() const
+{
+  std::string result = this->FilePath;
+  if (this->Line > 0) {
+    result = cmStrCat(std::move(result), ':', this->Line);
+    if (!this->Name.empty()) {
+      result = cmStrCat(std::move(result), " ("_s, this->Name, ')');
     }
-  } else if (lfc.Line == cmListFileContext::DeferPlaceholderLine) {
-    os << ":DEFERRED";
+  } else if (this->Line == cmListFileContext::DeferPlaceholderLine) {
+    result += ":DEFERRED"_s;
   }
-  return os;
+  return result;
 }
 
 bool operator<(cmListFileContext const& lhs, cmListFileContext const& rhs)
@@ -527,9 +532,10 @@ bool operator!=(cmListFileContext const& lhs, cmListFileContext const& rhs)
   return !(lhs == rhs);
 }
 
-std::ostream& operator<<(std::ostream& os, BT<std::string> const& s)
+template <>
+BT<std::string>::operator cmAlphaNum() const
 {
-  return os << s.Value;
+  return cmAlphaNum(this->Value);
 }
 
 std::vector<BT<std::string>> cmExpandListWithBacktrace(
