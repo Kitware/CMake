@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# Install the packages listed in `deps_packages.lst` and `dev_packages.lst`.
-# See `Help/dev/devcontainer.rst`.
+# Install dependencies, required by the project and optional for developer
+# experience.  See `Help/dev/devcontainer.rst`.
 
 set -e
 
@@ -15,6 +15,21 @@ rm -f /etc/dpkg/dpkg.cfg.d/excludes
 
 apt-get update
 apt-get install -y $(grep -h '^[^#]\+$' /root/deps_packages.lst /root/dev_packages.lst)
+
+# Use LLVM's versioned suite for clang-tidy and its dependencies.
+. /etc/os-release
+readonly llvm_suite="llvm-toolchain-${VERSION_CODENAME}-22"
+readonly llvm_keyring=/usr/share/keyrings/llvm-archive-keyring.asc
+curl -fsSL -o "$llvm_keyring" https://apt.llvm.org/llvm-snapshot.gpg.key
+cat > /etc/apt/sources.list.d/llvm.sources <<EOF
+Types: deb
+URIs: https://apt.llvm.org/${VERSION_CODENAME}/
+Suites: ${llvm_suite}
+Components: main
+Signed-By: ${llvm_keyring} 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+EOF
+apt-get update
+apt-get install -y -t "$llvm_suite" "clang-tidy-22/$llvm_suite"
 
 # Add locales, the way our CI images do, for the tests that need them.
 sed -i -E '/^# en_US[ .](ISO-8859-1|UTF-8)( |$)/ s/^# //' /etc/locale.gen
