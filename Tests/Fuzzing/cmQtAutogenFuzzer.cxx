@@ -7,7 +7,7 @@
  *
  * cmScriptFuzzer runs in script mode, where no generator ever exists, and
  * cmGeneratorExpressionEvalFuzzer builds a project-mode fixture but stops
- * before CreateGenerationObjects/Generate, so build-file generation
+ * before Compute/Generate, so build-file generation
  * (cmGlobalGenerator::Generate, cmLocalGenerator/cmGeneratorTarget layout,
  * the Ninja and Unix Makefile target generators, install/export script
  * writing) is not exercised by any existing target. This fuzzer runs the
@@ -173,6 +173,7 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size)
   cmake cm(cmState::Role::Project);
   cm.SetHomeDirectory(g_srcDir);
   cm.SetHomeOutputDirectory(g_binDir);
+  cm.InitializeInstrumentation();
   if ((opts & 1) != 0) {
     cm.SetGlobalGenerator(
       std::make_unique<cmGlobalUnixMakefileGenerator3>(&cm));
@@ -206,12 +207,9 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size)
     return 0;
   }
 
-  gg->CreateGenerationObjects();
-  if (gg->GetLocalGenerators().empty()) {
-    cmSystemTools::ChangeDirectory(cwd);
-    return 0;
+  if (gg->Compute()) {
+    gg->Generate();
   }
-  (void)gg->Generate();
 
   cmSystemTools::ChangeDirectory(cwd);
   cmSystemTools::ResetErrorOccurredFlag();
