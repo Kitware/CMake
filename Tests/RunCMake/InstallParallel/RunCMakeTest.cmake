@@ -53,6 +53,7 @@ install_test(no-parallel ARGS "-j 4")
 install_test(out-of-date-json TOUCH_CACHE PARALLEL ARGS "-j 4")
 install_test(component PARALLEL ARGS "-j 4" COMPONENT "ALPHANUMERIC123")
 install_test(component-hash PARALLEL ARGS "-j 4" COMPONENT "@#$")
+install_test(parallel-default PARALLEL ARGS "-j")
 
 if(RunCMake_GENERATOR MATCHES "Ninja")
   install_test(ninja-parallel ARGS "-t install/parallel" NINJA PARALLEL)

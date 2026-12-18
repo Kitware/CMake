@@ -55,6 +55,9 @@
 
 #include "cmsys/Encoding.hxx"
 #include "cmsys/RegularExpression.hxx"
+#ifndef CMAKE_BOOTSTRAP
+#  include "cmsys/SystemInformation.hxx"
+#endif
 
 namespace {
 #ifndef CMAKE_BOOTSTRAP
@@ -887,7 +890,8 @@ int do_install(int ac, char const* const* av)
   std::string defaultDirectoryPermissions;
   std::string prefix;
   std::string dir;
-  int jobs = 0;
+  static constexpr int JOBS_UNSET = -1;
+  int jobs = JOBS_UNSET;
   bool strip = false;
   bool verbose = cmSystemTools::HasEnv("VERBOSE");
 
@@ -922,9 +926,9 @@ int do_install(int ac, char const* const* av)
     CommandArgument{
       "--default-directory-permissions", CommandArgument::Values::One,
       CommandArgument::setToValue(defaultDirectoryPermissions) },
-    CommandArgument{ "-j", CommandArgument::Values::One,
+    CommandArgument{ "-j", CommandArgument::Values::ZeroOrOne,
                      CommandArgument::RequiresSeparator::No, jLambda },
-    CommandArgument{ "--parallel", CommandArgument::Values::One,
+    CommandArgument{ "--parallel", CommandArgument::Values::ZeroOrOne,
                      parallelLambda },
     CommandArgument{ "--prefix", CommandArgument::Values::One,
                      CommandArgument::setToValue(prefix) },
@@ -980,7 +984,7 @@ int do_install(int ac, char const* const* av)
       "     Component-based install. Only install <comp>.\n"
       "  --default-directory-permissions <permission> \n"
       "     Default install permission. Use default permission <permission>.\n"
-      "  -j <jobs> --parallel <jobs>\n"
+      "  -j [<jobs>] --parallel [<jobs>]\n"
       "     Build in parallel using the given number of jobs. \n"
       "     The CMAKE_INSTALL_PARALLEL_LEVEL environment variable\n"
       "     specifies a default parallel level when this option is not given.\n"
@@ -1019,10 +1023,14 @@ int do_install(int ac, char const* const* av)
   cmInstrumentation instrumentation(dir);
   auto handler = cmInstallScriptHandler(dir, components, config, args);
   int ret = 0;
-  if (!jobs && handler.IsParallel()) {
-    jobs = 1;
+  if (handler.IsParallel()) {
     auto envvar = cmSystemTools::GetEnvVar("CMAKE_INSTALL_PARALLEL_LEVEL");
-    if (envvar.has_value()) {
+    if (jobs == cmake::DEFAULT_BUILD_PARALLEL_LEVEL) {
+      // jobs was reset by extract_job_number, -j was passed without count
+      cmsys::SystemInformation info;
+      info.RunCPUCheck();
+      jobs = info.GetNumberOfLogicalCPU();
+    } else if (jobs == JOBS_UNSET && envvar.has_value()) {
       jobs = extract_job_number("", *envvar);
       if (jobs < 1) {
         std::cerr << "Value of CMAKE_INSTALL_PARALLEL_LEVEL environment"
@@ -1031,6 +1039,7 @@ int do_install(int ac, char const* const* av)
       }
     }
   }
+  jobs = std::max(1, jobs);
 
   auto doInstall = [&handler, &verbose, &jobs, &instrumentation]() -> int {
     for (auto const& script : handler.GetScripts()) {
