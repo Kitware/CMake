@@ -31,6 +31,8 @@ protected:
   void ManifestAppend(std::string const& file);
 
   std::string const& ToName(std::string const& fromName) override;
+  // The override would hide the base class's deleted rvalue overload.
+  // NOLINTNEXTLINE(bugprone-derived-method-shadowing-base-method)
   std::string const& ToName(std::string&&) = delete;
 
   void ReportCopy(std::string const& toFile, Type type, bool copy) override;

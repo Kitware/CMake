@@ -169,7 +169,7 @@ IStream::IStream(std::istream& is, FILE* file)
 
 std::istream& IStream::IOS() const
 {
-  return dynamic_cast<std::istream&>(this->Stream::IOS());
+  return dynamic_cast<std::istream&>(this->BasicIOS());
 }
 
 OStream::OStream(std::ostream& os, FILE* file)
@@ -179,7 +179,7 @@ OStream::OStream(std::ostream& os, FILE* file)
 
 std::ostream& OStream::IOS() const
 {
-  return dynamic_cast<std::ostream&>(this->Stream::IOS());
+  return dynamic_cast<std::ostream&>(this->BasicIOS());
 }
 
 }

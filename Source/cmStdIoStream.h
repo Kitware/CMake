@@ -39,7 +39,7 @@ public:
   TermKind Kind() const { return this->Kind_; }
 
   /** The underlying C++ stream.  */
-  std::ios& IOS() const { return this->IOS_; }
+  std::ios& BasicIOS() const { return this->IOS_; }
 
   /** The underlying file descriptor.  */
   int FD() const { return this->FD_; }

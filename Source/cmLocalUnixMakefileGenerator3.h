@@ -189,11 +189,6 @@ public:
     return !this->SkipAssemblySourceRules;
   }
 
-  // Fill the vector with the target names for the object files,
-  // preprocessed files and assembly files. Currently only used by the
-  // Eclipse generator.
-  void GetIndividualFileTargets(std::vector<std::string>& targets);
-
   std::string GetLinkDependencyFile(cmGeneratorTarget* target,
                                     std::string const& config) const override;
 
@@ -279,8 +274,6 @@ private:
   struct LocalObjectInfo : public std::vector<LocalObjectEntry>
   {
     bool HasSourceExtension = false;
-    bool HasPreprocessRule = false;
-    bool HasAssembleRule = false;
   };
   void GetLocalObjectFiles(
     std::map<std::string, LocalObjectInfo>& localObjectFiles);
