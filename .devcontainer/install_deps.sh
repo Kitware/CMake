@@ -5,7 +5,6 @@
 
 set -e
 
-# Install without asking questions, e.g. the time zone `tzdata` wants.
 export DEBIAN_FRONTEND=noninteractive
 
 # Unlike our CI images, keep the documentation that packages carry: the base
@@ -21,10 +20,7 @@ apt-get install -y $(grep -h '^[^#]\+$' /root/deps_packages.lst /root/dev_packag
 sed -i -E '/^# en_US[ .](ISO-8859-1|UTF-8)( |$)/ s/^# //' /etc/locale.gen
 dpkg-reconfigure --frontend=noninteractive locales
 
-# `Utilities/Scripts/clang-format.bash` finds `clang-format-18` by name, but
-# make the unversioned name resolve to version 18 as well so that tools
-# looking for it get the version our style rules require.  `CMakeLists.txt`
-# searches for `clang-tidy` only under the unversioned name, so the version
-# installed by name needs one too.
+# Expose the selected versions to callers that use unversioned names,
+# including `CMakeLists.txt` when it looks up `clang-tidy`.
 ln -s "$(command -v clang-format-18)" /usr/local/bin/clang-format
 ln -s "$(command -v clang-tidy-22)" /usr/local/bin/clang-tidy

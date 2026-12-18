@@ -5,9 +5,7 @@
 # Additions for personal use belong in `.devcontainer/hooks/root.sh`.
 # See `Help/dev/devcontainer.rst`.
 
-# Make the shell pleasant to work in interactively.  `unminimize` restores
-# the documentation of the packages the base image provides, which it ships
-# without; see `Help/dev/devcontainer.rst`.
+# Make the shell pleasant to work in interactively.
 bash-completion
 less
 man-db
@@ -31,8 +29,7 @@ cmake
 gfortran
 ninja-build
 
-# Debug and diagnose CMake.  The sanitizer runtimes come with the compilers,
-# so building with `-fsanitize=` needs nothing installed here.
+# Debug and diagnose CMake.
 gdb
 valgrind
 
@@ -55,8 +52,7 @@ clazy
 python3-sphinx
 
 # Satisfy our style rules.  Our `.clang-format` requires `clang-format`
-# version 18, exactly, so install that version by name.  Do not install the
-# unversioned `clang-format` package: it provides a much newer version.
+# version 18 exactly.
 clang-format-18
 pre-commit
 

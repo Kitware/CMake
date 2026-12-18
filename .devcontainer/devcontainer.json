@@ -4,11 +4,7 @@
     "dockerfile": "Dockerfile"
   },
   "remoteUser": "cmake-dev",
-  // Name the workspace path explicitly rather than take the default a tool
-  // picks for itself, so that the path is the same under every tool and in
-  // the CI job of `.gitlab/ci/devcontainer-run.sh`, which mounts the source
-  // tree itself.  `create_user.sh` creates the directory and gives it to the
-  // container user.
+  // Use the same workspace path as `.gitlab/ci/devcontainer-run.sh`.
   "workspaceFolder": "/home/cmake-dev/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/home/cmake-dev/workspace,type=bind",
   "containerEnv": {
@@ -30,17 +26,8 @@
       "target": "/home/cmake-dev/.config/glab-cli"
     }
   ],
-  // Run the optional local customization hooks.  Each phase is a no-op unless
-  // the developer has written that hook.  See `Help/dev/devcontainer.rst`.
-  //
-  // Each is written as a named entry, the form that runs entries concurrently
-  // and says which one is speaking.  Only `postAttachCommand` has two, but
-  // naming the hook everywhere keeps its output labeled the same way, and
-  // leaves room for a second entry beside it.
-  //
-  // `initializeCommand` runs on the host, so unlike the others it needs a
-  // POSIX shell there; naming `sh` explicitly, in the form that starts no
-  // shell of its own, is what makes that work outside a Unix host.
+  // Named commands give hook output a consistent label.  `initializeCommand`
+  // runs on the host and invokes `sh` explicitly for Windows hosts.
   "initializeCommand": {
     "hooks": [
       "sh",

@@ -27,9 +27,7 @@ echo "$username ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$username"
 chmod 0440 "/etc/sudoers.d/$username"
 
 # Pre-create the directories that `devcontainer.json` mounts volumes over so
-# that the volumes inherit the ownership recorded here.  Name the parents too:
-# `install -d` records the ownership only of the directories it is given, and
-# tools that write elsewhere under them need to own them as well.
+# that the volumes inherit the ownership recorded here.
 install -d -o "$username" -g "$username" \
     "/home/$username/.cache" \
     "/home/$username/.cache/ccache" \
