@@ -407,6 +407,25 @@ run_TestsFromFileTest(exclude-empty --exclude-from-file ${RunCMake_SOURCE_DIR}/T
 run_TestsFromFileTest(include-missing --tests-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-missing.txt)
 run_TestsFromFileTest(exclude-missing --exclude-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-missing.txt)
 
+set(RunCMake-stdin-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList.txt)
+run_TestsFromFileTest(include-stdin --tests-from-file -)
+run_TestsFromFileTest(exclude-stdin --exclude-from-file -)
+run_TestsFromFileTest(include-stdin-equals --tests-from-file=-)
+run_TestsFromFileTest(exclude-stdin-equals --exclude-from-file=-)
+run_TestsFromFileTest(include-stdin-exclude-empty
+  --tests-from-file - --exclude-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-empty.txt)
+run_TestsFromFileTest(include-stdin-overridden-by-empty
+  --tests-from-file - --tests-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-empty.txt)
+run_TestsFromFileTest(include-empty-overridden-by-stdin
+  --tests-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-empty.txt --tests-from-file -)
+run_TestsFromFileTest(exclude-stdin-overridden-by-empty
+  --exclude-from-file - --exclude-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-empty.txt)
+run_TestsFromFileTest(exclude-empty-overridden-by-stdin
+  --exclude-from-file ${RunCMake_SOURCE_DIR}/TestsFromFile-TestList-empty.txt --exclude-from-file -)
+run_TestsFromFileTest(both-stdin --tests-from-file - --exclude-from-file -)
+run_TestsFromFileTest(both-stdin-reversed --exclude-from-file - --tests-from-file -)
+unset(RunCMake-stdin-file)
+
 
 function(run_SerialFailed)
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/SerialFailed)

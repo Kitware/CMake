@@ -55,6 +55,8 @@ struct cmCTestTestOptions
 
   std::string TestListFile;
   std::string ExcludeTestListFile;
+  bool TestListFromStdin = false;
+  bool ExcludeTestListFromStdin = false;
   std::string ResourceSpecFile;
   cmCTestTypes::ResourceErrorAction ResourceErrorAction =
     cmCTestTypes::ResourceErrorAction::Fail;

@@ -321,6 +321,12 @@ The options for running tests are:
  :ctest-option:`-R`, :ctest-option:`-E`, :ctest-option:`-L`, or
  :ctest-option:`-LE`.
 
+ .. versionchanged:: 4.6
+    The file name may be ``-`` to read the list of test names from
+    standard input.  Standard input may be used with at most one of
+    :ctest-option:`--tests-from-file` and
+    :ctest-option:`--exclude-from-file`.
+
 .. option:: --exclude-from-file <filename>
 
  .. versionadded:: 3.29
@@ -333,6 +339,12 @@ The options for running tests are:
  This option can be combined with the other options like
  :ctest-option:`-R`, :ctest-option:`-E`, :ctest-option:`-L`, or
  :ctest-option:`-LE`.
+
+ .. versionchanged:: 4.6
+    The file name may be ``-`` to read the list of test names from
+    standard input.  Standard input may be used with at most one of
+    :ctest-option:`--tests-from-file` and
+    :ctest-option:`--exclude-from-file`.
 
 .. option:: -FA <regex>, --fixture-exclude-any <regex>
 

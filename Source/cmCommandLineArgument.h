@@ -287,7 +287,7 @@ private:
 
   static bool IsFlag(std::string_view arg)
   {
-    return !arg.empty() && arg[0] == '-' &&
+    return !arg.empty() && arg[0] == '-' && arg != "-" &&
       !(arg.size() >= 2 && cmsysString_isdigit(arg[1]));
   }
 };

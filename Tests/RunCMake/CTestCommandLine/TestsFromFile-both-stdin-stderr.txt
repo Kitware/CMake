@@ -1,0 +1,1 @@
+Cannot read both '--tests-from-file' and '--exclude-from-file' from standard input \('-'\)\.
