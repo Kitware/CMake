@@ -18,7 +18,7 @@ apt-get install -y $(grep -h '^[^#]\+$' /root/deps_packages.lst /root/dev_packag
 
 # Use LLVM's versioned suite for clang-tidy and its dependencies.
 . /etc/os-release
-readonly llvm_suite="llvm-toolchain-${VERSION_CODENAME}-22"
+readonly llvm_suite="llvm-toolchain-${VERSION_CODENAME}-23"
 readonly llvm_keyring=/usr/share/keyrings/llvm-archive-keyring.asc
 curl -fsSL -o "$llvm_keyring" https://apt.llvm.org/llvm-snapshot.gpg.key
 cat > /etc/apt/sources.list.d/llvm.sources <<EOF
@@ -29,7 +29,7 @@ Components: main
 Signed-By: ${llvm_keyring} 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
 EOF
 apt-get update
-apt-get install -y -t "$llvm_suite" "clang-tidy-22/$llvm_suite"
+apt-get install -y -t "$llvm_suite" "clang-tidy-23/$llvm_suite"
 
 # Add locales, the way our CI images do, for the tests that need them.
 sed -i -E '/^# en_US[ .](ISO-8859-1|UTF-8)( |$)/ s/^# //' /etc/locale.gen
@@ -38,4 +38,4 @@ dpkg-reconfigure --frontend=noninteractive locales
 # Expose the selected versions to callers that use unversioned names,
 # including `CMakeLists.txt` when it looks up `clang-tidy`.
 ln -s "$(command -v clang-format-18)" /usr/local/bin/clang-format
-ln -s "$(command -v clang-tidy-22)" /usr/local/bin/clang-tidy
+ln -s "$(command -v clang-tidy-23)" /usr/local/bin/clang-tidy
