@@ -1,0 +1,6 @@
+Name: Depth
+Description: Dummy package to test missing dependencies
+Version: 1.0
+Requires: deliberately-missing-pkgconfig-dependency
+Libs:
+Cflags:
