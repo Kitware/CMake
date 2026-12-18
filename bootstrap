@@ -422,6 +422,7 @@ CMAKE_CXX_SOURCES="\
   cmInstallSubdirectoryGenerator \
   cmInstallTargetGenerator \
   cmInstalledFile \
+  cmInternedString \
   cmJSONHelpers \
   cmJSONState \
   cmLDConfigLDConfigTool \

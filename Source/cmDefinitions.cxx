@@ -12,16 +12,17 @@
 void cmDefinitions::SetInternal(std::string_view key,
                                 std::shared_ptr<std::string const> value)
 {
-  auto i = this->Map.find(key);
-  if (i != this->Map.end()) {
-    i->second.Value = std::move(value);
-    return;
+  cm::InternedString name = this->Names->Intern(key);
+  auto const i = this->Map.try_emplace(name.GetId());
+  Def& def = i.first->second;
+  if (i.second) {
+    def.Key = std::move(name);
   }
-  Def def{ std::make_shared<std::string const>(key), std::move(value) };
-  this->Map.emplace(*def.Key, std::move(def));
+  def.Value = std::move(value);
 }
 
 cmDefinitions::Def const& cmDefinitions::GetInternal(std::string_view key,
+                                                     cm::InternedString::Id id,
                                                      StackIter begin,
                                                      StackIter end,
                                                      Lowering lowering)
@@ -29,7 +30,7 @@ cmDefinitions::Def const& cmDefinitions::GetInternal(std::string_view key,
   assert(begin != end);
   // Look for a binding in the current scope.
   {
-    auto it = begin->Map.find(key);
+    auto it = begin->Map.find(id);
     if (it != begin->Map.end()) {
       return it->second;
     }
@@ -43,13 +44,13 @@ cmDefinitions::Def const& cmDefinitions::GetInternal(std::string_view key,
     return noDef;
   }
   // Look for a binding in the parent scope.
-  Def const& parentDef = cmDefinitions::GetInternal(key, it, end, lowering);
+  Def const& parentDef =
+    cmDefinitions::GetInternal(key, id, it, end, lowering);
   if (lowering == Lowering::Yes) {
     // Lower the binding to the current scope explicitly, even if unset.
-    Def def{ parentDef.Key ? parentDef.Key
-                           : std::make_shared<std::string const>(key),
+    Def def{ parentDef.Key ? parentDef.Key : begin->Names->Intern(key),
              parentDef.Value };
-    return begin->Map.emplace(*def.Key, std::move(def)).first->second;
+    return begin->Map.emplace(id, std::move(def)).first->second;
   }
   // Return the binding from the parent scope.
   return parentDef;
@@ -58,20 +59,30 @@ cmDefinitions::Def const& cmDefinitions::GetInternal(std::string_view key,
 cmValue cmDefinitions::Get(std::string_view key, StackIter begin,
                            StackIter end)
 {
-  Def const& def = cmDefinitions::GetInternal(key, begin, end, Lowering::No);
+  cm::InternedString::Id const id = begin->Names->Find(key);
+  if (!id) {
+    return nullptr;
+  }
+  Def const& def =
+    cmDefinitions::GetInternal(key, id, begin, end, Lowering::No);
   return def.Value ? cmValue::Share(def.Value) : nullptr;
 }
 
 void cmDefinitions::Lower(std::string_view key, StackIter begin, StackIter end)
 {
-  cmDefinitions::GetInternal(key, begin, end, Lowering::Yes);
+  cm::InternedString const name = begin->Names->Intern(key);
+  cmDefinitions::GetInternal(key, name.GetId(), begin, end, Lowering::Yes);
 }
 
 bool cmDefinitions::HasKey(std::string_view key, StackIter begin,
                            StackIter end)
 {
+  cm::InternedString::Id const id = begin->Names->Find(key);
+  if (!id) {
+    return false;
+  }
   for (StackIter it = begin; it != end; ++it) {
-    if (cm::contains(it->Map, key)) {
+    if (cm::contains(it->Map, id)) {
       return true;
     }
   }
@@ -80,8 +91,8 @@ bool cmDefinitions::HasKey(std::string_view key, StackIter begin,
 
 cmDefinitions cmDefinitions::MakeClosure(StackIter begin, StackIter end)
 {
-  cmDefinitions closure;
-  std::unordered_set<std::string_view> undefined;
+  cmDefinitions closure(*begin->Names);
+  std::unordered_set<cm::InternedString::Id> undefined;
   for (StackIter it = begin; it != end; ++it) {
     // Consider local definitions.
     for (auto const& mi : it->Map) {
@@ -104,7 +115,7 @@ std::vector<std::string> cmDefinitions::ClosureKeys(StackIter begin,
                                                     UnsetKeys unsetKeys)
 {
   std::vector<std::string> defined;
-  std::unordered_set<std::string_view> bound;
+  std::unordered_set<cm::InternedString::Id> bound;
 
   for (StackIter it = begin; it != end; ++it) {
     defined.reserve(defined.size() + it->Map.size());

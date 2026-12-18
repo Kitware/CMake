@@ -19,6 +19,7 @@
 #include "cmDefinitions.h"
 #include "cmDependencyProvider.h"
 #include "cmFileTime.h"
+#include "cmInternedString.h"
 #include "cmLinkedTree.h"
 #include "cmListFileCache.h"
 #include "cmPolicies.h"
@@ -344,6 +345,8 @@ private:
   cmLinkedTree<cmStateDetail::DiagnosticStackEntry> DiagnosticStack;
   cmLinkedTree<cmStateDetail::PolicyStackEntry> PolicyStack;
   cmLinkedTree<cmStateDetail::SnapshotDataType> SnapshotData;
+  // Declared before the scopes that refer to it.
+  cm::InternedStringRegistry VariableNames;
   cmLinkedTree<cmDefinitions> VarTree;
 
   std::string SourceDirectory;

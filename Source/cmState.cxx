@@ -325,7 +325,8 @@ cmStateSnapshot cmState::Reset(cmStateSnapshot const& diagnosticState)
     std::string binDir =
       *cmDefinitions::Get("CMAKE_BINARY_DIR", pos->Vars, pos->Root);
     this->VarTree.Clear();
-    pos->Vars = this->VarTree.Push(this->VarTree.Root());
+    pos->Vars = this->VarTree.Push(this->VarTree.Root(),
+                                   cmDefinitions(this->VariableNames));
     pos->Parent = this->VarTree.Root();
     pos->Root = this->VarTree.Root();
 
@@ -965,7 +966,8 @@ cmStateSnapshot cmState::CreateBaseSnapshot()
   assert(pos->Diagnostics.IsValid());
   assert(pos->DiagnosticRoot.IsValid());
   assert(pos->Diagnostics != pos->DiagnosticRoot);
-  pos->Vars = this->VarTree.Push(this->VarTree.Root());
+  pos->Vars = this->VarTree.Push(this->VarTree.Root(),
+                                 cmDefinitions(this->VariableNames));
   assert(pos->Vars.IsValid());
   pos->Parent = this->VarTree.Root();
   pos->Root = this->VarTree.Root();
@@ -1001,7 +1003,7 @@ cmStateSnapshot cmState::CreateBuildsystemDirectorySnapshot(
   cmLinkedTree<cmDefinitions>::iterator origin = originSnapshot.Position->Vars;
   pos->Parent = origin;
   pos->Root = origin;
-  pos->Vars = this->VarTree.Push(origin);
+  pos->Vars = this->VarTree.Push(origin, cmDefinitions(this->VariableNames));
 
   cmStateSnapshot snapshot = cmStateSnapshot(this, pos);
   originSnapshot.Position->BuildSystemDirectory->Children.push_back(snapshot);
@@ -1043,7 +1045,7 @@ cmStateSnapshot cmState::CreateFunctionCallSnapshot(
   assert(originSnapshot.Position->Vars.IsValid());
   cmLinkedTree<cmDefinitions>::iterator origin = originSnapshot.Position->Vars;
   pos->Parent = origin;
-  pos->Vars = this->VarTree.Push(origin);
+  pos->Vars = this->VarTree.Push(origin, cmDefinitions(this->VariableNames));
   return { this, pos };
 }
 
@@ -1094,7 +1096,7 @@ cmStateSnapshot cmState::CreateVariableScopeSnapshot(
 
   cmLinkedTree<cmDefinitions>::iterator origin = originSnapshot.Position->Vars;
   pos->Parent = origin;
-  pos->Vars = this->VarTree.Push(origin);
+  pos->Vars = this->VarTree.Push(origin, cmDefinitions(this->VariableNames));
   assert(pos->Vars.IsValid());
   return { this, pos };
 }

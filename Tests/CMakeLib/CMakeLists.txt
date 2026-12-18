@@ -19,6 +19,7 @@ set(CMakeLib_TESTS
   testGenExTransformApply.cxx
   testGenExListPredicate.cxx
   testGenExListSortComparator.cxx
+  testInternedString.cxx
   testJSONHelpers.cxx
   testLcovTracefile.cxx
   testListFileCoverage.cxx

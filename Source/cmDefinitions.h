@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "cmInternedString.h"
 #include "cmLinkedTree.h"
 #include "cmValue.h"
 
@@ -26,7 +27,10 @@ class cmDefinitions
   using StackIter = cmLinkedTree<cmDefinitions>::iterator;
 
 public:
-  cmDefinitions() = default;
+  explicit cmDefinitions(cm::InternedStringRegistry& names)
+    : Names(&names)
+  {
+  }
   cmDefinitions(cmDefinitions const&) = default;
   cmDefinitions& operator=(cmDefinitions const&) = default;
   cmDefinitions& operator=(cmDefinitions&&) = default;
@@ -38,6 +42,7 @@ public:
   // already. Therefore this can be tagged as "essentially noexcept".
   cmDefinitions(cmDefinitions&& other) noexcept
     : Map(std::move(other.Map))
+    , Names(other.Names)
   {
   }
 
@@ -71,12 +76,13 @@ public:
 private:
   struct Def
   {
-    std::shared_ptr<std::string const> Key;
+    cm::InternedString Key;
     std::shared_ptr<std::string const> Value;
   };
 
-  // Index the definitions by views into their own key allocation.
-  std::unordered_map<std::string_view, Def> Map;
+  // Index the definitions by their interned names.
+  std::unordered_map<cm::InternedString::Id, Def> Map;
+  cm::InternedStringRegistry* Names;
 
   void SetInternal(std::string_view key,
                    std::shared_ptr<std::string const> value);
@@ -87,6 +93,7 @@ private:
     Yes,
   };
 
-  static Def const& GetInternal(std::string_view key, StackIter begin,
+  static Def const& GetInternal(std::string_view key,
+                                cm::InternedString::Id id, StackIter begin,
                                 StackIter end, Lowering lowering);
 };
