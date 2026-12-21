@@ -16,13 +16,15 @@ Register tests with names and properties discovered at test time by
     TEST_NAME <replacement>
     TEST_ARGS <replacement>...
     [TEST_PROPERTIES <key> <replacement> [<key> <replacement>]...]
-    [BUILD_DEPENDS <dependencies>...]
+    [BUILD_DEPENDS <dependency>...]
+    [DISCOVERY_DEPENDS <dependency>...]
   )
 
 This command configures test discovery rather than defining a single test at
 configure time.  During test execution, :manual:`ctest(1)` runs the specified
-discovery command, parses its output, and registers one or more tests based on
-the provided regular expression and replacement strings.
+discovery command (or reuses its cached output), parses the output, and
+registers tests based on the provided regular expression and replacement
+strings.
 
 ``discover_tests`` options are:
 
@@ -122,7 +124,20 @@ the provided regular expression and replacement strings.
     :manual:`generator expressions <cmake-generator-expressions(7)>`,
     evaluated as for the ``BUILD_DEPENDS`` option of :command:`add_test`.
 
-CTest executes the discovery step to obtain the list of tests and then runs
+``DISCOVERY_DEPENDS``
+  .. versionadded:: 4.6
+
+  Cache discovery output across CTest runs.  List the targets and files that
+  determine the output.  Relative paths and generator expressions are
+  resolved as for ``BUILD_DEPENDS``, but no build prerequisites are added.
+
+  CTest reruns discovery if no cached output matches the command line,
+  discovery properties, and dependency list, or if a dependency is missing
+  or newer than the cached output.  Test templates are applied on every run.
+  Omit ``DISCOVERY_DEPENDS`` if discovery relies on inputs that cannot be
+  declared.
+
+CTest uses the discovery output to obtain the list of tests and then runs
 each discovered test using the command-line produced by ``COMMAND`` together
 with ``TEST_ARGS``.  The pass/fail behavior of each discovered test follows
 the usual CTest rules (exit code ``0`` indicates success unless inverted by
@@ -150,3 +165,16 @@ For each line of output that matches ``DISCOVERY_MATCH``, a test name is
 generated using ``TEST_NAME``, the per-test command-line is generated using
 ``TEST_ARGS``, and test properties are populated from the remaining capture
 groups.
+
+To cache a test executable's listing until the executable is rebuilt, list
+its target in ``DISCOVERY_DEPENDS``:
+
+.. code-block:: cmake
+
+  discover_tests(COMMAND mytests
+    DISCOVERY_ARGS --list-tests
+    DISCOVERY_MATCH "^(.+)$"
+    TEST_NAME "\\1"
+    TEST_ARGS --run-test "\\1"
+    DISCOVERY_DEPENDS mytests
+  )

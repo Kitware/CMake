@@ -4,7 +4,12 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <string>
+#include <type_traits>
+#include <vector>
+
 #include "cmArgumentParser.h"
+#include "cmArgumentParserTypes.h"
 
 struct cmTestDiscoveryArgs : ArgumentParser::ParseResult
 {
@@ -12,6 +17,7 @@ struct cmTestDiscoveryArgs : ArgumentParser::ParseResult
   ArgumentParser::NonEmpty<std::vector<std::string>> DiscoveryArgs;
   ArgumentParser::NonEmpty<std::string> DiscoveryMatch;
   ArgumentParser::MaybeEmpty<std::vector<std::string>> DiscoveryProperties;
+  ArgumentParser::NonEmpty<std::vector<std::string>> DiscoveryDepends;
   ArgumentParser::MaybeEmpty<std::vector<std::string>> BuildDepends;
   ArgumentParser::NonEmpty<std::string> TestName;
   ArgumentParser::NonEmpty<std::vector<std::string>> TestArgs;
@@ -28,6 +34,7 @@ auto cmTestDiscoveryParser() -> cmArgumentParser<Args>
     .Bind("DISCOVERY_ARGS"_s, &Args::DiscoveryArgs)
     .Bind("DISCOVERY_MATCH"_s, &Args::DiscoveryMatch)
     .Bind("DISCOVERY_PROPERTIES"_s, &Args::DiscoveryProperties)
+    .Bind("DISCOVERY_DEPENDS"_s, &Args::DiscoveryDepends)
     .Bind("BUILD_DEPENDS"_s, &Args::BuildDepends)
     .Bind("TEST_NAME"_s, &Args::TestName)
     .Bind("TEST_ARGS"_s, &Args::TestArgs)
