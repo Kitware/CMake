@@ -181,13 +181,10 @@ static void outputDepFile(std::string const& dfile, std::string const& objfile,
 
 static int process(std::string_view srcfilename, std::string const& dfile,
                    std::string const& objfile, std::string const& prefix,
-                   std::string const& cmd, std::string const& dir = "",
-                   bool quiet = false)
+                   std::vector<std::string> const& command,
+                   std::string const& dir = "", bool quiet = false)
 {
   std::string output;
-  // break up command line into a vector
-  std::vector<std::string> command;
-  cmSystemTools::ParseWindowsCommandLine(cmd.c_str(), command);
   // run the command
   int exit_code = 0;
   bool run =
@@ -222,6 +219,13 @@ static int process(std::string_view srcfilename, std::string const& dfile,
     outputDepFile(dfile, objfile, includes);
 
   return exit_code;
+}
+
+static std::vector<std::string> parseCmd(std::string const& cmd)
+{
+  std::vector<std::string> parsedCmd;
+  cmSystemTools::ParseWindowsCommandLine(cmd.c_str(), parsedCmd);
+  return parsedCmd;
 }
 
 int main()
@@ -277,8 +281,8 @@ int main()
     }
 
     // extract dependencies with cl.exe
-    int exit_code =
-      process(srcfilename, dfile, objfile, prefix, cl + clrest, objdir, true);
+    int exit_code = process(srcfilename, dfile, objfile, prefix,
+                            parseCmd(cl + clrest), objdir, true);
 
     if (exit_code != 0) {
       return exit_code;
@@ -286,8 +290,8 @@ int main()
 
     // compile rc file with rc.exe
     std::string rc = cmStrCat('"', binpath, '"');
-    return process(srcfilename, "", objfile, prefix, cmStrCat(rc, ' ', rest),
-                   std::string(), true);
+    return process(srcfilename, "", objfile, prefix,
+                   parseCmd(cmStrCat(rc, ' ', rest)), std::string(), true);
   }
 
   usage("Invalid language specified.");
