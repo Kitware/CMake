@@ -186,14 +186,8 @@ static int process(std::string_view srcfilename, std::string const& dfile,
 {
   std::string output;
   // break up command line into a vector
-  std::vector<std::string> args;
-  cmSystemTools::ParseWindowsCommandLine(cmd.c_str(), args);
-  // convert to correct vector type for RunSingleCommand
   std::vector<std::string> command;
-  for (std::vector<std::string>::iterator i = args.begin(); i != args.end();
-       ++i) {
-    command.push_back(*i);
-  }
+  cmSystemTools::ParseWindowsCommandLine(cmd.c_str(), command);
   // run the command
   int exit_code = 0;
   bool run =
