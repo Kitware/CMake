@@ -1,0 +1,6 @@
+^CMake Error \(author\) at [^
+]*/Tests/RunCMake/Diagnostics/SendErrorScript\.cmake:1 \(include\):
+  include\(\) given empty file name \(ignored\)\.
+This error is for project developers\.  Use -Wno-error=author to suppress it\.
+
+after include\(\)$
