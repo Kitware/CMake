@@ -19,6 +19,7 @@
 // included.
 
 #include <algorithm>
+#include <iterator>
 #include <sstream>
 
 #include <cmext/string_view>
@@ -26,6 +27,7 @@
 #include <windows.h>
 
 #include "cmsys/Encoding.hxx"
+#include "cmsys/RegularExpression.hxx"
 #include "cmsys/SystemTools.hxx"
 
 #include "cmStringAlgorithms.h"
@@ -228,6 +230,27 @@ static std::vector<std::string> parseCmd(std::string const& cmd)
   return parsedCmd;
 }
 
+// Remove code page arg, e.g. "/c65001" or "/c 65001".
+static void stripCodePage(std::vector<std::string>& args)
+{
+  cmsys::RegularExpression regexSeparate1{ "^[/-][Cc]$" };
+  cmsys::RegularExpression regexSeparate2{ "^[0-9]+$" };
+  cmsys::RegularExpression regexCombined{ "^[/-][Cc][ \t]*[0-9]+$" };
+
+  for (auto it = args.begin(); it != args.end();) {
+    auto nextIt = std::next(it);
+    if (nextIt != args.end() && regexSeparate1.find(*it) &&
+        regexSeparate2.find(*nextIt)) {
+      it = args.erase(it);
+      it = args.erase(it);
+    } else if (regexCombined.find(*it)) {
+      it = args.erase(it);
+    } else {
+      ++it;
+    }
+  }
+}
+
 int main()
 {
 
@@ -271,6 +294,12 @@ int main()
     cl = cmStrCat('"', std::move(cl),
                   "\" /P /DRC_INVOKED /nologo /showIncludes /TC "_s);
 
+    std::vector<std::string> clCmd = parseCmd(cl + clrest);
+
+    // done on the parsed clCmd instead of clrest
+    // to avoid potential collisions with user paths.
+    stripCodePage(clCmd);
+
     // call cl in object dir so the .i is generated there
     std::string objdir;
     {
@@ -281,8 +310,8 @@ int main()
     }
 
     // extract dependencies with cl.exe
-    int exit_code = process(srcfilename, dfile, objfile, prefix,
-                            parseCmd(cl + clrest), objdir, true);
+    int exit_code =
+      process(srcfilename, dfile, objfile, prefix, clCmd, objdir, true);
 
     if (exit_code != 0) {
       return exit_code;
