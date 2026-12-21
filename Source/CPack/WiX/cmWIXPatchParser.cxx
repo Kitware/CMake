@@ -145,8 +145,8 @@ void cmWIXPatchParser::CharacterDataHandler(char const* data, int length)
 void cmWIXPatchParser::ReportError(int line, int column, char const* msg)
 {
   cmCPackLogger(cmCPackLog::LOG_ERROR,
-                "Error while processing XML patch file at "
-                  << line << ':' << column << ":  " << msg << std::endl);
+                "Error while processing XML patch file at "_s, line, ':',
+                column, ":  "_s, msg, '\n');
   Valid = false;
 }
 

@@ -6,14 +6,16 @@
 
 #include <map>
 #include <optional>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include <cmext/string_view>
+
 #include "cm_sys_stat.h"
 
 #include "cmCPackComponentGroup.h"
+#include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 #include "cmValue.h"
 
@@ -386,10 +388,9 @@ private:
   }                                                                           \
   class cmCPackTypeMacro_UseTrailingSemicolon
 
-#define cmCPackLogger(logType, msg)                                           \
+#define cmCPackLogger(logType, ...)                                           \
   do {                                                                        \
-    std::ostringstream cmCPackLog_msg;                                        \
-    cmCPackLog_msg << msg;                                                    \
-    this->Logger->Log(logType, __FILE__, __LINE__,                            \
-                      cmCPackLog_msg.str().c_str());                          \
+    std::string const cmCPackLog_msg = cmStrCat(__VA_ARGS__, ""_s);           \
+    this->Logger->Log(logType, __FILE__, __LINE__, cmCPackLog_msg.c_str(),    \
+                      cmCPackLog_msg.length());                               \
   } while (false)

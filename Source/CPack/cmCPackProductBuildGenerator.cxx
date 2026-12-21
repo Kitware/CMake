@@ -35,8 +35,8 @@ int cmCPackProductBuildGenerator::PackageFiles()
     cmStrCat(packageDirFileName, "/Contents/Packages"_s);
   if (!cmsys::SystemTools::MakeDirectory(basePackageDir.c_str())) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem creating component packages directory: "
-                    << basePackageDir << std::endl);
+                  "Problem creating component packages directory: "_s,
+                  basePackageDir, '\n');
     return 0;
   }
 
@@ -65,7 +65,7 @@ int cmCPackProductBuildGenerator::PackageFiles()
     std::string userResDir = *v;
     if (!cmSystemTools::CopyADirectory(userResDir, resDir)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem copying the resource files" << std::endl);
+                    "Problem copying the resource files\n"_s);
       return 0;
     }
   }
@@ -75,8 +75,7 @@ int cmCPackProductBuildGenerator::PackageFiles()
       !this->CopyCreateResourceFile("ReadMe", resDir) ||
       !this->CopyCreateResourceFile("Welcome", resDir)) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem copying the License, ReadMe and Welcome files"
-                    << std::endl);
+                  "Problem copying the License, ReadMe and Welcome files\n"_s);
     return 0;
   }
 
@@ -117,7 +116,7 @@ int cmCPackProductBuildGenerator::InitializeInternal()
   std::string program = cmSystemTools::FindProgram("pkgbuild");
   if (program.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot find pkgbuild executable" << std::endl);
+                  "Cannot find pkgbuild executable\n"_s);
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_COMMAND_PKGBUILD", program);
@@ -125,7 +124,7 @@ int cmCPackProductBuildGenerator::InitializeInternal()
   program = cmSystemTools::FindProgram("productbuild");
   if (program.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot find productbuild executable" << std::endl);
+                  "Cannot find productbuild executable\n"_s);
     return 0;
   }
   this->SetOptionIfNotSet("CPACK_COMMAND_PRODUCTBUILD", program);
@@ -138,22 +137,20 @@ bool cmCPackProductBuildGenerator::RunProductBuild(std::string const& command)
   std::string tmpFile = cmStrCat(this->GetOption("CPACK_TOPLEVEL_DIRECTORY"),
                                  "/ProductBuildOutput.log"_s);
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: " << command << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: "_s, command, '\n');
   std::string output;
   int retVal = 1;
   bool res = cmSystemTools::RunSingleCommand(
     command, &output, &output, &retVal, nullptr, this->GeneratorVerbose,
     cmDuration::zero());
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Done running command" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Done running command\n"_s);
   if (!res || retVal) {
     cmGeneratedFileStream ofs(tmpFile);
     ofs << "# Run command: " << command << std::endl
         << "# Output:" << std::endl
         << output << std::endl;
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem running command: " << command << std::endl
-                                              << "Please check " << tmpFile
-                                              << " for errors" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem running command: "_s,
+                  command, "\nPlease check "_s, tmpFile, " for errors\n"_s);
     return false;
   }
   return true;
@@ -165,9 +162,8 @@ bool cmCPackProductBuildGenerator::GenerateComponentPackage(
 {
   std::string packageFile = cmStrCat(packageFileDir, '/', packageFileName);
 
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "-   Building component package: " << packageFile
-                                                   << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "-   Building component package: "_s,
+                packageFile, '\n');
 
   char const* comp_name = component ? component->Name.c_str() : nullptr;
 
@@ -183,8 +179,7 @@ bool cmCPackProductBuildGenerator::GenerateComponentPackage(
 
   if (!cmsys::SystemTools::MakeDirectory(scriptDir.c_str())) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem creating installer directory: " << scriptDir
-                                                           << std::endl);
+                  "Problem creating installer directory: "_s, scriptDir, '\n');
     return false;
   }
 

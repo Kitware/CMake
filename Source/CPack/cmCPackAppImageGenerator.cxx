@@ -36,11 +36,9 @@ int cmCPackAppImageGenerator::InitializeInternal()
 
   if (this->AppimagetoolPath.empty()) {
     cmCPackLogger(
-      cmCPackLog::LOG_ERROR,
-      "Cannot find AppImageTool: '"
-        << *this->GetOption("CPACK_APPIMAGE_TOOL_EXECUTABLE")
-        << "' check if it's installed, is executable, or is in your PATH"
-        << std::endl);
+      cmCPackLog::LOG_ERROR, "Cannot find AppImageTool: '"_s,
+      *this->GetOption("CPACK_APPIMAGE_TOOL_EXECUTABLE"),
+      "' check if it's installed, is executable, or is in your PATH\n"_s);
 
     return 0;
   }
@@ -51,11 +49,9 @@ int cmCPackAppImageGenerator::InitializeInternal()
 
   if (this->PatchElfPath.empty()) {
     cmCPackLogger(
-      cmCPackLog::LOG_ERROR,
-      "Cannot find patchelf: '"
-        << *this->GetOption("CPACK_APPIMAGE_PATCHELF_EXECUTABLE")
-        << "' check if it's installed, is executable, or is in your PATH"
-        << std::endl);
+      cmCPackLog::LOG_ERROR, "Cannot find patchelf: '"_s,
+      *this->GetOption("CPACK_APPIMAGE_PATCHELF_EXECUTABLE"),
+      "' check if it's installed, is executable, or is in your PATH\n"_s);
 
     return 0;
   }
@@ -69,39 +65,34 @@ int cmCPackAppImageGenerator::InitializeInternal()
 
 int cmCPackAppImageGenerator::PackageFiles()
 {
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "AppDir: \"" << this->toplevel << "\"" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "AppDir: \""_s, this->toplevel,
+                "\"\n"_s);
 
   // Desktop file must be in the toplevel dir
   auto const desktopFile = FindDesktopFile();
   if (!desktopFile) {
     cmCPackLogger(cmCPackLog::LOG_WARNING,
                   "A desktop file is required to build an AppImage, make sure "
-                  "it's listed for install()."
-                    << std::endl);
+                  "it's listed for install().\n"_s);
     return 0;
   }
 
   {
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "Found Desktop file: \"" << desktopFile.value() << "\""
-                                           << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Found Desktop file: \""_s,
+                  desktopFile.value(), "\"\n"_s);
     std::string desktopSymLink =
       cmStrCat(this->toplevel, '/',
                cmSystemTools::GetFilenameName(desktopFile.value()));
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "Desktop file destination: \"" << desktopSymLink << "\""
-                                                 << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Desktop file destination: \""_s,
+                  desktopSymLink, "\"\n"_s);
     auto status = cmSystemTools::CreateSymlink(
       cmSystemTools::RelativePath(toplevel, *desktopFile), desktopSymLink);
     if (status.IsSuccess()) {
       cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                    "Desktop symbolic link created successfully."
-                      << std::endl);
+                    "Desktop symbolic link created successfully.\n"_s);
     } else {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error creating symbolic link." << status.GetString()
-                                                    << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Error creating symbolic link."_s,
+                    status.GetString(), '\n');
       return 0;
     }
   }
@@ -114,51 +105,48 @@ int cmCPackAppImageGenerator::PackageFiles()
     if (iconValue == desktopEntry.end()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "An Icon key is required to build an AppImage, make sure "
-                    "the desktop file has a reference to one."
-                      << std::endl);
+                    "the desktop file has a reference to one.\n"_s);
       return 0;
     }
 
     auto icon = this->GetOption("CPACK_PACKAGE_ICON");
     if (!icon) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_PACKAGE_ICON is required to build an AppImage."
-                      << std::endl);
+      cmCPackLogger(
+        cmCPackLog::LOG_ERROR,
+        "CPACK_PACKAGE_ICON is required to build an AppImage.\n"_s);
       return 0;
     }
 
     if (!cmSystemTools::StringStartsWith(*icon, iconValue->second.c_str())) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPACK_PACKAGE_ICON must match the file name referenced "
-                    "in the desktop file."
-                      << std::endl);
+                    "in the desktop file.\n"_s);
       return 0;
     }
 
     auto const iconFile = FindFile(icon);
     if (!iconFile) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Could not find the Icon referenced in the desktop file: "
-                      << *icon << std::endl);
+      cmCPackLogger(
+        cmCPackLog::LOG_ERROR,
+        "Could not find the Icon referenced in the desktop file: "_s, *icon,
+        '\n');
       return 0;
     }
 
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "Icon file: \"" << *iconFile << "\"" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Icon file: \""_s, *iconFile,
+                  "\"\n"_s);
     std::string iconSymLink =
       cmStrCat(this->toplevel, '/', cmSystemTools::GetFilenameName(*iconFile));
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "Icon link destination: \"" << iconSymLink << "\""
-                                              << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Icon link destination: \""_s,
+                  iconSymLink, "\"\n"_s);
     auto status = cmSystemTools::CreateSymlink(
       cmSystemTools::RelativePath(toplevel, *iconFile), iconSymLink);
     if (status.IsSuccess()) {
       cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                    "Icon symbolic link created successfully." << std::endl);
+                    "Icon symbolic link created successfully.\n"_s);
     } else {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error creating symbolic link." << status.GetString()
-                                                    << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Error creating symbolic link."_s,
+                    status.GetString(), '\n');
       return 0;
     }
   }
@@ -170,8 +158,7 @@ int cmCPackAppImageGenerator::PackageFiles()
     if (execValue == desktopEntry.end() || execValue->second.empty()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "An Exec key is required to build an AppImage, make sure "
-                    "the desktop file has a reference to one."
-                      << std::endl);
+                    "the desktop file has a reference to one.\n"_s);
       return 0;
     }
 
@@ -182,8 +169,8 @@ int cmCPackAppImageGenerator::PackageFiles()
     if (!mainExecutable) {
       cmCPackLogger(
         cmCPackLog::LOG_ERROR,
-        "Could not find the Executable referenced in the desktop file: "
-          << execName << std::endl);
+        "Could not find the Executable referenced in the desktop file: "_s,
+        execName, '\n');
       return 0;
     }
     application = cmSystemTools::RelativePath(toplevel, *mainExecutable);
@@ -194,39 +181,36 @@ int cmCPackAppImageGenerator::PackageFiles()
         this->GetOption("CPACK_APPIMAGE_APPRUN_FILE")) {
     // User provided an AppRun file outside of the installed tree
     if (!cmSystemTools::FileExists(*customAppRun, true)) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_APPIMAGE_APPRUN_FILE does not point to a file: \""
-                      << *customAppRun << '"' << std::endl);
+      cmCPackLogger(
+        cmCPackLog::LOG_ERROR,
+        "CPACK_APPIMAGE_APPRUN_FILE does not point to a file: \""_s,
+        *customAppRun, "\"\n"_s);
       return 0;
     }
     if (cmSystemTools::PathExists(appRunFile)) {
       cmCPackLogger(cmCPackLog::LOG_WARNING,
                     "CPACK_APPIMAGE_APPRUN_FILE overrides the installed "
-                    "AppRun file: \""
-                      << appRunFile << '"' << std::endl);
+                    "AppRun file: \""_s,
+                    appRunFile, "\"\n"_s);
     }
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  cmStrCat("Using AppRun file: \""_s, *customAppRun, '"')
-                    << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Using AppRun file: \""_s,
+                  *customAppRun, "\"\n"_s);
     auto status = cmSystemTools::CopyFileAlways(*customAppRun, appRunFile);
     if (!status.IsSuccess()) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error copying AppRun file: " << status.GetString()
-                                                  << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Error copying AppRun file: "_s,
+                    status.GetString(), '\n');
       return 0;
     }
   } else if (cmSystemTools::PathExists(appRunFile)) {
     // User provided an AppRun file
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  cmStrCat("Found AppRun file: \""_s, appRunFile, '"')
-                    << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Found AppRun file: \""_s,
+                  appRunFile, "\"\n"_s);
   } else {
     // Generate a default AppRun script that will run our application
     cmCPackLogger(
       cmCPackLog::LOG_OUTPUT,
-      cmStrCat("No AppRun found, generating a default one that will run: \""_s,
-               application, '"')
-        << std::endl);
+      "No AppRun found, generating a default one that will run: \""_s,
+      application, "\"\n"_s);
     cmGeneratedFileStream appRun(appRunFile);
     appRun << R"sh(#! /usr/bin/env bash
 
@@ -246,8 +230,8 @@ int cmCPackAppImageGenerator::PackageFiles()
     auto status = cmSystemTools::GetPermissions(appRunFile, permissions);
     if (!status.IsSuccess()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error getting AppRun permission: " << status.GetString()
-                                                        << std::endl);
+                    "Error getting AppRun permission: "_s, status.GetString(),
+                    '\n');
       return 0;
     }
   }
@@ -256,8 +240,8 @@ int cmCPackAppImageGenerator::PackageFiles()
     cmSystemTools::SetPermissions(appRunFile, permissions | S_IXUSR);
   if (!status.IsSuccess()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error changing AppRun permission: " << status.GetString()
-                                                       << std::endl);
+                  "Error changing AppRun permission: "_s, status.GetString(),
+                  '\n');
     return 0;
   }
 
@@ -336,17 +320,15 @@ int cmCPackAppImageGenerator::PackageFiles()
 
   addEnvOption("CPACK_APPIMAGE_VERSION", "VERSION");
 
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "Running AppImageTool: "
-                  << cmSystemTools::PrintSingleCommand(command) << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Running AppImageTool: "_s,
+                cmSystemTools::PrintSingleCommand(command), '\n');
   int retVal = 1;
   bool resS = cmSystemTools::RunSingleCommand(
     command, nullptr, nullptr, &retVal, this->toplevel.c_str(),
     cmSystemTools::OutputOption::OUTPUT_PASSTHROUGH);
   if (!resS || retVal) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem running appimagetool: " << this->AppimagetoolPath
-                                                   << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem running appimagetool: "_s,
+                  this->AppimagetoolPath, '\n');
     return 0;
   }
 
@@ -361,7 +343,7 @@ std::optional<std::string> cmCPackAppImageGenerator::FindFile(
     // name we are looking for (e.g. "include/app" and "bin/app")
     if (cmSystemTools::GetFilenameName(file) == filename &&
         !cmSystemTools::FileIsDirectory(file)) {
-      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Found file:" << file << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Found file:"_s, file, '\n');
       return file;
     }
   }
@@ -377,8 +359,8 @@ std::optional<std::string> cmCPackAppImageGenerator::FindDesktopFile() const
 
   for (std::string const& file : this->files) {
     if (cmSystemTools::StringEndsWith(file, ".desktop")) {
-      cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                    "Found desktop file:" << file << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Found desktop file:"_s, file,
+                    '\n');
       return file;
     }
   }
@@ -404,8 +386,8 @@ cmCPackAppImageGenerator::ParseDesktopFile(std::string const& filePath) const
 
   cmsys::ifstream file(filePath);
   if (!file.is_open()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Failed to open desktop file:" << filePath << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Failed to open desktop file:"_s,
+                  filePath, '\n');
     return ret;
   }
 
@@ -429,8 +411,7 @@ cmCPackAppImageGenerator::ParseDesktopFile(std::string const& filePath) const
       size_t delimiter_pos = line.find('=');
       if (delimiter_pos == std::string::npos) {
         cmCPackLogger(cmCPackLog::LOG_WARNING,
-                      "Invalid desktop file line format: " << line
-                                                           << std::endl);
+                      "Invalid desktop file line format: "_s, line, '\n');
         continue;
       }
 
@@ -483,8 +464,8 @@ bool cmCPackAppImageGenerator::ChangeRPath()
         break;
       }
       default:
-        cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "ELF <" << file << "> type: " << type << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_DEBUG, "ELF <"_s, file, "> type: "_s,
+                      type, '\n');
         break;
     }
   }
@@ -495,8 +476,8 @@ bool cmCPackAppImageGenerator::ChangeRPath()
 bool cmCPackAppImageGenerator::PatchElfSetRPath(std::string const& file,
                                                 std::string const& rpath) const
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Changing RPATH: " << file << " to: " << rpath << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Changing RPATH: "_s, file, " to: "_s,
+                rpath, '\n');
   int retVal = 1;
   bool resS = cmSystemTools::RunSingleCommand(
     {
@@ -509,8 +490,7 @@ bool cmCPackAppImageGenerator::PatchElfSetRPath(std::string const& file,
     cmSystemTools::OutputOption::OUTPUT_NONE);
   if (!resS || retVal) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Problem running patchelf to change RPATH: " << file
-                                                               << std::endl);
+                  "Problem running patchelf to change RPATH: "_s, file, '\n');
     return false;
   }
 

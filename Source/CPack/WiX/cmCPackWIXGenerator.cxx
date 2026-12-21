@@ -68,13 +68,11 @@ int cmCPackWIXGenerator::InitializeInternal()
   if (GetOption("CPACK_WIX_INSTALL_SCOPE") == "perUserOrMachine"_s &&
       !GetOption("CPACK_WIX_SKIP_PROGRAM_FOLDER").IsOn() && rootFolderId &&
       cm::contains(profileFolders, *rootFolderId)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_WIX_ROOT_FOLDER_ID '"
-                    << *rootFolderId
-                    << "' is a per-user folder and cannot be used with "
-                       "CPACK_WIX_INSTALL_SCOPE perUserOrMachine.  "
-                       "Use perUser instead."
-                    << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "CPACK_WIX_ROOT_FOLDER_ID '"_s,
+                  *rootFolderId,
+                  "' is a per-user folder and cannot be used with "
+                  "CPACK_WIX_INSTALL_SCOPE perUserOrMachine.  "
+                  "Use perUser instead.\n"_s);
     return 0;
   }
 
@@ -85,8 +83,8 @@ bool cmCPackWIXGenerator::RunWiXCommand(std::string const& command)
 {
   std::string logFileName = cmStrCat(this->CPackTopLevel, "/wix.log"_s);
 
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Running WiX command: " << command << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Running WiX command: "_s, command,
+                '\n');
 
   std::string output;
 
@@ -103,8 +101,8 @@ bool cmCPackWIXGenerator::RunWiXCommand(std::string const& command)
   if (!status || returnValue) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "Problem running WiX. "
-                  "Please check '"
-                    << logFileName << "' for errors." << std::endl);
+                  "Please check '"_s,
+                  logFileName, "' for errors.\n"_s);
 
     return false;
   }
@@ -127,8 +125,8 @@ bool cmCPackWIXGenerator::RunCandleCommand(std::string const& sourceFile,
     arch = GetArchitecture();
     cmCPackLogger(
       cmCPackLog::LOG_VERBOSE,
-      "CPACK_WIX_ARCHITECTURE was not set. Invoking WiX with architecture "
-        << arch << " . " << std::endl);
+      "CPACK_WIX_ARCHITECTURE was not set. Invoking WiX with architecture "_s,
+      arch, " . \n"_s);
   }
 
   std::string command = cmStrCat(QuotePath(executable), " -nologo -arch "_s,
@@ -186,8 +184,7 @@ bool cmCPackWIXGenerator::RunLightCommand(std::string const& objectFiles)
 int cmCPackWIXGenerator::PackageFiles()
 {
   if (!PackageFilesImpl() || cmSystemTools::GetErrorOccurredFlag()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Fatal WiX Generator Error" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Fatal WiX Generator Error\n"_s);
     return false;
   }
 
@@ -200,15 +197,15 @@ bool cmCPackWIXGenerator::InitializeWiXConfiguration()
     if (!cmStrToULong(*wixVersion, &this->WixVersion) ||
         this->WixVersion < 3 || this->WixVersion > 4) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_WIX_VERSION has unknown value '"
-                      << *wixVersion << "'" << std::endl);
+                    "CPACK_WIX_VERSION has unknown value '"_s, *wixVersion,
+                    "'\n"_s);
       return false;
     }
   }
 
   if (!ReadListFile("Internal/CPack/CPackWIX.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while executing CPackWIX.cmake" << std::endl);
+                  "Error while executing CPackWIX.cmake\n"_s);
     return false;
   }
 
@@ -217,8 +214,8 @@ bool cmCPackWIXGenerator::InitializeWiXConfiguration()
     SetOption("CPACK_WIX_PRODUCT_GUID", guid);
 
     cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                  "CPACK_WIX_PRODUCT_GUID implicitly set to " << guid << " . "
-                                                              << std::endl);
+                  "CPACK_WIX_PRODUCT_GUID implicitly set to "_s, guid,
+                  " . \n"_s);
   }
 
   if (!GetOption("CPACK_WIX_UPGRADE_GUID")) {
@@ -226,12 +223,10 @@ bool cmCPackWIXGenerator::InitializeWiXConfiguration()
     SetOption("CPACK_WIX_UPGRADE_GUID", guid);
 
     cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "CPACK_WIX_UPGRADE_GUID implicitly set to "
-                    << guid
-                    << " . "
-                       "Please refer to the documentation on how and why "
-                       "you might want to set this explicitly."
-                    << std::endl);
+                  "CPACK_WIX_UPGRADE_GUID implicitly set to "_s, guid,
+                  " . "
+                  "Please refer to the documentation on how and why "
+                  "you might want to set this explicitly.\n"_s);
   }
 
   if (!RequireOption("CPACK_TOPLEVEL_DIRECTORY", this->CPackTopLevel)) {
@@ -253,8 +248,8 @@ bool cmCPackWIXGenerator::InitializeWiXConfiguration()
     SetOption("CPACK_PACKAGE_VENDOR", defaultVendor);
 
     cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                  "CPACK_PACKAGE_VENDOR implicitly set to "
-                    << defaultVendor << " . " << std::endl);
+                  "CPACK_PACKAGE_VENDOR implicitly set to "_s, defaultVendor,
+                  " . \n"_s);
   }
 
   if (!GetOption("CPACK_WIX_UI_REF")) {
@@ -344,8 +339,8 @@ bool cmCPackWIXGenerator::PackageWithWix()
     arch = GetArchitecture();
     cmCPackLogger(
       cmCPackLog::LOG_VERBOSE,
-      "CPACK_WIX_ARCHITECTURE was not set. Invoking WiX with architecture "
-        << arch << ". " << std::endl);
+      "CPACK_WIX_ARCHITECTURE was not set. Invoking WiX with architecture "_s,
+      arch, ". \n"_s);
   }
 
   std::string command =
@@ -826,9 +821,9 @@ bool cmCPackWIXGenerator::GenerateMainSourceFileFromTemplate()
   }
 
   if (wixTemplate.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Could not find CPack WiX template file WIX.template.in"
-                    << std::endl);
+    cmCPackLogger(
+      cmCPackLog::LOG_ERROR,
+      "Could not find CPack WiX template file WIX.template.in\n"_s);
     return false;
   }
 
@@ -836,9 +831,8 @@ bool cmCPackWIXGenerator::GenerateMainSourceFileFromTemplate()
     cmStrCat(this->CPackTopLevel, "/main.wxs"_s);
 
   if (!ConfigureFile(wixTemplate, mainSourceFilePath)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Failed creating '" << mainSourceFilePath
-                                      << "'' from template." << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Failed creating '"_s,
+                  mainSourceFilePath, "'' from template.\n"_s);
 
     return false;
   }
@@ -887,8 +881,7 @@ bool cmCPackWIXGenerator::AddComponentsToFeature(
       cmCPackLogger(
         cmCPackLog::LOG_ERROR,
         "CPACK_PACKAGE_EXECUTABLES should contain pairs of <executable> and "
-        "<text label>."
-          << std::endl);
+        "<text label>.\n"_s);
       return false;
     }
   }
@@ -1074,8 +1067,8 @@ bool cmCPackWIXGenerator::CreateLicenseFile()
     }
   } else {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "unsupported WiX License file extension '"
-                    << extension << "'" << std::endl);
+                  "unsupported WiX License file extension '"_s, extension,
+                  "'\n"_s);
 
     return false;
   }
@@ -1209,8 +1202,8 @@ bool cmCPackWIXGenerator::RequireOption(std::string const& name,
     return true;
   }
 
-  cmCPackLogger(cmCPackLog::LOG_ERROR,
-                "Required variable " << name << " not set" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_ERROR, "Required variable "_s, name,
+                " not set\n"_s);
 
   return false;
 }
@@ -1313,8 +1306,8 @@ std::string cmCPackWIXGenerator::CreateNewIdForPath(std::string const& path)
 
   if (ambiguityCount > 999) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while trying to generate a unique Id for '"
-                    << path << '\'' << std::endl);
+                  "Error while trying to generate a unique Id for '"_s, path,
+                  "'\n"_s);
 
     return std::string();
   }
@@ -1396,8 +1389,8 @@ void cmCPackWIXGenerator::CollectXmlNamespaces(std::string const& variableName,
     } else {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Invalid element in CPACK_WIX_CUSTOM_XMLNS ignored: "
-                    "\""
-                      << str << '"' << std::endl);
+                    "\""_s,
+                    str, "\"\n"_s);
     }
   }
   std::string xmlns;
@@ -1469,7 +1462,7 @@ cmWIXInstallScope cmCPackWIXGenerator::GetInstallScope() const
 
   cmCPackLogger(
     cmCPackLog::LOG_ERROR,
-    "Invalid CPACK_WIX_INSTALL_SCOPE value, defaulting to perMachine: "
-      << (value ? *value : "") << std::endl);
+    "Invalid CPACK_WIX_INSTALL_SCOPE value, defaulting to perMachine: "_s,
+    (value ? *value : ""), '\n');
   return cmWIXInstallScope::PER_MACHINE;
 }

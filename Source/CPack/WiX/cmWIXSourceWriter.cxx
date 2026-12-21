@@ -38,10 +38,9 @@ cmWIXSourceWriter::cmWIXSourceWriter(unsigned long wixVersion,
 cmWIXSourceWriter::~cmWIXSourceWriter()
 {
   if (Elements.size() > 1) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  Elements.size() - 1
-                    << " WiX elements were still open when closing '"
-                    << SourceFilename << '\'' << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, Elements.size() - 1,
+                  " WiX elements were still open when closing '"_s,
+                  SourceFilename, "'\n"_s);
     return;
   }
 
@@ -84,16 +83,15 @@ void cmWIXSourceWriter::EndElement(std::string const& name)
 {
   if (Elements.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "can not end WiX element with no open elements in '"
-                    << SourceFilename << '\'' << std::endl);
+                  "can not end WiX element with no open elements in '"_s,
+                  SourceFilename, "'\n"_s);
     return;
   }
 
   if (Elements.back() != name) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "WiX element <"
-                    << Elements.back() << "> can not be closed by </" << name
-                    << "> in '" << SourceFilename << '\'' << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "WiX element <"_s, Elements.back(),
+                  "> can not be closed by </"_s, name, "> in '"_s,
+                  SourceFilename, "'\n"_s);
     return;
   }
 
@@ -117,8 +115,8 @@ void cmWIXSourceWriter::AddTextNode(std::string const& text)
 
   if (Elements.empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "can not add text without open WiX element in '"
-                    << SourceFilename << '\'' << std::endl);
+                  "can not add text without open WiX element in '"_s,
+                  SourceFilename, "'\n"_s);
     return;
   }
 

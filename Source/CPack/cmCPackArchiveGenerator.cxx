@@ -3,7 +3,6 @@
 #include "cmCPackArchiveGenerator.h"
 
 #include <map>
-#include <ostream>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -316,9 +315,8 @@ int cmCPackArchiveGenerator::InitializeInternal()
       newExtension = cmStrCat('.', std::move(newExtension));
     }
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "Using user-provided file extension "
-                    << newExtension << " instead of the default "
-                    << this->OutputExtension << std::endl);
+                  "Using user-provided file extension "_s, newExtension,
+                  " instead of the default "_s, this->OutputExtension, '\n');
     this->OutputExtension = std::move(newExtension);
   }
   return this->Superclass::InitializeInternal();
@@ -328,8 +326,8 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
   cmArchiveWrite& archive, cmCPackComponent* component,
   Deduplicator* deduplicator)
 {
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "   - packaging component: " << component->Name << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "   - packaging component: "_s,
+                component->Name, '\n');
   // Add the files of this component to the archive
   std::string localToplevel(
     cmStrCat(this->GetOption("CPACK_TEMPORARY_DIRECTORY"), '/',
@@ -337,7 +335,7 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
   // Change to local toplevel
   cmWorkingDirectory workdir(localToplevel);
   if (workdir.Failed()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR, workdir.GetError() << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, workdir.GetError(), '\n');
     return 0;
   }
   std::string filePrefix;
@@ -360,23 +358,21 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
     }
 
     if (!deduplicator || status == DeduplicateStatus::Add) {
-      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Adding file: " << rp << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Adding file: "_s, rp, '\n');
       archive.Add(rp, 0, nullptr, false);
     } else if (status == DeduplicateStatus::Error) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "ERROR The data in files with the "
-                    "same filename is different: "
-                      << rp << std::endl);
+                    "same filename is different: "_s,
+                    rp, '\n');
       return 0;
     } else {
-      cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                    "Passing file: " << rp << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Passing file: "_s, rp, '\n');
     }
 
     if (!archive) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "ERROR while packaging files: " << archive.GetError()
-                                                    << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "ERROR while packaging files: "_s,
+                    archive.GetError(), '\n');
       return 0;
     }
   }
@@ -393,8 +389,8 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
   gf.Open((filename), false, true);                                           \
   if (!GenerateHeader(&gf)) {                                                 \
     cmCPackLogger(cmCPackLog::LOG_ERROR,                                      \
-                  "Problem to generate Header for archive <"                  \
-                    << (filename) << ">." << std::endl);                      \
+                  "Problem to generate Header for archive <"_s, (filename),   \
+                  ">.\n"_s);                                                  \
     return 0;                                                                 \
   }                                                                           \
   cmArchiveWrite archive(gf, this->Compress, this->ArchiveFormat,             \
@@ -405,17 +401,13 @@ int cmCPackArchiveGenerator::addOneComponentToArchive(
   }                                                                           \
   do {                                                                        \
     if (!(archive).Open()) {                                                  \
-      cmCPackLogger(cmCPackLog::LOG_ERROR,                                    \
-                    "Problem to open archive <"                               \
-                      << (filename) << ">, ERROR = " << (archive).GetError()  \
-                      << std::endl);                                          \
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem to open archive <"_s,     \
+                    (filename), ">, ERROR = "_s, (archive).GetError(), '\n'); \
       return 0;                                                               \
     }                                                                         \
     if (!(archive)) {                                                         \
-      cmCPackLogger(cmCPackLog::LOG_ERROR,                                    \
-                    "Problem to create archive <"                             \
-                      << (filename) << ">, ERROR = " << (archive).GetError()  \
-                      << std::endl);                                          \
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem to create archive <"_s,   \
+                    (filename), ">, ERROR = "_s, (archive).GetError(), '\n'); \
       return 0;                                                               \
     }                                                                         \
   } while (false)
@@ -427,8 +419,8 @@ int cmCPackArchiveGenerator::PackageComponents(bool ignoreGroup)
   // unless CPACK_COMPONENTS_IGNORE_GROUP is specified.
   if (!ignoreGroup) {
     for (auto const& compG : this->ComponentGroups) {
-      cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "Packaging component group: " << compG.first << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Packaging component group: "_s,
+                    compG.first, '\n');
       // Begin the archive for this group
       std::string packageFileName =
         cmStrCat(this->toplevel, '/',
@@ -454,11 +446,8 @@ int cmCPackArchiveGenerator::PackageComponents(bool ignoreGroup)
       // Does the component belong to a group?
       if (!comp.second.Group) {
         cmCPackLogger(
-          cmCPackLog::LOG_VERBOSE,
-          "Component <"
-            << comp.second.Name
-            << "> does not belong to any group, package it separately."
-            << std::endl);
+          cmCPackLog::LOG_VERBOSE, "Component <"_s, comp.second.Name,
+          "> does not belong to any group, package it separately.\n"_s);
         std::string packageFileName = std::string(this->toplevel);
         packageFileName =
           cmStrCat(std::move(packageFileName), '/',
@@ -503,8 +492,7 @@ int cmCPackArchiveGenerator::PackageComponentsAllInOne()
 
   cmCPackLogger(cmCPackLog::LOG_VERBOSE,
                 "Packaging all groups in one package..."
-                "(CPACK_COMPONENTS_ALL_GROUPS_IN_ONE_PACKAGE is set)"
-                  << std::endl);
+                "(CPACK_COMPONENTS_ALL_GROUPS_IN_ONE_PACKAGE is set)\n"_s);
   DECLARE_AND_OPEN_ARCHIVE(packageFileNames[0], archive);
 
   Deduplicator deduplicator;
@@ -521,8 +509,7 @@ int cmCPackArchiveGenerator::PackageComponentsAllInOne()
 
 int cmCPackArchiveGenerator::PackageFiles()
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Toplevel: " << this->toplevel << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Toplevel: "_s, this->toplevel, '\n');
 
   if (cmValue UIDoption = this->GetOptionIfSet("CPACK_ARCHIVE_UID")) {
     long u;
@@ -559,7 +546,7 @@ int cmCPackArchiveGenerator::PackageFiles()
   DECLARE_AND_OPEN_ARCHIVE(packageFileNames[0], archive);
   cmWorkingDirectory workdir(this->toplevel);
   if (workdir.Failed()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR, workdir.GetError() << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, workdir.GetError(), '\n');
     return 0;
   }
   for (std::string const& file : this->files) {
@@ -567,10 +554,9 @@ int cmCPackArchiveGenerator::PackageFiles()
     std::string rp = cmSystemTools::RelativePath(this->toplevel, file);
     archive.Add(rp, 0, nullptr, false);
     if (!archive) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem while adding file <"
-                      << file << "> to archive <" << this->packageFileNames[0]
-                      << ">, ERROR = " << archive.GetError() << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem while adding file <"_s,
+                    file, "> to archive <"_s, this->packageFileNames[0],
+                    ">, ERROR = "_s, archive.GetError(), '\n');
       return 0;
     }
   }

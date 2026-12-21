@@ -66,40 +66,38 @@ int cmCPackCygwinSourceGenerator::PackageFiles()
   // copy the patch file into place
   if (!this->GetOption("CPACK_CYGWIN_PATCH_FILE")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "No patch file specified for cygwin sources.");
+                  "No patch file specified for cygwin sources."_s);
     return 0;
   }
   if (!cmSystemTools::CopyFileAlways(
         this->GetOption("CPACK_CYGWIN_PATCH_FILE"),
         this->GetOption("CPACK_TOPLEVEL_DIRECTORY"))) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "problem copying: ["
-                    << this->GetOption("CPACK_CYGWIN_PATCH_FILE") << "]\nto\n["
-                    << this->GetOption("CPACK_TOPLEVEL_DIRECTORY") << "]\n");
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "problem copying: ["_s,
+                  this->GetOption("CPACK_CYGWIN_PATCH_FILE"), "]\nto\n["_s,
+                  this->GetOption("CPACK_TOPLEVEL_DIRECTORY"), "]\n"_s);
     return 0;
   }
   if (!this->GetOption("CPACK_CYGWIN_BUILD_SCRIPT")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "No build script specified for cygwin sources.");
+                  "No build script specified for cygwin sources."_s);
     return 0;
   }
   // copy the build script into place
   if (!cmSystemTools::CopyFileAlways(
         this->GetOption("CPACK_CYGWIN_BUILD_SCRIPT"),
         this->GetOption("CPACK_TOPLEVEL_DIRECTORY"))) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "problem copying: "
-                    << this->GetOption("CPACK_CYGWIN_BUILD_SCRIPT") << "\nto\n"
-                    << this->GetOption("CPACK_TOPLEVEL_DIRECTORY") << "]\n");
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "problem copying: "_s,
+                  this->GetOption("CPACK_CYGWIN_BUILD_SCRIPT"), "\nto\n"_s,
+                  this->GetOption("CPACK_TOPLEVEL_DIRECTORY"), "]\n"_s);
     return 0;
   }
   std::string outerTarFile =
     cmStrCat(this->GetOption("CPACK_TEMPORARY_DIRECTORY"), '-');
   cmValue patch = this->GetOption("CPACK_CYGWIN_PATCH_NUMBER");
   if (!patch) {
-    cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "CPACK_CYGWIN_PATCH_NUMBER"
-                    << " not specified, defaulting to 1\n");
+    cmCPackLogger(
+      cmCPackLog::LOG_WARNING,
+      "CPACK_CYGWIN_PATCH_NUMBER not specified, defaulting to 1\n"_s);
     outerTarFile += '1';
   } else {
     outerTarFile += patch;
@@ -149,9 +147,9 @@ char const* cmCPackCygwinSourceGenerator::GetOutputExtension()
   this->OutputExtension = "-";
   cmValue patch = this->GetOption("CPACK_CYGWIN_PATCH_NUMBER");
   if (!patch) {
-    cmCPackLogger(cmCPackLog::LOG_WARNING,
-                  "CPACK_CYGWIN_PATCH_NUMBER"
-                    << " not specified, defaulting to 1\n");
+    cmCPackLogger(
+      cmCPackLog::LOG_WARNING,
+      "CPACK_CYGWIN_PATCH_NUMBER not specified, defaulting to 1\n"_s);
     this->OutputExtension += '1';
   } else {
     this->OutputExtension += patch;

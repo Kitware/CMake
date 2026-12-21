@@ -8,3 +8,5 @@ rule:
   - pattern: cmCTestOptionalLog($$$)
   - pattern: cmCTestColorLog($$$)
   - pattern: cmCPackIFWLogger($$$)
+  - pattern: cmCPackLogger($$$)
+  - pattern: cmCPack_Log($$$)

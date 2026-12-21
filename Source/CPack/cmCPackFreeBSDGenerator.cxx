@@ -3,7 +3,6 @@
 #include "cmCPackFreeBSDGenerator.h"
 
 #include <algorithm>
-#include <ostream>
 #include <utility>
 #include <vector>
 
@@ -341,7 +340,7 @@ int cmCPackFreeBSDGenerator::PackageFiles()
 {
   if (!this->ReadListFile("Internal/CPack/CPackFreeBSD.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while executing CPackFreeBSD.cmake" << std::endl);
+                  "Error while executing CPackFreeBSD.cmake\n"_s);
     return 0;
   }
 
@@ -359,7 +358,7 @@ int cmCPackFreeBSDGenerator::PackageFiles()
     manifest << "}\n";
   }
 
-  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Toplevel: " << toplevel << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Toplevel: "_s, toplevel, '\n');
 
   if (WantsComponentInstallation()) {
     // CASE 1 : COMPONENT ALL-IN-ONE package
@@ -401,7 +400,7 @@ int cmCPackFreeBSDGenerator::PackageFiles()
 
   if (!pkg_initialized() && pkg_init(nullptr, nullptr) != EPKG_OK) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Can not initialize FreeBSD libpkg." << std::endl);
+                  "Can not initialize FreeBSD libpkg.\n"_s);
     return 0;
   }
 
@@ -409,13 +408,11 @@ int cmCPackFreeBSDGenerator::PackageFiles()
   PkgCreate package(output_dir, toplevel, manifestname);
   if (package.isValid()) {
     if (!package.Create()) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error during pkg_create()" << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Error during pkg_create()\n"_s);
       return 0;
     }
   } else {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error before pkg_create()" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error before pkg_create()\n"_s);
     return 0;
   }
 
@@ -423,7 +420,7 @@ int cmCPackFreeBSDGenerator::PackageFiles()
   std::string broken_suffix_17 =
     cmStrCat('-', var_lookup("CPACK_TOPLEVEL_TAG"), FreeBSDPackageSuffix_17);
   for (std::string& name : packageFileNames) {
-    cmCPackLogger(cmCPackLog::LOG_DEBUG, "Packagefile " << name << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "Packagefile "_s, name, '\n');
     if (cmHasSuffix(name, broken_suffix_17)) {
       name.replace(name.size() - broken_suffix_17.size(), std::string::npos,
                    FreeBSDPackageSuffix_17);

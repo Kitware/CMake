@@ -24,7 +24,7 @@ cmWIXDirectoriesSourceWriter::cmWIXDirectoriesSourceWriter(
       break;
     default:
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Unhandled install scope value, this is a CPack Bug.");
+                    "Unhandled install scope value, this is a CPack Bug."_s);
       break;
   }
 }

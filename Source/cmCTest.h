@@ -528,10 +528,10 @@ private:
 };
 
 #define cmCTestLog(ctSelf, logType, ...)                                      \
-  (ctSelf)->Log(cmCTest::logType, cmStrCat(""_s, __VA_ARGS__))
+  (ctSelf)->Log(cmCTest::logType, cmStrCat(__VA_ARGS__, ""_s))
 
 #define cmCTestOptionalLog(ctSelf, logType, suppress, ...)                    \
-  (ctSelf)->Log(cmCTest::logType, cmStrCat(""_s, __VA_ARGS__), suppress)
+  (ctSelf)->Log(cmCTest::logType, cmStrCat(__VA_ARGS__, ""_s), suppress)
 
 #define cmCTestColorLog(ctSelf, logType, attrs, ...)                          \
-  (ctSelf)->Log(cmCTest::logType, cmStrCat(""_s, __VA_ARGS__), attrs)
+  (ctSelf)->Log(cmCTest::logType, cmStrCat(__VA_ARGS__, ""_s), attrs)

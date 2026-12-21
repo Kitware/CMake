@@ -9,11 +9,15 @@
 #include <ostream>
 #include <string>
 
-#define cmCPack_Log(ctSelf, logType, msg)                                     \
+#include <cmext/string_view> // IWYU pragma: keep
+
+#include "cmStringAlgorithms.h" // IWYU pragma: keep
+
+#define cmCPack_Log(ctSelf, logType, ...)                                     \
   do {                                                                        \
-    std::ostringstream cmCPackLog_msg;                                        \
-    cmCPackLog_msg << msg;                                                    \
-    (ctSelf)->Log(logType, __FILE__, __LINE__, cmCPackLog_msg.str().c_str()); \
+    std::string cmCPackLog_msg = cmStrCat(__VA_ARGS__, ""_s);                 \
+    (ctSelf)->Log(logType, __FILE__, __LINE__, cmCPackLog_msg.c_str(),        \
+                  cmCPackLog_msg.length());                                   \
   } while (false)
 
 /** \class cmCPackLog
@@ -117,23 +121,3 @@ private:
   std::ostream* LogOutput = nullptr;
   std::unique_ptr<std::ostream> LogOutputStream;
 };
-
-class cmCPackLogWrite
-{
-public:
-  cmCPackLogWrite(char const* data, size_t length)
-    : Data(data)
-    , Length(length)
-  {
-  }
-
-  char const* Data;
-  std::streamsize Length;
-};
-
-inline std::ostream& operator<<(std::ostream& os, cmCPackLogWrite const& c)
-{
-  os.write(c.Data, c.Length);
-  os.flush();
-  return os;
-}

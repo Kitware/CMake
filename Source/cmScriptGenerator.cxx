@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <sstream>
 #include <utility>
 
 #include <cmext/string_view>
@@ -40,25 +39,21 @@ int RequiredBracketLength(std::string_view s)
 
 std::ostream& operator<<(std::ostream& os, cmScriptGeneratorQuoted const& self)
 {
-  if (self.BracketLength == -1) {
-    return os << '"' << self.Value << '"';
-  }
-  auto const sep = std::string(self.BracketLength, '=');
-  os << '[' << sep << '[';
-  // The reader drops one newline right after the opening bracket.
-  // It also converts CRLF to LF before that.
-  if (cmHasPrefix(self.Value, '\n') ||
-      cmHasLiteralPrefix(self.Value, "\r\n")) {
-    os << '\n';
-  }
-  return os << self.Value << ']' << sep << ']';
+  return os << self.str();
 }
 
 std::string cmScriptGeneratorQuoted::str() const
 {
-  std::stringstream out;
-  out << *this;
-  return out.str();
+  if (this->BracketLength == -1) {
+    return cmStrCat('"', this->Value, '"');
+  }
+  std::string const sep(this->BracketLength, '=');
+  // The reader drops one newline right after the opening bracket.
+  // It also converts CRLF to LF before that.
+  bool const needsNewline =
+    cmHasPrefix(this->Value, '\n') || cmHasLiteralPrefix(this->Value, "\r\n");
+  return cmStrCat('[', sep, '[', needsNewline ? "\n"_s : ""_s, this->Value,
+                  ']', sep, ']');
 }
 
 cmScriptGenerator::cmScriptGenerator(std::string config_var,

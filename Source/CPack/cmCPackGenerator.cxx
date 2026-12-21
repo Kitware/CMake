@@ -55,27 +55,27 @@ cmCPackGenerator::~cmCPackGenerator()
 void cmCPackGenerator::DisplayVerboseOutput(std::string const& msg,
                                             float /*unused*/)
 {
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE, msg << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, msg, '\n');
 }
 
 int cmCPackGenerator::PrepareNames()
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Create temp directory." << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Create temp directory.\n"_s);
 
   // checks CPACK_SET_DESTDIR support
   if (this->IsOn("CPACK_SET_DESTDIR")) {
     if (SETDESTDIR_UNSUPPORTED == this->SupportsSetDestdir()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "CPACK_SET_DESTDIR is set to ON but the '"
-                      << this->Name << "' generator does NOT support it."
-                      << std::endl);
+                    "CPACK_SET_DESTDIR is set to ON but the '"_s, this->Name,
+                    "' generator does NOT support it.\n"_s);
       return 0;
     }
     if (SETDESTDIR_SHOULD_NOT_BE_USED == this->SupportsSetDestdir()) {
-      cmCPackLogger(cmCPackLog::LOG_WARNING,
-                    "CPACK_SET_DESTDIR is set to ON but it is "
-                      << "usually a bad idea to do that with '" << this->Name
-                      << "' generator. Use at your own risk." << std::endl);
+      cmCPackLogger(
+        cmCPackLog::LOG_WARNING,
+        "CPACK_SET_DESTDIR is set to ON but it is usually a bad idea to do "
+        "that with '"_s,
+        this->Name, "' generator. Use at your own risk.\n"_s);
     }
   }
 
@@ -83,20 +83,19 @@ int cmCPackGenerator::PrepareNames()
   cmValue pkgDirectory = this->GetOption("CPACK_PACKAGE_DIRECTORY");
   if (!pkgDirectory) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_PACKAGE_DIRECTORY not specified" << std::endl);
+                  "CPACK_PACKAGE_DIRECTORY not specified\n"_s);
     return 0;
   }
   // Determine base-filename of the package.
   cmValue pkgBaseFileName = this->GetOption("CPACK_PACKAGE_FILE_NAME");
   if (!pkgBaseFileName) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_PACKAGE_FILE_NAME not specified" << std::endl);
+                  "CPACK_PACKAGE_FILE_NAME not specified\n"_s);
     return 0;
   }
   // Determine filename of the package.
   if (!this->GetOutputExtension()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "No output extension specified" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "No output extension specified\n"_s);
     return 0;
   }
   std::string pkgFileName =
@@ -134,26 +133,25 @@ int cmCPackGenerator::PrepareNames()
   // Determine description of the package and set as CPack variable,
   // if not already set.
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Look for: CPACK_PACKAGE_DESCRIPTION_FILE" << std::endl);
+                "Look for: CPACK_PACKAGE_DESCRIPTION_FILE\n"_s);
   cmValue descFileName = this->GetOption("CPACK_PACKAGE_DESCRIPTION_FILE");
   if (descFileName && !this->GetOption("CPACK_PACKAGE_DESCRIPTION")) {
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "Look for: " << *descFileName << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "Look for: "_s, *descFileName, '\n');
     if (!cmSystemTools::FileExists(*descFileName)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Cannot find description file name: ["
-                      << *descFileName << "]" << std::endl);
+                    "Cannot find description file name: ["_s, *descFileName,
+                    "]\n"_s);
       return 0;
     }
     cmsys::ifstream ifs(descFileName->c_str());
     if (!ifs) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Cannot open description file name: " << *descFileName
-                                                          << std::endl);
+                    "Cannot open description file name: "_s, *descFileName,
+                    '\n');
       return 0;
     }
-    cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                  "Read description file: " << *descFileName << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Read description file: "_s,
+                  *descFileName, '\n');
     std::string description;
     std::string line;
     while (ifs && cmSystemTools::GetLineFromStream(ifs, line)) {
@@ -172,8 +170,7 @@ int cmCPackGenerator::PrepareNames()
     cmCPackLogger(
       cmCPackLog::LOG_ERROR,
       "Project description not specified. Please specify "
-      "CPACK_PACKAGE_DESCRIPTION or CPACK_PACKAGE_DESCRIPTION_FILE."
-        << std::endl);
+      "CPACK_PACKAGE_DESCRIPTION or CPACK_PACKAGE_DESCRIPTION_FILE.\n"_s);
     return 0;
   }
 
@@ -201,16 +198,16 @@ int cmCPackGenerator::PrepareNames()
         duplicatesAlgoList.end());
 
       cmCPackLogger(cmCPackLog::LOG_WARNING,
-                    "Algorithm specified multiple times: "
-                      << duplicatesAlgoList.join(", ") << std::endl);
+                    "Algorithm specified multiple times: "_s,
+                    duplicatesAlgoList.join(", "), '\n');
     }
 
     algoList.erase(newEnd, algoList.end());
 
     for (std::string const& algo : algoList) {
       if (!cmCryptoHash::New(algo)) {
-        cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Cannot recognize algorithm: " << algo << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot recognize algorithm: "_s,
+                      algo, '\n');
         return 0;
       }
     }
@@ -221,7 +218,7 @@ int cmCPackGenerator::PrepareNames()
 
 int cmCPackGenerator::InstallProject()
 {
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Install projects" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Install projects\n"_s);
   this->CleanTemporaryDirectory();
 
   std::string bareTempInstallDirectory =
@@ -236,10 +233,8 @@ int cmCPackGenerator::InstallProject()
   int res = 1;
   if (!cmsys::SystemTools::MakeDirectory(bareTempInstallDirectory)) {
     cmCPackLogger(
-      cmCPackLog::LOG_ERROR,
-      "Problem creating temporary directory: "
-        << (!tempInstallDirectory.empty() ? tempInstallDirectory : "(NULL)")
-        << std::endl);
+      cmCPackLog::LOG_ERROR, "Problem creating temporary directory: "_s,
+      (!tempInstallDirectory.empty() ? tempInstallDirectory : "(NULL)"), '\n');
     return 0;
   }
 
@@ -260,13 +255,11 @@ int cmCPackGenerator::InstallProject()
     cmList items{ default_dir_install_permissions };
     for (auto const& arg : items) {
       if (!cmFSPermissions::stringToModeT(arg, default_dir_mode_v)) {
-        cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Invalid permission value '"
-                        << arg
-                        << "'."
-                           " CPACK_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS "
-                           "value is invalid."
-                        << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_ERROR, "Invalid permission value '"_s,
+                      arg,
+                      "'."
+                      " CPACK_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS "
+                      "value is invalid.\n"_s);
         return 0;
       }
     }
@@ -308,13 +301,12 @@ int cmCPackGenerator::InstallProject()
   if (preBuildScripts) {
     cmList const scripts{ preBuildScripts };
     for (auto const& script : scripts) {
-      cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                    "Executing pre-build script: " << script << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Executing pre-build script: "_s,
+                    script, '\n');
 
       if (!this->MakefileMap->ReadListFile(script)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "The pre-build script not found: " << script
-                                                         << std::endl);
+                      "The pre-build script not found: "_s, script, '\n');
         return 0;
       }
     }
@@ -338,7 +330,7 @@ int cmCPackGenerator::InstallProjectViaInstallCommands(
     cmSystemTools::PutEnv(tempInstallDirectoryEnv);
     cmList installCommandsVector{ installCommands };
     for (std::string const& ic : installCommandsVector) {
-      cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: " << ic << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: "_s, ic, '\n');
       std::string output;
       int retVal = 1;
       bool resB = cmSystemTools::RunSingleCommand(
@@ -352,10 +344,8 @@ int cmCPackGenerator::InstallProjectViaInstallCommands(
             << "# Output:" << std::endl
             << output << std::endl;
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Problem running install command: "
-                        << ic << std::endl
-                        << "Please check " << tmpFile << " for errors"
-                        << std::endl);
+                      "Problem running install command: "_s, ic,
+                      "\nPlease check "_s, tmpFile, " for errors\n"_s);
         return 0;
       }
     }
@@ -375,7 +365,7 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
     cmList ignoreFilesRegexString{ cpackIgnoreFiles };
     for (std::string const& ifr : ignoreFilesRegexString) {
       cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "Create ignore files regex for: " << ifr << std::endl);
+                    "Create ignore files regex for: "_s, ifr, '\n');
       ignoreFilesRegex.emplace_back(ifr);
     }
   }
@@ -388,8 +378,7 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
         "CPACK_INSTALLED_DIRECTORIES should contain pairs of <directory> "
         "and "
         "<subdirectory>. The <subdirectory> can be '.' to be installed in "
-        "the toplevel directory of installation."
-          << std::endl);
+        "the toplevel directory of installation.\n"_s);
       return 0;
     }
     cmList::iterator it;
@@ -397,21 +386,20 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
     for (it = installDirectoriesList.begin();
          it != installDirectoriesList.end(); ++it) {
       std::vector<std::pair<std::string, std::string>> symlinkedFiles;
-      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Find files" << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Find files\n"_s);
       cmsys::Glob gl;
       std::string top = *it;
       ++it;
       std::string subdir = *it;
       std::string findExpr = cmStrCat(top, "/*"_s);
-      cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                    "- Install directory: " << top << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- Install directory: "_s, top,
+                    '\n');
       gl.RecurseOn();
       gl.SetRecurseListDirs(true);
       gl.SetRecurseThroughSymlinks(false);
       if (!gl.FindFiles(findExpr)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Cannot find any files in the installed directory"
-                        << std::endl);
+                      "Cannot find any files in the installed directory\n"_s);
         return 0;
       }
       this->files = gl.GetFiles();
@@ -424,8 +412,8 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
         }
         for (cmsys::RegularExpression& reg : ignoreFilesRegex) {
           if (reg.find(inFile)) {
-            cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                          "Ignore file: " << inFile << std::endl);
+            cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Ignore file: "_s, inFile,
+                          '\n');
             skip = true;
           }
         }
@@ -434,9 +422,8 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
         }
         std::string filePath = cmStrCat(tempDir, '/', subdir, '/',
                                         cmSystemTools::RelativePath(top, gf));
-        cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "Copy file: " << inFile << " -> " << filePath
-                                    << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_DEBUG, "Copy file: "_s, inFile, " -> "_s,
+                      filePath, '\n');
         /* If the file is a symlink we will have to re-create it */
         if (cmSystemTools::FileIsSymlink(inFile)) {
           std::string targetFile;
@@ -449,51 +436,42 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
         /* If it is not a symlink then do a plain copy */
         else if (!(cmSystemTools::CopyFileIfDifferent(inFile, filePath) &&
                    cmFileTimes::Copy(inFile, filePath))) {
-          cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        "Problem copying file: " << inFile << " -> "
-                                                 << filePath << std::endl);
+          cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem copying file: "_s,
+                        inFile, " -> "_s, filePath, '\n');
           return 0;
         }
       }
       /* rebuild symlinks in the installed tree */
       if (!symlinkedFiles.empty()) {
         std::string goToDir = cmStrCat(tempDir, '/', subdir);
-        cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "Change dir to: " << goToDir << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_DEBUG, "Change dir to: "_s, goToDir,
+                      '\n');
         cmWorkingDirectory workdir(goToDir);
         if (workdir.Failed()) {
-          cmCPackLogger(cmCPackLog::LOG_ERROR,
-                        workdir.GetError() << std::endl);
+          cmCPackLogger(cmCPackLog::LOG_ERROR, workdir.GetError(), '\n');
           return 0;
         }
         for (auto const& symlinked : symlinkedFiles) {
-          cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                        "Will create a symlink: " << symlinked.second << "--> "
-                                                  << symlinked.first
-                                                  << std::endl);
+          cmCPackLogger(cmCPackLog::LOG_DEBUG, "Will create a symlink: "_s,
+                        symlinked.second, "--> "_s, symlinked.first, '\n');
           // make sure directory exists for symlink
           std::string destDir =
             cmSystemTools::GetFilenamePath(symlinked.second);
           if (!destDir.empty() &&
               !cmSystemTools::MakeDirectory(destDir, default_dir_mode)) {
-            cmCPackLogger(cmCPackLog::LOG_ERROR,
-                          "Cannot create dir: "
-                            << destDir << "\nTrying to create symlink: "
-                            << symlinked.second << "--> " << symlinked.first
-                            << std::endl);
+            cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot create dir: "_s,
+                          destDir, "\nTrying to create symlink: "_s,
+                          symlinked.second, "--> "_s, symlinked.first, '\n');
           }
           if (!cmSystemTools::CreateSymlink(symlinked.first,
                                             symlinked.second)) {
-            cmCPackLogger(cmCPackLog::LOG_ERROR,
-                          "Cannot create symlink: "
-                            << symlinked.second << "--> " << symlinked.first
-                            << std::endl);
+            cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot create symlink: "_s,
+                          symlinked.second, "--> "_s, symlinked.first, '\n');
             return 0;
           }
         }
-        cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "Going back to: " << workdir.GetOldDirectory()
-                                        << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_DEBUG, "Going back to: "_s,
+                      workdir.GetOldDirectory(), '\n');
       }
     }
   }
@@ -510,20 +488,19 @@ int cmCPackGenerator::InstallProjectViaInstallScript(
       cmCPackLogger(
         cmCPackLog::LOG_WARNING,
         "Both CPACK_INSTALL_SCRIPTS and CPACK_INSTALL_SCRIPT are set, "
-        "the latter will be ignored."
-          << std::endl);
+        "the latter will be ignored.\n"_s);
     } else if (cmakeScript && !cmakeScripts) {
       cmakeScripts = cmakeScript;
     }
   }
   if (cmakeScripts && !cmakeScripts->empty()) {
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "- Install scripts: " << cmakeScripts << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- Install scripts: "_s,
+                  cmakeScripts, '\n');
     cmList cmakeScriptsVector{ cmakeScripts };
     for (std::string const& installScript : cmakeScriptsVector) {
 
-      cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                    "- Install script: " << installScript << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- Install script: "_s,
+                    installScript, '\n');
 
       if (setDestDir) {
         // For DESTDIR based packaging, use the *project*
@@ -538,20 +515,17 @@ int cmCPackGenerator::InstallProjectViaInstallScript(
         this->SetOption("CMAKE_INSTALL_PREFIX", dir);
         cmCPackLogger(
           cmCPackLog::LOG_DEBUG,
-          "- Using DESTDIR + CPACK_INSTALL_PREFIX... (this->SetOption)"
-            << std::endl);
+          "- Using DESTDIR + CPACK_INSTALL_PREFIX... (this->SetOption)\n"_s);
         cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "- Setting CMAKE_INSTALL_PREFIX to '" << dir << "'"
-                                                            << std::endl);
+                      "- Setting CMAKE_INSTALL_PREFIX to '"_s, dir, "'\n"_s);
       } else {
         this->SetOption("CMAKE_INSTALL_PREFIX", tempInstallDirectory);
 
         cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "- Using non-DESTDIR install... (this->SetOption)"
-                        << std::endl);
+                      "- Using non-DESTDIR install... (this->SetOption)\n"_s);
         cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                      "- Setting CMAKE_INSTALL_PREFIX to '"
-                        << tempInstallDirectory << "'" << std::endl);
+                      "- Setting CMAKE_INSTALL_PREFIX to '"_s,
+                      tempInstallDirectory, "'\n"_s);
       }
 
       this->SetOptionIfNotSet("CMAKE_CURRENT_BINARY_DIR",
@@ -579,8 +553,7 @@ int cmCPackGenerator::InstallProjectViaInstallCMakeProjects(
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPACK_INSTALL_CMAKE_PROJECTS is specified, but "
                     "CPACK_CMAKE_GENERATOR is not. CPACK_CMAKE_GENERATOR "
-                    "is required to install the project."
-                      << std::endl);
+                    "is required to install the project.\n"_s);
       return 0;
     }
     cmList cmakeProjectsList{ cmakeProjects };
@@ -594,8 +567,7 @@ int cmCPackGenerator::InstallProjectViaInstallCMakeProjects(
           "Not enough items on list: CPACK_INSTALL_CMAKE_PROJECTS. "
           "CPACK_INSTALL_CMAKE_PROJECTS should hold quadruplet of install "
           "directory, install project name, install component, and install "
-          "subdirectory."
-            << std::endl);
+          "subdirectory.\n"_s);
         return 0;
       }
       std::string installDirectory = *it;
@@ -672,8 +644,7 @@ int cmCPackGenerator::InstallProjectViaInstallCMakeProjects(
       if (!globalGenerator) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
                       "Specified package generator not found. "
-                      "CPACK_CMAKE_GENERATOR value is invalid."
-                        << std::endl);
+                      "CPACK_CMAKE_GENERATOR value is invalid.\n"_s);
         return 0;
       }
       // set the global flag for unix style paths on cmSystemTools as
@@ -688,10 +659,8 @@ int cmCPackGenerator::InstallProjectViaInstallCMakeProjects(
           return 0;
         }
 
-        cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                      "- Install project: " << project.ProjectName << " ["
-                                            << buildConfig << ']'
-                                            << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- Install project: "_s,
+                      project.ProjectName, " ["_s, buildConfig, "]\n"_s);
         // Run the installation for each component
         for (std::string const& component : componentsList) {
           if (!this->InstallCMakeProject(
@@ -718,11 +687,10 @@ int cmCPackGenerator::RunPreinstallTarget(
   if (char const* preinstall = globalGenerator->GetPreinstallTargetName()) {
     std::string buildCommand = globalGenerator->GenerateCMakeBuildCommand(
       preinstall, buildConfig, "", "", false);
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "- Install command: " << buildCommand << std::endl);
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "- Run preinstall target for: " << installProjectName
-                                                  << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "- Install command: "_s, buildCommand,
+                  '\n');
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- Run preinstall target for: "_s,
+                  installProjectName, '\n');
     std::string output;
     int retVal = 1;
     bool resB = cmSystemTools::RunSingleCommand(
@@ -738,10 +706,8 @@ int cmCPackGenerator::RunPreinstallTarget(
           << "# Output:" << std::endl
           << output << std::endl;
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem running install command: "
-                      << buildCommand << std::endl
-                      << "Please check " << tmpFile << " for errors"
-                      << std::endl);
+                    "Problem running install command: "_s, buildCommand,
+                    "\nPlease check "_s, tmpFile, " for errors\n"_s);
       return 0;
     }
   }
@@ -760,8 +726,8 @@ int cmCPackGenerator::InstallCMakeProject(
   std::string installFile = installDirectory + "/cmake_install.cmake";
 
   if (componentInstall) {
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "-   Install component: " << component << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "-   Install component: "_s,
+                  component, '\n');
   }
 
   cmake cm(cmState::Role::CPack);
@@ -829,11 +795,9 @@ int cmCPackGenerator::InstallCMakeProject(
 
     cmCPackLogger(
       cmCPackLog::LOG_DEBUG,
-      "- Using DESTDIR + CPACK_INSTALL_PREFIX... (mf.AddDefinition)"
-        << std::endl);
+      "- Using DESTDIR + CPACK_INSTALL_PREFIX... (mf.AddDefinition)\n"_s);
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "- Setting CMAKE_INSTALL_PREFIX to '" << dir << "'"
-                                                        << std::endl);
+                  "- Setting CMAKE_INSTALL_PREFIX to '"_s, dir, "'\n"_s);
 
     // Make sure that DESTDIR + CPACK_INSTALL_PREFIX directory
     // exists:
@@ -855,13 +819,12 @@ int cmCPackGenerator::InstallCMakeProject(
      *       in order to put things in subdirs...
      */
     cmSystemTools::PutEnv("DESTDIR=" + tempInstallDirectory);
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "- Creating directory: '" << dir << "'" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "- Creating directory: '"_s, dir,
+                  "'\n"_s);
 
     if (!cmsys::SystemTools::MakeDirectory(dir, default_dir_mode)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem creating temporary directory: " << dir
-                                                             << std::endl);
+                    "Problem creating temporary directory: "_s, dir, '\n');
       return 0;
     }
   } else {
@@ -870,17 +833,16 @@ int cmCPackGenerator::InstallCMakeProject(
     if (!cmsys::SystemTools::MakeDirectory(tempInstallDirectory,
                                            default_dir_mode)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem creating temporary directory: "
-                      << tempInstallDirectory << std::endl);
+                    "Problem creating temporary directory: "_s,
+                    tempInstallDirectory, '\n');
       return 0;
     }
 
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "- Using non-DESTDIR install... (mf.AddDefinition)"
-                    << std::endl);
+                  "- Using non-DESTDIR install... (mf.AddDefinition)\n"_s);
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "- Setting CMAKE_INSTALL_PREFIX to '" << tempInstallDirectory
-                                                        << "'" << std::endl);
+                  "- Setting CMAKE_INSTALL_PREFIX to '"_s,
+                  tempInstallDirectory, "'\n"_s);
   }
 
   if (!buildConfig.empty()) {
@@ -974,9 +936,8 @@ int cmCPackGenerator::InstallCMakeProject(
       localFileName =
         localFileName.substr(localFileName.find_first_not_of('/'));
       this->Components[component].Files.push_back(localFileName);
-      cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                    "Adding file <" << localFileName << "> to component <"
-                                    << component << ">" << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_DEBUG, "Adding file <"_s, localFileName,
+                    "> to component <"_s, component, ">\n"_s);
     }
   }
 
@@ -986,8 +947,8 @@ int cmCPackGenerator::InstallCMakeProject(
     }
     absoluteDestFiles += *d;
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "Got some ABSOLUTE DESTINATION FILES: " << absoluteDestFiles
-                                                          << std::endl);
+                  "Got some ABSOLUTE DESTINATION FILES: "_s, absoluteDestFiles,
+                  '\n');
     // define component specific var
     if (componentInstall) {
       std::string absoluteDestFileComponent =
@@ -1018,13 +979,13 @@ bool cmCPackGenerator::GenerateChecksumFile(cmCryptoHash& crypto,
     packageFileName, "." + cmSystemTools::LowerCase(crypto.GetHashAlgoName()));
   cmsys::ofstream outF(hashFile.c_str());
   if (!outF) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot create checksum file: " << hashFile << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot create checksum file: "_s,
+                  hashFile, '\n');
     return false;
   }
   outF << crypto.HashFile(packageFileName) << "  " << filename << "\n";
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "- checksum file: " << hashFile << " generated." << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- checksum file: "_s, hashFile,
+                " generated.\n"_s);
   return true;
 }
 
@@ -1033,21 +994,17 @@ bool cmCPackGenerator::CopyPackageFile(std::string const& srcFilePath,
 {
   std::string destFilePath =
     cmStrCat(this->GetOption("CPACK_OUTPUT_FILE_PREFIX"), '/', filename);
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Copy final package(s): "
-                  << (!srcFilePath.empty() ? srcFilePath : "(NULL)") << " to "
-                  << (!destFilePath.empty() ? destFilePath : "(NULL)")
-                  << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Copy final package(s): "_s,
+                (!srcFilePath.empty() ? srcFilePath : "(NULL)"), " to "_s,
+                (!destFilePath.empty() ? destFilePath : "(NULL)"), '\n');
   if (!cmSystemTools::CopyFileIfDifferent(srcFilePath, destFilePath)) {
-    cmCPackLogger(
-      cmCPackLog::LOG_ERROR,
-      "Problem copying the package: "
-        << (!srcFilePath.empty() ? srcFilePath : "(NULL)") << " to "
-        << (!destFilePath.empty() ? destFilePath : "(NULL)") << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem copying the package: "_s,
+                  (!srcFilePath.empty() ? srcFilePath : "(NULL)"), " to "_s,
+                  (!destFilePath.empty() ? destFilePath : "(NULL)"), '\n');
     return false;
   }
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "- package: " << destFilePath << " generated." << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- package: "_s, destFilePath,
+                " generated.\n"_s);
   return true;
 }
 
@@ -1089,9 +1046,8 @@ void cmCPackGenerator::StoreOption(std::string const& op, ValueType value)
     this->MakefileMap->RemoveDefinition(op);
     return;
   }
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                this->GetNameOfClass() << "::SetOption(" << op << ", " << value
-                                       << ")" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, this->GetNameOfClass(),
+                "::SetOption("_s, op, ", "_s, value, ")\n"_s);
   this->MakefileMap->AddDefinition(op, value);
 }
 
@@ -1106,8 +1062,8 @@ void cmCPackGenerator::SetOption(std::string const& op, cmValue value)
 
 int cmCPackGenerator::DoPackage()
 {
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                "Create package using " << this->Name << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Create package using "_s, this->Name,
+                '\n');
 
   // Prepare CPack internal name and check
   // values for many CPACK_xxx vars
@@ -1124,31 +1080,29 @@ int cmCPackGenerator::DoPackage()
   if (this->GetOption("CPACK_REMOVE_TOPLEVEL_DIRECTORY").IsOn()) {
     cmValue toplevelDirectory = this->GetOption("CPACK_TOPLEVEL_DIRECTORY");
     if (toplevelDirectory && cmSystemTools::FileExists(*toplevelDirectory)) {
-      cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "Remove toplevel directory: " << *toplevelDirectory
-                                                  << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Remove toplevel directory: "_s,
+                    *toplevelDirectory, '\n');
       if (!cmSystemTools::RepeatedRemoveDirectory(*toplevelDirectory)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Problem removing toplevel directory: "
-                        << *toplevelDirectory << std::endl);
+                      "Problem removing toplevel directory: "_s,
+                      *toplevelDirectory, '\n');
         return 0;
       }
     }
   }
 
   // Install the project (to the temporary install-directory).
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "About to install project " << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "About to install project \n"_s);
   if (!this->InstallProject()) {
     return 0;
   }
-  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Done install project " << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Done install project \n"_s);
 
   // Determine the temporary directory whose content shall be packaged.
   cmValue tempDirectory = this->GetOption("CPACK_TEMPORARY_DIRECTORY");
 
   // Determine and store internally the list of files to be installed.
-  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Find files" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Find files\n"_s);
   {
     cmsys::Glob gl;
     std::string findExpr = cmStrCat(tempDirectory, "/*"_s);
@@ -1157,8 +1111,7 @@ int cmCPackGenerator::DoPackage()
     gl.SetRecurseThroughSymlinks(false);
     if (!gl.FindFiles(findExpr)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Cannot find any files in the packaging tree"
-                      << std::endl);
+                    "Cannot find any files in the packaging tree\n"_s);
       return 0;
     }
     this->files = gl.GetFiles();
@@ -1173,21 +1126,19 @@ int cmCPackGenerator::DoPackage()
   }
   this->toplevel = *tempDirectory;
 
-  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Create package" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Create package\n"_s);
 
   // Determine and store internally the list of packages to create.
   // Note: Initially, this only contains a single package.
   {
     cmValue tempPackageFileName =
       this->GetOption("CPACK_TEMPORARY_PACKAGE_FILE_NAME");
-    cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                  "Package files to: "
-                    << (tempPackageFileName ? *tempPackageFileName : "(NULL)")
-                    << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Package files to: "_s,
+                  (tempPackageFileName ? *tempPackageFileName : "(NULL)"),
+                  '\n');
     if (tempPackageFileName &&
         cmSystemTools::FileExists(*tempPackageFileName)) {
-      cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "Remove old package file" << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Remove old package file\n"_s);
       cmSystemTools::RemoveFile(*tempPackageFileName);
     }
     this->packageFileNames.clear();
@@ -1208,7 +1159,7 @@ int cmCPackGenerator::DoPackage()
 
     if (!this->PackageFiles() || cmSystemTools::GetErrorOccurredFlag()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem compressing the directory" << std::endl);
+                    "Problem compressing the directory\n"_s);
       return 0;
     }
   }
@@ -1221,13 +1172,12 @@ int cmCPackGenerator::DoPackage()
 
     cmList const scripts{ postBuildScripts };
     for (auto const& script : scripts) {
-      cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                    "Executing post-build script: " << script << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_OUTPUT, "Executing post-build script: "_s,
+                    script, '\n');
 
       if (!this->MakefileMap->ReadListFile(script)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "The post-build script not found: " << script
-                                                          << std::endl);
+                      "The post-build script not found: "_s, script, '\n');
         return 0;
       }
     }
@@ -1257,9 +1207,8 @@ int cmCPackGenerator::DoPackage()
    *  - the initially provided name may have changed
    *    (because the specific generator did 'normalize' it)
    */
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Copying final package(s) [" << this->packageFileNames.size()
-                                             << "]:" << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Copying final package(s) ["_s,
+                this->packageFileNames.size(), "]:\n"_s);
   /* now copy package one by one */
   for (std::string const& pkgFileName : this->packageFileNames) {
     std::string filename(cmSystemTools::GetFilenameName(pkgFileName));
@@ -1288,8 +1237,7 @@ int cmCPackGenerator::Initialize(std::string const& name, cmMakefile* mf)
   if (config) {
     if (!mf->ReadListFile(*config)) {
       cmCPackLogger(cmCPackLog::LOG_WARNING,
-                    "CPACK_PROJECT_CONFIG_FILE not found: " << *config
-                                                            << std::endl);
+                    "CPACK_PROJECT_CONFIG_FILE not found: "_s, *config, '\n');
     }
   }
   int result = this->InitializeInternal();
@@ -1317,34 +1265,30 @@ int cmCPackGenerator::Initialize(std::string const& name, cmMakefile* mf)
                     "Variable CPACK_TEMPORARY_INSTALL_DIRECTORY is set, which "
                     "is not recommended. For backwards-compatibility we will "
                     "also set CPACK_TEMPORARY_DIRECTORY to the same value and "
-                    "proceed. However, better set neither of them!"
-                      << std::endl);
+                    "proceed. However, better set neither of them!\n"_s);
       this->MakefileMap->AddDefinition("CPACK_TEMPORARY_DIRECTORY", val1);
     } else if (!val1.Get() && val2.Get()) {
-      cmCPackLogger(
-        cmCPackLog::LOG_WARNING,
-        "Variable CPACK_TEMPORARY_DIRECTORY is set, which is not recommended."
-          << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_WARNING,
+                    "Variable CPACK_TEMPORARY_DIRECTORY is set, which is not "
+                    "recommended.\n"_s);
       cmCPackLogger(
         cmCPackLog::LOG_DEBUG,
         "For backwards-compatibility we will set "
         "CPACK_TEMPORARY_INSTALL_DIRECTORY to the same value as "
-        "CPACK_TEMPORARY_DIRECTORY. However, better set neither of them!"
-          << std::endl);
+        "CPACK_TEMPORARY_DIRECTORY. However, better set neither of them!\n"_s);
       this->MakefileMap->AddDefinition("CPACK_TEMPORARY_INSTALL_DIRECTORY",
                                        val2);
     } else {
       cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "CPACK_TEMPORARY_INSTALL_DIRECTORY is already set to: "
-                      << val1 << std::endl);
-      cmCPackLogger(
-        cmCPackLog::LOG_VERBOSE,
-        "CPACK_TEMPORARY_DIRECTORY is already set to: " << val2 << std::endl);
+                    "CPACK_TEMPORARY_INSTALL_DIRECTORY is already set to: "_s,
+                    val1, '\n');
+      cmCPackLogger(cmCPackLog::LOG_VERBOSE,
+                    "CPACK_TEMPORARY_DIRECTORY is already set to: "_s, val2,
+                    '\n');
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Variables CPACK_TEMPORARY_DIRECTORY and "
                     "CPACK_TEMPORARY_INSTALL_DIRECTORY are both set but to "
-                    "different values. This is not supported!"
-                      << std::endl);
+                    "different values. This is not supported!\n"_s);
       return 0;
     }
   } else if (val1.Get() && val2.Get()) {
@@ -1352,8 +1296,7 @@ int cmCPackGenerator::Initialize(std::string const& name, cmMakefile* mf)
                   "Variables CPACK_TEMPORARY_DIRECTORY and "
                   "CPACK_TEMPORARY_INSTALL_DIRECTORY are both set. Because "
                   "they are set to the same value we can still proceed. "
-                  "However, better set neither of them!"
-                    << std::endl);
+                  "However, better set neither of them!\n"_s);
   }
 
   return result;
@@ -1406,7 +1349,7 @@ cmValue cmCPackGenerator::GetOption(std::string const& op) const
   cmValue ret = this->MakefileMap->GetDefinition(op);
   if (!ret) {
     cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "Warning, GetOption return NULL for: " << op << std::endl);
+                  "Warning, GetOption return NULL for: "_s, op, '\n');
   }
   return ret;
 }
@@ -1456,10 +1399,8 @@ char const* cmCPackGenerator::GetInstallPath()
 
 char const* cmCPackGenerator::GetPackagingInstallPrefix()
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "GetPackagingInstallPrefix: '"
-                  << this->GetOption("CPACK_PACKAGING_INSTALL_PREFIX") << "'"
-                  << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "GetPackagingInstallPrefix: '"_s,
+                this->GetOption("CPACK_PACKAGING_INSTALL_PREFIX"), "'\n"_s);
 
   return this->GetOption("CPACK_PACKAGING_INSTALL_PREFIX")->c_str();
 }
@@ -1467,8 +1408,7 @@ char const* cmCPackGenerator::GetPackagingInstallPrefix()
 std::string cmCPackGenerator::FindTemplate(std::string_view name,
                                            std::optional<std::string_view> alt)
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Look for template: " << name << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Look for template: "_s, name, '\n');
   // Search CMAKE_MODULE_PATH for a custom template.
   std::string ffile = this->MakefileMap->GetModulesFile(name);
   if (ffile.empty()) {
@@ -1480,8 +1420,7 @@ std::string cmCPackGenerator::FindTemplate(std::string_view name,
       ffile.clear();
     }
   }
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Found template: " << ffile << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Found template: "_s, ffile, '\n');
   return ffile;
 }
 
@@ -1505,12 +1444,12 @@ int cmCPackGenerator::CleanTemporaryDirectory()
   std::string tempInstallDirectory =
     this->GetOption("CPACK_TEMPORARY_DIRECTORY");
   if (cmsys::SystemTools::FileExists(tempInstallDirectory)) {
-    cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "- Clean temporary : " << tempInstallDirectory << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_OUTPUT, "- Clean temporary : "_s,
+                  tempInstallDirectory, '\n');
     if (!cmSystemTools::RepeatedRemoveDirectory(tempInstallDirectory)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem removing temporary directory: "
-                      << tempInstallDirectory << std::endl);
+                    "Problem removing temporary directory: "_s,
+                    tempInstallDirectory, '\n');
       return 0;
     }
   }
@@ -1545,10 +1484,8 @@ int cmCPackGenerator::PrepareGroupingKind()
   std::string groupingType = *this->GetOption("CPACK_COMPONENTS_GROUPING");
 
   if (!groupingType.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                  "[" << this->Name << "]"
-                      << " requested component grouping = " << groupingType
-                      << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_VERBOSE, '[', this->Name,
+                  "] requested component grouping = "_s, groupingType, '\n');
     if (groupingType == "ALL_COMPONENTS_IN_ONE") {
       method = ONE_PACKAGE;
     } else if (groupingType == "IGNORE") {
@@ -1557,11 +1494,9 @@ int cmCPackGenerator::PrepareGroupingKind()
       method = ONE_PACKAGE_PER_GROUP;
     } else {
       cmCPackLogger(
-        cmCPackLog::LOG_WARNING,
-        "[" << this->Name << "]"
-            << " requested component grouping type <" << groupingType
-            << "> UNKNOWN not in (ALL_COMPONENTS_IN_ONE,IGNORE,ONE_PER_GROUP)"
-            << std::endl);
+        cmCPackLog::LOG_WARNING, '[', this->Name,
+        "] requested component grouping type <"_s, groupingType,
+        "> UNKNOWN not in (ALL_COMPONENTS_IN_ONE,IGNORE,ONE_PER_GROUP)\n"_s);
     }
   }
 
@@ -1575,11 +1510,9 @@ int cmCPackGenerator::PrepareGroupingKind()
       method = ONE_PACKAGE_PER_COMPONENT;
     }
     cmCPackLogger(
-      cmCPackLog::LOG_WARNING,
-      "[" << this->Name << "]"
-          << " One package per component group requested, "
-          << "but NO component groups exist: Ignoring component group."
-          << std::endl);
+      cmCPackLog::LOG_WARNING, '[', this->Name,
+      "] One package per component group requested, but NO component groups "
+      "exist: Ignoring component group.\n"_s);
   }
 
   // if user specified packaging method, override the default packaging
@@ -1591,11 +1524,9 @@ int cmCPackGenerator::PrepareGroupingKind()
   char const* method_names[] = { "ALL_COMPONENTS_IN_ONE", "IGNORE",
                                  "ONE_PER_GROUP", "UNKNOWN" };
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "[" << this->Name << "]"
-                    << " requested component grouping = "
-                    << method_names[this->componentPackageMethod]
-                    << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, '[', this->Name,
+                "] requested component grouping = "_s,
+                method_names[this->componentPackageMethod], '\n');
 
   return 1;
 }

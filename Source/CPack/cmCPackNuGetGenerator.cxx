@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <iterator>
 #include <map>
-#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,8 +25,7 @@ bool cmCPackNuGetGenerator::SupportsComponentInstallation() const
 
 int cmCPackNuGetGenerator::PackageFiles()
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Toplevel: " << this->toplevel << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Toplevel: "_s, this->toplevel, '\n');
 
   /* Reset package file name list it will be populated after the
    * `CPackNuGet.cmake` run */
@@ -59,7 +57,7 @@ int cmCPackNuGetGenerator::PackageFiles()
     this->AddGeneratedPackageNames();
   } else {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while execution CPackNuGet.cmake" << std::endl);
+                  "Error while execution CPackNuGet.cmake\n"_s);
   }
 
   return retval;
@@ -72,8 +70,8 @@ void cmCPackNuGetGenerator::SetupGroupComponentVariables(bool ignoreGroup)
   if (!ignoreGroup) {
     std::vector<std::string> groups;
     for (auto const& compG : this->ComponentGroups) {
-      cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                    "Packaging component group: " << compG.first << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Packaging component group: "_s,
+                    compG.first, '\n');
       groups.push_back(compG.first);
       auto compGUp =
         cmSystemTools::UpperCase(cmSystemTools::MakeCidentifier(compG.first));
@@ -98,11 +96,8 @@ void cmCPackNuGetGenerator::SetupGroupComponentVariables(bool ignoreGroup)
       // Does the component belong to a group?
       if (!comp.second.Group) {
         cmCPackLogger(
-          cmCPackLog::LOG_VERBOSE,
-          "Component <"
-            << comp.second.Name
-            << "> does not belong to any group, package it separately."
-            << std::endl);
+          cmCPackLog::LOG_VERBOSE, "Component <"_s, comp.second.Name,
+          "> does not belong to any group, package it separately.\n"_s);
         components.push_back(comp.first);
       }
     }
@@ -128,8 +123,8 @@ void cmCPackNuGetGenerator::AddGeneratedPackageNames()
   if (!files_list) {
     cmCPackLogger(
       cmCPackLog::LOG_ERROR,
-      "Error while execution CPackNuGet.cmake: No NuGet package has generated"
-        << std::endl);
+      "Error while execution CPackNuGet.cmake: No NuGet package has "
+      "generated\n"_s);
     return;
   }
   // add the generated packages to package file names list

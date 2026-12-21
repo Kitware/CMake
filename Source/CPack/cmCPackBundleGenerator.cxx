@@ -2,7 +2,6 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCPackBundleGenerator.h"
 
-#include <sstream>
 #include <vector>
 
 #include <cmext/string_view>
@@ -21,9 +20,9 @@ int cmCPackBundleGenerator::InitializeInternal()
 {
   cmValue name = this->GetOption("CPACK_BUNDLE_NAME");
   if (!name) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_BUNDLE_NAME must be set to use the Bundle generator."
-                    << std::endl);
+    cmCPackLogger(
+      cmCPackLog::LOG_ERROR,
+      "CPACK_BUNDLE_NAME must be set to use the Bundle generator.\n"_s);
 
     return 0;
   }
@@ -33,7 +32,7 @@ int cmCPackBundleGenerator::InitializeInternal()
 
     if (codesign_path.empty()) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Cannot locate codesign command" << std::endl);
+                    "Cannot locate codesign command\n"_s);
       return 0;
     }
     this->SetOptionIfNotSet("CPACK_COMMAND_CODESIGN", codesign_path);
@@ -56,8 +55,7 @@ int cmCPackBundleGenerator::ConstructBundle()
   // Get required arguments ...
   cmValue cpack_bundle_name = this->GetOption("CPACK_BUNDLE_NAME");
   if (cpack_bundle_name->empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_BUNDLE_NAME must be set." << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "CPACK_BUNDLE_NAME must be set.\n"_s);
 
     return 0;
   }
@@ -65,15 +63,14 @@ int cmCPackBundleGenerator::ConstructBundle()
   cmValue cpack_bundle_plist = this->GetOption("CPACK_BUNDLE_PLIST");
   if (cpack_bundle_plist->empty()) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_BUNDLE_PLIST must be set." << std::endl);
+                  "CPACK_BUNDLE_PLIST must be set.\n"_s);
 
     return 0;
   }
 
   cmValue cpack_bundle_icon = this->GetOption("CPACK_BUNDLE_ICON");
   if (cpack_bundle_icon->empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPACK_BUNDLE_ICON must be set." << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "CPACK_BUNDLE_ICON must be set.\n"_s);
 
     return 0;
   }
@@ -101,8 +98,7 @@ int cmCPackBundleGenerator::ConstructBundle()
   if (!this->CopyFile(plist_source, plist_target)) {
     cmCPackLogger(
       cmCPackLog::LOG_ERROR,
-      "Error copying plist.  Check the value of CPACK_BUNDLE_PLIST."
-        << std::endl);
+      "Error copying plist.  Check the value of CPACK_BUNDLE_PLIST.\n"_s);
 
     return 0;
   }
@@ -116,8 +112,7 @@ int cmCPackBundleGenerator::ConstructBundle()
   if (!this->CopyFile(icon_source, icon_target)) {
     cmCPackLogger(
       cmCPackLog::LOG_ERROR,
-      "Error copying bundle icon.  Check the value of CPACK_BUNDLE_ICON."
-        << std::endl);
+      "Error copying bundle icon.  Check the value of CPACK_BUNDLE_ICON.\n"_s);
 
     return 0;
   }
@@ -133,8 +128,7 @@ int cmCPackBundleGenerator::ConstructBundle()
     if (!this->CopyFile(command_source, command_target)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error copying startup command. "
-                    " Check the value of CPACK_BUNDLE_STARTUP_COMMAND."
-                      << std::endl);
+                    " Check the value of CPACK_BUNDLE_STARTUP_COMMAND.\n"_s);
 
       return 0;
     }
@@ -194,9 +188,8 @@ int cmCPackBundleGenerator::SignBundle(std::string const& src_dir)
                  bundle_path, file, '"');
 
       if (!this->RunCommand(temp_sign_file_cmd, &output)) {
-        cmCPackLogger(cmCPackLog::LOG_ERROR,
-                      "Error signing file:" << bundle_path << file << std::endl
-                                            << output << std::endl);
+        cmCPackLogger(cmCPackLog::LOG_ERROR, "Error signing file:"_s,
+                      bundle_path, file, '\n', output, '\n');
 
         return 0;
       }
@@ -209,9 +202,7 @@ int cmCPackBundleGenerator::SignBundle(std::string const& src_dir)
 
     if (!this->RunCommand(temp_sign_binary_cmd, &output)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error signing the application binary." << std::endl
-                                                            << output
-                                                            << std::endl);
+                    "Error signing the application binary.\n"_s, output, '\n');
 
       return 0;
     }
@@ -230,20 +221,18 @@ int cmCPackBundleGenerator::SignBundle(std::string const& src_dir)
 
     if (!this->RunCommand(temp_codesign_cmd, &output)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error signing the application package." << std::endl
-                                                             << output
-                                                             << std::endl);
+                    "Error signing the application package.\n"_s, output,
+                    '\n');
 
       return 0;
     }
 
     cmCPackLogger(cmCPackLog::LOG_OUTPUT,
-                  "- Application has been codesigned" << std::endl);
+                  "- Application has been codesigned\n"_s);
     cmCPackLogger(cmCPackLog::LOG_VERBOSE,
                   (this->GetOption("CPACK_BUNDLE_APPLE_ENTITLEMENTS")
-                     ? "with entitlement sandboxing"
-                     : "without entitlement sandboxing")
-                    << std::endl);
+                     ? "with entitlement sandboxing\n"_s
+                     : "without entitlement sandboxing\n"_s));
   }
 
   return 1;

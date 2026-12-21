@@ -119,7 +119,7 @@ int main(int argc, char const* const* argv)
 
   if (cmSystemTools::GetLogicalWorkingDirectory().empty()) {
     cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                "Current working directory cannot be established.\n");
+                "Current working directory cannot be established.\n"_s);
     return 1;
   }
 
@@ -145,14 +145,14 @@ int main(int argc, char const* const* argv)
   auto const verboseLambda = [&log](std::string const&, cmake*,
                                     cmMakefile*) -> bool {
     log.SetVerbose(true);
-    cmCPack_Log(&log, cmCPackLog::LOG_OUTPUT, "Enable Verbose\n");
+    cmCPack_Log(&log, cmCPackLog::LOG_OUTPUT, "Enable Verbose\n"_s);
     return true;
   };
 
   auto const debugLambda = [&log](std::string const&, cmake*,
                                   cmMakefile*) -> bool {
     log.SetDebug(true);
-    cmCPack_Log(&log, cmCPackLog::LOG_OUTPUT, "Enable Debug\n");
+    cmCPack_Log(&log, cmCPackLog::LOG_OUTPUT, "Enable Debug\n"_s);
     return true;
   };
 
@@ -227,26 +227,25 @@ int main(int argc, char const* const* argv)
       } },
     CommandArgument{ "--presets-file", "No file specified for --presets-file",
                      CommandArgument::Values::One, presetFileLambda },
-    CommandArgument{ "-D", CommandArgument::Values::One,
-                     CommandArgument::RequiresSeparator::No,
-                     [&log, &definitions](std::string const& arg, cmake*,
-                                          cmMakefile*) -> bool {
-                       std::string value = arg;
-                       size_t pos = value.find_first_of('=');
-                       if (pos == std::string::npos) {
-                         cmCPack_Log(
-                           &log, cmCPackLog::LOG_ERROR,
-                           "Please specify CPack definitions as: KEY=VALUE\n");
-                         return false;
-                       }
-                       std::string key = value.substr(0, pos);
-                       value.erase(0, pos + 1);
-                       definitions[key] = value;
-                       cmCPack_Log(&log, cmCPackLog::LOG_DEBUG,
-                                   "Set CPack variable: " << key << " to \""
-                                                          << value << "\"\n");
-                       return true;
-                     } },
+    CommandArgument{
+      "-D", CommandArgument::Values::One,
+      CommandArgument::RequiresSeparator::No,
+      [&log, &definitions](std::string const& arg, cmake*,
+                           cmMakefile*) -> bool {
+        std::string value = arg;
+        size_t pos = value.find_first_of('=');
+        if (pos == std::string::npos) {
+          cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
+                      "Please specify CPack definitions as: KEY=VALUE\n"_s);
+          return false;
+        }
+        std::string key = value.substr(0, pos);
+        value.erase(0, pos + 1);
+        definitions[key] = value;
+        cmCPack_Log(&log, cmCPackLog::LOG_DEBUG, "Set CPack variable: "_s, key,
+                    " to \""_s, value, "\"\n"_s);
+        return true;
+      } },
   };
 
   cmake cminst(cmState::Role::CPack);
@@ -276,7 +275,7 @@ int main(int argc, char const* const* argv)
         error =
           cmStrCat(std::move(error), ". Did you mean: "_s, suggestion, '?');
       }
-      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, error << '\n');
+      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, std::move(error), '\n');
       parsed = false;
     }
   }
@@ -304,9 +303,8 @@ int main(int argc, char const* const* argv)
                                                   presetsArgs.PresetsFile);
     if (result != true) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "Could not read presets from "
-                    << workingDirectory << ":\n"
-                    << presetsGraph.parseState.GetErrorMessage() << '\n');
+                  "Could not read presets from "_s, workingDirectory, ":\n"_s,
+                  presetsGraph.parseState.GetErrorMessage(), '\n');
       return 1;
     }
 
@@ -324,7 +322,7 @@ int main(int argc, char const* const* argv)
       resolveResult.StatusCode, resolveResult.ErrorPresetName,
       resolveResult.Suggestion, workingDirectory);
     if (resolveError) {
-      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, *resolveError << "\n");
+      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, *resolveError, '\n');
       presetsGraph.PrintPackagePresetList(
         presetGeneratorsPresent,
         cmCMakePresetsGraph::PresetListMode::Available,
@@ -334,7 +332,7 @@ int main(int argc, char const* const* argv)
     auto const* expandedPreset = resolveResult.Preset;
 
     if (!presetGeneratorsPresent(*expandedPreset)) {
-      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, "Cannot use preset");
+      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, "Cannot use preset"_s);
       presetsGraph.PrintPackagePresetList(
         presetGeneratorsPresent,
         cmCMakePresetsGraph::PresetListMode::Available,
@@ -346,9 +344,8 @@ int main(int argc, char const* const* argv)
       presetsGraph.ConfigurePresets.find(expandedPreset->ConfigurePreset);
     if (configurePresetPair == presetsGraph.ConfigurePresets.end()) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "No such configure preset in "
-                    << workingDirectory << ": \""
-                    << expandedPreset->ConfigurePreset << "\"\n");
+                  "No such configure preset in "_s, workingDirectory, ": \""_s,
+                  expandedPreset->ConfigurePreset, "\"\n"_s);
       presetsGraph.PrintConfigurePresetList(
         cmCMakePresetsGraph::PresetListMode::Available,
         configureUsabilityCheck);
@@ -357,9 +354,8 @@ int main(int argc, char const* const* argv)
 
     if (configurePresetPair->second.Unexpanded.Hidden) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "Cannot use hidden configure preset in "
-                    << workingDirectory << ": \""
-                    << expandedPreset->ConfigurePreset << "\"\n");
+                  "Cannot use hidden configure preset in "_s, workingDirectory,
+                  ": \""_s, expandedPreset->ConfigurePreset, "\"\n"_s);
       presetsGraph.PrintConfigurePresetList(
         cmCMakePresetsGraph::PresetListMode::Available,
         configureUsabilityCheck);
@@ -369,9 +365,9 @@ int main(int argc, char const* const* argv)
     auto const& expandedConfigurePreset = configurePresetPair->second.Expanded;
     if (!expandedConfigurePreset) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "Could not evaluate configure preset \""
-                    << expandedPreset->ConfigurePreset
-                    << "\": Invalid macro expansion\n");
+                  "Could not evaluate configure preset \""_s,
+                  expandedPreset->ConfigurePreset,
+                  "\": Invalid macro expansion\n"_s);
       return 1;
     }
 
@@ -427,8 +423,8 @@ int main(int argc, char const* const* argv)
     }
   }
 
-  cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE,
-              "Read CPack config file: " << cpackConfigFile << '\n');
+  cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE, "Read CPack config file: "_s,
+              cpackConfigFile, '\n');
 
   bool cpackConfigFileSpecified = true;
   if (!cpackConfigFile.empty()) {
@@ -457,7 +453,7 @@ int main(int argc, char const* const* argv)
     // generator modules and the install scripts of the project.
     std::string error;
     if (!cmListFileCoverage::Start(error)) {
-      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, error << '\n');
+      cmCPack_Log(&log, cmCPackLog::LOG_ERROR, std::move(error), '\n');
       return 1;
     }
 
@@ -467,7 +463,7 @@ int main(int argc, char const* const* argv)
       globalMF.GetModulesFile("CMakeDetermineSystem.cmake");
     if (!globalMF.ReadListFile(systemFile)) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "Error reading CMakeDetermineSystem.cmake\n");
+                  "Error reading CMakeDetermineSystem.cmake\n"_s);
       return 1;
     }
 
@@ -475,7 +471,7 @@ int main(int argc, char const* const* argv)
       globalMF.GetModulesFile("CMakeSystemSpecificInformation.cmake");
     if (!globalMF.ReadListFile(systemFile)) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "Error reading CMakeSystemSpecificInformation.cmake\n");
+                  "Error reading CMakeSystemSpecificInformation.cmake\n"_s);
       return 1;
     }
 
@@ -485,18 +481,17 @@ int main(int argc, char const* const* argv)
 
     if (cmSystemTools::FileExists(cpackConfigFile)) {
       cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE,
-                  "Read CPack configuration file: " << cpackConfigFile
-                                                    << '\n');
+                  "Read CPack configuration file: "_s, cpackConfigFile, '\n');
       if (!globalMF.ReadListFile(cpackConfigFile)) {
         cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                    "Problem reading CPack config file: \"" << cpackConfigFile
-                                                            << "\"\n");
+                    "Problem reading CPack config file: \""_s, cpackConfigFile,
+                    "\"\n"_s);
         return 1;
       }
     } else if (cpackConfigFileSpecified) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "Cannot find CPack config file: \"" << cpackConfigFile
-                                                      << "\"\n");
+                  "Cannot find CPack config file: \""_s, cpackConfigFile,
+                  "\"\n"_s);
       return 1;
     }
 
@@ -539,17 +534,17 @@ int main(int argc, char const* const* argv)
     cmValue genList = globalMF.GetDefinition("CPACK_GENERATOR");
     if (!genList) {
       cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                  "CPack generator not specified\n");
+                  "CPack generator not specified\n"_s);
     } else {
       cmList generatorsList{ *genList };
       for (std::string const& gen : generatorsList) {
         cmMakefile::ScopePushPop raii(&globalMF);
         cmMakefile* mf = &globalMF;
-        cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE,
-                    "Specified generator: " << gen << '\n');
+        cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE, "Specified generator: "_s,
+                    gen, '\n');
         if (!mf->GetDefinition("CPACK_PACKAGE_NAME")) {
           cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                      "CPack project name not specified" << '\n');
+                      "CPack project name not specified\n"_s);
           parsed = false;
         }
         if (parsed &&
@@ -557,12 +552,11 @@ int main(int argc, char const* const* argv)
               (mf->GetDefinition("CPACK_PACKAGE_VERSION_MAJOR") &&
                mf->GetDefinition("CPACK_PACKAGE_VERSION_MINOR") &&
                mf->GetDefinition("CPACK_PACKAGE_VERSION_PATCH")))) {
-          cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                      "CPack project version not specified\n"
-                      "Specify CPACK_PACKAGE_VERSION, or "
-                      "CPACK_PACKAGE_VERSION_MAJOR, "
-                      "CPACK_PACKAGE_VERSION_MINOR, and "
-                      "CPACK_PACKAGE_VERSION_PATCH.\n");
+          cmCPack_Log(
+            &log, cmCPackLog::LOG_ERROR,
+            "CPack project version not specified\n"
+            "Specify CPACK_PACKAGE_VERSION, or CPACK_PACKAGE_VERSION_MAJOR, "
+            "CPACK_PACKAGE_VERSION_MINOR, and CPACK_PACKAGE_VERSION_PATCH.\n"_s);
           parsed = false;
         }
         if (parsed) {
@@ -573,7 +567,7 @@ int main(int argc, char const* const* argv)
             cpackGenerator->SetTraceExpand(cminst.GetTraceExpand());
           } else {
             cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                        "Could not create CPack generator: " << gen << '\n');
+                        "Could not create CPack generator: "_s, gen, '\n');
             // Print out all the valid generators
             cmDocumentation generatorDocs;
             generatorDocs.SetSection("Generators",
@@ -586,7 +580,7 @@ int main(int argc, char const* const* argv)
 
           if (parsed && !cpackGenerator->Initialize(gen, mf)) {
             cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                        "Cannot initialize the generator " << gen << '\n');
+                        "Cannot initialize the generator "_s, gen, '\n');
             parsed = false;
           }
 
@@ -599,16 +593,15 @@ int main(int argc, char const* const* argv)
               "Please specify build tree of the project that uses CMake "
               "using CPACK_INSTALL_CMAKE_PROJECTS, specify "
               "CPACK_INSTALL_COMMANDS, CPACK_INSTALL_SCRIPT, or "
-              "CPACK_INSTALLED_DIRECTORIES.\n");
+              "CPACK_INSTALLED_DIRECTORIES.\n"_s);
             parsed = false;
           }
           if (parsed) {
             cmValue projName = mf->GetDefinition("CPACK_PACKAGE_NAME");
-            cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE,
-                        "Use generator: " << cpackGenerator->GetNameOfClass()
-                                          << '\n');
-            cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE,
-                        "For project: " << *projName << '\n');
+            cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE, "Use generator: "_s,
+                        cpackGenerator->GetNameOfClass(), '\n');
+            cmCPack_Log(&log, cmCPackLog::LOG_VERBOSE, "For project: "_s,
+                        *projName, '\n');
 
             cmValue projVersion = mf->GetDefinition("CPACK_PACKAGE_VERSION");
             if (!projVersion) {
@@ -627,8 +620,8 @@ int main(int argc, char const* const* argv)
             int res = cpackGenerator->DoPackage();
             if (!res) {
               cmCPack_Log(&log, cmCPackLog::LOG_ERROR,
-                          "Error when generating package: " << *projName
-                                                            << '\n');
+                          "Error when generating package: "_s, *projName,
+                          '\n');
               return 1;
             }
           }

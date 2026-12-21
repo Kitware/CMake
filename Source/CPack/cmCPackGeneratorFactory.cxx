@@ -2,8 +2,9 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCPackGeneratorFactory.h"
 
-#include <ostream>
 #include <utility>
+
+#include <cmext/string_view>
 
 #include "IFW/cmCPackIFWGenerator.h"
 #if ENABLE_BUILD_FREEBSD_PKG
@@ -210,7 +211,7 @@ void cmCPackGeneratorFactory::RegisterGenerator(
 {
   if (!createGenerator) {
     cmCPack_Log(this->Logger, cmCPackLog::LOG_ERROR,
-                "Cannot register generator" << std::endl);
+                "Cannot register generator\n"_s);
     return;
   }
   this->GeneratorCreators[name] = createGenerator;

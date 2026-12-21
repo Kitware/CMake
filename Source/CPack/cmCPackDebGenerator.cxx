@@ -147,16 +147,15 @@ DebGenerator::DebGenerator(
     this->ControlTarCompressionType = cmArchiveWrite::CompressNone;
   } else {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error unrecognized compression type: "
-                    << debianCompressionType << std::endl);
+                  "Error unrecognized compression type: "_s,
+                  debianCompressionType, '\n');
   }
 
   if (numThreads) {
     if (!cmStrToLong(*numThreads, &this->NumThreads)) {
       this->NumThreads = 1;
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Unrecognized number of threads: " << numThreads
-                                                       << std::endl);
+                    "Unrecognized number of threads: "_s, numThreads, '\n');
     }
   } else {
     this->NumThreads = 1;
@@ -167,8 +166,8 @@ DebGenerator::DebGenerator(
     if (!cmStrToLong(*debCompressionLevel, &compressionLevel)) {
       compressionLevel = 0;
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Unrecognized compression level: " << debCompressionLevel
-                                                       << std::endl);
+                    "Unrecognized compression level: "_s, debCompressionLevel,
+                    '\n');
     }
     this->CompressionLevel = static_cast<int>(compressionLevel);
   } else {
@@ -225,19 +224,17 @@ bool DebGenerator::generateDataTar() const
   cmGeneratedFileStream fileStream_data_tar;
   fileStream_data_tar.Open(filename_data_tar, false, true);
   if (!fileStream_data_tar) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error opening the file \""
-                    << filename_data_tar << "\" for writing" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error opening the file \""_s,
+                  filename_data_tar, "\" for writing\n"_s);
     return false;
   }
   cmArchiveWrite data_tar(
     fileStream_data_tar, this->TarCompressionType, this->DebianArchiveType,
     "UTF-8", this->CompressionLevel, static_cast<int>(this->NumThreads));
   if (!data_tar.Open()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error opening the archive \""
-                    << filename_data_tar
-                    << "\", ERROR = " << data_tar.GetError() << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error opening the archive \""_s,
+                  filename_data_tar, "\", ERROR = "_s, data_tar.GetError(),
+                  '\n');
     return false;
   }
 
@@ -251,9 +248,8 @@ bool DebGenerator::generateDataTar() const
   // e.g. /opt/bin/foo, /usr/bin/bar and /usr/bin/baz would
   // give /usr and /opt
   size_t topLevelLength = this->WorkDir.length();
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "WDIR: \"" << this->WorkDir
-                           << "\", length = " << topLevelLength << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "WDIR: \""_s, this->WorkDir,
+                "\", length = "_s, topLevelLength, '\n');
   std::set<std::string> orderedFiles;
 
   // we have to reconstruct the parent folders as well
@@ -269,13 +265,12 @@ bool DebGenerator::generateDataTar() const
   }
 
   for (std::string const& file : orderedFiles) {
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "FILEIT: \"" << file << "\"" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "FILEIT: \""_s, file, "\"\n"_s);
     std::string::size_type slashPos = file.find('/', topLevelLength + 1);
     std::string relativeDir =
       file.substr(topLevelLength, slashPos - topLevelLength);
-    cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                  "RELATIVEDIR: \"" << relativeDir << "\"" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_DEBUG, "RELATIVEDIR: \""_s, relativeDir,
+                  "\"\n"_s);
 
 #ifdef _WIN32
     std::string mode_t_adt_filename = file + ":cmake_mode_t";
@@ -300,14 +295,14 @@ bool DebGenerator::generateDataTar() const
     if (!data_tar.Add(file, topLevelLength, ".", false)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Problem adding file to tar:\n"
-                    "#top level directory: "
-                      << this->WorkDir
-                      << "\n"
-                         "#file: "
-                      << file
-                      << "\n"
-                         "#error:"
-                      << data_tar.GetError() << std::endl);
+                    "#top level directory: "_s,
+                    this->WorkDir,
+                    "\n"
+                    "#file: "_s,
+                    file,
+                    "\n"
+                    "#error:"_s,
+                    data_tar.GetError(), '\n');
       return false;
     }
   }
@@ -332,8 +327,8 @@ std::string DebGenerator::generateMD5File() const
     cmCryptoHash hasher(cmCryptoHash::AlgoMD5);
     std::string output = hasher.HashFile(file);
     if (output.empty()) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Problem computing the md5 of " << file << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, "Problem computing the md5 of "_s,
+                    file, '\n');
     }
 
     output = cmStrCat(std::move(output), "  "_s, file, '\n');
@@ -357,19 +352,17 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
   cmGeneratedFileStream fileStream_control_tar;
   fileStream_control_tar.Open(filename_control_tar, false, true);
   if (!fileStream_control_tar) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error opening the file \""
-                    << filename_control_tar << "\" for writing" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error opening the file \""_s,
+                  filename_control_tar, "\" for writing\n"_s);
     return false;
   }
   cmArchiveWrite control_tar(
     fileStream_control_tar, this->ControlTarCompressionType,
     this->DebianArchiveType, "UTF-8", this->CompressionLevel);
   if (!control_tar.Open()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error opening the archive \""
-                    << filename_control_tar
-                    << "\", ERROR = " << control_tar.GetError() << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error opening the archive \""_s,
+                  filename_control_tar, "\", ERROR = "_s,
+                  control_tar.GetError(), '\n');
     return false;
   }
 
@@ -397,12 +390,12 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
                        ".")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "Error adding file to tar:\n"
-                  "#top level directory: "
-                    << this->WorkDir
-                    << "\n"
-                       "#file: \"control\" or \"md5sums\"\n"
-                       "#error:"
-                    << control_tar.GetError() << std::endl);
+                  "#top level directory: "_s,
+                  this->WorkDir,
+                  "\n"
+                  "#file: \"control\" or \"md5sums\"\n"
+                  "#error:"_s,
+                  control_tar.GetError(), '\n');
     return false;
   }
 
@@ -411,12 +404,12 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
     if (!control_tar.Add(this->ShLibsFilename, this->WorkDir.length(), ".")) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error adding file to tar:\n"
-                    "#top level directory: "
-                      << this->WorkDir
-                      << "\n"
-                         "#file: \"shlibs\"\n"
-                         "#error:"
-                      << control_tar.GetError() << std::endl);
+                    "#top level directory: "_s,
+                    this->WorkDir,
+                    "\n"
+                    "#file: \"shlibs\"\n"
+                    "#error:"_s,
+                    control_tar.GetError(), '\n');
       return false;
     }
   }
@@ -427,12 +420,12 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
     if (!control_tar.Add(this->PostInst, this->WorkDir.length(), ".")) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error adding file to tar:\n"
-                    "#top level directory: "
-                      << this->WorkDir
-                      << "\n"
-                         "#file: \"postinst\"\n"
-                         "#error:"
-                      << control_tar.GetError() << std::endl);
+                    "#top level directory: "_s,
+                    this->WorkDir,
+                    "\n"
+                    "#file: \"postinst\"\n"
+                    "#error:"_s,
+                    control_tar.GetError(), '\n');
       return false;
     }
     control_tar.SetPermissions(permission644);
@@ -443,12 +436,12 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
     if (!control_tar.Add(this->PostRm, this->WorkDir.length(), ".")) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error adding file to tar:\n"
-                    "#top level directory: "
-                      << this->WorkDir
-                      << "\n"
-                         "#file: \"postinst\"\n"
-                         "#error:"
-                      << control_tar.GetError() << std::endl);
+                    "#top level directory: "_s,
+                    this->WorkDir,
+                    "\n"
+                    "#file: \"postinst\"\n"
+                    "#error:"_s,
+                    control_tar.GetError(), '\n');
       return false;
     }
     control_tar.SetPermissions(permission644);
@@ -458,12 +451,12 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
     if (!control_tar.Add(this->Triggers, this->WorkDir.length(), ".")) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "Error adding file to tar:\n"
-                    "#top level directory: "
-                      << this->WorkDir
-                      << "\n"
-                         "#file: \"triggers\"\n"
-                         "#error:"
-                      << control_tar.GetError() << std::endl);
+                    "#top level directory: "_s,
+                    this->WorkDir,
+                    "\n"
+                    "#file: \"triggers\"\n"
+                    "#error:"_s,
+                    control_tar.GetError(), '\n');
       return false;
     }
   }
@@ -497,11 +490,11 @@ bool DebGenerator::generateControlTar(std::string const& md5Filename) const
       if (!cmsys::SystemTools::FileExists(i)) {
         cmCPackLogger(cmCPackLog::LOG_WARNING,
                       "Adding file to tar:\n"
-                      "#top level directory: "
-                        << this->WorkDir
-                        << "\n"
-                           "#missing file: "
-                        << i << std::endl);
+                      "#top level directory: "_s,
+                      this->WorkDir,
+                      "\n"
+                      "#missing file: "_s,
+                      i, '\n');
       }
 
       if (cmsys::SystemTools::CopyFileIfDifferent(i, localcopy)) {
@@ -527,10 +520,8 @@ bool DebGenerator::generateDeb() const
   debStream.Open(outputPath, false, true);
   cmArchiveWrite deb(debStream, cmArchiveWrite::CompressNone, "arbsd");
   if (!deb.Open()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error opening the archive \""
-                    << outputPath << "\", ERROR = " << deb.GetError()
-                    << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Error opening the archive \""_s,
+                  outputPath, "\", ERROR = "_s, deb.GetError(), '\n');
     return false;
   }
 
@@ -547,14 +538,14 @@ bool DebGenerator::generateDeb() const
                tlDir.length())) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
                   "Error creating debian package:\n"
-                  "#top level directory: "
-                    << this->TopLevelDir
-                    << "\n"
-                       "#file: "
-                    << this->OutputName
-                    << "\n"
-                       "#error:"
-                    << deb.GetError() << std::endl);
+                  "#top level directory: "_s,
+                  this->TopLevelDir,
+                  "\n"
+                  "#file: "_s,
+                  this->OutputName,
+                  "\n"
+                  "#error:"_s,
+                  deb.GetError(), '\n');
     return false;
   }
   return true;
@@ -623,7 +614,7 @@ int cmCPackDebGenerator::PackageOnePack(std::string const& initialTopLevel,
   this->SetOption("CPACK_DEB_PACKAGE_COMPONENT_PART_PATH", component_path);
   if (!this->ReadListFile("Internal/CPack/CPackDeb.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while execution CPackDeb.cmake" << std::endl);
+                  "Error while execution CPackDeb.cmake\n"_s);
     return 0;
   }
 
@@ -650,8 +641,8 @@ int cmCPackDebGenerator::PackageComponents(bool ignoreGroup)
   }
 
   for (auto const& compG : this->ComponentGroups) {
-    cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                  "Packaging component group: " << compG.first << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Packaging component group: "_s,
+                  compG.first, '\n');
     // Begin the archive for this group
     retval &= this->PackageOnePack(initialTopLevel, compG.first);
   }
@@ -660,11 +651,8 @@ int cmCPackDebGenerator::PackageComponents(bool ignoreGroup)
     // Does the component belong to a group?
     if (!comp.second.Group) {
       cmCPackLogger(
-        cmCPackLog::LOG_VERBOSE,
-        "Component <"
-          << comp.second.Name
-          << "> does not belong to any group, package it separately."
-          << std::endl);
+        cmCPackLog::LOG_VERBOSE, "Component <"_s, comp.second.Name,
+        "> does not belong to any group, package it separately.\n"_s);
       // Begin the archive for this orphan component
       retval &= this->PackageOnePack(initialTopLevel, comp.first);
     }
@@ -683,8 +671,7 @@ int cmCPackDebGenerator::PackageComponentsAllInOne(
 
   cmCPackLogger(cmCPackLog::LOG_VERBOSE,
                 "Packaging all groups in one package..."
-                "(CPACK_COMPONENTS_ALL_[GROUPS_]IN_ONE_PACKAGE is set)"
-                  << std::endl);
+                "(CPACK_COMPONENTS_ALL_[GROUPS_]IN_ONE_PACKAGE is set)\n"_s);
 
   // The ALL GROUPS in ONE package case
   std::string localToplevel(initialTopLevel);
@@ -714,7 +701,7 @@ int cmCPackDebGenerator::PackageComponentsAllInOne(
   }
   if (!this->ReadListFile("Internal/CPack/CPackDeb.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while execution CPackDeb.cmake" << std::endl);
+                  "Error while execution CPackDeb.cmake\n"_s);
     return 0;
   }
 
@@ -750,7 +737,7 @@ bool cmCPackDebGenerator::createDebPackages()
     try {
       this->packageFiles = findFilesIn(path);
     } catch (std::runtime_error const& ex) {
-      cmCPackLogger(cmCPackLog::LOG_ERROR, ex.what() << std::endl);
+      cmCPackLogger(cmCPackLog::LOG_ERROR, ex.what(), '\n');
       return false;
     }
 
@@ -857,9 +844,9 @@ bool cmCPackDebGenerator::createDeb()
         *debian_pkg_multiarch != "foreign" &&
         *debian_pkg_multiarch != "allowed") {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "Error: invalid value for Multi-Arch: "
-                      << *debian_pkg_multiarch
-                      << ". Valid values are: same, foreign, allowed\n");
+                    "Error: invalid value for Multi-Arch: "_s,
+                    *debian_pkg_multiarch,
+                    ". Valid values are: same, foreign, allowed\n"_s);
       return false;
     }
     controlValues["Multi-Arch"] = *debian_pkg_multiarch;

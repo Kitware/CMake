@@ -2,6 +2,7 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCPackPKGGenerator.h"
 
+#include <sstream>
 #include <vector>
 
 #include <cmext/string_view>
@@ -29,7 +30,7 @@ bool cmCPackPKGGenerator::SupportsComponentInstallation() const
 int cmCPackPKGGenerator::InitializeInternal()
 {
   cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "cmCPackPKGGenerator::Initialize()" << std::endl);
+                "cmCPackPKGGenerator::Initialize()\n"_s);
 
   return this->Superclass::InitializeInternal();
 }
@@ -67,9 +68,10 @@ void cmCPackPKGGenerator::CreateBackground(char const* themeName,
     cmStrCat(metapackageFile, "/Contents/"_s, *bgFileName);
 
   if (!cmSystemTools::FileExists(bgFilePath)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Background image doesn't exist in the resource directory: "
-                    << *bgFileName << std::endl);
+    cmCPackLogger(
+      cmCPackLog::LOG_ERROR,
+      "Background image doesn't exist in the resource directory: "_s,
+      *bgFileName, '\n');
     return;
   }
 
@@ -113,9 +115,8 @@ void cmCPackPKGGenerator::WriteDistributionFile(char const* metapackageFile,
   std::string distributionTemplate =
     this->FindTemplate("CPack.distribution.dist.in");
   if (distributionTemplate.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot find input file: " << distributionTemplate
-                                             << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot find input file: "_s,
+                  distributionTemplate, '\n');
     return;
   }
 
@@ -388,29 +389,24 @@ bool cmCPackPKGGenerator::CopyCreateResourceFile(std::string const& name,
   std::string cpackVar = cmStrCat("CPACK_RESOURCE_FILE_"_s, uname);
   cmValue inFileName = this->GetOption(cpackVar);
   if (!inFileName) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "CPack option: "
-                    << cpackVar << " not specified. It should point to "
-                    << (!name.empty() ? name : "<empty>") << ".rtf, " << name
-                    << ".html, or " << name << ".txt file" << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "CPack option: "_s, cpackVar,
+                  " not specified. It should point to "_s,
+                  (!name.empty() ? name : "<empty>"), ".rtf, "_s, name,
+                  ".html, or "_s, name, ".txt file\n"_s);
     return false;
   }
   if (!cmSystemTools::FileExists(inFileName)) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot find " << (!name.empty() ? name : "<empty>")
-                                 << " resource file: " << inFileName
-                                 << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot find "_s,
+                  (!name.empty() ? name : "<empty>"), " resource file: "_s,
+                  inFileName, '\n');
     return false;
   }
   std::string ext = cmSystemTools::GetFilenameLastExtension(inFileName);
   if (ext != ".rtfd"_s && ext != ".rtf"_s && ext != ".html"_s &&
       ext != ".txt"_s) {
     cmCPackLogger(
-      cmCPackLog::LOG_ERROR,
-      "Bad file extension specified: "
-        << ext
-        << ". Currently only .rtfd, .rtf, .html, and .txt files allowed."
-        << std::endl);
+      cmCPackLog::LOG_ERROR, "Bad file extension specified: "_s, ext,
+      ". Currently only .rtfd, .rtf, .html, and .txt files allowed.\n"_s);
     return false;
   }
 
@@ -421,9 +417,9 @@ bool cmCPackPKGGenerator::CopyCreateResourceFile(std::string const& name,
   this->SetOption(cmStrCat("CPACK_RESOURCE_FILE_"_s, uname, "_NOPATH"_s),
                   cmStrCat(name, ext));
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Configure file: " << (inFileName ? *inFileName : "(NULL)")
-                                   << " to " << destFileName << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Configure file: "_s,
+                (inFileName ? *inFileName : "(NULL)"), " to "_s, destFileName,
+                '\n');
   this->ConfigureFile(inFileName, destFileName);
   return true;
 }
@@ -438,17 +434,16 @@ bool cmCPackPKGGenerator::CopyResourcePlistFile(std::string const& name,
   std::string inFName = cmStrCat("CPack."_s, name, ".in"_s);
   std::string inFileName = this->FindTemplate(inFName);
   if (inFileName.empty()) {
-    cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Cannot find input file: " << inFName << std::endl);
+    cmCPackLogger(cmCPackLog::LOG_ERROR, "Cannot find input file: "_s, inFName,
+                  '\n');
     return false;
   }
 
   std::string destFileName =
     cmStrCat(this->GetOption("CPACK_TOPLEVEL_DIRECTORY"), '/', outName);
 
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "Configure file: " << inFileName << " to " << destFileName
-                                   << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Configure file: "_s, inFileName,
+                " to "_s, destFileName, '\n');
   this->ConfigureFile(inFileName, destFileName);
   return true;
 }
@@ -460,8 +455,8 @@ int cmCPackPKGGenerator::CopyInstallScript(std::string const& resdir,
   std::string dst = cmStrCat(resdir, '/', name);
   cmSystemTools::CopyFileAlways(script, dst);
   cmSystemTools::SetPermissions(dst, 0777);
-  cmCPackLogger(cmCPackLog::LOG_VERBOSE,
-                "copy script : " << script << "\ninto " << dst << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_VERBOSE, "copy script : "_s, script,
+                "\ninto "_s, dst, '\n');
 
   return 1;
 }

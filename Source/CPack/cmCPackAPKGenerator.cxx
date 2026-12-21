@@ -2,9 +2,10 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmCPackAPKGenerator.h"
 
-#include <ostream>
 #include <string>
 #include <vector>
+
+#include <cmext/string_view>
 
 #include "cmCPackLog.h"
 #include "cmSystemTools.h"
@@ -22,12 +23,11 @@ int cmCPackAPKGenerator::InitializeInternal()
 
 int cmCPackAPKGenerator::PackageFiles()
 {
-  cmCPackLogger(cmCPackLog::LOG_DEBUG,
-                "Toplevel: " << this->toplevel << std::endl);
+  cmCPackLogger(cmCPackLog::LOG_DEBUG, "Toplevel: "_s, this->toplevel, '\n');
 
   if (!this->ReadListFile("Internal/CPack/CPackAPK.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while executing CPackAPK.cmake" << std::endl);
+                  "Error while executing CPackAPK.cmake\n"_s);
     return 0;
   }
 
@@ -35,8 +35,8 @@ int cmCPackAPKGenerator::PackageFiles()
   for (std::string const& packageFileName : this->packageFileNames) {
     if (!cmSystemTools::FileExists(packageFileName)) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
-                    "APK package was not generated at '" << packageFileName
-                                                         << "'" << std::endl);
+                    "APK package was not generated at '"_s, packageFileName,
+                    "'\n"_s);
       return 0;
     }
   }

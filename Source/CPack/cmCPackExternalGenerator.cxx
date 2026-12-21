@@ -7,10 +7,10 @@
 #include <utility>
 #include <vector>
 
+#include <cmext/string_view>
+
 #include <cm3p/json/value.h>
 #include <cm3p/json/writer.h>
-
-#include "cmsys/FStream.hxx"
 
 #include "cmCPackComponentGroup.h"
 #include "cmCPackLog.h"
@@ -26,7 +26,7 @@ int cmCPackExternalGenerator::InitializeInternal()
 
   if (!this->ReadListFile("Internal/CPack/CPackExternal.cmake")) {
     cmCPackLogger(cmCPackLog::LOG_ERROR,
-                  "Error while executing CPackExternal.cmake" << std::endl);
+                  "Error while executing CPackExternal.cmake\n"_s);
     return 0;
   }
 
@@ -68,8 +68,7 @@ int cmCPackExternalGenerator::PackageFiles()
     if (!cmSystemTools::FileIsFullPath(*packageScript)) {
       cmCPackLogger(
         cmCPackLog::LOG_ERROR,
-        "CPACK_EXTERNAL_PACKAGE_SCRIPT does not contain a full file path"
-          << std::endl);
+        "CPACK_EXTERNAL_PACKAGE_SCRIPT does not contain a full file path\n"_s);
       return 0;
     }
 
