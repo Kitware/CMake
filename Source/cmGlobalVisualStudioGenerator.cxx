@@ -294,7 +294,7 @@ std::string cmGlobalVisualStudioGenerator::GetStartupProjectName(
   cmLocalGenerator const* root) const
 {
   cmValue n = root->GetMakefile()->GetProperty("VS_STARTUP_PROJECT");
-  if (cmNonempty(n)) {
+  if (!n.IsEmpty()) {
     std::string startup = *n;
     if (this->FindTarget(startup)) {
       return startup;
@@ -596,7 +596,7 @@ bool cmGlobalVisualStudioGenerator::TargetIsFortranOnly(
   // a target with none of its own sources, e.g. when also using
   // object libraries.
   cmValue linkLang = gt->GetProperty("LINKER_LANGUAGE");
-  if (cmNonempty(linkLang)) {
+  if (!linkLang.IsEmpty()) {
     languages.insert(*linkLang);
   }
 

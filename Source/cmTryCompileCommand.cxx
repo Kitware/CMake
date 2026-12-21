@@ -57,7 +57,7 @@ bool cmTryCompileCommand(std::vector<std::string> const& args,
 
   cm::TargetType targetType = cm::TargetType::EXECUTABLE;
   cmValue tt = mf.GetDefinition("CMAKE_TRY_COMPILE_TARGET_TYPE");
-  if (cmNonempty(tt)) {
+  if (!tt.IsEmpty()) {
     if (*tt == cmState::GetTargetTypeName(cm::TargetType::EXECUTABLE)) {
       targetType = cm::TargetType::EXECUTABLE;
     } else if (*tt ==

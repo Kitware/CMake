@@ -181,7 +181,7 @@ void cmSearchPath::AddPrefixPaths(std::vector<std::string> const& paths)
     if (subdir == "include" || subdir == "lib") {
       cmValue arch =
         this->FC->Makefile->GetDefinition("CMAKE_LIBRARY_ARCHITECTURE");
-      if (cmNonempty(arch)) {
+      if (!arch.IsEmpty()) {
         std::string archNoUnknown = *arch;
         auto unknownAtPos = archNoUnknown.find("-unknown-");
         bool foundUnknown = unknownAtPos != std::string::npos;

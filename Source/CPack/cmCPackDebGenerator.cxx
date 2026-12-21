@@ -784,61 +784,61 @@ bool cmCPackDebGenerator::createDeb()
 
   cmValue debian_pkg_source =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_SOURCE");
-  if (cmNonempty(debian_pkg_source)) {
+  if (!debian_pkg_source.IsEmpty()) {
     controlValues["Source"] = *debian_pkg_source;
   }
   cmValue debian_pkg_dep = this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_DEPENDS");
-  if (cmNonempty(debian_pkg_dep)) {
+  if (!debian_pkg_dep.IsEmpty()) {
     controlValues["Depends"] = *debian_pkg_dep;
   }
   cmValue debian_pkg_rec =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_RECOMMENDS");
-  if (cmNonempty(debian_pkg_rec)) {
+  if (!debian_pkg_rec.IsEmpty()) {
     controlValues["Recommends"] = *debian_pkg_rec;
   }
   cmValue debian_pkg_sug =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_SUGGESTS");
-  if (cmNonempty(debian_pkg_sug)) {
+  if (!debian_pkg_sug.IsEmpty()) {
     controlValues["Suggests"] = *debian_pkg_sug;
   }
   cmValue debian_pkg_url =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_HOMEPAGE");
-  if (cmNonempty(debian_pkg_url)) {
+  if (!debian_pkg_url.IsEmpty()) {
     controlValues["Homepage"] = *debian_pkg_url;
   }
   cmValue debian_pkg_predep =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_PREDEPENDS");
-  if (cmNonempty(debian_pkg_predep)) {
+  if (!debian_pkg_predep.IsEmpty()) {
     controlValues["Pre-Depends"] = *debian_pkg_predep;
   }
   cmValue debian_pkg_enhances =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_ENHANCES");
-  if (cmNonempty(debian_pkg_enhances)) {
+  if (!debian_pkg_enhances.IsEmpty()) {
     controlValues["Enhances"] = *debian_pkg_enhances;
   }
   cmValue debian_pkg_breaks =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_BREAKS");
-  if (cmNonempty(debian_pkg_breaks)) {
+  if (!debian_pkg_breaks.IsEmpty()) {
     controlValues["Breaks"] = *debian_pkg_breaks;
   }
   cmValue debian_pkg_conflicts =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_CONFLICTS");
-  if (cmNonempty(debian_pkg_conflicts)) {
+  if (!debian_pkg_conflicts.IsEmpty()) {
     controlValues["Conflicts"] = *debian_pkg_conflicts;
   }
   cmValue debian_pkg_provides =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_PROVIDES");
-  if (cmNonempty(debian_pkg_provides)) {
+  if (!debian_pkg_provides.IsEmpty()) {
     controlValues["Provides"] = *debian_pkg_provides;
   }
   cmValue debian_pkg_replaces =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_REPLACES");
-  if (cmNonempty(debian_pkg_replaces)) {
+  if (!debian_pkg_replaces.IsEmpty()) {
     controlValues["Replaces"] = *debian_pkg_replaces;
   }
   cmValue debian_pkg_multiarch =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_MULTIARCH");
-  if (cmNonempty(debian_pkg_multiarch)) {
+  if (!debian_pkg_multiarch.IsEmpty()) {
     // check for valid values: same, foreign, allowed
     if (*debian_pkg_multiarch != "same" &&
         *debian_pkg_multiarch != "foreign" &&
@@ -858,11 +858,11 @@ bool cmCPackDebGenerator::createDeb()
   cmValue debian_pkg_shlibs =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_SHLIBS");
   bool const gen_shibs = this->IsOn("CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS") &&
-    cmNonempty(debian_pkg_shlibs);
+    !debian_pkg_shlibs.IsEmpty();
   if (gen_shibs) {
     cmGeneratedFileStream out;
     out.Open(shlibsfilename, false, true);
-    out << debian_pkg_shlibs;
+    out << *debian_pkg_shlibs;
     out << '\n';
   }
 
@@ -941,11 +941,11 @@ bool cmCPackDebGenerator::createDbgsymDDeb()
 
   cmValue debian_pkg_source =
     this->GetOption("GEN_CPACK_DEBIAN_PACKAGE_SOURCE");
-  if (cmNonempty(debian_pkg_source)) {
+  if (!debian_pkg_source.IsEmpty()) {
     controlValues["Source"] = *debian_pkg_source;
   }
   cmValue debian_build_ids = this->GetOption("GEN_BUILD_IDS");
-  if (cmNonempty(debian_build_ids)) {
+  if (!debian_build_ids.IsEmpty()) {
     controlValues["Build-Ids"] = *debian_build_ids;
   }
 

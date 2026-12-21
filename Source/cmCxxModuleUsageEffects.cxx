@@ -327,7 +327,7 @@ cmCxxModuleUsageEffects::cmCxxModuleUsageEffects(cmGeneratorTarget const* gt,
 
   cmValue runtimeDefault =
     gt->Makefile->GetDefinition("CMAKE_MSVC_RUNTIME_LIBRARY_DEFAULT");
-  if (cmNonempty(runtimeDefault)) {
+  if (!runtimeDefault.IsEmpty()) {
     cmValue runtime = gt->GetProperty("MSVC_RUNTIME_LIBRARY");
     this->MsvcRuntimeLibrary =
       cmGeneratorExpression::Evaluate(runtime ? *runtime : *runtimeDefault,

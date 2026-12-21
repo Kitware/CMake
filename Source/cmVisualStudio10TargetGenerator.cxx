@@ -1354,7 +1354,7 @@ void cmVisualStudio10TargetGenerator::WriteEmbeddedResourceGroup(Elem& e0)
               std::string_view(p).substr(propNamePrefix.length());
             if (!tagName.empty()) {
               cmValue value = props.GetPropertyValue(p);
-              if (cmNonempty(value)) {
+              if (!value.IsEmpty()) {
                 e2.Element(tagName, *value);
               }
             }
@@ -2415,7 +2415,7 @@ void cmVisualStudio10TargetGenerator::WriteExtraSource(
   }
 
   cmValue toolOverride = sf->GetProperty("VS_TOOL_OVERRIDE");
-  if (cmNonempty(toolOverride)) {
+  if (!toolOverride.IsEmpty()) {
     tool = toolOverride->c_str();
   }
 
@@ -2424,12 +2424,12 @@ void cmVisualStudio10TargetGenerator::WriteExtraSource(
   if (this->GlobalGenerator->TargetsWindowsPhone() ||
       this->GlobalGenerator->TargetsWindowsStore()) {
     cmValue content = sf->GetProperty("VS_DEPLOYMENT_CONTENT");
-    if (cmNonempty(content)) {
+    if (!content.IsEmpty()) {
       toolHasSettings = true;
       deployContent = *content;
 
       cmValue location = sf->GetProperty("VS_DEPLOYMENT_LOCATION");
-      if (cmNonempty(location)) {
+      if (!location.IsEmpty()) {
         deployLocation = *location;
       }
     }
@@ -2617,7 +2617,7 @@ void cmVisualStudio10TargetGenerator::WriteAllSources(Elem& e0)
     char const* tool = nullptr;
     cmValue const toolOverride = si.Source->GetProperty("VS_TOOL_OVERRIDE");
 
-    if (cmNonempty(toolOverride)) {
+    if (!toolOverride.IsEmpty()) {
       // Custom tool specified: the file will be built in a user-defined way
       this->WriteExtraSource(e1, si.Source, toolSettings);
     } else {
@@ -6386,7 +6386,7 @@ void cmVisualStudio10TargetGenerator::GetCSharpSourceProperties(
         std::string tagName = p.substr(propNamePrefix.length());
         if (!tagName.empty()) {
           cmValue val = props.GetPropertyValue(p);
-          if (cmNonempty(val)) {
+          if (!val.IsEmpty()) {
             tags[tagName] = *val;
           } else {
             tags.erase(tagName);

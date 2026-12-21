@@ -245,10 +245,10 @@ void cmFindCommon::RerootPaths(std::vector<std::string>& paths,
     this->Makefile->GetDefinition("CMAKE_SYSROOT_COMPILE");
   cmValue sysrootLink = this->Makefile->GetDefinition("CMAKE_SYSROOT_LINK");
   cmValue rootPath = this->Makefile->GetDefinition("CMAKE_FIND_ROOT_PATH");
-  bool const noSysroot = !cmNonempty(sysroot);
-  bool const noCompileSysroot = !cmNonempty(sysrootCompile);
-  bool const noLinkSysroot = !cmNonempty(sysrootLink);
-  bool const noRootPath = !cmNonempty(rootPath);
+  bool const noSysroot = sysroot.IsEmpty();
+  bool const noCompileSysroot = sysrootCompile.IsEmpty();
+  bool const noLinkSysroot = sysrootLink.IsEmpty();
+  bool const noRootPath = rootPath.IsEmpty();
   if (noSysroot && noCompileSysroot && noLinkSysroot && noRootPath) {
     return;
   }
@@ -275,19 +275,19 @@ void cmFindCommon::RerootPaths(std::vector<std::string>& paths,
   // Construct the list of path roots with no trailing slashes.
   cmList roots;
   debugRoot("CMAKE_FIND_ROOT_PATH", rootPath);
-  if (cmNonempty(rootPath)) {
+  if (!rootPath.IsEmpty()) {
     roots.assign(*rootPath);
   }
   debugRoot("CMAKE_SYSROOT_COMPILE", sysrootCompile);
-  if (cmNonempty(sysrootCompile)) {
+  if (!sysrootCompile.IsEmpty()) {
     roots.emplace_back(*sysrootCompile);
   }
   debugRoot("CMAKE_SYSROOT_LINK", sysrootLink);
-  if (cmNonempty(sysrootLink)) {
+  if (!sysrootLink.IsEmpty()) {
     roots.emplace_back(*sysrootLink);
   }
   debugRoot("CMAKE_SYSROOT", sysroot);
-  if (cmNonempty(sysroot)) {
+  if (!sysroot.IsEmpty()) {
     roots.emplace_back(*sysroot);
   }
   for (auto& r : roots) {

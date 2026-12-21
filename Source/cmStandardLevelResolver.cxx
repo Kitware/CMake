@@ -163,7 +163,7 @@ struct StandardLevelComputer
 
     cmValue defaultStd = makefile->GetDefinition(
       cmStrCat("CMAKE_"_s, this->Language, "_STANDARD_DEFAULT"_s));
-    if (!cmNonempty(defaultStd)) {
+    if (defaultStd.IsEmpty()) {
       // this compiler has no notion of language standard levels
       return std::string{};
     }
@@ -351,7 +351,7 @@ struct StandardLevelComputer
 
     cmValue defaultStd = makefile->GetDefinition(
       cmStrCat("CMAKE_"_s, this->Language, "_STANDARD_DEFAULT"_s));
-    if (!cmNonempty(defaultStd)) {
+    if (defaultStd.IsEmpty()) {
       // this compiler has no notion of language standard levels
       return std::string{};
     }
@@ -468,7 +468,7 @@ struct StandardLevelComputer
     if (!existingStandard) {
       cmValue defaultStandard = makefile->GetDefinition(
         cmStrCat("CMAKE_"_s, this->Language, "_STANDARD_DEFAULT"_s));
-      if (cmNonempty(defaultStandard)) {
+      if (!defaultStandard.IsEmpty()) {
         existingStandard = std::move(defaultStandard);
       }
     }
@@ -960,7 +960,7 @@ cmValue cmStandardLevelResolver::CompileFeaturesAvailable(
   cmValue featuresKnown = this->Makefile->GetDefinition(
     cmStrCat("CMAKE_"_s, lang, "_COMPILE_FEATURES"_s));
 
-  if (!cmNonempty(featuresKnown)) {
+  if (featuresKnown.IsEmpty()) {
     std::string e = cmStrCat(error ? "no"_s : "No"_s, " known features for "_s,
                              lang, " compiler\n\""_s,
                              this->Makefile->GetSafeDefinition(

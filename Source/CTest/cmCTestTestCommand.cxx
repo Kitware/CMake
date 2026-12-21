@@ -218,7 +218,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestTestCommand::InitializeHandler(
 
   if (args.CoverageTool.empty()) {
     cmValue coverageTool = mf.GetDefinition("CTEST_TEST_COVERAGE_TOOL");
-    if (cmNonempty(coverageTool)) {
+    if (!coverageTool.IsEmpty()) {
       args.CoverageTool = *coverageTool;
     }
   }
@@ -294,7 +294,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestTestCommand::InitializeHandler(
       cmCTestLog(this->CTest, WARNING, "Invalid value for 'TEST_LOAD' : "_s,
                  args.TestLoad, '\n');
     }
-  } else if (cmNonempty(ctestTestLoad)) {
+  } else if (!ctestTestLoad.IsEmpty()) {
     if (!cmStrToULong(*ctestTestLoad, &testLoad)) {
       testLoad = 0;
       cmCTestLog(this->CTest, WARNING,

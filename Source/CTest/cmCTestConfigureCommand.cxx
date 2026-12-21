@@ -53,7 +53,7 @@ bool ConstructConfigureCommand(
   }
 
   cmValue cmakeGenerator = mf.GetDefinition("CTEST_CMAKE_GENERATOR");
-  if (cmNonempty(cmakeGenerator)) {
+  if (!cmakeGenerator.IsEmpty()) {
     configureCommand =
       cmStrCat(std::move(configureCommand), " \"-G"_s, cmakeGenerator, '"');
   }
@@ -108,7 +108,7 @@ bool ConstructConfigureCommand(
     return false;
   }
 
-  if (!cmNonempty(cmakeGenerator) && !presetProvidesGenerator) {
+  if (cmakeGenerator.IsEmpty() && !presetProvidesGenerator) {
     status.SetError(
       "called with no configure command specified.  "
       "If this is a  \"built with CMake\" project, set "
@@ -127,15 +127,15 @@ bool ConstructConfigureCommand(
   // for projects that don't include the CTest module.
   cmValue site = mf.GetDefinition("CTEST_SITE");
   cmValue buildName = mf.GetDefinition("CTEST_BUILD_NAME");
-  if (cmNonempty(site) || cmNonempty(buildName)) {
+  if (!site.IsEmpty() || !buildName.IsEmpty()) {
     std::string const initialCacheFile = cmStrCat(
       outputDirectory, "/Temporary/CTestConfigureInitialCache.cmake"_s);
     cmGeneratedFileStream initialCache(initialCacheFile);
-    if (cmNonempty(site)) {
+    if (!site.IsEmpty()) {
       initialCache << "set(SITE " << cmOutputConverter::EscapeForCMake(*site)
                    << " CACHE STRING \"\")\n";
     }
-    if (cmNonempty(buildName)) {
+    if (!buildName.IsEmpty()) {
       initialCache << "set(BUILDNAME "
                    << cmOutputConverter::EscapeForCMake(*buildName)
                    << " CACHE STRING \"\")\n";
@@ -148,14 +148,14 @@ bool ConstructConfigureCommand(
 
   cmValue cmakeGeneratorPlatform =
     mf.GetDefinition("CTEST_CMAKE_GENERATOR_PLATFORM");
-  if (cmNonempty(cmakeGeneratorPlatform)) {
+  if (!cmakeGeneratorPlatform.IsEmpty()) {
     configureCommand = cmStrCat(std::move(configureCommand), " \"-A"_s,
                                 *cmakeGeneratorPlatform, '"');
   }
 
   cmValue cmakeGeneratorToolset =
     mf.GetDefinition("CTEST_CMAKE_GENERATOR_TOOLSET");
-  if (cmNonempty(cmakeGeneratorToolset)) {
+  if (!cmakeGeneratorToolset.IsEmpty()) {
     configureCommand = cmStrCat(std::move(configureCommand), " \"-T"_s,
                                 *cmakeGeneratorToolset, '"');
   }
@@ -178,10 +178,10 @@ bool ConstructConfigureCommand(
   }
 
   cmValue cmakeBuildType = mf.GetDefinition("CTEST_CONFIGURATION_TYPE");
-  if (!multiConfig && !buildTypeInOptions && cmNonempty(cmakeBuildType)) {
+  if (!multiConfig && !buildTypeInOptions && !cmakeBuildType.IsEmpty()) {
     configureCommand =
       cmStrCat(std::move(configureCommand), " \"-DCMAKE_BUILD_TYPE:STRING="_s,
-               cmakeBuildType, '"');
+               *cmakeBuildType, '"');
   }
 
   return true;

@@ -76,7 +76,7 @@ bool cmGeneratorTarget::MaybeHaveInterfaceProperty(std::string const& prop,
     bool& maybeInterfaceProp = i->second;
 
     // If this target itself has a non-empty property value, we are done.
-    maybeInterfaceProp = cmNonempty(this->GetProperty(prop));
+    maybeInterfaceProp = !this->GetProperty(prop).IsEmpty();
 
     // Otherwise, recurse to interface dependencies.
     if (!maybeInterfaceProp) {

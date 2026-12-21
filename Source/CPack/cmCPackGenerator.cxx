@@ -176,8 +176,8 @@ int cmCPackGenerator::PrepareNames()
 
   // Check algorithms for calculating the checksum of the package.
   cmValue algoSignatures = this->GetOption("CPACK_PACKAGE_CHECKSUM");
-  if (cmNonempty(algoSignatures)) {
-    cmList algoList{ algoSignatures };
+  if (!algoSignatures.IsEmpty()) {
+    cmList algoList{ *algoSignatures };
     // Workout unique algorithms and duplicates for diagnostic purposes
     algoList.sort();
     // Store a copy since std::unique modifies the sequence
@@ -251,8 +251,8 @@ int cmCPackGenerator::InstallProject()
   mode_t* default_dir_mode = nullptr;
   cmValue default_dir_install_permissions =
     this->GetOption("CPACK_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS");
-  if (cmNonempty(default_dir_install_permissions)) {
-    cmList items{ default_dir_install_permissions };
+  if (!default_dir_install_permissions.IsEmpty()) {
+    cmList items{ *default_dir_install_permissions };
     for (auto const& arg : items) {
       if (!cmFSPermissions::stringToModeT(arg, default_dir_mode_v)) {
         cmCPackLogger(cmCPackLog::LOG_ERROR, "Invalid permission value '"_s,
@@ -324,11 +324,11 @@ int cmCPackGenerator::InstallProjectViaInstallCommands(
 {
   (void)setDestDir;
   cmValue installCommands = this->GetOption("CPACK_INSTALL_COMMANDS");
-  if (cmNonempty(installCommands)) {
+  if (!installCommands.IsEmpty()) {
     std::string tempInstallDirectoryEnv =
       cmStrCat("CMAKE_INSTALL_PREFIX="_s, tempInstallDirectory);
     cmSystemTools::PutEnv(tempInstallDirectoryEnv);
-    cmList installCommandsVector{ installCommands };
+    cmList installCommandsVector{ *installCommands };
     for (std::string const& ic : installCommandsVector) {
       cmCPackLogger(cmCPackLog::LOG_VERBOSE, "Execute: "_s, ic, '\n');
       std::string output;
@@ -370,8 +370,8 @@ int cmCPackGenerator::InstallProjectViaInstalledDirectories(
     }
   }
   cmValue installDirectories = this->GetOption("CPACK_INSTALLED_DIRECTORIES");
-  if (cmNonempty(installDirectories)) {
-    cmList installDirectoriesList{ installDirectories };
+  if (!installDirectories.IsEmpty()) {
+    cmList installDirectoriesList{ *installDirectories };
     if (installDirectoriesList.size() % 2 != 0) {
       cmCPackLogger(
         cmCPackLog::LOG_ERROR,
@@ -548,7 +548,7 @@ int cmCPackGenerator::InstallProjectViaInstallCMakeProjects(
   cmValue cmakeProjects = this->GetOption("CPACK_INSTALL_CMAKE_PROJECTS");
   cmValue cmakeGenerator = this->GetOption("CPACK_CMAKE_GENERATOR");
   std::string absoluteDestFiles;
-  if (cmNonempty(cmakeProjects)) {
+  if (!cmakeProjects.IsEmpty()) {
     if (!cmakeGenerator) {
       cmCPackLogger(cmCPackLog::LOG_ERROR,
                     "CPACK_INSTALL_CMAKE_PROJECTS is specified, but "
@@ -556,7 +556,7 @@ int cmCPackGenerator::InstallProjectViaInstallCMakeProjects(
                     "is required to install the project.\n"_s);
       return 0;
     }
-    cmList cmakeProjectsList{ cmakeProjects };
+    cmList cmakeProjectsList{ *cmakeProjects };
     cmList::iterator it;
     for (it = cmakeProjectsList.begin(); it != cmakeProjectsList.end(); ++it) {
       if (it + 1 == cmakeProjectsList.end() ||
@@ -762,9 +762,9 @@ int cmCPackGenerator::InstallCMakeProject(
 
   cmValue default_dir_inst_permissions =
     this->GetOption("CPACK_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS");
-  if (cmNonempty(default_dir_inst_permissions)) {
+  if (!default_dir_inst_permissions.IsEmpty()) {
     mf.AddDefinition("CMAKE_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS",
-                     default_dir_inst_permissions);
+                     *default_dir_inst_permissions);
   }
 
   if (!setDestDir) {
@@ -1023,10 +1023,9 @@ void cmCPackGenerator::StoreOptionIfNotSet(std::string const& op,
                                            ValueType value)
 {
   cmValue def = this->MakefileMap->GetDefinition(op);
-  if (cmNonempty(def)) {
-    return;
+  if (def.IsEmpty()) {
+    this->StoreOption(op, value);
   }
-  this->StoreOption(op, value);
 }
 
 void cmCPackGenerator::SetOptionIfNotSet(std::string const& op,
@@ -1187,8 +1186,8 @@ int cmCPackGenerator::DoPackage()
   cmValue algoSignatures = this->GetOption("CPACK_PACKAGE_CHECKSUM");
   std::vector<std::unique_ptr<cmCryptoHash>> crypto;
 
-  if (cmNonempty(algoSignatures)) {
-    cmList algoList{ algoSignatures };
+  if (!algoSignatures.IsEmpty()) {
+    cmList algoList{ *algoSignatures };
     // Keep unique algorithms since generating the same checksum multiple times
     // is not meaningful.
     algoList.remove_duplicates();
@@ -1329,10 +1328,10 @@ bool cmCPackGenerator::IsOn(std::string const& name) const
 bool cmCPackGenerator::IsSetToOff(std::string const& op) const
 {
   cmValue ret = this->MakefileMap->GetDefinition(op);
-  if (cmNonempty(ret)) {
-    return ret.IsOff();
+  if (ret.IsEmpty()) {
+    return false;
   }
-  return false;
+  return ret.IsOff();
 }
 
 bool cmCPackGenerator::IsSetToEmpty(std::string const& op) const
@@ -1663,7 +1662,7 @@ cmCPackInstallationType* cmCPackGenerator::GetInstallationType(
     installType->Name = name;
 
     cmValue displayName = this->GetOption(macroPrefix + "_DISPLAY_NAME");
-    if (cmNonempty(displayName)) {
+    if (!displayName.IsEmpty()) {
       installType->DisplayName = *displayName;
     } else {
       installType->DisplayName = installType->Name;
@@ -1685,7 +1684,7 @@ cmCPackComponent* cmCPackGenerator::GetComponent(
       "CPACK_COMPONENT_" + cmsys::SystemTools::UpperCase(name);
     component->Name = name;
     cmValue displayName = this->GetOption(macroPrefix + "_DISPLAY_NAME");
-    if (cmNonempty(displayName)) {
+    if (!displayName.IsEmpty()) {
       component->DisplayName = *displayName;
     } else {
       component->DisplayName = component->Name;
@@ -1697,17 +1696,17 @@ cmCPackComponent* cmCPackGenerator::GetComponent(
       this->GetOption("CPACK_DOWNLOAD_ALL").IsOn();
 
     cmValue archiveFile = this->GetOption(macroPrefix + "_ARCHIVE_FILE");
-    if (cmNonempty(archiveFile)) {
+    if (!archiveFile.IsEmpty()) {
       component->ArchiveFile = *archiveFile;
     }
 
     cmValue plist = this->GetOption(macroPrefix + "_PLIST");
-    if (cmNonempty(plist)) {
+    if (!plist.IsEmpty()) {
       component->Plist = *plist;
     }
 
     cmValue groupName = this->GetOption(macroPrefix + "_GROUP");
-    if (cmNonempty(groupName)) {
+    if (!groupName.IsEmpty()) {
       component->Group = this->GetComponentGroup(projectName, *groupName);
       component->Group->Components.push_back(component);
     } else {
@@ -1715,14 +1714,14 @@ cmCPackComponent* cmCPackGenerator::GetComponent(
     }
 
     cmValue description = this->GetOption(macroPrefix + "_DESCRIPTION");
-    if (cmNonempty(description)) {
+    if (!description.IsEmpty()) {
       component->Description = *description;
     }
 
     // Determine the installation types.
     cmValue installTypes = this->GetOption(macroPrefix + "_INSTALL_TYPES");
-    if (cmNonempty(installTypes)) {
-      cmList installTypesList{ installTypes };
+    if (!installTypes.IsEmpty()) {
+      cmList installTypesList{ *installTypes };
       for (auto const& installType : installTypesList) {
         component->InstallationTypes.push_back(
           this->GetInstallationType(projectName, installType));
@@ -1731,8 +1730,8 @@ cmCPackComponent* cmCPackGenerator::GetComponent(
 
     // Determine the component dependencies.
     cmValue depends = this->GetOption(macroPrefix + "_DEPENDS");
-    if (cmNonempty(depends)) {
-      cmList dependsList{ depends };
+    if (!depends.IsEmpty()) {
+      cmList dependsList{ *depends };
       for (auto const& depend : dependsList) {
         cmCPackComponent* child = this->GetComponent(projectName, depend);
         component->Dependencies.push_back(child);
@@ -1755,20 +1754,20 @@ cmCPackComponentGroup* cmCPackGenerator::GetComponentGroup(
     // Define the group
     group->Name = name;
     cmValue displayName = this->GetOption(macroPrefix + "_DISPLAY_NAME");
-    if (cmNonempty(displayName)) {
+    if (!displayName.IsEmpty()) {
       group->DisplayName = *displayName;
     } else {
       group->DisplayName = group->Name;
     }
 
     cmValue description = this->GetOption(macroPrefix + "_DESCRIPTION");
-    if (cmNonempty(description)) {
+    if (!description.IsEmpty()) {
       group->Description = *description;
     }
     group->IsBold = this->IsOn(macroPrefix + "_BOLD_TITLE");
     group->IsExpandedByDefault = this->IsOn(macroPrefix + "_EXPANDED");
     cmValue parentGroupName = this->GetOption(macroPrefix + "_PARENT_GROUP");
-    if (cmNonempty(parentGroupName)) {
+    if (!parentGroupName.IsEmpty()) {
       group->ParentGroup =
         this->GetComponentGroup(projectName, *parentGroupName);
       group->ParentGroup->Subgroups.push_back(group);

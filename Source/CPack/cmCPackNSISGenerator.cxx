@@ -745,7 +745,7 @@ std::string cmCPackNSISGenerator::CreateComponentDescription(
     // Create the directory for the upload area
     cmValue userUploadDirectory = this->GetOption("CPACK_UPLOAD_DIRECTORY");
     std::string uploadDirectory;
-    if (cmNonempty(userUploadDirectory)) {
+    if (!userUploadDirectory.IsEmpty()) {
       uploadDirectory = *userUploadDirectory;
     } else {
       uploadDirectory = cmStrCat(this->GetOption("CPACK_PACKAGE_DIRECTORY"),

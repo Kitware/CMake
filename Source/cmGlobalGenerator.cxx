@@ -1011,7 +1011,7 @@ void cmGlobalGenerator::EnableLanguage(
       cmStrCat("CMAKE_"_s, lang, "_COMPILER_ENV_VAR"_s);
     std::ostringstream noCompiler;
     cmValue compilerFile = mf->GetDefinition(compilerName);
-    if (!cmNonempty(compilerFile) || cmIsNOTFOUND(*compilerFile)) {
+    if (compilerFile.IsEmpty() || cmIsNOTFOUND(*compilerFile)) {
       noCompiler << "No " << compilerName << " could be found.\n";
     } else if ((lang != "RC") && (lang != "ASM_MARMASM") &&
                (lang != "ASM_MASM")) {
@@ -1376,7 +1376,7 @@ void cmGlobalGenerator::SetLanguageEnabledMaps(std::string const& l,
   std::string linkerPrefVar = cmStrCat("CMAKE_"_s, l, "_LINKER_PREFERENCE"_s);
   cmValue linkerPref = mf->GetDefinition(linkerPrefVar);
   int preference = 0;
-  if (cmNonempty(linkerPref)) {
+  if (!linkerPref.IsEmpty()) {
     if (sscanf(linkerPref->c_str(), "%d", &preference) != 1) {
       // backward compatibility: before 2.6 LINKER_PREFERENCE
       // was either "None" or "Preferred", and only the first character was

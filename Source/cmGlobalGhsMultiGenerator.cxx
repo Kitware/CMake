@@ -103,7 +103,7 @@ bool cmGlobalGhsMultiGenerator::SetGeneratorToolset(std::string const& ts,
   cmValue prevTool = mf->GetDefinition("CMAKE_MAKE_PROGRAM");
 
   /* check if the toolset changed from last generate */
-  if (cmNonempty(prevTool) && !cmSystemTools::ComparePath(gbuild, *prevTool)) {
+  if (!prevTool.IsEmpty() && !cmSystemTools::ComparePath(gbuild, *prevTool)) {
     std::string const& e =
       cmStrCat("toolset build tool: "_s, gbuild,
                "\n"
@@ -561,7 +561,7 @@ void cmGlobalGhsMultiGenerator::WriteHighLevelDirectives(
 
   cmValue const customization =
     root->GetMakefile()->GetDefinition("GHS_CUSTOMIZATION");
-  if (cmNonempty(customization)) {
+  if (!customization.IsEmpty()) {
     fout << "customization="
          << cmGlobalGhsMultiGenerator::TrimQuotes(*customization) << '\n';
     this->GetCMakeInstance()->MarkCliAsUsed("GHS_CUSTOMIZATION");

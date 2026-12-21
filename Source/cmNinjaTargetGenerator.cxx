@@ -847,7 +847,7 @@ void cmNinjaTargetGenerator::WriteCompileRule(std::string const& lang,
   std::string launcher;
   std::string val = this->GetLocalGenerator()->GetRuleLauncher(
     this->GetGeneratorTarget(), "RULE_LAUNCH_COMPILE", config);
-  if (cmNonempty(val)) {
+  if (!val.empty()) {
     launcher = cmStrCat(val, ' ');
   }
 

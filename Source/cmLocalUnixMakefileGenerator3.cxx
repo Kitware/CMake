@@ -1049,7 +1049,7 @@ void cmLocalUnixMakefileGenerator3::AppendCustomCommand(
       std::string val = this->GetRuleLauncher(
         target, "RULE_LAUNCH_CUSTOM",
         this->Makefile->GetSafeDefinition("CMAKE_BUILD_TYPE"));
-      if (cmNonempty(val)) {
+      if (!val.empty()) {
         // Expand rule variables referenced in the given launcher command.
         cmRulePlaceholderExpander::RuleVariables vars;
         std::string targetSupportDir =
@@ -2071,7 +2071,7 @@ void cmLocalUnixMakefileGenerator3::WriteDependLanguageInfo(
       // Tell the dependency scanner what compiler is used.
       std::string cidVar = cmStrCat("CMAKE_"_s, lang, "_COMPILER_ID"_s);
       cmValue cid = this->Makefile->GetDefinition(cidVar);
-      if (cmNonempty(cid)) {
+      if (!cid.IsEmpty()) {
         cmakefileStream << "set(CMAKE_" << lang << "_COMPILER_ID \"" << *cid
                         << "\")\n";
       }
