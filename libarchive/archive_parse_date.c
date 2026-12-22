@@ -717,7 +717,7 @@ Convert(time_t Month, time_t Day, time_t Year,
 	for (i = 0; i < Month; i++)
 		Julian += DaysInMonth[i];
 	for (i = EPOCH; i < Year; i++)
-		Julian += 365 + (i % 4 == 0);
+		Julian += 365 + (i % 4 == 0 && (i % 100 != 0 || i % 400 == 0));
 	Julian *= DAY;
 	Julian += Timezone;
 	Julian += Hours * HOUR + Minutes * MINUTE + Seconds;

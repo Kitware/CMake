@@ -614,6 +614,16 @@ read_toc(struct archive_read *a)
 	 * Checksum TOC
 	 */
 	if (toc_chksum_alg != CKSUM_NONE) {
+		/* The checksum is a digest; anything longer than the
+		 * largest supported digest cannot be valid.  Reject it
+		 * here so the declared size is not used to size the
+		 * read-ahead below. */
+		if (xar->toc_chksum_size > MAX_SUM_SIZE) {
+			archive_set_error(&a->archive,
+			    ARCHIVE_ERRNO_FILE_FORMAT,
+			    "Invalid TOC checksum size");
+			return (ARCHIVE_FATAL);
+		}
 		r = move_reading_point(a, xar->toc_chksum_offset);
 		if (r != ARCHIVE_OK)
 			return (r);
@@ -1543,13 +1553,9 @@ decompression_init(struct archive_read *a, enum enctype encoding)
 		break;
 #endif
 #if defined(HAVE_LZMA_H) && defined(HAVE_LIBLZMA)
-#if LZMA_VERSION_MAJOR >= 5
-/* Effectively disable the limiter. */
-#define LZMA_MEMLIMIT   UINT64_MAX
-#else
-/* NOTE: This needs to check memory size which running system has. */
-#define LZMA_MEMLIMIT   (1U << 30)
-#endif
+/* Cap decoder memory so a tiny entry cannot claim a multi-GiB
+ * dictionary. 1 GiB matches the historical pre-liblzma-5 fallback. */
+#define LZMA_MEMLIMIT   ((uint64_t)1 << 30)
 	case XZ:
 	case LZMA:
 		if (xar->lzstream_valid) {

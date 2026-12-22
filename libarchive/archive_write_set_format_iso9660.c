@@ -2519,19 +2519,31 @@ get_gmoffset(struct tm *tm)
 }
 #endif
 
-static void
+static int
 get_tmfromtime(struct tm *tm, time_t *t)
 {
 #if HAVE_LOCALTIME_S
-	localtime_s(tm, t);
+	return (localtime_s(tm, t) == 0);
 #elif HAVE_LOCALTIME_R
 # ifdef HAVE_TZSET
 	tzset();
 # endif
-	localtime_r(t, tm);
+	return (localtime_r(t, tm) != NULL);
 #else
-	memcpy(tm, localtime(t), sizeof(*tm));
+	struct tm *tmp = localtime(t);
+
+	if (tmp == NULL)
+		return (0);
+	memcpy(tm, tmp, sizeof(*tm));
+	return (1);
 #endif
+}
+
+static void
+set_date_time_null(unsigned char *p)
+{
+	memset(p, (int)'0', 16);
+	p[16] = 0;
 }
 
 /*
@@ -2543,7 +2555,10 @@ set_date_time(unsigned char *p, time_t t)
 {
 	struct tm tm;
 
-	get_tmfromtime(&tm, &t);
+	if (!get_tmfromtime(&tm, &t)) {
+		set_date_time_null(p);
+		return;
+	}
 	set_digit(p, 4, tm.tm_year + 1900);
 	set_digit(p+4, 2, tm.tm_mon + 1);
 	set_digit(p+6, 2, tm.tm_mday);
@@ -2555,18 +2570,14 @@ set_date_time(unsigned char *p, time_t t)
 }
 
 static void
-set_date_time_null(unsigned char *p)
-{
-	memset(p, (int)'0', 16);
-	p[16] = 0;
-}
-
-static void
 set_time_915(unsigned char *p, time_t t)
 {
 	struct tm tm;
 
-	get_tmfromtime(&tm, &t);
+	if (!get_tmfromtime(&tm, &t)) {
+		memset(p, 0, 7);
+		return;
+	}
 	set_num_711(p+0, tm.tm_year);
 	set_num_711(p+1, tm.tm_mon+1);
 	set_num_711(p+2, tm.tm_mday);
@@ -2799,6 +2810,13 @@ set_directory_record_rr(unsigned char *bp, int dr_len,
 #define RR_USE_PL	0x20
 #define RR_USE_RE	0x40
 #define RR_USE_TF	0x80
+	/*
+	 * Minimum space for an "SL" System Use Entry: the 5-byte header
+	 * plus room for at least one component.  The component loop below
+	 * makes no progress with less, so the same minimum must be used
+	 * before the first "SL" and before each continuation "SL".
+	 */
+#define SL_MIN_SPACE	12
 	int length;
 	struct ctl_extr_rec ctl;
 	struct isoent *rr_parent, *pxent;
@@ -3021,8 +3039,8 @@ set_directory_record_rr(unsigned char *bp, int dr_len,
 		const char *sl;
 		char sl_last;
 
-		if (extra_space(&ctl) < 12)
-			bp = extra_next_record(&ctl, 12);
+		if (extra_space(&ctl) < SL_MIN_SPACE)
+			bp = extra_next_record(&ctl, SL_MIN_SPACE);
 		sl = file->symlink.s;
 		sl_last = '\0';
 		if (bp != NULL) {
@@ -3043,7 +3061,7 @@ set_directory_record_rr(unsigned char *bp, int dr_len,
 				nc = NULL;
 			cf = cl = NULL;
 			sllen = 0;
-			while (*sl && sllen + 11 < slmax) {
+			while (*sl && sllen + SL_MIN_SPACE <= slmax) {
 				if (sl_last == '\0' && sl[0] == '/') {
 					/*
 					 *     flg  len
@@ -3143,7 +3161,8 @@ set_directory_record_rr(unsigned char *bp, int dr_len,
 					/*
 					 * Mark flg as CONTINUE component.
 					 */
-					*cf |= 0x01;
+					if (cf != NULL)
+						*cf |= 0x01;
 					/*
 					 *               len  ver  flg
 					 *    +----+----+----+----+----+-
@@ -3159,8 +3178,9 @@ set_directory_record_rr(unsigned char *bp, int dr_len,
 					bp += length;
 				}
 				extra_tell_used_size(&ctl, length);
-				if (extra_space(&ctl) < 11)
-					bp = extra_next_record(&ctl, 11);
+				if (extra_space(&ctl) < SL_MIN_SPACE)
+					bp = extra_next_record(&ctl,
+					    SL_MIN_SPACE);
 				if (bp != NULL) {
 					/* Next 'SL' */
 					bp[1] = 'S';

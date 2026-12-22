@@ -552,6 +552,7 @@ archive_read_open1(struct archive *_a)
 		slot = choose_format(a);
 		if (slot < 0) {
 			close_filters(a);
+			a->format = NULL;
 			a->archive.state = ARCHIVE_STATE_FATAL;
 			return (ARCHIVE_FATAL);
 		}
@@ -1825,6 +1826,9 @@ __archive_read_filter_seek(struct archive_read_filter *f, int64_t offset,
 		offset -= client->dataset[cursor].begin_position;
 		if (offset < 0
 		    || offset > client->dataset[cursor].total_size) {
+			archive_set_error(&f->archive->archive,
+			    ARCHIVE_ERRNO_MISC,
+			    "Seek position is outside the input");
 			r = ARCHIVE_FATAL;
 			goto clear_buffer;
 		}

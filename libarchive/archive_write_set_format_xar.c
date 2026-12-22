@@ -956,20 +956,29 @@ xmlwrite_time(struct archive_write *a, struct xml_writer *writer,
 	const char *key, time_t t, int z)
 {
 	char timestr[100];
-	struct tm tm;
+	struct tm *tm;
+#if defined(HAVE_GMTIME_R) || defined(HAVE_GMTIME_S)
+	struct tm tmbuf;
+#endif
+	size_t len;
 
 #if defined(HAVE_GMTIME_S)
-	gmtime_s(&tm, &t);
+	tm = gmtime_s(&tmbuf, &t) ? NULL : &tmbuf;
 #elif defined(HAVE_GMTIME_R)
-	gmtime_r(&t, &tm);
+	tm = gmtime_r(&t, &tmbuf);
 #else
-	memcpy(&tm, gmtime(&t), sizeof(tm));
+	tm = gmtime(&t);
 #endif
-	memset(&timestr, 0, sizeof(timestr));
+	if (tm == NULL)
+		return (ARCHIVE_OK);
 	/* Do not use %F and %T for portability. */
-	strftime(timestr, sizeof(timestr), "%Y-%m-%dT%H:%M:%S", &tm);
-	if (z)
-		strcat(timestr, "Z");
+	len = strftime(timestr, sizeof(timestr) - 1, "%Y-%m-%dT%H:%M:%S", tm);
+	if (len == 0)
+		return (ARCHIVE_OK);
+	if (z) {
+		timestr[len] = 'Z';
+		timestr[len + 1] = '\0';
+	}
 	return (xmlwrite_string(a, writer, key, timestr));
 }
 
