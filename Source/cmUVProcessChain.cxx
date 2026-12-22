@@ -74,7 +74,6 @@ struct cmUVProcessChain::Impl
     std::size_t index,
     cmUVProcessChainBuilder::ProcessConfiguration const& config, bool first,
     bool last);
-  void Finish();
   void Terminate();
 };
 
@@ -202,7 +201,9 @@ cmUVProcessChain cmUVProcessChainBuilder::Start() const
                               i == this->Processes.size() - 1);
   }
 
-  chain.Impl_->Finish();
+  chain.Impl_->TempOutputPipe.reset();
+  chain.Impl_->TempErrorPipe.reset();
+  chain.Impl_->Valid = true;
 
   return chain;
 }
@@ -422,13 +423,6 @@ void cmUVProcessChain::Impl::SpawnProcess(
   }
   process.InputPipe.reset();
   process.OutputPipe.reset();
-}
-
-void cmUVProcessChain::Impl::Finish()
-{
-  this->TempOutputPipe.reset();
-  this->TempErrorPipe.reset();
-  this->Valid = true;
 }
 
 void cmUVProcessChain::Impl::Terminate()
