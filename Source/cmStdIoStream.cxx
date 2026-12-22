@@ -34,6 +34,9 @@ namespace StdIo {
 namespace {
 
 #ifdef _WIN32
+#  ifndef ENABLE_PROCESSED_OUTPUT
+#    define ENABLE_PROCESSED_OUTPUT 0x0001
+#  endif
 #  ifndef ENABLE_VIRTUAL_TERMINAL_INPUT
 #    define ENABLE_VIRTUAL_TERMINAL_INPUT 0x0200
 #  endif
@@ -126,8 +129,9 @@ Stream::Stream(std::ios& s, FILE* file, Direction direction)
   if (GetConsoleMode(h, &this->ConsoleOrigMode_)) {
     this->Console_ = h;
     DWORD vtMode = this->ConsoleOrigMode_ |
-      (direction == Direction::In ? ENABLE_VIRTUAL_TERMINAL_INPUT
-                                  : ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+      (direction == Direction::In
+         ? ENABLE_VIRTUAL_TERMINAL_INPUT
+         : ENABLE_VIRTUAL_TERMINAL_PROCESSING | ENABLE_PROCESSED_OUTPUT);
     if (SetConsoleMode(this->Console_, vtMode)) {
       this->Kind_ = TermKind::VT100;
     } else {
