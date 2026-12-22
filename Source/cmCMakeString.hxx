@@ -13,7 +13,6 @@
 
 #include "cmList.h"
 #include "cmRange.h"
-#include "cmString.hxx"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 #include "cmValue.h"
@@ -31,34 +30,30 @@ namespace cm {
 class CMakeString
 {
 public:
-  using size_type = cm::String::size_type;
-  static auto const npos = cm::String::npos;
+  using size_type = std::string::size_type;
+  static auto const npos = std::string::npos;
 
   using string_range = cmRange<std::vector<std::string>::const_iterator>;
 
   CMakeString(std::string const& str)
-    : String_(cm::String::borrow(str))
+    : Value(cmValue::Borrow(str))
   {
   }
-  CMakeString(std::string_view str)
-    : String_(cm::String::borrow(str))
+  CMakeString(std::string&& str)
+    : Value(cmValue::Own(std::move(str)))
   {
   }
-  CMakeString(cm::String const& str)
-    : String_(str)
+  CMakeString(cmValue const& value)
+    : Value(value)
   {
   }
-  CMakeString(cm::String&& str)
-    : String_(std::move(str))
-  {
-  }
-  CMakeString(cmValue value)
-    : String_(cm::String::borrow(*value))
+  CMakeString(cmValue&& value)
+    : Value(std::move(value))
   {
   }
   CMakeString(string_range range,
               std::string_view separator = std::string_view{})
-    : String_(cmJoin(range, separator))
+    : Value(cmValue::Own(cmJoin(range, separator)))
   {
   }
 
@@ -69,30 +64,26 @@ public:
   CMakeString& operator=(CMakeString const& string)
   {
     if (this != &string) {
-      this->String_ = string.String_;
+      this->Value = string.Value;
     }
     return *this;
   }
   CMakeString& operator=(CMakeString&& string) noexcept
   {
     if (this != &string) {
-      this->String_ = std::move(string.String_);
+      this->Value = std::move(string.Value);
     }
-    return *this;
-  }
-  CMakeString& operator=(std::string_view string)
-  {
-    this->String_ = string;
     return *this;
   }
 
   // conversions
-  std::string_view view() const noexcept { return this->String_.view(); }
-  operator std::string_view() noexcept { return this->String_.view(); }
-  operator std::string const&() { return this->String_.str(); }
+  operator cmValue const&() const noexcept { return this->Value; }
 
-  size_type Size() const { return this->String_.size(); }
-  size_type Length() const { return this->String_.size(); }
+  std::string_view View() const noexcept { return *this->Value; }
+  operator std::string const&() { return *this->Value; }
+
+  size_type Size() const { return this->Value->size(); }
+  size_type Length() const { return this->Value->size(); }
 
   enum class CompOperator
   {
@@ -112,8 +103,8 @@ public:
   size_type Find(std::string_view substring,
                  FindFrom from = FindFrom::Begin) const
   {
-    return from == FindFrom::Begin ? this->String_.find(substring)
-                                   : this->String_.rfind(substring);
+    return from == FindFrom::Begin ? this->Value->find(substring)
+                                   : this->Value->rfind(substring);
   }
 
   enum class Regex
@@ -140,7 +131,10 @@ public:
 
   CMakeString& Append(std::string_view str)
   {
-    this->String_.append(str);
+    std::string value{ *this->Value };
+    value.append(str);
+    this->Value = cmValue::Own(std::move(value));
+
     return *this;
   }
   CMakeString& Append(string_range range)
@@ -150,7 +144,10 @@ public:
   }
   CMakeString& Prepend(std::string_view str)
   {
-    this->String_.insert(0, str);
+    std::string value{ *this->Value };
+    value.insert(0, str);
+    this->Value = cmValue::Own(std::move(value));
+
     return *this;
   }
   CMakeString& Prepend(string_range range)
@@ -161,22 +158,22 @@ public:
 
   CMakeString& ToLower()
   {
-    this->String_ = cmSystemTools::LowerCase(this->String_);
+    this->Value = cmValue::Own(cmSystemTools::LowerCase(*this->Value));
     return *this;
   }
   CMakeString& ToLower(std::string_view str)
   {
-    this->String_ = cmSystemTools::LowerCase(str);
+    this->Value = cmValue::Own(cmSystemTools::LowerCase(str));
     return *this;
   }
   CMakeString& ToUpper()
   {
-    this->String_ = cmSystemTools::UpperCase(this->String_);
+    this->Value = cmValue::Own(cmSystemTools::UpperCase(*this->Value));
     return *this;
   }
   CMakeString& ToUpper(std::string_view str)
   {
-    this->String_ = cmSystemTools::UpperCase(str);
+    this->Value = cmValue::Own(cmSystemTools::UpperCase(str));
     return *this;
   }
 
@@ -204,17 +201,17 @@ public:
 
   // Throw std::invalid_argument if one of the codes is invalid
   CMakeString& FromASCII(string_range codes);
-  CMakeString& ToHexadecimal() { return this->ToHexadecimal(this->String_); }
+  CMakeString& ToHexadecimal() { return this->ToHexadecimal(*this->Value); }
   CMakeString& ToHexadecimal(std::string_view str);
 
   CMakeString& MakeCIdentifier()
   {
-    this->String_ = cmSystemTools::MakeCidentifier(this->String_.str());
+    this->Value = cmValue::Own(cmSystemTools::MakeCidentifier(*this->Value));
     return *this;
   }
   CMakeString& MakeCIdentifier(std::string const& str)
   {
-    this->String_ = cmSystemTools::MakeCidentifier(str);
+    this->Value = cmValue::Own(cmSystemTools::MakeCidentifier(str));
     return *this;
   }
 
@@ -253,6 +250,6 @@ public:
 
 private:
   static bool Seeded;
-  cm::String String_;
+  cmValue Value;
 };
 }

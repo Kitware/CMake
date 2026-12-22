@@ -31,6 +31,7 @@
 #include "cmRange.h"
 #include "cmStringAlgorithms.h"
 #include "cmSubcommandTable.h"
+#include "cmValue.h"
 
 namespace {
 
