@@ -33,15 +33,9 @@ ninja-build
 gdb
 valgrind
 
-# Analyze CMake.  `clazy` is the compiler our Clazy CI job builds with,
-# `clang-tools` provides `scan-build`, and `clang-tidy` runs the checks in
-# `.clang-tidy`.  `install_deps.sh` installs `clang-tidy-<n>` separately from
-# the LLVM APT repository.
-# `clazy` and `clang-tools` are whatever versions Ubuntu carries, so expect
-# their diagnostics to differ from those jobs'.  CMake's own checks are not
-# among them either way: `CMake_USE_CLANG_TIDY_MODULE` needs
-# `Utilities/ClangTidyModule` built against Clang's development files, which
-# are not installed here.
+# Analyze CMake with `clazy` and `scan-build` from Ubuntu.
+# `install_deps.sh` installs clang-tidy and the development packages for
+# `Utilities/ClangTidyModule` from the LLVM APT repository.
 clang-tools
 clazy
 

@@ -167,13 +167,25 @@ against, the container provides:
     $ cmake -G Ninja -B build-tidy -S . -DCMake_RUN_CLANG_TIDY=ON
     $ cmake -G Ninja -B build-clazy -S . -DCMAKE_CXX_COMPILER=clazy
 
-  ``clang-tidy`` is the version our checks are written against, which is
-  not the one Ubuntu's unversioned package provides.  ``scan-build`` and
-  ``clazy`` are whatever versions Ubuntu carries rather than the ones our
-  CI image does, so expect their diagnostics to differ from those jobs'.
-  CMake's own checks are not available either way:
-  ``CMake_USE_CLANG_TIDY_MODULE`` needs `Utilities/ClangTidyModule`_ built
-  against Clang's development files, which the container does not install.
+  The container installs ``clang-tidy-*``, ``libclang-*-dev``, and
+  ``llvm-*-dev`` from LLVM's APT repository.  However, ``scan-build`` and
+  ``clazy`` come from Ubuntu, so their diagnostics may differ from those
+  in CI.
+
+  To use CMake's custom checks, build and test `Utilities/ClangTidyModule`_
+  from the source tree, then enable it in the CMake build.
+
+  .. code-block:: console
+
+    $ cmake -G Ninja -S Utilities/ClangTidyModule \
+        -B Utilities/ClangTidyModule/build \
+        -DCMAKE_BUILD_TYPE=Release -DRUN_TESTS=ON
+    $ cmake --build Utilities/ClangTidyModule/build
+    $ ctest --test-dir Utilities/ClangTidyModule/build --output-on-failure
+    $ cmake -G Ninja -B build-tidy \
+        -DCMake_RUN_CLANG_TIDY=ON \
+        -DCMake_USE_CLANG_TIDY_MODULE=ON \
+        -DCMake_CLANG_TIDY_MODULE="Utilities/ClangTidyModule/build/libcmake-clang-tidy-module.so"
 
 * ``ast-grep``, to check our C++ code against the rules under
   `Utilities/ast-grep`_, and to test the rules themselves:

@@ -16,7 +16,7 @@ rm -f /etc/dpkg/dpkg.cfg.d/excludes
 apt-get update
 apt-get install -y $(grep -h '^[^#]\+$' /root/deps_packages.lst /root/dev_packages.lst)
 
-# Use LLVM's versioned suite for clang-tidy and its dependencies.
+# Use LLVM's versioned suite for clang-tidy and the module's development files.
 . /etc/os-release
 readonly llvm_suite="llvm-toolchain-${VERSION_CODENAME}-23"
 readonly llvm_keyring=/usr/share/keyrings/llvm-archive-keyring.asc
@@ -29,7 +29,10 @@ Components: main
 Signed-By: ${llvm_keyring} 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
 EOF
 apt-get update
-apt-get install -y -t "$llvm_suite" "clang-tidy-23/$llvm_suite"
+apt-get install -y -t "$llvm_suite" \
+    "clang-tidy-23/$llvm_suite" \
+    "libclang-23-dev/$llvm_suite" \
+    "llvm-23-dev/$llvm_suite"
 
 # Add locales, the way our CI images do, for the tests that need them.
 sed -i -E '/^# en_US[ .](ISO-8859-1|UTF-8)( |$)/ s/^# //' /etc/locale.gen
