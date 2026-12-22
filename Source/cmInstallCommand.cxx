@@ -854,7 +854,7 @@ bool CreateInstallGeneratorsForTarget(
 
   if (createInstallGeneratorsForTargetFileSets && !namelinkOnly) {
     cmValue files = target.GetProperty("PRIVATE_HEADER");
-    if (cmNonempty(files)) {
+    if (!files.IsEmpty()) {
       cmList relFiles{ *files };
       std::vector<std::string> absFiles;
       if (!helper.MakeFilesFullPath("PRIVATE_HEADER", relFiles, absFiles)) {
@@ -879,7 +879,7 @@ bool CreateInstallGeneratorsForTarget(
     }
 
     files = target.GetProperty("PUBLIC_HEADER");
-    if (cmNonempty(files)) {
+    if (!files.IsEmpty()) {
       cmList relFiles{ *files };
       std::vector<std::string> absFiles;
       if (!helper.MakeFilesFullPath("PUBLIC_HEADER", relFiles, absFiles)) {
@@ -904,7 +904,7 @@ bool CreateInstallGeneratorsForTarget(
     }
 
     files = target.GetProperty("RESOURCE");
-    if (cmNonempty(files)) {
+    if (!files.IsEmpty()) {
       cmList relFiles{ *files };
       std::vector<std::string> absFiles;
       if (!helper.MakeFilesFullPath("RESOURCE", relFiles, absFiles)) {

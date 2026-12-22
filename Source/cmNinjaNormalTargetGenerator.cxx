@@ -350,7 +350,7 @@ void cmNinjaNormalTargetGenerator::WriteDriverDeviceLinkRule(
     std::string launcher;
     std::string val = this->GetLocalGenerator()->GetRuleLauncher(
       this->GetGeneratorTarget(), "RULE_LAUNCH_LINK", config);
-    if (cmNonempty(val)) {
+    if (!val.empty()) {
       launcher = cmStrCat(val, ' ');
     }
 
@@ -582,14 +582,14 @@ void cmNinjaNormalTargetGenerator::WriteLinkRule(
 
     std::string const linkerLauncher =
       this->ConvertLauncherToShell(this->GetLinkerLauncher(config));
-    if (cmNonempty(linkerLauncher)) {
+    if (!linkerLauncher.empty()) {
       vars.Launcher = linkerLauncher.c_str();
     }
 
     std::string launcher;
     std::string val = this->GetLocalGenerator()->GetRuleLauncher(
       this->GetGeneratorTarget(), "RULE_LAUNCH_LINK", config);
-    if (cmNonempty(val)) {
+    if (!val.empty()) {
       launcher = cmStrCat(val, ' ');
     }
 

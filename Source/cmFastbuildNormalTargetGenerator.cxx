@@ -426,7 +426,7 @@ void cmFastbuildNormalTargetGenerator::ApplyLinkRuleLauncher(
 {
   std::string const val = this->GetLocalGenerator()->GetRuleLauncher(
     this->GetGeneratorTarget(), "RULE_LAUNCH_LINK", Config);
-  if (cmNonempty(val)) {
+  if (!val.empty()) {
     LogMessage("RULE_LAUNCH_LINK: " + val);
     command = cmStrCat(val, ' ', std::move(command));
   }

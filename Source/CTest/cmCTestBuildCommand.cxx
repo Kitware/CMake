@@ -97,7 +97,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestBuildCommand::InitializeHandler(
     : "";
   if (effectivePreset.empty()) {
     cmValue v = mf.GetDefinition("CTEST_PRESET");
-    if (cmNonempty(v)) {
+    if (!v.IsEmpty()) {
       std::string presetError;
       auto presetCheck =
         BuildPresetExists(*v, sourceDirectory, presetsFile, presetError);
@@ -118,11 +118,11 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestBuildCommand::InitializeHandler(
   // We do this to avoid using a stale MakeCommand from DartConfiguration.tcl
   // that would cause us to silently ignore the requested preset.
   cmValue ctestBuildCommand = mf.GetDefinition("CTEST_BUILD_COMMAND");
-  if (cmNonempty(ctestBuildCommand) && effectivePreset.empty()) {
+  if (!ctestBuildCommand.IsEmpty() && effectivePreset.empty()) {
     this->CTest->SetCTestConfiguration("MakeCommand", *ctestBuildCommand,
                                        args.Quiet);
   } else if (!effectivePreset.empty()) {
-    if (cmNonempty(ctestBuildCommand)) {
+    if (!ctestBuildCommand.IsEmpty()) {
       cmCTestOptionalLog(this->CTest, HANDLER_VERBOSE_OUTPUT, args.Quiet,
                          "Ignoring CTEST_BUILD_COMMAND because preset \""_s,
                          effectivePreset, "\" is in use.\n"_s);
@@ -181,7 +181,7 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestBuildCommand::InitializeHandler(
   } else {
     cmValue cmakeGeneratorName = mf.GetDefinition("CTEST_CMAKE_GENERATOR");
 
-    if (cmNonempty(cmakeGeneratorName)) {
+    if (!cmakeGeneratorName.IsEmpty()) {
       if (cmakeBuildConfiguration.empty()) {
         cmakeBuildConfiguration = "Release";
       }

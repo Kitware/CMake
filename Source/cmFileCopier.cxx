@@ -177,7 +177,7 @@ bool cmFileCopier::GetDefaultDirectoryPermissions(mode_t** mode)
   // check if default dir creation permissions were set
   cmValue default_dir_install_permissions = this->Makefile->GetDefinition(
     "CMAKE_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS");
-  if (cmNonempty(default_dir_install_permissions)) {
+  if (!default_dir_install_permissions.IsEmpty()) {
     cmList items{ *default_dir_install_permissions };
     for (auto const& arg : items) {
       if (!this->CheckPermissions(arg, **mode)) {

@@ -808,11 +808,11 @@ int cmCTest::ProcessSteps()
   if (!this->Impl->SourceDir.empty() && this->Impl->TestDir.empty() &&
       !cm::contains(this->Impl->CTestConfigurationOverwrites,
                     "BuildDirectory")) {
-    std::string const configurePresetName =
-      cmNonempty(mf.GetDefinition("CTEST_CONFIGURE_PRESET"))
-      ? *mf.GetDefinition("CTEST_CONFIGURE_PRESET")
-      : mf.GetSafeDefinition("CTEST_PRESET");
-    if (!configurePresetName.empty()) {
+    cmValue configurePresetName = mf.GetDefinition("CTEST_CONFIGURE_PRESET");
+    if (configurePresetName.IsEmpty()) {
+      configurePresetName = mf.GetDefinition("CTEST_PRESET");
+    }
+    if (!configurePresetName.IsEmpty()) {
       // Check if we should use the binary directory from the specified
       // configure preset.
       std::string const sourceDir =
@@ -833,7 +833,7 @@ int cmCTest::ProcessSteps()
         cmCMakePresetsGraph::PresetResolveResult<
           cmCMakePresetsGraph::ConfigurePreset>
           resolveResult = presetsGraph.ResolvePreset(
-            configurePresetName, presetsGraph.ConfigurePresets);
+            *configurePresetName, presetsGraph.ConfigurePresets);
         std::optional<std::string> resolveError =
           cmCMakePresetsGraph::FormatPresetError<
             cmCMakePresetsGraph::ConfigurePreset>(

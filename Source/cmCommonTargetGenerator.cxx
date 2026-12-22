@@ -514,7 +514,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
                  cmJoin(compilerLauncher, ";"_s)));
     compilerLauncher.clear();
   }
-  if (cmNonempty(iwyu)) {
+  if (!iwyu.empty()) {
     // Only add --driver-mode if it is not already specified, as adding
     // it unconditionally might override a user-specified driver-mode
     if (iwyu.find("--driver-mode="_s) == std::string::npos) {
@@ -522,7 +522,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         cmStrCat("CMAKE_"_s, lang, "_INCLUDE_WHAT_YOU_USE_DRIVER_MODE"_s));
       std::string driverMode;
 
-      if (cmNonempty(p)) {
+      if (!p.IsEmpty()) {
         driverMode = *p;
       } else {
         driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
@@ -538,12 +538,12 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
         this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(iwyu));
     }
   }
-  if (cmNonempty(tidy)) {
+  if (!tidy.empty()) {
     codeCheck += " --tidy="_s;
     cmValue const p = this->Makefile->GetDefinition(
       cmStrCat("CMAKE_"_s, lang, "_CLANG_TIDY_DRIVER_MODE"_s));
     std::string driverMode;
-    if (cmNonempty(p)) {
+    if (!p.IsEmpty()) {
       driverMode = *p;
     } else {
       driverMode = lang == "C"_s ? "gcc"_s : "g++"_s;
@@ -579,7 +579,7 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
                  exportFixes));
     }
   }
-  if (cmNonempty(pvs)) {
+  if (!pvs.empty()) {
     cmMakefile* mf = this->GeneratorTarget->GetLocalGenerator()->GetMakefile();
     std::string extraPvsArgs;
     if (lang == "CXX"_s) {
@@ -601,17 +601,17 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
                    this->GeneratorTarget->GetObjectName(&source))),
         cmOutputConverter::SHELL));
   }
-  if (cmNonempty(cpplint)) {
+  if (!cpplint.empty()) {
     codeCheck = cmStrCat(
       std::move(codeCheck), " --cpplint="_s,
       this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cpplint));
   }
-  if (cmNonempty(cppcheck)) {
+  if (!cppcheck.empty()) {
     codeCheck = cmStrCat(
       std::move(codeCheck), " --cppcheck="_s,
       this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(cppcheck));
   }
-  if (cmNonempty(icstat)) {
+  if (!icstat.empty()) {
     // Unless specified otherwise via CMAKE_<LANG>_ICSTAT,
     // populate the icstat command line using default options
     // for its mandatory parameters.
@@ -631,8 +631,8 @@ std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
                this->GeneratorTarget->GetLocalGenerator()->EscapeForShell(
                  cmStrCat(icstat, checksParam, dbParam, analyzeCmd)));
   }
-  if (cmNonempty(tidy) || (cmNonempty(cpplint)) || (cmNonempty(cppcheck)) ||
-      cmNonempty(pvs) || cmNonempty(icstat)) {
+  if (!tidy.empty() || (!cpplint.empty()) || (!cppcheck.empty()) ||
+      !pvs.empty() || !icstat.empty()) {
     codeCheck = cmStrCat(
       std::move(codeCheck), " --source="_s,
       this->GeneratorTarget->GetLocalGenerator()->ConvertToOutputFormat(
@@ -661,7 +661,7 @@ std::vector<std::string> cmCommonTargetGenerator::GetLinkerLauncher(
 
   std::string const propName = cmStrCat(lang, "_LINKER_LAUNCHER"_s);
   cmValue launcherProp = this->GeneratorTarget->GetProperty(propName);
-  if (cmNonempty(launcherProp)) {
+  if (!launcherProp.IsEmpty()) {
     cm::GenEx::Context context(this->LocalCommonGenerator, config, lang);
     cmGeneratorExpressionDAGChecker dagChecker{ this->GeneratorTarget,
                                                 propName, nullptr, nullptr,

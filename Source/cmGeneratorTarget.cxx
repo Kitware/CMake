@@ -210,7 +210,7 @@ std::string cmGeneratorTarget::GetExportName() const
 {
   cmValue exportName = this->GetProperty("EXPORT_NAME");
 
-  if (cmNonempty(exportName)) {
+  if (!exportName.IsEmpty()) {
     if (!cmGeneratorExpression::IsValidTargetName(*exportName)) {
       cmSystemTools::Error(cmStrCat("EXPORT_NAME property \""_s, *exportName,
                                     "\" for \""_s, this->GetName(),
@@ -1371,10 +1371,10 @@ std::string cmGeneratorTarget::GetCompilePDBName(
   std::string configUpper = cmSystemTools::UpperCase(config);
   std::string configProp = cmStrCat("COMPILE_PDB_NAME_"_s, configUpper);
   cmValue name = this->GetProperty(configProp);
-  if (!cmNonempty(name)) {
+  if (name.IsEmpty()) {
     name = this->GetProperty("COMPILE_PDB_NAME");
   }
-  if (cmNonempty(name)) {
+  if (!name.IsEmpty()) {
     std::string pdbName = cmGeneratorExpression::Evaluate(
       *name, this->LocalGenerator, config, this);
     NameComponents const& components = GetFullNameInternalComponents(
@@ -1609,7 +1609,7 @@ bool cmGeneratorTarget::IsChrpathUsed(std::string const& config) const
     std::string sepVar =
       cmStrCat("CMAKE_SHARED_LIBRARY_RUNTIME_"_s, ll, "_FLAG_SEP"_s);
     cmValue sep = this->Makefile->GetDefinition(sepVar);
-    if (cmNonempty(sep)) {
+    if (!sep.IsEmpty()) {
       // TODO: Add binary format check to ABI detection and get rid of
       // CMAKE_EXECUTABLE_FORMAT.
       if (cmValue fmt =
@@ -1936,7 +1936,7 @@ std::string cmGeneratorTarget::GetInstallNameDirForInstallTree(
     cmValue install_name_dir = this->GetProperty("INSTALL_NAME_DIR");
 
     if (this->CanGenerateInstallNameDir(INSTALL_NAME_FOR_INSTALL)) {
-      if (cmNonempty(install_name_dir)) {
+      if (!install_name_dir.IsEmpty()) {
         dir = *install_name_dir;
         cmGeneratorExpression::ReplaceInstallPrefix(dir, installPrefix);
         dir =
@@ -3241,7 +3241,7 @@ std::string cmGeneratorTarget::GetClangTidyExportFixesDirectory(
 {
   cmValue val =
     this->GetProperty(cmStrCat(lang, "_CLANG_TIDY_EXPORT_FIXES_DIR"_s));
-  if (!cmNonempty(val)) {
+  if (val.IsEmpty()) {
     return {};
   }
 
@@ -4778,7 +4778,7 @@ std::string cmGeneratorTarget::GetRuntimeLinkLibrary(
   // not it is overridden by a property.
   cmValue runtimeLibraryDefault = this->Makefile->GetDefinition(
     cmStrCat("CMAKE_"_s, lang, "_RUNTIME_LIBRARY_DEFAULT"_s));
-  if (!cmNonempty(runtimeLibraryDefault)) {
+  if (runtimeLibraryDefault.IsEmpty()) {
     return std::string();
   }
   cmValue runtimeLibraryValue =
@@ -5533,7 +5533,7 @@ std::string cmGeneratorTarget::CheckCMP0004(std::string const& item) const
 bool cmGeneratorTarget::IsDeprecated() const
 {
   cmValue deprecation = this->GetProperty("DEPRECATION");
-  return cmNonempty(deprecation);
+  return !deprecation.IsEmpty();
 }
 
 std::string cmGeneratorTarget::GetDeprecation() const
@@ -5606,7 +5606,7 @@ bool cmGeneratorTarget::IsCSharpOnly() const
   // Consider an explicit linker language property, but *not* the
   // computed linker language that may depend on linked targets.
   cmValue linkLang = this->GetProperty("LINKER_LANGUAGE");
-  if (cmNonempty(linkLang)) {
+  if (!linkLang.IsEmpty()) {
     languages.insert(*linkLang);
   }
   return languages.size() == 1 && cm::contains(languages, "CSharp");

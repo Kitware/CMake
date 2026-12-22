@@ -330,7 +330,7 @@ void cmLocalGenerator::ComputeObjectMaxPath()
   this->ObjectPathMax = 1000;
 #endif
   cmValue plen = this->Makefile->GetDefinition("CMAKE_OBJECT_PATH_MAX");
-  if (cmNonempty(plen)) {
+  if (!plen.IsEmpty()) {
     unsigned int pmax;
     if (sscanf(plen->c_str(), "%u", &pmax) == 1) {
       if (pmax >= 128) {
@@ -626,7 +626,7 @@ void cmLocalGenerator::GenerateInstallRules()
       prefix = "C:";
     }
     cmValue project_name = this->Makefile->GetDefinition("PROJECT_NAME");
-    if (cmNonempty(project_name)) {
+    if (!project_name.IsEmpty()) {
       prefix += "/Program Files/";
       prefix += *project_name;
     } else {
@@ -1124,7 +1124,7 @@ std::string cmLocalGenerator::GetIncludeFlags(
   emitted.insert("/System/Library/Frameworks");
 #endif
   for (std::string const& i : includes) {
-    if (cmNonempty(fwSearchFlag) && this->Makefile->IsOn("APPLE") &&
+    if (!fwSearchFlag.IsEmpty() && this->Makefile->IsOn("APPLE") &&
         cmSystemTools::IsPathToFramework(i)) {
       std::string const frameworkDir = cmSystemTools::GetFilenamePath(i);
       if (emitted.insert(frameworkDir).second) {
@@ -2190,7 +2190,7 @@ void cmLocalGenerator::AddArchitectureFlags(std::string& flags,
     }
     std::string sysrootFlagVar = cmStrCat("CMAKE_"_s, lang, "_SYSROOT_FLAG"_s);
     cmValue sysrootFlag = this->Makefile->GetDefinition(sysrootFlagVar);
-    if (cmNonempty(sysrootFlag)) {
+    if (!sysrootFlag.IsEmpty()) {
       if (!this->AppleArchSysroots.empty() &&
           !this->AllAppleArchSysrootsAreTheSame(archs, sysroot)) {
         for (std::string const& arch : archs) {
@@ -2205,7 +2205,7 @@ void cmLocalGenerator::AddArchitectureFlags(std::string& flags,
             flags += this->ConvertToOutputFormat(arch_sysroot, SHELL);
           }
         }
-      } else if (cmNonempty(sysroot)) {
+      } else if (!sysroot.IsEmpty()) {
         flags += ' ';
         flags += *sysrootFlag;
         flags += ' ';
@@ -2215,12 +2215,12 @@ void cmLocalGenerator::AddArchitectureFlags(std::string& flags,
 
     cmValue deploymentTarget =
       this->Makefile->GetDefinition("CMAKE_OSX_DEPLOYMENT_TARGET");
-    if (cmNonempty(deploymentTarget)) {
+    if (!deploymentTarget.IsEmpty()) {
       std::string deploymentTargetFlagVar =
         cmStrCat("CMAKE_"_s, lang, "_OSX_DEPLOYMENT_TARGET_FLAG"_s);
       cmValue deploymentTargetFlag =
         this->Makefile->GetDefinition(deploymentTargetFlagVar);
-      if (cmNonempty(deploymentTargetFlag) &&
+      if (!deploymentTargetFlag.IsEmpty() &&
           // CMAKE_<LANG>_COMPILER_TARGET overrides a --target= for
           // CMAKE_OSX_DEPLOYMENT_TARGET, e.g., for visionOS.
           (!cmHasLiteralPrefix(*deploymentTarget, "--target=") ||
@@ -2414,7 +2414,7 @@ void cmLocalGenerator::AddLanguageFlags(std::string& flags,
   // of a default selection whether or not it is overridden by a property.
   cmValue msvcRuntimeLibraryDefault =
     this->Makefile->GetDefinition("CMAKE_MSVC_RUNTIME_LIBRARY_DEFAULT");
-  if (cmNonempty(msvcRuntimeLibraryDefault)) {
+  if (!msvcRuntimeLibraryDefault.IsEmpty()) {
     cmValue msvcRuntimeLibraryValue =
       target->GetProperty("MSVC_RUNTIME_LIBRARY");
     if (!msvcRuntimeLibraryValue) {
@@ -2443,7 +2443,7 @@ void cmLocalGenerator::AddLanguageFlags(std::string& flags,
   // of a default selection whether or not it is overridden by a property.
   cmValue watcomRuntimeLibraryDefault =
     this->Makefile->GetDefinition("CMAKE_WATCOM_RUNTIME_LIBRARY_DEFAULT");
-  if (cmNonempty(watcomRuntimeLibraryDefault)) {
+  if (!watcomRuntimeLibraryDefault.IsEmpty()) {
     cmValue watcomRuntimeLibraryValue =
       target->GetProperty("WATCOM_RUNTIME_LIBRARY");
     if (!watcomRuntimeLibraryValue) {
@@ -2474,7 +2474,7 @@ void cmLocalGenerator::AddLanguageFlags(std::string& flags,
   // property, the same way as MSVC and Watcom above.
   cmValue embtRuntimeLibraryDefault =
     this->Makefile->GetDefinition("CMAKE_EMBT_RUNTIME_LIBRARY_DEFAULT");
-  if (cmNonempty(embtRuntimeLibraryDefault)) {
+  if (!embtRuntimeLibraryDefault.IsEmpty()) {
     cmValue embtRuntimeLibraryValue =
       target->GetProperty("EMBT_RUNTIME_LIBRARY");
     if (!embtRuntimeLibraryValue) {
@@ -2530,7 +2530,7 @@ void cmLocalGenerator::AddLanguageFlags(std::string& flags,
   // of a default selection whether or not it is overridden by a property.
   cmValue msvcRuntimeChecksDefault =
     this->Makefile->GetDefinition("CMAKE_MSVC_RUNTIME_CHECKS_DEFAULT");
-  if (cmNonempty(msvcRuntimeChecksDefault)) {
+  if (!msvcRuntimeChecksDefault.IsEmpty()) {
     cmValue msvcRuntimeChecksValue =
       target->GetProperty("MSVC_RUNTIME_CHECKS");
     if (!msvcRuntimeChecksValue) {
@@ -3443,7 +3443,7 @@ std::optional<std::string> cmLocalGenerator::GetMSVCDebugFormatName(
   std::optional<std::string> msvcDebugInformationFormat;
   cmValue msvcDebugInformationFormatDefault = this->Makefile->GetDefinition(
     "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT_DEFAULT");
-  if (cmNonempty(msvcDebugInformationFormatDefault)) {
+  if (!msvcDebugInformationFormatDefault.IsEmpty()) {
     cmValue msvcDebugInformationFormatValue =
       target->GetProperty("MSVC_DEBUG_INFORMATION_FORMAT");
     if (!msvcDebugInformationFormatValue) {
@@ -3462,7 +3462,7 @@ std::optional<cmSwiftCompileMode> cmLocalGenerator::GetSwiftCompileMode(
   cmMakefile const* mf = this->GetMakefile();
   cmValue const swiftCompileModeDefault =
     mf->GetDefinition("CMAKE_Swift_COMPILATION_MODE_DEFAULT");
-  if (!cmNonempty(swiftCompileModeDefault)) {
+  if (swiftCompileModeDefault.IsEmpty()) {
     return {};
   }
   cmValue swiftCompileMode = target->GetProperty("Swift_COMPILATION_MODE");
@@ -3486,8 +3486,9 @@ std::optional<cmSwiftCompileMode> cmLocalGenerator::GetSwiftCompileMode(
 
 bool cmLocalGenerator::IsSplitSwiftBuild() const
 {
-  return cmNonempty(this->GetMakefile()->GetDefinition(
-    "CMAKE_Swift_COMPILATION_MODE_DEFAULT"));
+  return !this->GetMakefile()
+            ->GetDefinition("CMAKE_Swift_COMPILATION_MODE_DEFAULT")
+            .IsEmpty();
 }
 
 namespace {
@@ -3571,7 +3572,7 @@ void cmLocalGenerator::WriteUnitySourceInclude(
   }
 
   bool const isFortran = (lang == "Fortran"_s);
-  if (cmNonempty(uniqueIdName)) {
+  if (!uniqueIdName.IsEmpty()) {
     cmCryptoHash hasher(cmCryptoHash::AlgoMD5);
     if (isFortran) {
       unity_file << "! " << pathToHash << "\n";
@@ -4472,7 +4473,7 @@ void cmLocalGenerator::JoinDefines(std::set<std::string> const& defines,
   if (!lang.empty()) {
     cmValue df = this->Makefile->GetDefinition(
       cmStrCat("CMAKE_"_s, lang, "_DEFINE_FLAG"_s));
-    if (cmNonempty(df)) {
+    if (!df.IsEmpty()) {
       dflag = *df;
     }
   }
@@ -5413,7 +5414,7 @@ void cmLocalGenerator::GenerateAppleInfoPList(cmGeneratorTarget* target,
 {
   // Find the Info.plist template.
   cmValue in = target->GetProperty("MACOSX_BUNDLE_INFO_PLIST");
-  std::string inFile = cmNonempty(in) ? *in : "MacOSXBundleInfo.plist.in";
+  std::string inFile = !in.IsEmpty() ? *in : "MacOSXBundleInfo.plist.in";
   if (!cmSystemTools::FileIsFullPath(inFile)) {
     std::string inMod = this->Makefile->GetModulesFile(inFile);
     if (!inMod.empty()) {
@@ -5451,7 +5452,7 @@ void cmLocalGenerator::GenerateFrameworkInfoPList(
 {
   // Find the Info.plist template.
   cmValue in = target->GetProperty("MACOSX_FRAMEWORK_INFO_PLIST");
-  std::string inFile = cmNonempty(in) ? *in : "MacOSXFrameworkInfo.plist.in";
+  std::string inFile = !in.IsEmpty() ? *in : "MacOSXFrameworkInfo.plist.in";
   if (!cmSystemTools::FileIsFullPath(inFile)) {
     std::string inMod = this->Makefile->GetModulesFile(inFile);
     if (!inMod.empty()) {

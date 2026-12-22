@@ -1402,8 +1402,8 @@ void cmComputeLinkInformation::ComputeLinkTypeInfo()
   this->LinkTypeEnabled = false;
 
   // Lookup link type selection flags.
-  cmValue static_link_type_flag = nullptr;
-  cmValue shared_link_type_flag = nullptr;
+  cmValue static_link_type_flag;
+  cmValue shared_link_type_flag;
   char const* target_type_str = nullptr;
   switch (this->Target->GetType()) {
     case cm::TargetType::EXECUTABLE:
@@ -1434,7 +1434,7 @@ void cmComputeLinkInformation::ComputeLinkTypeInfo()
 
   // We can support link type switching only if all needed flags are
   // known.
-  if (cmNonempty(static_link_type_flag) && cmNonempty(shared_link_type_flag)) {
+  if (!static_link_type_flag.IsEmpty() && !shared_link_type_flag.IsEmpty()) {
     this->LinkTypeEnabled = true;
     this->StaticLinkTypeFlag = *static_link_type_flag;
     this->SharedLinkTypeFlag = *shared_link_type_flag;
@@ -2283,7 +2283,7 @@ void cmComputeLinkInformation::GetRPath(std::vector<std::string>& runtimeDirs,
         std::string d = ri;
         if (!rootPath.empty() && rootPath != "/" && cmHasPrefix(d, rootPath)) {
           d.erase(0, rootPath.size());
-        } else if (cmNonempty(stagePath) && cmHasPrefix(d, *stagePath)) {
+        } else if (!stagePath.IsEmpty() && cmHasPrefix(d, *stagePath)) {
           d.erase(0, (*stagePath).size());
           d = cmStrCat(installPrefix, '/', std::move(d));
           cmSystemTools::ConvertToUnixSlashes(d);
@@ -2315,7 +2315,7 @@ void cmComputeLinkInformation::GetRPath(std::vector<std::string>& runtimeDirs,
           if (!rootPath.empty() && rootPath != "/" &&
               cmHasPrefix(d, rootPath)) {
             d.erase(0, rootPath.size());
-          } else if (cmNonempty(stagePath) && cmHasPrefix(d, *stagePath)) {
+          } else if (!stagePath.IsEmpty() && cmHasPrefix(d, *stagePath)) {
             d.erase(0, (*stagePath).size());
             d = cmStrCat(installPrefix, '/', std::move(d));
             cmSystemTools::ConvertToUnixSlashes(d);

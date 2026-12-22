@@ -661,7 +661,7 @@ bool cmCPackInnoSetupGenerator::ProcessComponents()
     // Create the directory for the upload area
     cmValue userUploadDirectory = GetOption("CPACK_UPLOAD_DIRECTORY");
     std::string uploadDirectory;
-    if (cmNonempty(userUploadDirectory)) {
+    if (!userUploadDirectory.IsEmpty()) {
       uploadDirectory = *userUploadDirectory;
     } else {
       cmValue pkgDirectory = RequireOption("CPACK_PACKAGE_DIRECTORY");

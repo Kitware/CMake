@@ -2383,7 +2383,7 @@ void cmQtAutoGenInitializer::AddToSourceGroup(std::string const& fileName,
       };
       for (std::string const& prop : props) {
         cmValue propName = this->Makefile->GetState()->GetGlobalProperty(prop);
-        if (cmNonempty(propName)) {
+        if (!propName.IsEmpty()) {
           groupName = *propName;
           property = prop;
           break;

@@ -244,7 +244,7 @@ void cmMakefileExecutableTargetGenerator::WriteDriverDeviceExecutableRule(
     std::string val = this->LocalGenerator->GetRuleLauncher(
       this->GeneratorTarget, "RULE_LAUNCH_LINK",
       this->Makefile->GetSafeDefinition("CMAKE_BUILD_TYPE"));
-    if (cmNonempty(val)) {
+    if (!val.empty()) {
       launcher = cmStrCat(val, ' ');
     }
 
@@ -599,7 +599,7 @@ void cmMakefileExecutableTargetGenerator::WriteExecutableRule(bool relink)
 
     std::string const linkerLauncher = this->ConvertLauncherToShell(
       this->GetLinkerLauncher(this->GetConfigName()));
-    if (cmNonempty(linkerLauncher)) {
+    if (!linkerLauncher.empty()) {
       vars.Launcher = linkerLauncher.c_str();
     }
 
@@ -633,7 +633,7 @@ void cmMakefileExecutableTargetGenerator::WriteExecutableRule(bool relink)
     std::string val = this->LocalGenerator->GetRuleLauncher(
       this->GeneratorTarget, "RULE_LAUNCH_LINK",
       this->Makefile->GetSafeDefinition("CMAKE_BUILD_TYPE"));
-    if (cmNonempty(val)) {
+    if (!val.empty()) {
       launcher = cmStrCat(val, ' ');
     }
 

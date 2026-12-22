@@ -3746,7 +3746,7 @@ int cmake::CheckBuildSystem()
   if (this->ClearBuildSystem) {
     // Get the generator used for this build system.
     std::string genName = mf.GetSafeDefinition("CMAKE_DEPENDS_GENERATOR");
-    if (!cmNonempty(genName)) {
+    if (genName.empty()) {
       genName = "Unix Makefiles";
     }
 

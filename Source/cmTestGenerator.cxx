@@ -246,7 +246,7 @@ void cmTestGenerator::GenerateCommand(std::ostream& os,
 
     auto addLauncher = [&](std::string const& propertyName) {
       cmValue launcher = target->GetProperty(propertyName);
-      if (!cmNonempty(launcher)) {
+      if (launcher.IsEmpty()) {
         return;
       }
       auto const propVal = ge.Parse(*launcher)->Evaluate(this->LG, config);
