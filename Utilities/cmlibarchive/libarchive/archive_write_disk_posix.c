@@ -772,6 +772,20 @@ _archive_write_disk_header(struct archive *_a, struct archive_entry *entry)
 		else
 			p++;
 		if (p[0] == '.' && p[1] == '_') {
+			/*
+			 * "._", "._." and "._.." would be AppleDouble
+			 * metadata for "", "." and "..", which
+			 * fixup_appledouble() would then apply to a
+			 * directory rather than to a file of its own.
+			 */
+			if (p[2] == '\0' || strcmp(p + 2, ".") == 0 ||
+			    strcmp(p + 2, "..") == 0) {
+				archive_set_error(&a->archive,
+				    ARCHIVE_ERRNO_MISC,
+				    "Invalid AppleDouble pathname: %s",
+				    a->name);
+				return (ARCHIVE_FAILED);
+			}
 			/* Do not compress "._XXX" files. */
 			a->todo &= ~TODO_HFS_COMPRESSION;
 			if (a->filesize > 0)
@@ -2787,11 +2801,17 @@ new_fixup(struct archive_write_disk *a, const char *pathname)
 		    "Can't allocate memory for a fixup");
 		return (NULL);
 	}
+	fe->name = strdup(pathname);
+	if (fe->name == NULL) {
+		free(fe);
+		archive_set_error(&a->archive, ENOMEM,
+		    "Can't allocate memory for a fixup");
+		return (NULL);
+	}
 	fe->next = a->fixup_list;
 	a->fixup_list = fe;
 	fe->fixup = 0;
 	fe->filetype = 0;
-	fe->name = strdup(pathname);
 	return (fe);
 }
 

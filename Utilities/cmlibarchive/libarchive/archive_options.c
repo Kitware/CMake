@@ -171,7 +171,7 @@ static char *
 parse_option(char **s, const char **m, const char **o, const char **v)
 {
 	const char *mod, *val;
-	char *end, *opt, *p;
+	char *end, *eq, *opt, *p;
 
 	end = NULL;
 	mod = NULL;
@@ -193,6 +193,12 @@ parse_option(char **s, const char **m, const char **o, const char **v)
 		return end;
 	}
 
+	eq = strchr(opt, '=');
+	if (eq != NULL) {
+		*eq = '\0';
+		val = eq + 1;
+	}
+
 	p = strchr(opt, ':');
 	if (p != NULL) {
 		*p = '\0';
@@ -200,11 +206,7 @@ parse_option(char **s, const char **m, const char **o, const char **v)
 		opt = ++p;
 	}
 
-	p = strchr(opt, '=');
-	if (p != NULL) {
-		*p = '\0';
-		val = ++p;
-	} else if (opt[0] == '!') {
+	if (eq == NULL && opt[0] == '!') {
 		++opt;
 		val = NULL;
 	}
