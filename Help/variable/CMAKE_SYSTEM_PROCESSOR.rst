@@ -11,3 +11,6 @@ When cross-compiling, a :variable:`CMAKE_TOOLCHAIN_FILE` should set
 the ``CMAKE_SYSTEM_PROCESSOR`` variable to match target architecture
 that it specifies (via :variable:`CMAKE_<LANG>_COMPILER` and perhaps
 :variable:`CMAKE_<LANG>_COMPILER_TARGET`).
+
+See the :variable:`CMAKE_<LANG>_COMPILER_ARCHITECTURE_ID` variable
+for the toolchain's target architecture.
