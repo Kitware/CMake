@@ -3,8 +3,8 @@
 #include "cmCTestBuildAndTest.h"
 
 #include <chrono>
-#include <cstdint>
 #include <iostream>
+#include <optional>
 #include <ratio>
 #include <utility>
 
@@ -82,7 +82,8 @@ bool cmCTestBuildAndTest::RunCMake(cmake* cm)
 }
 
 bool cmCTestBuildAndTest::RunTest(std::vector<std::string> const& argv,
-                                  int* retVal, cmDuration timeout)
+                                  int* retVal,
+                                  std::optional<cmDuration> timeout)
 {
   cmUVProcessChainBuilder builder;
   builder.AddCommand(argv).SetMergedBuiltinStreams();
@@ -98,7 +99,7 @@ bool cmCTestBuildAndTest::RunTest(std::vector<std::string> const& argv,
     },
     []() {});
 
-  bool complete = chain.Wait(static_cast<uint64_t>(timeout.count() * 1000.0));
+  bool complete = chain.Wait(timeout);
 
   bool result = false;
 
@@ -321,17 +322,18 @@ int cmCTestBuildAndTest::Run()
   std::cout << '\n';
 
   // how much time is remaining
-  cmDuration remainingTime = std::chrono::seconds(0);
+  std::optional<cmDuration> timeout;
   if (this->Timeout > cmDuration::zero()) {
-    remainingTime =
+    cmDuration remainingTime =
       this->Timeout - (std::chrono::steady_clock::now() - clock_start);
     if (remainingTime <= std::chrono::seconds(0)) {
       std::cout << "--build-and-test timeout exceeded. ";
       return 1;
     }
+    timeout = remainingTime;
   }
 
-  bool runTestRes = this->RunTest(testCommand, &retval, remainingTime);
+  bool runTestRes = this->RunTest(testCommand, &retval, timeout);
 
   if (!runTestRes || retval != 0) {
     std::cout << "\nTest command failed: " << testCommand[0] << '\n';

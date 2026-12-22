@@ -4,6 +4,7 @@
 #include <functional>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -11,6 +12,7 @@
 
 #include <cm3p/uv.h>
 
+#include "cmDuration.h"
 #include "cmStringAlgorithms.h"
 #include "cmUVHandlePtr.h"
 #include "cmUVPipe.h"
@@ -232,7 +234,7 @@ static bool checkExecution(cmUVProcessChainBuilder& builder,
     return false;
   }
 
-  if (chain->Wait(9000)) {
+  if (chain->Wait(cmDuration(9))) {
     std::cout << "Wait() returned true, should be false\n";
     return false;
   }
@@ -594,7 +596,7 @@ bool testUVProcessChainSpawnFail(char const* helperCommand)
   // Some platforms, like Solaris 10, take a long time to report a trapped
   // subprocess to the parent process (about 1.7 seconds in the case of
   // Solaris 10.) Wait 3 seconds to give it enough time.
-  if (chain.Wait(3000)) {
+  if (chain.Wait(cmDuration(3))) {
     std::cout << "Wait() did not time out\n";
     return false;
   }
@@ -654,8 +656,8 @@ bool testUVProcessChainWait0(char const* helperCommand)
   builder.AddCommand({ helperCommand, "echo" });
 
   auto chain = builder.Start();
-  if (!chain.Wait(0)) {
-    std::cout << "Wait(0) returned false, should be true\n";
+  if (chain.Wait(cmDuration(0))) {
+    std::cout << "Wait(0) returned true, should be false\n";
     return false;
   }
 
