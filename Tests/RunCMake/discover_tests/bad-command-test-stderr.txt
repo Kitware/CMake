@@ -1,4 +1,6 @@
 CMake Error at .* \(discover_tests\):
-  discover_tests failed to run command:.*
+  discover_tests failed to run command:
+
+    "fake_discovery_notfound" "--list"
 
   no such file or directory

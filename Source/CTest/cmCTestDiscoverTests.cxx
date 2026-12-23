@@ -135,7 +135,7 @@ bool cmCTestDiscoverTests(cmTestDiscoveryArgs const& args,
     cmSystemTools::OUTPUT_NONE, props.Timeout, cmProcessOutput::Auto,
     env.GetVariables());
   if (!res) {
-    status.SetError(cmStrCat(" failed to run command: "_s,
+    status.SetError(cmStrCat(" failed to run command:\n  "_s,
                              cmSystemTools::PrintSingleCommand(runCommand),
                              '\n', stdErr));
     return false;

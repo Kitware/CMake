@@ -1,4 +1,6 @@
 CMake Error at .* \(discover_tests\):
-  discover_tests failed to run command:.*
+  discover_tests failed to run command:
+
+    ".*fake_discovery[^"]*" "--list_timeout"
 
   Process terminated due to timeout
