@@ -891,6 +891,28 @@ class CMakeDomain(Domain):
         return make_refnode(builder, fromdocname, obj.docname, obj.node_id,
                             contnode, target)
 
+    # This is useful for external users of the cmake domain.
+    def resolve_any_xref(self, env, fromdocname, builder, target, node,
+                         contnode):
+        """Resolve a reference of unknown type, as created by Sphinx's
+        ``:any:`` role, against all CMake object types.
+
+        ``preset`` is deliberately not considered: preset references are
+        plain std labels, which the std domain already resolves.  Trying
+        the ``preset`` role here would report every std label a second
+        time, making every such reference ambiguous.
+        """
+        results = []
+        for objtype in self.object_types:
+            # Mirror the normalization the roles apply before resolve_xref.
+            typ_target = target.lower() if objtype == 'command' else target
+            res = self.resolve_xref(env, fromdocname, builder, objtype,
+                                    typ_target, node, contnode)
+            if res is not None:
+                role = self.role_for_objtype(objtype) or objtype
+                results.append((f'cmake:{role}', res))
+        return results
+
     def note_object(self, objtype: str, name: str, target_id: str,
                     node_id: str, location: Any = None):
         if target_id in self.data['objects']:
