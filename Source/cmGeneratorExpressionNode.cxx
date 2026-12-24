@@ -266,10 +266,14 @@ struct BoundOperandNode : public cmGeneratorExpressionNode
     if (!eval->Context.HasBoundOperand(this->Index)) {
       std::size_t const count = eval->Context.BoundOperandCount();
       if (count == 0) {
-        reportError(eval, content->GetOriginalExpression(),
-                    cmStrCat("$<_", this->Index,
-                             "> may only be used inside the body of a binding "
-                             "operation."));
+        reportError(
+          eval, content->GetOriginalExpression(),
+          cmStrCat("$<_", this->Index,
+                   "> may only be used inside the body of a binding "
+                   "operation.\n"
+                   "Check whether an unquoted semicolon split the enclosing "
+                   "generator expression. Quote the whole expression when "
+                   "passing it to a command."));
       } else {
         reportError(
           eval, content->GetOriginalExpression(),
