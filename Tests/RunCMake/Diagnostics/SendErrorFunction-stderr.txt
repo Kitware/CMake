@@ -1,0 +1,6 @@
+^CMake Error \(author\) at SendErrorFunction\.cmake:2 \(include\):
+  include\(\) given empty file name \(ignored\)\.
+Call Stack \(most recent call first\):
+  SendErrorFunction\.cmake:5 \(f\)
+  CMakeLists\.txt:3 \(include\)
+This error is for project developers\.  Use -Wno-error=author to suppress it\.$
