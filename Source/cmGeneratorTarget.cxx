@@ -16,6 +16,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include <cm/vector>
 #include <cmext/algorithm>
 #include <cmext/string_view>
 
@@ -26,6 +27,7 @@
 #include "cmCryptoHash.h"
 #include "cmCxxModuleMetadata.h"
 #include "cmCxxModuleUsageEffects.h"
+#include "cmDiagnostics.h"
 #include "cmExperimental.h"
 #include "cmFileSet.h"
 #include "cmFileSetMetadata.h"
@@ -4543,6 +4545,50 @@ std::string cmGeneratorTarget::GetObjectDirectory(
   return obj_dir;
 }
 
+namespace {
+/// Visit the primary objects in source order. A whole-module Swift object
+/// belongs to every contributing source, but appears only once per selection.
+void VisitObjectLocations(
+  cmGeneratorTarget const* target, std::string const& config,
+  std::vector<cmSourceFile const*> const& sources,
+  std::map<cmSourceFile const*, cmObjectLocations> const& mapping,
+  std::function<void(cmObjectLocations const&)> const& visit)
+{
+  bool const splitSwift = target->GetGlobalGenerator()->IsNinja() &&
+    target->GetLocalGenerator()->IsSplitSwiftBuild();
+  bool visitedSwift = false;
+  for (cmSourceFile const* src : sources) {
+    if (splitSwift && target->GetSourceFileLanguage(src, config) == "Swift" &&
+        target->GetSwiftCompilation(config).SingleOutput) {
+      if (!visitedSwift) {
+        visit(target->GetSwiftCompilation(config).ModuleObject);
+        visitedSwift = true;
+      }
+    } else {
+      visit(mapping.at(src));
+    }
+  }
+}
+} // namespace
+
+std::vector<std::string> cmGeneratorTarget::GetObjectLibraryArtifacts(
+  std::string const& config) const
+{
+  std::vector<cmSourceFile const*> sources;
+  this->GetObjectSources(sources, config);
+  this->ComputeObjectMapping();
+  auto const dir = this->GetObjectDirectory(config);
+  auto const useShortPaths = this->GetUseShortObjectNames()
+    ? cmObjectLocations::UseShortPath::Yes
+    : cmObjectLocations::UseShortPath::No;
+  std::vector<std::string> objects;
+  VisitObjectLocations(this, config, sources, this->Objects,
+                       [&](cmObjectLocations const& loc) {
+                         objects.push_back(dir + loc.GetPath(useShortPaths));
+                       });
+  return objects;
+}
+
 void cmGeneratorTarget::GetTargetObjectNames(
   std::string const& config, std::vector<std::string>& objects) const
 {
@@ -4590,19 +4636,17 @@ void cmGeneratorTarget::GetTargetObjectLocations(
     : cmObjectLocations::UseShortPath::No;
   auto const installUseShortPaths = this->GetUseShortObjectNamesForInstall();
 
-  for (cmSourceFile const* src : objectSources) {
-    if (filter(*src)) {
-      // Find the object file name corresponding to this source file.
-      auto map_it = mapping.find(src);
-      auto const& buildLoc = map_it->second.GetLocation(buildUseShortPaths);
+  cm::erase_if(objectSources,
+               [&](cmSourceFile const* src) { return !filter(*src); });
+  VisitObjectLocations(
+    this, config, objectSources, mapping, [&](cmObjectLocations const& loc) {
+      auto const& buildLoc = loc.GetLocation(buildUseShortPaths);
       auto const& installLoc =
-        map_it->second.GetInstallLocation(installUseShortPaths, config);
-      // It must exist because we populated the mapping just above.
+        loc.GetInstallLocation(installUseShortPaths, config);
       assert(!buildLoc.GetPath().empty());
       assert(!installLoc.GetPath().empty());
       cb(buildLoc, installLoc);
-    }
-  }
+    });
 
   // We need to compute the relative path from the root of
   // of the object directory to handle subdirectory paths
@@ -6667,6 +6711,76 @@ std::string cmGeneratorTarget::BuildDatabasePath(
 
   return cmStrCat(this->GetSupportDirectory(), '/', lang,
                   "_build_database.json"_s);
+}
+
+namespace {
+/// Get the number of jobs or threads to run a Swift invocation with.
+/// Used for getting the value of `Swift_NUM_THREADS` or `Swift_NUM_JOBS`
+unsigned long GetSwiftParallelismCount(cmGeneratorTarget const* target,
+                                       cmLocalGenerator* lg,
+                                       char const* property,
+                                       std::string const& config)
+{
+  unsigned long count = 0;
+  if (cmValue value = target->GetProperty(property)) {
+    std::string const expanded =
+      cmGeneratorExpression::Evaluate(*value, lg, config, target);
+    if (cmStrToULong(expanded, &count)) {
+      return count;
+    }
+    lg->IssueDiagnostic(cmDiagnosticCategory::CMD_AUTHOR,
+                        cmStrCat("Invalid value '"_s, expanded,
+                                 "' for property "_s, property,
+                                 " on target '"_s, target->GetName(), '\''));
+  }
+
+  if (cmValue threadCount =
+        lg->GetMakefile()->GetDefinition(cmStrCat("CMAKE_"_s, property))) {
+    if (cmStrToULong(*threadCount, &count)) {
+      return count;
+    }
+  }
+  return 1;
+}
+} // namespace
+
+cmGeneratorTarget::SwiftCompilation const&
+cmGeneratorTarget::GetSwiftCompilation(std::string const& config) const
+{
+  auto& cached = this->Configs[config].Swift;
+  if (cached) {
+    return *cached;
+  }
+
+  cached = std::make_unique<SwiftCompilation>();
+  auto& result = *cached;
+  result.ModuleObject.LongLoc.Update(
+    cmStrCat(this->GetSwiftModuleName(),
+             this->GlobalGenerator->GetLanguageOutputExtension("Swift")));
+  bool const wholeModule = this->LocalGenerator->GetSwiftCompileMode(
+                             this, config) == cmSwiftCompileMode::Wholemodule;
+  if (this->GetPolicyStatusCMP0238() != cmPolicies::NEW) {
+    std::string const threads =
+      this->Makefile->GetSafeDefinition("CMAKE_Swift_NUM_THREADS");
+    unsigned long numThreads = 0;
+    cmStrToULong(threads, &numThreads);
+    result.ParallelismFlags =
+      cmStrCat("-j "_s, threads, " -num-threads "_s, threads);
+    result.SingleOutput = wholeModule && numThreads == 0;
+  } else if (wholeModule) {
+    unsigned long const threads = GetSwiftParallelismCount(
+      this, this->LocalGenerator, "Swift_NUM_THREADS", config);
+    result.ParallelismFlags = cmStrCat("-num-threads "_s, threads);
+    result.SingleOutput = threads == 0;
+  } else {
+    // `-j` must be at least 1 compile job.
+    unsigned long const jobs =
+      std::max(1UL,
+               GetSwiftParallelismCount(this, this->LocalGenerator,
+                                        "Swift_NUM_JOBS", config));
+    result.ParallelismFlags = cmStrCat("-j "_s, jobs);
+  }
+  return result;
 }
 
 std::string cmGeneratorTarget::GetSwiftPackageName() const

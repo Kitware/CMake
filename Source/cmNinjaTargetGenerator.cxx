@@ -33,7 +33,6 @@
 #include "cmGeneratorExpression.h"
 #include "cmGeneratorFileSet.h"
 #include "cmGeneratorFileSets.h"
-#include "cmGeneratorOptions.h"
 #include "cmGeneratorTarget.h"
 #include "cmGlobalCommonGenerator.h"
 #include "cmGlobalNinjaGenerator.h"
@@ -45,6 +44,7 @@
 #include "cmMessageType.h"
 #include "cmNinjaNormalTargetGenerator.h"
 #include "cmNinjaUtilityTargetGenerator.h"
+#include "cmObjectLocation.h"
 #include "cmOutputConverter.h"
 #include "cmPolicies.h"
 #include "cmRulePlaceholderExpander.h"
@@ -2098,75 +2098,6 @@ void cmNinjaTargetGenerator::WriteCxxModuleBmiBuildStatement(
                                          bmiBuild, commandLineLengthLimit);
 }
 
-namespace {
-/// Get the number of jobs or threads to run a Swift invocation with.
-/// Used for getting the value of `Swift_NUM_THREADS` or `Swift_NUM_JOBS`
-unsigned long GetSwiftParallelismCount(cmGeneratorTarget const* target,
-                                       cmLocalGenerator* lg,
-                                       char const* property,
-                                       std::string const& config)
-{
-  unsigned long count = 0;
-  if (cmValue value = target->GetProperty(property)) {
-    std::string const expanded =
-      cmGeneratorExpression::Evaluate(*value, lg, config, target);
-    if (cmStrToULong(expanded, &count)) {
-      return count;
-    }
-    lg->IssueDiagnostic(cmDiagnosticCategory::CMD_AUTHOR,
-                        cmStrCat("Invalid value '"_s, expanded,
-                                 "' for property "_s, property,
-                                 " on target '"_s, target->GetName(), '\''));
-  }
-
-  if (cmValue threadCount =
-        lg->GetMakefile()->GetDefinition(cmStrCat("CMAKE_"_s, property))) {
-    if (cmStrToULong(*threadCount, &count)) {
-      return count;
-    }
-  }
-  return 1;
-}
-
-struct SwiftParallelism
-{
-  /// Flags to apply to the Swift invocation for parallelism
-  std::string Flags;
-  /// A wholemodule build with zero threads emits a single object file.
-  bool SingleOutput;
-};
-
-/// Resolve the parallelism flags and output mode, reading and validating the
-/// thread/job count only once.
-SwiftParallelism ResolveSwiftParallelism(cmGeneratorTarget const* target,
-                                         cmLocalGenerator* lg,
-                                         std::string const& config,
-                                         cmSwiftCompileMode compileMode)
-{
-  bool const isWholemodule = compileMode == cmSwiftCompileMode::Wholemodule;
-
-  if (target->GetPolicyStatusCMP0238() != cmPolicies::NEW) {
-    std::string const threads =
-      lg->GetMakefile()->GetSafeDefinition("CMAKE_Swift_NUM_THREADS");
-    unsigned long numThreads = 0;
-    cmStrToULong(threads, &numThreads);
-    // numThreads == 1 is multi-threaded according to swiftc
-    return { cmStrCat("-j "_s, threads, " -num-threads "_s, threads),
-             isWholemodule && numThreads == 0 };
-  }
-
-  if (isWholemodule) {
-    unsigned long const threads =
-      GetSwiftParallelismCount(target, lg, "Swift_NUM_THREADS", config);
-    return { cmStrCat("-num-threads "_s, threads), threads == 0 };
-  }
-  // `-j` must be at least 1 compile job.
-  unsigned long const jobs = std::max(
-    1UL, GetSwiftParallelismCount(target, lg, "Swift_NUM_JOBS", config));
-  return { cmStrCat("-j "_s, jobs), false };
-}
-} // namespace
-
 void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   std::vector<cmSourceFile const*> const& sources, std::string const& config,
   std::string const& fileConfig, bool firstForConfig)
@@ -2175,9 +2106,8 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   // Flags, header search paths, and definitions are passed to the entire
   // module build, but we still need to emit compile-commands for each source
   // file in order to support CMAKE_EXPORT_COMPILE_COMMANDS.
-  // In whole-module mode, with a single thread, the Swift compiler will
-  // only emit a single object file, but if more than one thread is specified,
-  // or building in other modes, the compiler will emit multiple object files.
+  // In whole-module mode with -num-threads 0 the compiler emits a single
+  // object file. Otherwise it emits an object for each source.
   // When building a single-output, we do not provide an output-file-map (OFM),
   // and instead pass `-o` to tell the compiler where to write the object.
   // When building multiple outputs, we provide an OFM to tell the compiler
@@ -2207,16 +2137,6 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     return;
   }
 
-  cmSwiftCompileMode compileMode;
-  if (std::optional<cmSwiftCompileMode> optionalCompileMode =
-        this->LocalGenerator->GetSwiftCompileMode(this->GeneratorTarget,
-                                                  config)) {
-    compileMode = *optionalCompileMode;
-  } else {
-    // CMP0157 is not NEW, bailing early!
-    return;
-  }
-
   std::string const language = "Swift";
   cmGeneratorTarget const& target = *this->GeneratorTarget;
 
@@ -2224,12 +2144,20 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   std::string const moduleFilePath =
     this->ConvertToNinjaPath(target.GetSwiftModulePath(config));
 
-  std::string const objectDir = this->ConvertToNinjaPath(
-    cmStrCat(this->GeneratorTarget->GetSupportDirectory(),
-             this->GetGlobalGenerator()->ConfigDirectory(config)));
-  std::string const moduleObjectFilename = this->ConvertToNinjaPath(cmStrCat(
-    objectDir, '/', moduleName,
-    this->GetGlobalGenerator()->GetLanguageOutputExtension(language)));
+  auto const& compilation = target.GetSwiftCompilation(config);
+  bool const isSingleOutput = compilation.SingleOutput;
+  std::string const moduleObjectFilename = this->ConvertToNinjaPath(
+    cmStrCat(this->GetObjectFileDir(config), '/',
+             compilation.ModuleObject.LongLoc.GetPath()));
+  if (isSingleOutput && firstForConfig &&
+      cm::contains(this->Configs[config].Objects, moduleObjectFilename)) {
+    this->GetMakefile()->IssueMessage(
+      MessageType::FATAL_ERROR,
+      cmStrCat("Swift module object '"_s, moduleObjectFilename,
+               "' conflicts with another object in target '"_s,
+               target.GetName(), "'."_s));
+    return;
+  }
 
   // Does this swift target emit a module file for importing into other
   // targets?
@@ -2242,11 +2170,6 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
     return true;
   };
   bool const targetIsImportable = isImportableTarget(target);
-
-  // num-threads 0 && wmo -> one object file for the entire module
-  SwiftParallelism const parallelism = ResolveSwiftParallelism(
-    this->GeneratorTarget, this->LocalGenerator, config, compileMode);
-  bool const isSingleOutput = parallelism.SingleOutput;
 
   bool const emitModuleSeparately = [&]() -> bool {
     cmValue prop =
@@ -2298,7 +2221,7 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
   std::string lateObjectFlags;
   {
     this->LocalGenerator->AppendFlags(commonVariables["FLAGS"],
-                                      parallelism.Flags);
+                                      compilation.ParallelismFlags);
     this->LocalGenerator->AppendFlags(commonVariables["FLAGS"],
                                       cmStrCat("-module-name "_s, moduleName));
 
@@ -2345,7 +2268,6 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
           this->ConvertToNinjaPath(this->GetObjectFilePath(sf, config));
         this->EnsureParentDirectoryExists(objectFilePath);
         objectOutputs.push_back(objectFilePath);
-        this->Configs[config].Objects.push_back(objectFilePath);
 
         this->EmitSwiftDependencyInfo(sf, config);
       }
@@ -2353,9 +2275,11 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
 
     if (isSingleOutput) {
       objectOutputs.push_back(moduleObjectFilename);
-      this->Configs[config].Objects.push_back(moduleObjectFilename);
     } else {
       this->GenerateSwiftOutputFileMap(config, targetFlags);
+    }
+    if (firstForConfig) {
+      cm::append(this->Configs[config].Objects, objectOutputs);
     }
   }
 
@@ -2490,14 +2414,9 @@ void cmNinjaTargetGenerator::WriteSwiftObjectBuildStatement(
 
     if (firstForConfig) {
       this->ExportSwiftObjectCompileCommand(
-        sources, moduleObjectFilename,
-        cmStrCat(commonVariables["FLAGS"], ' ', moduleVariables["FLAGS"], ' ',
-                 objectVariables["FLAGS"]),
-        cmStrCat(commonVariables["DEFINES"], ' ', moduleVariables["DEFINES"],
-                 ' ', objectVariables["DEFINES"]),
-        cmStrCat(commonVariables["INCLUDES"], ' ', moduleVariables["INCLUDES"],
-                 ' ', objectVariables["INCLUDES"]),
-        config, isSingleOutput);
+        sources, moduleObjectFilename, objectVariables["FLAGS"],
+        objectVariables["DEFINES"], objectVariables["INCLUDES"], config,
+        isSingleOutput);
     }
 
     this->GetGlobalGenerator()->WriteBuild(this->GetImplFileStream(fileConfig),

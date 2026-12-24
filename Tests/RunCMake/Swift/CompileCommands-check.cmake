@@ -3,46 +3,63 @@ if(NOT EXISTS "${RunCMake_TEST_BINARY_DIR}/compile_commands.json")
   return()
 endif()
 
-set(ESCAPED_BINARY_DIR [==[[^
-]*/Tests/RunCMake/Swift/CompileCommands-build]==])
-set(E_SOURCE_PATH [==[(\\")?[^
-]*(/Tests/RunCMake/Swift/E.swift|\\\\Tests\\\\RunCMake\\\\Swift\\\\E.swift)(\\")?]==])
-set(L_SOURCE_PATH [==[(\\")?[^
-]*(/Tests/RunCMake/Swift/L.swift|\\\\Tests\\\\RunCMake\\\\Swift\\\\L.swift)(\\")?]==])
-
-# The compile command for both files should contain all Swift source files in
-# the module
-set(expected_compile_commands
-[==[^\[
-{
-  "directory": "${BINARY_DIR}",
-  "command": "[^
-]*swiftc[^
-]* ${E_SOURCE_PATH} ${L_SOURCE_PATH}",
-  "file": "[^
-]*/Tests/RunCMake/Swift/E.swift",
-  "output": "[^
-]*/CMakeFiles/CompileCommandLib.dir/(Debug/)?E.swift.(o|obj)"
-},
-{
-  "directory": "${BINARY_DIR}",
-  "command": "[^
-]*swiftc[^
-]* ${E_SOURCE_PATH} ${L_SOURCE_PATH}",
-  "file": "[^
-]*/Tests/RunCMake/Swift/L.swift",
-  "output": "[^
-]*/CMakeFiles/CompileCommandLib.dir/(Debug/)?L.swift.(o|obj)"
-}]==]
-)
-
-string(REPLACE [=[${BINARY_DIR}]=] "${ESCAPED_BINARY_DIR}" expected_compile_commands "${expected_compile_commands}")
-string(REPLACE [=[${E_SOURCE_PATH}]=] "${E_SOURCE_PATH}" expected_compile_commands "${expected_compile_commands}")
-string(REPLACE [=[${L_SOURCE_PATH}]=] "${L_SOURCE_PATH}" expected_compile_commands "${expected_compile_commands}")
-
 file(READ "${RunCMake_TEST_BINARY_DIR}/compile_commands.json" compile_commands)
-if(NOT compile_commands MATCHES "${expected_compile_commands}")
-  string(REPLACE "\n" "\n  " expected_compile_commands_formatted "${expected_compile_commands}")
-  string(REPLACE "\n" "\n  " compile_commands_formatted "${compile_commands}")
-  string(APPEND RunCMake_TEST_FAILED "Expected compile_commands.json to match:\n  ${expected_compile_commands_formatted}\nActual compile_commands.json:\n  ${compile_commands_formatted}\n")
+string(JSON count LENGTH "${compile_commands}")
+math(EXPR last "${count} - 1")
+set(actual)
+foreach(i RANGE ${last})
+  foreach(key IN ITEMS directory file command output)
+    string(JSON ${key} GET "${compile_commands}" ${i} ${key})
+  endforeach()
+
+  # Each source has its own entry, but the command compiles the whole module.
+  separate_arguments(args NATIVE_COMMAND "${command}")
+  list(GET args -2 -1 sources)
+  string(REPLACE "\\" "/" sources "${sources}")
+  if(NOT directory STREQUAL RunCMake_TEST_BINARY_DIR OR NOT command MATCHES "swiftc" OR
+     NOT sources STREQUAL "${RunCMake_TEST_SOURCE_DIR}/E.swift;${RunCMake_TEST_SOURCE_DIR}/L.swift")
+    string(APPEND RunCMake_TEST_FAILED "Unexpected Swift command in '${directory}': ${command}\n")
+  endif()
+
+  if(output MATCHES "/WholeModuleLib\\.dir/")
+    set(flags -o)
+    if(command MATCHES " -emit-module| -output-file-map ")
+      string(APPEND RunCMake_TEST_FAILED "Unexpected flags for separate emission: ${command}\n")
+    endif()
+  else()
+    set(flags -output-file-map -emit-module -emit-module-path)
+  endif()
+  foreach(flag IN ITEMS -c -module-name -DSWIFT_TEST_DEFINE SwiftTestIncludes ${flags})
+    set(matches "${args}")
+    list(FILTER matches INCLUDE REGEX "${flag}$")
+    list(LENGTH matches occurrences)
+    if(NOT occurrences EQUAL 1)
+      string(APPEND RunCMake_TEST_FAILED
+        "Entry ${i} for ${output} contains '${flag}' ${occurrences} times, expected once.\n")
+    endif()
+  endforeach()
+
+  string(REGEX REPLACE "\\.obj$" ".o" output "${output}")
+  list(APPEND actual "${file} -> ${output}")
+endforeach()
+
+set(configs .)
+if(RunCMake_GENERATOR_IS_MULTI_CONFIG)
+  set(configs Debug Release)
+endif()
+set(expected)
+foreach(config IN LISTS configs)
+  foreach(source IN ITEMS E.swift L.swift)
+    foreach(object IN ITEMS
+        "CompileCommandLib.dir/${config}/${source}.o"
+        "WholeModuleLib.dir/${config}/WholeModuleLib.o")
+      cmake_path(ABSOLUTE_PATH object BASE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}/CMakeFiles" NORMALIZE)
+      list(APPEND expected "${RunCMake_TEST_SOURCE_DIR}/${source} -> ${object}")
+    endforeach()
+  endforeach()
+endforeach()
+list(SORT actual)
+list(SORT expected)
+if(NOT actual STREQUAL expected)
+  string(APPEND RunCMake_TEST_FAILED "Expected entries:\n  ${expected}\nActual entries:\n  ${actual}\n")
 endif()

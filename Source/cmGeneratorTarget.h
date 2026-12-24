@@ -335,6 +335,10 @@ public:
                                 cmStateEnums::ArtifactType artifact =
                                   cmStateEnums::RuntimeBinaryArtifact) const;
 
+  /** Return full paths to the primary objects for export and the File API. */
+  std::vector<std::string> GetObjectLibraryArtifacts(
+    std::string const& config) const;
+
   /** Get the names of an object library's object files underneath
       its object file directory for the build.  */
   void GetTargetObjectNames(std::string const& config,
@@ -664,6 +668,17 @@ public:
                                     std::string const& config) const;
 
   std::string GetClangTidyExportFixesDirectory(std::string const& lang) const;
+
+  struct SwiftCompilation
+  {
+    std::string ParallelismFlags;
+    cmObjectLocations ModuleObject;
+    bool SingleOutput = false;
+  };
+
+  /** Resolve the parallelism flags and object output of a split Swift build.
+   */
+  SwiftCompilation const& GetSwiftCompilation(std::string const& config) const;
 
   /** Return the Swift package name for this target. */
   std::string GetSwiftPackageName() const;
@@ -1691,6 +1706,7 @@ private:
     std::map<cmGeneratorTarget const*, std::set<cmGeneratorTarget const*>>
       SyntheticDeps;
     std::map<cmSourceFile const*, ClassifiedFlags> SourceFlags;
+    std::unique_ptr<SwiftCompilation> Swift;
   };
   mutable std::map<std::string, cmGeneratorTarget*> SynthCxxTargets;
   mutable std::map<std::string, cmCxxModuleUsageEffects> CxxModuleUsageEffects;

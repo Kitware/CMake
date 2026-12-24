@@ -1,0 +1,1 @@
+Swift module object '[^']*[/\\]Core\.(o|obj)' conflicts

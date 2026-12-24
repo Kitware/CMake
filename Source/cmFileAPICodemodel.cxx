@@ -2319,13 +2319,9 @@ Json::Value Target::DumpArtifacts()
     if (!this->GT->Target->HasKnownObjectFileLocation(nullptr)) {
       return artifacts;
     }
-    std::vector<cmSourceFile const*> objectSources;
-    this->GT->GetObjectSources(objectSources, this->Config);
-    std::string const obj_dir = this->GT->GetObjectDirectory(this->Config);
-    for (cmSourceFile const* sf : objectSources) {
-      std::string const& obj = this->GT->GetObjectName(sf);
+    for (auto const& obj : this->GT->GetObjectLibraryArtifacts(this->Config)) {
       Json::Value artifact = Json::objectValue;
-      artifact["path"] = RelativeIfUnder(this->TopBuild, obj_dir + obj);
+      artifact["path"] = RelativeIfUnder(this->TopBuild, obj);
       artifacts.append(std::move(artifact)); // NOLINT(*)
     }
     return artifacts;
