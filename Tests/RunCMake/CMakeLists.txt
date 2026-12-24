@@ -379,6 +379,10 @@ if(CMAKE_Fortran_COMPILER)
     -DCMake_TEST_Fortran=1
     -DCMAKE_Fortran_COMPILER_ID=${CMAKE_Fortran_COMPILER_ID}
     )
+  if(CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON AND
+     CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_OFF)
+    list(APPEND BuildDepends_ARGS -DCMake_TEST_Fortran_PREPROCESS=1)
+  endif()
 endif()
 
 add_RunCMake_test(BuildDepends

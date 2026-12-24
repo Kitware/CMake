@@ -3,6 +3,7 @@
 #include "cmCommonTargetGenerator.h"
 
 #include <algorithm>
+#include <cassert>
 #include <string_view>
 #include <utility>
 
@@ -116,9 +117,8 @@ void cmCommonTargetGenerator::AppendFortranFormatFlags(
   }
 }
 
-void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
-  std::string& flags, cmSourceFile const& source,
-  PreprocessFlagsRequired requiresPreprocessFlags)
+cmOutputConverter::FortranPreprocess
+cmCommonTargetGenerator::GetFortranPreprocess(cmSourceFile const& source) const
 {
   cmValue const sourcePreprocess = source.GetProperty("Fortran_PREPROCESS");
   cmOutputConverter::FortranPreprocess preprocess =
@@ -128,8 +128,15 @@ void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
       this->GeneratorTarget->GetProperty("Fortran_PREPROCESS");
     preprocess = cmOutputConverter::GetFortranPreprocess(*targetPreprocess);
   }
+  return preprocess;
+}
+
+void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
+  std::string& flags, cmSourceFile const& source,
+  PreprocessFlagsRequired requiresPreprocessFlags)
+{
   char const* var = nullptr;
-  switch (preprocess) {
+  switch (this->GetFortranPreprocess(source)) {
     case cmOutputConverter::FortranPreprocess::Needed:
       if (requiresPreprocessFlags == PreprocessFlagsRequired::YES) {
         var = "CMAKE_Fortran_COMPILE_OPTIONS_PREPROCESS_ON";
@@ -145,6 +152,33 @@ void cmCommonTargetGenerator::AppendFortranPreprocessFlags(
     this->LocalCommonGenerator->AppendCompileOptions(
       flags, this->Makefile->GetSafeDefinition(var));
   }
+}
+
+std::string cmCommonTargetGenerator::GetPreprocessedFileName(
+  cmSourceFile const& source) const
+{
+  // Choose an extension to compile already-preprocessed source.
+  std::string ppExt = source.GetExtension();
+  if (cmHasPrefix(ppExt, 'F')) {
+    // Some Fortran compilers automatically enable preprocessing for
+    // upper-case extensions.  Since the source is already preprocessed,
+    // use a lower-case extension.
+    ppExt = cmSystemTools::LowerCase(ppExt);
+  }
+  if (ppExt == "fpp") {
+    // Some Fortran compilers automatically enable preprocessing for
+    // the ".fpp" extension.  Since the source is already preprocessed,
+    // use the ".f" extension.
+    ppExt = "f";
+  }
+
+  // Take the object file name and replace the extension.
+  std::string const& objName = this->GeneratorTarget->GetObjectName(&source);
+  std::string const& objExt =
+    this->GlobalCommonGenerator->GetLanguageOutputExtension(source);
+  assert(objName.size() >= objExt.size());
+  return cmStrCat(objName.substr(0, objName.size() - objExt.size()), "-pp."_s,
+                  ppExt);
 }
 
 std::string cmCommonTargetGenerator::GetFlags(std::string const& lang,

@@ -38,6 +38,7 @@ function(run_BuildDepends CASE)
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
   include(${RunCMake_SOURCE_DIR}/${CASE}.step1.cmake OPTIONAL)
   run_cmake(${CASE})
+  set(RunCMake_TEST_OUTPUT_MERGE 1)
   set(RunCMake-check-file check.cmake)
   set(check_step 1)
   run_cmake_command(${CASE}-build1 ${CMAKE_COMMAND} --build . --config Debug)
@@ -55,6 +56,20 @@ function(run_BuildDepends CASE)
   include(${RunCMake_SOURCE_DIR}/${CASE}.step3.cmake OPTIONAL)
   set(check_step 3)
   run_cmake_command(${CASE}-build3 ${CMAKE_COMMAND} --build . --config Debug)
+endfunction()
+
+function(run_BuildDepends_dryrun CASE TARGET REMOVE)
+  cmake_parse_arguments(PARSE_ARGV 3 dryrun "" "" "REBUILDS;NOT_REBUILDS")
+  set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/${CASE}-build)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  set(RunCMake_TEST_OUTPUT_MERGE 1)
+  file(GLOB_RECURSE objects
+    "${RunCMake_TEST_BINARY_DIR}/CMakeFiles/${TARGET}.dir/${REMOVE}.o"
+    "${RunCMake_TEST_BINARY_DIR}/CMakeFiles/${TARGET}.dir/${REMOVE}.obj"
+    )
+  file(REMOVE ${objects})
+  set(RunCMake-check-file check-dryrun.cmake)
+  run_cmake_command(${CASE}-dryrun-${REMOVE} ${CMAKE_COMMAND} --build . --config Debug -- -n)
 endfunction()
 
 set(run_BuildDepends_skip_step_3 1)
@@ -75,6 +90,28 @@ if(CMake_TEST_Fortran
     )
   if(NOT RunCMake_GENERATOR MATCHES "FASTBuild")
     run_BuildDepends(FortranInclude)
+  endif()
+  if(CMake_TEST_Fortran_PREPROCESS AND NOT RunCMake_GENERATOR MATCHES "FASTBuild")
+    set(run_BuildDepends_skip_step_2 1)
+    run_BuildDepends(FortranPreprocessIfElse)
+    run_BuildDepends(FortranPreprocessModuleSelection)
+    run_BuildDepends(FortranPreprocessUseMacro)
+    run_BuildDepends(FortranPreprocessOff)
+    unset(run_BuildDepends_skip_step_2)
+    if(NOT CMAKE_Fortran_COMPILER_ID MATCHES "^(LLVMFlang|XL)$")
+      run_BuildDepends(FortranPreprocessMacroHeader)
+    endif()
+    if(RunCMake_GENERATOR MATCHES "Make|Ninja")
+      run_BuildDepends_dryrun(FortranPreprocessIfElse preprocess FortranPreprocessPhantom.f90
+        REBUILDS FortranPreprocessPhantom.f90 NOT_REBUILDS FortranPreprocessIfElse.f90)
+      run_BuildDepends_dryrun(FortranPreprocessUseMacro preprocess FortranPreprocessDependency.f90
+        REBUILDS FortranPreprocessUseMacro.f90)
+      run_BuildDepends(FortranPreprocessGenerated)
+      run_BuildDepends_dryrun(FortranPreprocessGenerated generated FortranPreprocessGeneratedOne.f90
+        REBUILDS FortranPreprocessGeneratedOne.f90 NOT_REBUILDS FortranPreprocessGenerated.f90)
+      run_BuildDepends_dryrun(FortranPreprocessGenerated generated FortranPreprocessGeneratedTwo.f90
+        REBUILDS FortranPreprocessGenerated.f90)
+    endif()
   endif()
 endif()
 

@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "cmOutputConverter.h"
 #include "cmValue.h"
 
 template <typename T>
@@ -46,6 +47,9 @@ protected:
   void AppendFortranFormatFlags(std::string& flags,
                                 cmSourceFile const& source);
 
+  cmOutputConverter::FortranPreprocess GetFortranPreprocess(
+    cmSourceFile const& source) const;
+
   enum class PreprocessFlagsRequired
   {
     YES,
@@ -55,6 +59,8 @@ protected:
     std::string& flags, cmSourceFile const& source,
     PreprocessFlagsRequired requiresPreprocessFlags =
       PreprocessFlagsRequired::YES);
+
+  std::string GetPreprocessedFileName(cmSourceFile const& source) const;
 
   virtual void AddIncludeFlags(std::string& flags, std::string const& lang,
                                std::string const& config) = 0;
