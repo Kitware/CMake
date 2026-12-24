@@ -19,6 +19,7 @@
 // included.
 
 #include <algorithm>
+#include <iterator>
 #include <sstream>
 
 #include <cmext/string_view>
@@ -26,6 +27,7 @@
 #include <windows.h>
 
 #include "cmsys/Encoding.hxx"
+#include "cmsys/RegularExpression.hxx"
 #include "cmsys/SystemTools.hxx"
 
 #include "cmStringAlgorithms.h"
@@ -181,19 +183,10 @@ static void outputDepFile(std::string const& dfile, std::string const& objfile,
 
 static int process(std::string_view srcfilename, std::string const& dfile,
                    std::string const& objfile, std::string const& prefix,
-                   std::string const& cmd, std::string const& dir = "",
-                   bool quiet = false)
+                   std::vector<std::string> const& command,
+                   std::string const& dir = "", bool quiet = false)
 {
   std::string output;
-  // break up command line into a vector
-  std::vector<std::string> args;
-  cmSystemTools::ParseWindowsCommandLine(cmd.c_str(), args);
-  // convert to correct vector type for RunSingleCommand
-  std::vector<std::string> command;
-  for (std::vector<std::string>::iterator i = args.begin(); i != args.end();
-       ++i) {
-    command.push_back(*i);
-  }
   // run the command
   int exit_code = 0;
   bool run =
@@ -228,6 +221,34 @@ static int process(std::string_view srcfilename, std::string const& dfile,
     outputDepFile(dfile, objfile, includes);
 
   return exit_code;
+}
+
+static std::vector<std::string> parseCmd(std::string const& cmd)
+{
+  std::vector<std::string> parsedCmd;
+  cmSystemTools::ParseWindowsCommandLine(cmd.c_str(), parsedCmd);
+  return parsedCmd;
+}
+
+// Remove code page arg, e.g. "/c65001" or "/c 65001".
+static void stripCodePage(std::vector<std::string>& args)
+{
+  cmsys::RegularExpression regexSeparate1{ "^[/-][Cc]$" };
+  cmsys::RegularExpression regexSeparate2{ "^[0-9]+$" };
+  cmsys::RegularExpression regexCombined{ "^[/-][Cc][ \t]*[0-9]+$" };
+
+  for (auto it = args.begin(); it != args.end();) {
+    auto nextIt = std::next(it);
+    if (nextIt != args.end() && regexSeparate1.find(*it) &&
+        regexSeparate2.find(*nextIt)) {
+      it = args.erase(it);
+      it = args.erase(it);
+    } else if (regexCombined.find(*it)) {
+      it = args.erase(it);
+    } else {
+      ++it;
+    }
+  }
 }
 
 int main()
@@ -273,6 +294,12 @@ int main()
     cl = cmStrCat('"', std::move(cl),
                   "\" /P /DRC_INVOKED /nologo /showIncludes /TC "_s);
 
+    std::vector<std::string> clCmd = parseCmd(cl + clrest);
+
+    // done on the parsed clCmd instead of clrest
+    // to avoid potential collisions with user paths.
+    stripCodePage(clCmd);
+
     // call cl in object dir so the .i is generated there
     std::string objdir;
     {
@@ -284,7 +311,7 @@ int main()
 
     // extract dependencies with cl.exe
     int exit_code =
-      process(srcfilename, dfile, objfile, prefix, cl + clrest, objdir, true);
+      process(srcfilename, dfile, objfile, prefix, clCmd, objdir, true);
 
     if (exit_code != 0) {
       return exit_code;
@@ -292,8 +319,8 @@ int main()
 
     // compile rc file with rc.exe
     std::string rc = cmStrCat('"', binpath, '"');
-    return process(srcfilename, "", objfile, prefix, cmStrCat(rc, ' ', rest),
-                   std::string(), true);
+    return process(srcfilename, "", objfile, prefix,
+                   parseCmd(cmStrCat(rc, ' ', rest)), std::string(), true);
   }
 
   usage("Invalid language specified.");
