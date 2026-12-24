@@ -30,15 +30,15 @@ bool CMakeString::Compare(CompOperator op, std::string_view other)
 {
   switch (op) {
     case CompOperator::EQUAL:
-      return this->String_ == other;
+      return *this->Value == other;
     case CompOperator::LESS:
-      return this->String_ < other;
+      return *this->Value < other;
     case CompOperator::LESS_EQUAL:
-      return this->String_ <= other;
+      return *this->Value <= other;
     case CompOperator::GREATER:
-      return this->String_ > other;
+      return *this->Value > other;
     case CompOperator::GREATER_EQUAL:
-      return this->String_ >= other;
+      return *this->Value >= other;
     default:
       return false;
   }
@@ -64,15 +64,15 @@ CMakeString& CMakeString::Replace(std::string const& matchExpression,
     }
 
     std ::string output;
-    if (!replaceHelper.Replace(this->String_, output)) {
+    if (!replaceHelper.Replace(*this->Value, output)) {
       throw std::runtime_error(replaceHelper.GetError());
     }
-    this->String_ = std::move(output);
+    this->Value = cmValue::Own(std::move(output));
   } else {
-    std::string output = this->String_.str();
+    std::string output = *this->Value;
     cmsys::SystemTools::ReplaceString(output, matchExpression,
                                       replaceExpression);
-    this->String_ = std::move(output);
+    this->Value = cmValue::Own(std::move(output));
   }
 
   return *this;
@@ -92,7 +92,7 @@ cmList CMakeString::Match(std::string const& matchExpression,
       cmStrCat("Failed to compile regex \""_s, matchExpression, '"'));
   }
 
-  auto const input = this->String_.view();
+  std::string_view const input = *this->Value;
   cmList output;
   if (matchItems == MatchItems::Once) {
     if (re.find(input.data(), input.size(), 0, 0)) {
@@ -121,7 +121,7 @@ cmList CMakeString::Match(std::string const& matchExpression,
       output.push_back(re.match());
       base = re.end();
 
-      if (re.start() == this->String_.length()) {
+      if (re.start() == this->Value->length()) {
         break;
       }
       if (re.start() == re.end()) {
@@ -137,28 +137,28 @@ cmList CMakeString::Match(std::string const& matchExpression,
 
 CMakeString CMakeString::Substring(long begin, long count) const
 {
-  if (begin < 0 || static_cast<size_type>(begin) > this->String_.size()) {
+  if (begin < 0 || static_cast<size_type>(begin) > this->Value->size()) {
     throw std::out_of_range(cmStrCat("begin index: "_s, begin,
                                      " is out of range 0 - "_s,
-                                     this->String_.size()));
+                                     this->Value->size()));
   }
   if (count < -1) {
     throw std::out_of_range(
       cmStrCat("end index: "_s, count, " should be -1 or greater"_s));
   }
 
-  return this->String_.substr(static_cast<size_type>(begin),
-                              count == -1 ? npos
-                                          : static_cast<size_type>(count));
+  return this->Value->substr(static_cast<size_type>(begin),
+                             count == -1 ? npos
+                                         : static_cast<size_type>(count));
 }
 
 CMakeString& CMakeString::Strip(StripItems stripItems)
 {
   if (stripItems == StripItems::Space) {
-    this->String_ = cmTrimWhitespace(this->String_);
+    this->Value = cmValue::Own(cmTrimWhitespace(*this->Value));
   } else {
-    this->String_ = cmGeneratorExpression::Preprocess(
-      this->String_, cmGeneratorExpression::StripAllGeneratorExpressions);
+    this->Value = cmValue::Own(cmGeneratorExpression::Preprocess(
+      *this->Value, cmGeneratorExpression::StripAllGeneratorExpressions));
   }
 
   return *this;
@@ -173,7 +173,7 @@ CMakeString& CMakeString::Repeat(size_type count)
     case 1u:
       // NOTE If the string to repeat consists of the only character,
       // use the appropriate constructor.
-      this->String_ = std::string(count, this->String_[0]);
+      this->Value = cmValue::Own(std::string(count, (*this->Value)[0]));
       break;
     default:
       std::string result;
@@ -181,9 +181,9 @@ CMakeString& CMakeString::Repeat(size_type count)
 
       result.reserve(size * count);
       for (auto i = 0u; i < count; ++i) {
-        result.insert(i * size, this->String_.data(), size);
+        result.insert(i * size, this->Value->c_str(), size);
       }
-      this->String_ = std::move(result);
+      this->Value = cmValue::Own(std::move(result));
       break;
   }
   return *this;
@@ -194,11 +194,11 @@ CMakeString& CMakeString::Quote(QuoteItems)
   std ::string output;
   // Escape all regex special characters
   cmStringReplaceHelper replaceHelper("([][()+*^.$?|\\\\])", R"(\\\1)");
-  if (!replaceHelper.Replace(this->String_, output)) {
+  if (!replaceHelper.Replace(*this->Value, output)) {
     throw std::runtime_error(replaceHelper.GetError());
   }
 
-  this->String_ = std::move(output);
+  this->Value = cmValue::Own(std::move(output));
   return *this;
 }
 
@@ -206,7 +206,7 @@ CMakeString& CMakeString::Hash(std::string_view hashAlgorithm)
 {
   std::unique_ptr<cmCryptoHash> hash(cmCryptoHash::New(hashAlgorithm));
   if (hash) {
-    this->String_ = hash->HashString(this->String_);
+    this->Value = cmValue::Own(hash->HashString(*this->Value));
     return *this;
   }
 
@@ -233,7 +233,7 @@ CMakeString& CMakeString::FromASCII(string_range codes)
         cmStrCat("Character with code "_s, code, " does not exist."_s));
     }
   }
-  this->String_ = std::move(output);
+  this->Value = cmValue::Own(std::move(output));
   return *this;
 }
 
@@ -246,7 +246,7 @@ CMakeString& CMakeString::ToHexadecimal(std::string_view str)
     std::snprintf(&output[hexIndex], 3, "%.2x", static_cast<unsigned char>(c));
     hexIndex += 2;
   }
-  this->String_ = output;
+  this->Value = cmValue::Own(std::move(output));
   return *this;
 }
 
@@ -284,14 +284,14 @@ CMakeString& CMakeString::Random(unsigned int seed, std::size_t length,
   }
   result.push_back(0);
 
-  this->String_ = result.data();
+  this->Value = cmValue::Own(std::string(result.data()));
   return *this;
 }
 
 CMakeString& CMakeString::Timestamp(std::string_view format, UTC utc)
 {
   cmTimestamp timestamp;
-  this->String_ = timestamp.CurrentTime(format, utc == UTC::Yes);
+  this->Value = cmValue::Own(timestamp.CurrentTime(format, utc == UTC::Yes));
   return *this;
 }
 
@@ -322,7 +322,7 @@ CMakeString& CMakeString::UUID(std::string_view nameSpace,
     uuid = cmSystemTools::UpperCase(uuid);
   }
 
-  this->String_ = std::move(uuid);
+  this->Value = cmValue::Own(std::move(uuid));
   return *this;
 #else
   throw std::runtime_error("not available during bootstrap");
