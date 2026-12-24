@@ -342,8 +342,6 @@ add_library(
   cmGeneratorTarget_Wrappers.cxx
   cmLinkItemGraphVisitor.cxx
   cmLinkItemGraphVisitor.h
-  cmGetPipes.cxx
-  cmGetPipes.h
   cmGlobalCommonGenerator.cxx
   cmGlobalCommonGenerator.h
   cmGlobalGenerator.cxx
