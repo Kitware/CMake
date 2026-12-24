@@ -1,1 +1,4 @@
-\$<_0> may only be used inside the body of a binding operation
+\$<_0> may only be used inside the body of a binding operation\.
+
+  Check whether an unquoted semicolon split the enclosing generator
+  expression\.  Quote the whole expression when passing it to a command\.
