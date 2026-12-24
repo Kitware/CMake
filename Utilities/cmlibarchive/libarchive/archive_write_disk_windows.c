@@ -2094,10 +2094,16 @@ new_fixup(struct archive_write_disk *a, const wchar_t *pathname)
 	fe = calloc(1, sizeof(struct fixup_entry));
 	if (fe == NULL)
 		return (NULL);
+	fe->name = _wcsdup(pathname);
+	if (fe->name == NULL) {
+		free(fe);
+		archive_set_error(&a->archive, ENOMEM,
+		    "Can't allocate memory for a fixup");
+		return (NULL);
+	}
 	fe->next = a->fixup_list;
 	a->fixup_list = fe;
 	fe->fixup = 0;
-	fe->name = _wcsdup(pathname);
 	fe->fflags_set = 0;
 	return (fe);
 }

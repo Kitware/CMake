@@ -614,6 +614,16 @@ read_toc(struct archive_read *a)
 	 * Checksum TOC
 	 */
 	if (toc_chksum_alg != CKSUM_NONE) {
+		/* The checksum is a digest; anything longer than the
+		 * largest supported digest cannot be valid.  Reject it
+		 * here so the declared size is not used to size the
+		 * read-ahead below. */
+		if (xar->toc_chksum_size > MAX_SUM_SIZE) {
+			archive_set_error(&a->archive,
+			    ARCHIVE_ERRNO_FILE_FORMAT,
+			    "Invalid TOC checksum size");
+			return (ARCHIVE_FATAL);
+		}
 		r = move_reading_point(a, xar->toc_chksum_offset);
 		if (r != ARCHIVE_OK)
 			return (r);

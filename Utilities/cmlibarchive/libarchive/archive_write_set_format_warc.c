@@ -284,7 +284,8 @@ archive_write_warc_header(struct archive_write *a, struct archive_entry *entry)
 			archive_set_error(&a->archive,
 			    ARCHIVE_ERRNO_FILE_FORMAT,
 			    "WARC resource header is too large");
-			return (ARCHIVE_FATAL);
+			/* Only this entry can't be stored : skip it. */
+			return (ARCHIVE_FAILED);
 		}
 		/* Append the header to the output stream. */
 		ret = __archive_write_output(a, header.s, header_size);
