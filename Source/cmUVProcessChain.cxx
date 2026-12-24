@@ -15,8 +15,8 @@
 
 #include "cm_fileno.hxx"
 
-#include "cmGetPipes.h"
 #include "cmUVHandlePtr.h"
+#include "cmUVPipe.h"
 
 #ifdef _WIN32
 #  include <windows.h>
@@ -249,27 +249,29 @@ bool cmUVProcessChain::InternalData::Prepare(
       break;
 
     case cmUVProcessChainBuilder::Builtin: {
-      int pipeFd[2];
-      if (cmGetPipes(pipeFd) < 0) {
+      cm::UVPipe pipe = [this, &outputData]() {
+#if defined(_WIN32)
+        if (this->Builder->MergedBuiltinStreams) {
+          // On Windows, using UV_INHERIT_STREAM with the same stream
+          // multiple times causes libuv to create multiple inherited
+          // duplicates, which can then leak into grandchildren.
+          // Use UV_INHERIT_FD with the same file descriptor instead.
+          cm::UVPipeFds pipeFds;
+          outputData.Stdio.flags = UV_INHERIT_FD;
+          outputData.Stdio.data.fd = pipeFds.Write();
+          return cm::UVPipe(this->Loop, std::move(pipeFds));
+        }
+#endif
+        cm::UVPipe pipeOut(this->Loop);
+        outputData.Stdio.flags = UV_INHERIT_STREAM;
+        outputData.Stdio.data.stream = pipeOut.Write;
+        return pipeOut;
+      }();
+      if (pipe.Status != 0) {
         return false;
       }
-
-      if (outputData.BuiltinStream.init(*this->Loop, 0) < 0) {
-        return false;
-      }
-      if (uv_pipe_open(outputData.BuiltinStream, pipeFd[0]) < 0) {
-        return false;
-      }
-
-      if (this->TempOutputPipe.init(*this->Loop, 0) < 0) {
-        return false;
-      }
-      if (uv_pipe_open(this->TempOutputPipe, pipeFd[1]) < 0) {
-        return false;
-      }
-
-      outputData.Stdio.flags = UV_INHERIT_FD;
-      outputData.Stdio.data.fd = pipeFd[1];
+      outputData.BuiltinStream = std::move(pipe.Read);
+      this->TempOutputPipe = std::move(pipe.Write);
     } break;
 
     case cmUVProcessChainBuilder::External:
@@ -288,30 +290,16 @@ bool cmUVProcessChain::InternalData::Prepare(
 
     case cmUVProcessChainBuilder::Builtin: {
       if (this->Builder->MergedBuiltinStreams) {
-        errorData.Stdio.flags = UV_INHERIT_FD;
-        errorData.Stdio.data.fd = outputData.Stdio.data.fd;
+        errorData.Stdio = outputData.Stdio;
       } else {
-        int pipeFd[2];
-        if (cmGetPipes(pipeFd) < 0) {
+        cm::UVPipe pipe(this->Loop);
+        if (pipe.Status != 0) {
           return false;
         }
-
-        if (errorData.BuiltinStream.init(*this->Loop, 0) < 0) {
-          return false;
-        }
-        if (uv_pipe_open(errorData.BuiltinStream, pipeFd[0]) < 0) {
-          return false;
-        }
-
-        if (this->TempErrorPipe.init(*this->Loop, 0) < 0) {
-          return false;
-        }
-        if (uv_pipe_open(this->TempErrorPipe, pipeFd[1]) < 0) {
-          return false;
-        }
-
-        errorData.Stdio.flags = UV_INHERIT_FD;
-        errorData.Stdio.data.fd = pipeFd[1];
+        errorData.Stdio.flags = UV_INHERIT_STREAM;
+        errorData.Stdio.data.stream = pipe.Write;
+        errorData.BuiltinStream = std::move(pipe.Read);
+        this->TempErrorPipe = std::move(pipe.Write);
       }
     } break;
 
@@ -330,24 +318,12 @@ bool cmUVProcessChain::InternalData::Prepare(
 
     if (!first) {
       auto& prevProcess = *this->Processes[i - 1];
-
-      int pipeFd[2];
-      if (cmGetPipes(pipeFd) < 0) {
+      cm::UVPipe pipe(this->Loop);
+      if (pipe.Status != 0) {
         return false;
       }
-
-      if (prevProcess.OutputPipe.init(*this->Loop, 0) < 0) {
-        return false;
-      }
-      if (uv_pipe_open(prevProcess.OutputPipe, pipeFd[1]) < 0) {
-        return false;
-      }
-      if (process.InputPipe.init(*this->Loop, 0) < 0) {
-        return false;
-      }
-      if (uv_pipe_open(process.InputPipe, pipeFd[0]) < 0) {
-        return false;
-      }
+      process.InputPipe = std::move(pipe.Read);
+      prevProcess.OutputPipe = std::move(pipe.Write);
     }
 
     first = false;

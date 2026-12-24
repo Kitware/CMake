@@ -1,6 +1,7 @@
 #include <cstring>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <cmext/algorithm>
@@ -8,8 +9,8 @@
 #include <cm3p/uv.h>
 #include <stdint.h>
 
-#include "cmGetPipes.h"
 #include "cmUVHandlePtr.h"
+#include "cmUVPipe.h"
 #include "cmUVStream.h"
 #include "cmUVStreambuf.h"
 
@@ -26,17 +27,13 @@ static bool writeDataToStreamPipe(uv_loop_t& loop, cm::uv_pipe_ptr& inputPipe,
   int err;
 
   // Create the pipe
-  int pipeHandles[2];
-  if (cmGetPipes(pipeHandles) < 0) {
-    std::cout << "Could not open pipe" << std::endl;
+  cm::UVPipe pipe(&loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
     return false;
   }
 
-  cm::uv_pipe_ptr outputPipe;
-  inputPipe.init(loop, 0);
-  outputPipe.init(loop, 0);
-  uv_pipe_open(inputPipe, pipeHandles[0]);
-  uv_pipe_open(outputPipe, pipeHandles[1]);
+  inputPipe = std::move(pipe.Read);
 
   // Write data for reading
   uv_write_t writeReq;
@@ -49,7 +46,7 @@ static bool writeDataToStreamPipe(uv_loop_t& loop, cm::uv_pipe_ptr& inputPipe,
   uv_buf_t outputBuf;
   outputBuf.base = outputData;
   outputBuf.len = outputDataLength;
-  if ((err = uv_write(&writeReq, outputPipe, &outputBuf, 1,
+  if ((err = uv_write(&writeReq, pipe.Write, &outputBuf, 1,
                       [](uv_write_t* req, int status) {
                         auto data = static_cast<WriteCallbackData*>(req->data);
                         data->Finished = true;
@@ -446,30 +443,23 @@ end:
 
 bool testUVIStream()
 {
-  int pipe[] = { -1, -1 };
-  if (cmGetPipes(pipe) < 0) {
-    std::cout << "cmGetPipes() returned an error" << std::endl;
-    return false;
-  }
-
   cm::uv_loop_ptr loop;
   loop.init();
-  cm::uv_pipe_ptr pipeSink;
-  pipeSink.init(*loop, 0);
-  uv_pipe_open(pipeSink, pipe[1]);
+  cm::UVPipe pipe(loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
+    return false;
+  }
 
   std::string str = "Hello world!\n";
   uv_write_t writeReq;
   uv_buf_t buf;
   buf.base = &str.front();
   buf.len = str.length();
-  uv_write(&writeReq, pipeSink, &buf, 1, nullptr);
+  uv_write(&writeReq, pipe.Write, &buf, 1, nullptr);
   uv_run(loop, UV_RUN_DEFAULT);
-  cm::uv_pipe_ptr pipeSource;
-  pipeSource.init(*loop, 0);
-  uv_pipe_open(pipeSource, pipe[0]);
 
-  cmUVIStream pin(pipeSource);
+  cmUVIStream pin(pipe.Read);
   std::string line;
   std::getline(pin, line);
   if (line != "Hello world!") {
@@ -483,36 +473,27 @@ bool testUVIStream()
 
 bool testUVStreamRead()
 {
-  int pipe[] = { -1, -1 };
-  if (cmGetPipes(pipe) < 0) {
-    std::cout << "cmGetPipes() returned an error" << std::endl;
-    return false;
-  }
-
   cm::uv_loop_ptr loop;
   loop.init();
-  cm::uv_pipe_ptr pipeSink;
-  pipeSink.init(*loop, 0);
-  uv_pipe_open(pipeSink, pipe[1]);
+  cm::UVPipe pipe(loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
+    return false;
+  }
 
   std::string str = "Hello world!";
   uv_write_t writeReq;
   uv_buf_t buf;
   buf.base = &str.front();
   buf.len = str.length();
-  uv_write(&writeReq, pipeSink, &buf, 1, nullptr);
+  uv_write(&writeReq, pipe.Write, &buf, 1, nullptr);
   uv_run(loop, UV_RUN_DEFAULT);
-  pipeSink.reset();
-
-  cm::uv_pipe_ptr pipeSource;
-  pipeSource.init(*loop, 0);
-  uv_pipe_open(pipeSource, pipe[0]);
+  pipe.Write.reset();
 
   std::string output;
   bool finished = false;
   auto handle = cmUVStreamRead(
-    pipeSource,
-    [&output](std::vector<char> data) { cm::append(output, data); },
+    pipe.Read, [&output](std::vector<char> data) { cm::append(output, data); },
     [&output, &finished]() {
       if (output != "Hello world!") {
         std::cout << "Output was \"" << output
@@ -533,36 +514,27 @@ bool testUVStreamRead()
 
 bool testUVStreamReadLeak()
 {
-  int pipe[] = { -1, -1 };
-  if (cmGetPipes(pipe) < 0) {
-    std::cout << "cmGetPipes() returned an error" << std::endl;
-    return false;
-  }
-
   cm::uv_loop_ptr loop;
   loop.init();
-  cm::uv_pipe_ptr pipeSink;
-  pipeSink.init(*loop, 0);
-  uv_pipe_open(pipeSink, pipe[1]);
+  cm::UVPipe pipe(loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
+    return false;
+  }
 
   std::string str = "Hello world!";
   uv_write_t writeReq;
   uv_buf_t buf;
   buf.base = &str.front();
   buf.len = str.length();
-  uv_write(&writeReq, pipeSink, &buf, 1, nullptr);
+  uv_write(&writeReq, pipe.Write, &buf, 1, nullptr);
   uv_run(loop, UV_RUN_DEFAULT);
-  pipeSink.reset();
-
-  cm::uv_pipe_ptr pipeSource;
-  pipeSource.init(*loop, 0);
-  uv_pipe_open(pipeSource, pipe[0]);
+  pipe.Write.reset();
 
   std::string output;
   bool finished = false;
   auto handle = cmUVStreamRead(
-    pipeSource,
-    [&output](std::vector<char> data) { cm::append(output, data); },
+    pipe.Read, [&output](std::vector<char> data) { cm::append(output, data); },
     [&output, &finished]() {
       if (output != "Hello world!") {
         std::cout << "Output was \"" << output

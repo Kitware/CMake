@@ -4,8 +4,8 @@
 
 #include <cm3p/uv.h>
 
-#include "cmGetPipes.h"
 #include "cmUVHandlePtr.h"
+#include "cmUVPipe.h"
 
 static bool testBool()
 {
@@ -97,22 +97,14 @@ static bool testTimer()
 
 static bool testWriteCallback()
 {
-  int pipe[] = { -1, -1 };
-  if (cmGetPipes(pipe) < 0) {
-    std::cout << "cmGetPipes() returned an error" << std::endl;
-    return false;
-  }
-
   cm::uv_loop_ptr loop;
   loop.init();
 
-  cm::uv_pipe_ptr pipeRead;
-  pipeRead.init(*loop, 0);
-  uv_pipe_open(pipeRead, pipe[0]);
-
-  cm::uv_pipe_ptr pipeWrite;
-  pipeWrite.init(*loop, 0);
-  uv_pipe_open(pipeWrite, pipe[1]);
+  cm::UVPipe pipe(loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
+    return false;
+  }
 
   char c = '.';
   uv_buf_t buf = uv_buf_init(&c, sizeof(c));
@@ -121,7 +113,7 @@ static bool testWriteCallback()
     [&status](int s) { status = s; });
 
   // Test getting a callback after the write is done.
-  cm::uv_write(pipeWrite, &buf, 1, cb);
+  cm::uv_write(pipe.Write, &buf, 1, cb);
   uv_run(loop, UV_RUN_DEFAULT);
   if (status != 0) {
     std::cout << "cm::uv_write non-zero status: " << status << std::endl;
@@ -130,7 +122,7 @@ static bool testWriteCallback()
 
   // Test deleting the callback before it is made.
   status = -1;
-  cm::uv_write(pipeWrite, &buf, 1, cb);
+  cm::uv_write(pipe.Write, &buf, 1, cb);
   cb.reset();
   uv_run(loop, UV_RUN_DEFAULT);
   if (status != -1) {
