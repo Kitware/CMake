@@ -7,6 +7,12 @@
 #include <cstdio>
 #include <iosfwd>
 
+#ifdef _WIN32
+#  include <functional>
+#  include <mutex>
+#  include <optional>
+#endif
+
 namespace cm::StdIo {
 
 /**
@@ -36,7 +42,7 @@ class Stream
 
 public:
   /** The kind of terminal to which the stream is attached, if any.  */
-  TermKind Kind() const { return this->Kind_; }
+  TermKind Kind() const;
 
   /** The underlying C++ stream.  */
   std::ios& BasicIOS() const { return this->IOS_; }
@@ -66,7 +72,12 @@ private:
 
 #ifdef _WIN32
   void* Console_ = nullptr;
-  unsigned long ConsoleOrigMode_ = 0;
+  std::optional<unsigned long> RestoreConsoleMode_;
+  mutable struct
+  {
+    std::once_flag Once;
+    std::function<void()> Func;
+  } Init_;
 #endif
 };
 

@@ -6,14 +6,17 @@
 #include <array>
 #include <cstdio>
 #include <istream> // IWYU pragma: keep
+#include <optional>
 #include <ostream> // IWYU pragma: keep
 
 #ifdef _WIN32
+#  include <functional>
+#  include <mutex>
+
 #  include <windows.h>
 
 #  include <io.h> // for _get_osfhandle
 #else
-#  include <optional>
 #  include <string>
 #  include <string_view>
 
@@ -33,6 +36,9 @@ namespace cm::StdIo {
 namespace {
 
 #ifdef _WIN32
+#  ifndef ENABLE_PROCESSED_OUTPUT
+#    define ENABLE_PROCESSED_OUTPUT 0x0001
+#  endif
 #  ifndef ENABLE_VIRTUAL_TERMINAL_INPUT
 #    define ENABLE_VIRTUAL_TERMINAL_INPUT 0x0200
 #  endif
@@ -124,17 +130,24 @@ Stream::Stream(std::ios& s, FILE* file, Direction direction)
 {
 #ifdef _WIN32
   auto h = reinterpret_cast<HANDLE>(_get_osfhandle(this->FD_));
-  if (GetConsoleMode(h, &this->ConsoleOrigMode_)) {
+  DWORD mode;
+  if (GetConsoleMode(h, &mode)) {
     this->Console_ = h;
-    DWORD vtMode = this->ConsoleOrigMode_ |
-      (direction == Direction::In ? ENABLE_VIRTUAL_TERMINAL_INPUT
-                                  : ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-    if (SetConsoleMode(this->Console_, vtMode)) {
-      this->Kind_ = TermKind::VT100;
-    } else {
-      SetConsoleMode(this->Console_, this->ConsoleOrigMode_);
-      this->Kind_ = TermKind::Console;
-    }
+    this->Init_.Func = [this, mode, direction]() {
+      DWORD const vtMode = mode |
+        (direction == Direction::In
+           ? ENABLE_VIRTUAL_TERMINAL_INPUT
+           : ENABLE_VIRTUAL_TERMINAL_PROCESSING | ENABLE_PROCESSED_OUTPUT);
+      if (mode == vtMode) {
+        this->Kind_ = TermKind::VT100;
+      } else if (SetConsoleMode(this->Console_, vtMode)) {
+        this->RestoreConsoleMode_ = mode;
+        this->Kind_ = TermKind::VT100;
+      } else {
+        SetConsoleMode(this->Console_, mode);
+        this->Kind_ = TermKind::Console;
+      }
+    };
   }
 #else
   static_cast<void>(direction);
@@ -152,15 +165,32 @@ Stream::~Stream()
 
 void Stream::Destroy()
 {
+  std::call_once(this->Init_.Once, [this]() { this->Init_.Func = nullptr; });
   if (this->Console_) {
     this->IOS_.rdbuf()->pubsync();
-    SetConsoleMode(this->Console_, this->ConsoleOrigMode_);
+    if (this->RestoreConsoleMode_) {
+      SetConsoleMode(this->Console_, *this->RestoreConsoleMode_);
+      this->RestoreConsoleMode_.reset();
+    }
     this->Console_ = nullptr;
   }
 }
 #else
 Stream::~Stream() = default;
 #endif
+
+TermKind Stream::Kind() const
+{
+#ifdef _WIN32
+  std::call_once(this->Init_.Once, [this]() {
+    if (this->Init_.Func) {
+      this->Init_.Func();
+      this->Init_.Func = nullptr;
+    }
+  });
+#endif
+  return this->Kind_;
+}
 
 IStream::IStream(std::istream& is, FILE* file)
   : Stream(is, file, Direction::In)
