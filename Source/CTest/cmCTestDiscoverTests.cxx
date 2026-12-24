@@ -145,7 +145,12 @@ bool cmCTestDiscoverTests(cmTestDiscoveryArgs const& args,
 
   std::vector<std::string> lines;
   cmSystemTools::Split(stdOut, lines);
-  for (auto const& line : lines) {
+  for (std::string& line : lines) {
+    // A program writing CRLF through a text-mode stream on Windows ends its
+    // lines with "\r\r\n". We split on "\r\n" or '\n'. Remove trailing '\r'.
+    while (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
     if (!re.find(line)) {
       continue;
     }

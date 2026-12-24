@@ -29,6 +29,14 @@ block()
 endblock()
 
 block()
+  set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/crlf-build")
+  run_cmake(crlf)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  run_cmake_command(crlf-build ${CMAKE_COMMAND} --build . --config Debug)
+  run_cmake_command(crlf-test ${CMAKE_CTEST_COMMAND} -C Debug -N)
+endblock()
+
+block()
   # Policy CMP0224 has to reach the tests that discovery creates.
   set(RunCMake_TEST_BINARY_DIR "${RunCMake_BINARY_DIR}/fixture-repeat-mode-build")
   run_cmake(fixture-repeat-mode)

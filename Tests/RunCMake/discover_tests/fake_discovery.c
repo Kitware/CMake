@@ -62,6 +62,18 @@ static int list_env(int ac, char** av)
   return 0;
 }
 
+static int list_crlf(int ac, char** av)
+{
+  (void)ac, (void)av;
+#if defined(_WIN32)
+  /* Text-mode stdout turns each "\n" into "\r\n". */
+  printf("case_one,LBL1\r\ncase_two,LBL2\r\n");
+#else
+  printf("case_one,LBL1\r\r\ncase_two,LBL2\r\r\n");
+#endif
+  return 0;
+}
+
 static int success(int ac, char** av)
 {
   (void)ac, (void)av;
@@ -82,6 +94,7 @@ struct function_entry const function_map[] = {
   { "--list_timeout", list_timeout },
   { "--list_args", list_args },
   { "--list_env", list_env },
+  { "--list_crlf", list_crlf },
   { "case_one", success },
   { "case_two", success },
   { "case_three", success },
