@@ -3,6 +3,10 @@
 #pragma once
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <cm3p/uv.h>
+
+#include "cmUVHandlePtr.h"
+
 namespace cm {
 
 /** Create a pipe and own the file descriptors.  */
@@ -31,6 +35,16 @@ public:
 
   /** Take ownership of the write descriptor and return it to the caller.  */
   int TakeWrite();
+};
+
+/** Create a pipe and open the ends for handling by a libuv event loop.  */
+struct UVPipe
+{
+  uv_pipe_ptr Read;
+  uv_pipe_ptr Write;
+  int Status = 0;
+
+  UVPipe(uv_loop_t* loop, UVPipeFds fds = UVPipeFds{});
 };
 
 }

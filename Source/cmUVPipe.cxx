@@ -2,6 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmUVPipe.h"
 
+#include <utility>
+
 #if defined(_WIN32)
 #  include <windows.h>
 
@@ -95,6 +97,36 @@ int UVPipeFds::TakeWrite()
   int const writeFd = this->Write_;
   this->Write_ = -1;
   return writeFd;
+}
+
+UVPipe::UVPipe(uv_loop_t* loop, UVPipeFds fds)
+{
+  if ((this->Status = fds.Status()) != 0) {
+    return;
+  }
+
+  uv_pipe_ptr pipeRead;
+  if ((this->Status = pipeRead.init(*loop, 0)) != 0) {
+    return;
+  }
+
+  uv_pipe_ptr pipeWrite;
+  if ((this->Status = pipeWrite.init(*loop, 0)) != 0) {
+    return;
+  }
+
+  if ((this->Status = uv_pipe_open(pipeRead, fds.Read())) != 0) {
+    return;
+  }
+  fds.TakeRead();
+
+  if ((this->Status = uv_pipe_open(pipeWrite, fds.Write())) != 0) {
+    return;
+  }
+  fds.TakeWrite();
+
+  this->Read = std::move(pipeRead);
+  this->Write = std::move(pipeWrite);
 }
 
 }
