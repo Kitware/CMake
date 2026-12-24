@@ -1,0 +1,2 @@
+include("")
+message("after include()")

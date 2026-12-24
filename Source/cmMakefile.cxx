@@ -251,7 +251,7 @@ void cmMakefile::IssueDiagnostic(cmDiagnosticCategory category,
 {
   if (!this->ExecutionStatusStack.empty()) {
     cmDiagnosticAction const action = this->GetDiagnosticAction(category);
-    if (action >= cmDiagnosticAction::SendError) {
+    if (action >= cmDiagnosticAction::FatalError) {
       this->ExecutionStatusStack.back()->SetNestedError();
     }
   }

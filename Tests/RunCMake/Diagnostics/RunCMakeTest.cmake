@@ -14,6 +14,8 @@ run_cmake_with_options(CommandLine1 -Werror=author -Wdeprecated)
 run_cmake_with_options(CommandLine1 -Wno-deprecated -Werror=author)
 run_cmake_with_options(CommandLine2 -Werror=author -Wno-deprecated)
 run_cmake_with_options(CommandLine3 -Wno-error=uninitialized -Winstall-absolute-destination)
+run_cmake_with_options(SendErrorFunction -Werror=author)
+run_cmake_script(SendErrorScript -Werror=author)
 
 function(run_persist_test NAME)
   set(RunCMake_TEST_VARIANT_DESCRIPTION "-first")

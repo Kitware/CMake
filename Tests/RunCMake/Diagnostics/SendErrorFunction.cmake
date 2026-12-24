@@ -1,0 +1,6 @@
+function(f)
+  include("")
+  message(STATUS "after include() in function")
+endfunction()
+f()
+message(STATUS "after function call")
