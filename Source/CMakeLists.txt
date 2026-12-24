@@ -563,6 +563,8 @@ add_library(
   cmUuid.cxx
   cmUVHandlePtr.cxx
   cmUVHandlePtr.h
+  cmUVPipe.cxx
+  cmUVPipe.h
   cmUVProcessChain.cxx
   cmUVProcessChain.h
   cmUVStream.h

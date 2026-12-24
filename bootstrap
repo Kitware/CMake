@@ -519,6 +519,7 @@ CMAKE_CXX_SOURCES="\
   cmTryRunCommand \
   cmUnsetCommand \
   cmUVHandlePtr \
+  cmUVPipe \
   cmUVProcessChain \
   cmVersion \
   cmWhileCommand \
