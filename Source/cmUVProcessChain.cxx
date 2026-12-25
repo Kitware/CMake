@@ -441,6 +441,12 @@ void cmUVProcessChain::Impl::Terminate()
   }
 }
 
+void cmUVProcessChain::Impl::ProcessData::Finish()
+{
+  this->ProcessStatus.Finished = true;
+  this->Chain->ProcessesCompleted++;
+}
+
 cmUVProcessChain::cmUVProcessChain()
   : Impl_(std::make_unique<Impl>())
 {
@@ -788,10 +794,4 @@ cmUVProcessChain::Status::GetException() const
   }
 #endif
   return std::make_pair(ExceptionCode::None, "");
-}
-
-void cmUVProcessChain::Impl::ProcessData::Finish()
-{
-  this->ProcessStatus.Finished = true;
-  this->Chain->ProcessesCompleted++;
 }
