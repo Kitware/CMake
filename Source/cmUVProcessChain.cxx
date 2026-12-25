@@ -23,7 +23,7 @@
 #  include <windows.h>
 #endif
 
-struct cmUVProcessChain::InternalData
+struct cmUVProcessChain::Impl
 {
   struct StreamData
   {
@@ -33,7 +33,7 @@ struct cmUVProcessChain::InternalData
 
   struct ProcessData
   {
-    cmUVProcessChain::InternalData* Data;
+    Impl* Chain;
     cm::uv_process_ptr Process;
     cm::uv_pipe_ptr InputPipe;
     cm::uv_pipe_ptr OutputPipe;
@@ -193,22 +193,21 @@ cmUVProcessChain cmUVProcessChainBuilder::Start() const
 {
   cmUVProcessChain chain;
 
-  if (!chain.Data->Prepare(this)) {
+  if (!chain.Impl_->Prepare(this)) {
     return chain;
   }
 
   for (std::size_t i = 0; i < this->Processes.size(); i++) {
-    chain.Data->SpawnProcess(i, this->Processes[i], i == 0,
-                             i == this->Processes.size() - 1);
+    chain.Impl_->SpawnProcess(i, this->Processes[i], i == 0,
+                              i == this->Processes.size() - 1);
   }
 
-  chain.Data->Finish();
+  chain.Impl_->Finish();
 
   return chain;
 }
 
-bool cmUVProcessChain::InternalData::Prepare(
-  cmUVProcessChainBuilder const* builder)
+bool cmUVProcessChain::Impl::Prepare(cmUVProcessChainBuilder const* builder)
 {
   this->Builder = builder;
 
@@ -311,7 +310,7 @@ bool cmUVProcessChain::InternalData::Prepare(
   for (std::size_t i = 0; i < this->Builder->Processes.size(); i++) {
     this->Processes.emplace_back(std::make_unique<ProcessData>());
     auto& process = *this->Processes.back();
-    process.Data = this;
+    process.Chain = this;
     process.ProcessStatus.Finished = false;
 
     if (!first) {
@@ -330,7 +329,7 @@ bool cmUVProcessChain::InternalData::Prepare(
   return true;
 }
 
-void cmUVProcessChain::InternalData::SpawnProcess(
+void cmUVProcessChain::Impl::SpawnProcess(
   std::size_t index,
   cmUVProcessChainBuilder::ProcessConfiguration const& config, bool first,
   bool last)
@@ -426,14 +425,14 @@ void cmUVProcessChain::InternalData::SpawnProcess(
   process.OutputPipe.reset();
 }
 
-void cmUVProcessChain::InternalData::Finish()
+void cmUVProcessChain::Impl::Finish()
 {
   this->TempOutputPipe.reset();
   this->TempErrorPipe.reset();
   this->Valid = true;
 }
 
-void cmUVProcessChain::InternalData::Terminate()
+void cmUVProcessChain::Impl::Terminate()
 {
   for (std::unique_ptr<ProcessData> const& p : this->Processes) {
     if (!p->ProcessStatus.Finished) {
@@ -443,12 +442,12 @@ void cmUVProcessChain::InternalData::Terminate()
 }
 
 cmUVProcessChain::cmUVProcessChain()
-  : Data(std::make_unique<InternalData>())
+  : Impl_(std::make_unique<Impl>())
 {
 }
 
 cmUVProcessChain::cmUVProcessChain(cmUVProcessChain&& other) noexcept
-  : Data(std::move(other.Data))
+  : Impl_(std::move(other.Impl_))
 {
 }
 
@@ -457,28 +456,28 @@ cmUVProcessChain::~cmUVProcessChain() = default;
 cmUVProcessChain& cmUVProcessChain::operator=(
   cmUVProcessChain&& other) noexcept
 {
-  this->Data = std::move(other.Data);
+  this->Impl_ = std::move(other.Impl_);
   return *this;
 }
 
 uv_loop_t& cmUVProcessChain::GetLoop()
 {
-  return *this->Data->Loop;
+  return *this->Impl_->Loop;
 }
 
 uv_stream_t* cmUVProcessChain::OutputStream()
 {
-  return this->Data->OutputStreamData.BuiltinStream;
+  return this->Impl_->OutputStreamData.BuiltinStream;
 }
 
 uv_stream_t* cmUVProcessChain::ErrorStream()
 {
-  return this->Data->ErrorStreamData.BuiltinStream;
+  return this->Impl_->ErrorStreamData.BuiltinStream;
 }
 
 bool cmUVProcessChain::Valid() const
 {
-  return this->Data->Valid;
+  return this->Impl_->Valid;
 }
 
 bool cmUVProcessChain::Wait(std::optional<cmDuration> waitTimeout)
@@ -489,7 +488,7 @@ bool cmUVProcessChain::Wait(std::optional<cmDuration> waitTimeout)
   if (waitTimeout) {
     auto const msec =
       std::chrono::duration_cast<std::chrono::milliseconds>(*waitTimeout);
-    timer.init(*this->Data->Loop, &timeout);
+    timer.init(*this->Impl_->Loop, &timeout);
     timer.start(
       [](uv_timer_t* handle) {
         auto* timeoutPtr = static_cast<bool*>(handle->data);
@@ -499,8 +498,8 @@ bool cmUVProcessChain::Wait(std::optional<cmDuration> waitTimeout)
   }
 
   while (!timeout &&
-         this->Data->ProcessesCompleted < this->Data->Processes.size()) {
-    uv_run(this->Data->Loop, UV_RUN_ONCE);
+         this->Impl_->ProcessesCompleted < this->Impl_->Processes.size()) {
+    uv_run(this->Impl_->Loop, UV_RUN_ONCE);
   }
 
   return !timeout;
@@ -510,7 +509,7 @@ std::vector<cmUVProcessChain::Status const*> cmUVProcessChain::GetStatus()
   const
 {
   std::vector<cmUVProcessChain::Status const*> statuses(
-    this->Data->Processes.size(), nullptr);
+    this->Impl_->Processes.size(), nullptr);
   for (std::size_t i = 0; i < statuses.size(); i++) {
     statuses[i] = &this->GetStatus(i);
   }
@@ -520,21 +519,21 @@ std::vector<cmUVProcessChain::Status const*> cmUVProcessChain::GetStatus()
 cmUVProcessChain::Status const& cmUVProcessChain::GetStatus(
   std::size_t index) const
 {
-  return this->Data->Processes[index]->ProcessStatus;
+  return this->Impl_->Processes[index]->ProcessStatus;
 }
 
 bool cmUVProcessChain::Finished() const
 {
-  return this->Data->ProcessesCompleted >= this->Data->Processes.size();
+  return this->Impl_->ProcessesCompleted >= this->Impl_->Processes.size();
 }
 
 void* cmUVProcessChain::GetNativeProcessHandle(std::size_t index) const
 {
-  if (index >= this->Data->Processes.size()) {
+  if (index >= this->Impl_->Processes.size()) {
     return nullptr;
   }
 #ifdef _WIN32
-  return this->Data->Processes[index]->NativeProcessHandle;
+  return this->Impl_->Processes[index]->NativeProcessHandle;
 #else
   static_cast<void>(index);
   return nullptr;
@@ -543,7 +542,7 @@ void* cmUVProcessChain::GetNativeProcessHandle(std::size_t index) const
 
 void cmUVProcessChain::Terminate()
 {
-  this->Data->Terminate();
+  this->Impl_->Terminate();
 }
 
 std::pair<cmUVProcessChain::ExceptionCode, std::string>
@@ -791,8 +790,8 @@ cmUVProcessChain::Status::GetException() const
   return std::make_pair(ExceptionCode::None, "");
 }
 
-void cmUVProcessChain::InternalData::ProcessData::Finish()
+void cmUVProcessChain::Impl::ProcessData::Finish()
 {
   this->ProcessStatus.Finished = true;
-  this->Data->ProcessesCompleted++;
+  this->Chain->ProcessesCompleted++;
 }

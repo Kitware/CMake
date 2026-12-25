@@ -134,6 +134,6 @@ private:
 
   cmUVProcessChain();
 
-  struct InternalData;
-  std::unique_ptr<InternalData> Data;
+  struct Impl;
+  std::unique_ptr<Impl> Impl_;
 };
