@@ -16,7 +16,6 @@
 #include "cmArgumentParser.h"
 #include "cmCMakePresetsGraph.h"
 #include "cmCTest.h"
-#include "cmDuration.h"
 #include "cmExecutionStatus.h"
 #include "cmGeneratedFileStream.h"
 #include "cmGlobalGenerator.h"
@@ -285,9 +284,8 @@ bool cmCTestConfigureCommand::ExecuteConfigure(ConfigureArguments const& args,
 
   std::string output;
   int retVal = 0;
-  bool const res = this->CTest->RunMakeCommand(configureCommand, output,
-                                               &retVal, buildDirectory.c_str(),
-                                               cmDuration::zero(), logFile);
+  bool const res = this->CTest->RunMakeCommand(
+    configureCommand, output, &retVal, buildDirectory.c_str(), logFile);
 
   auto const endTime = std::chrono::system_clock::now();
   auto const endDateTime = this->CTest->CurrentTime();

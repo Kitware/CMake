@@ -265,8 +265,7 @@ public:
    * and retVal is return value or exception.
    */
   bool RunMakeCommand(std::string const& command, std::string& output,
-                      int* retVal, char const* dir, cmDuration timeout,
-                      std::ostream& ofs,
+                      int* retVal, char const* dir, std::ostream& ofs,
                       Encoding encoding = cmProcessOutput::Auto);
 
   /** Return the current tag */
