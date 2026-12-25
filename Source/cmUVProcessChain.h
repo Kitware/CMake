@@ -132,7 +132,7 @@ public:
 private:
   friend class cmUVProcessChainBuilder;
 
-  cmUVProcessChain();
+  cmUVProcessChain(cmUVProcessChainBuilder const* builder);
 
   struct Impl;
   std::unique_ptr<Impl> Impl_;
