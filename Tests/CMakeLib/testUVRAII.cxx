@@ -23,29 +23,30 @@ static bool testAsyncShutdown()
     return false;
   }
 
+  bool result = true;
   {
     cm::uv_async_ptr signal;
     signal.init(Loop, &signal_reset_fn, &signal);
 
-    std::thread([&] {
+    std::thread other([&signal] {
       std::this_thread::sleep_for(std::chrono::seconds(2));
       signal.send();
-    }).detach();
+    });
 
     if (uv_run(&Loop, UV_RUN_DEFAULT) != 0) {
       std::cerr << "Unclean exit state in testAsyncShutdown\n";
-      return false;
+      result = false;
+    } else if (signal) {
+      std::cerr << "Loop exited with signal not being cleaned up\n";
+      result = false;
     }
 
-    if (signal) {
-      std::cerr << "Loop exited with signal not being cleaned up\n";
-      return false;
-    }
+    other.join();
   }
 
   uv_loop_close(&Loop);
 
-  return true;
+  return result;
 }
 
 static void signal_fn(uv_async_t*)
