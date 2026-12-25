@@ -311,7 +311,6 @@ bool cmUVProcessChain::Impl::Prepare(cmUVProcessChainBuilder const* builder)
     this->Processes.emplace_back(std::make_unique<ProcessData>());
     auto& process = *this->Processes.back();
     process.Chain = this;
-    process.ProcessStatus.Finished = false;
 
     if (!first) {
       auto& prevProcess = *this->Processes[i - 1];

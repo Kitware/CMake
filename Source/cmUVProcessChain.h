@@ -94,10 +94,10 @@ public:
 
   struct Status
   {
-    int SpawnResult;
-    bool Finished;
-    int64_t ExitStatus;
-    int TermSignal;
+    int SpawnResult = 0;
+    bool Finished = false;
+    int64_t ExitStatus = 1;
+    int TermSignal = 0;
 
     std::pair<ExceptionCode, std::string> GetException() const;
   };
