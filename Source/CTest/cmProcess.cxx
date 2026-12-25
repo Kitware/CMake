@@ -16,8 +16,9 @@
 #include "cmCTestMultiProcessHandler.h"
 #include "cmCTestRunTest.h"
 #include "cmCTestTestHandler.h"
-#include "cmGetPipes.h"
 #include "cmStringAlgorithms.h"
+#include "cmUVPipe.h"
+
 #if defined(_WIN32)
 #  include <cm3p/kwiml/int.h>
 #endif
@@ -81,28 +82,19 @@ bool cmProcess::StartProcess(uv_loop_t& loop, std::vector<size_t>* affinity)
     return false;
   }
 
-  cm::uv_pipe_ptr pipe_writer;
-  cm::uv_pipe_ptr pipe_reader;
-
-  pipe_writer.init(loop, 0);
-  pipe_reader.init(loop, 0, this);
-
-  int fds[2] = { -1, -1 };
-  status = cmGetPipes(fds);
-  if (status != 0) {
+  cm::UVPipe pipe(&loop);
+  if (pipe.Status != 0) {
     cmCTestLog(this->Runner->GetCTest(), ERROR_MESSAGE,
-               "Error initializing pipe: "_s, uv_strerror(status), '\n');
+               "Error initializing pipe: "_s, uv_strerror(pipe.Status), '\n');
     return false;
   }
-
-  uv_pipe_open(pipe_reader, fds[0]);
-  uv_pipe_open(pipe_writer, fds[1]);
+  pipe.Read->data = this;
 
   uv_stdio_container_t stdio[3];
   stdio[0].flags = UV_INHERIT_FD;
   stdio[0].data.fd = 0;
   stdio[1].flags = UV_INHERIT_STREAM;
-  stdio[1].data.stream = pipe_writer;
+  stdio[1].data.stream = pipe.Write;
   stdio[2] = stdio[1];
 
   uv_process_options_t options = uv_process_options_t();
@@ -143,7 +135,7 @@ bool cmProcess::StartProcess(uv_loop_t& loop, std::vector<size_t>* affinity)
   }
 
   status =
-    uv_read_start(pipe_reader, &cmProcess::OnAllocateCB, &cmProcess::OnReadCB);
+    uv_read_start(pipe.Read, &cmProcess::OnAllocateCB, &cmProcess::OnReadCB);
 
   if (status != 0) {
     cmCTestLog(this->Runner->GetCTest(), ERROR_MESSAGE,
@@ -159,7 +151,7 @@ bool cmProcess::StartProcess(uv_loop_t& loop, std::vector<size_t>* affinity)
     return false;
   }
 
-  this->PipeReader = std::move(pipe_reader);
+  this->PipeReader = std::move(pipe.Read);
   this->Timer = std::move(timer);
 
   this->StartTimer();

@@ -11,9 +11,9 @@
 
 #include <cm3p/uv.h>
 
-#include "cmGetPipes.h"
 #include "cmStringAlgorithms.h"
 #include "cmUVHandlePtr.h"
+#include "cmUVPipe.h"
 #include "cmUVProcessChain.h"
 #include "cmUVStream.h"
 #include "cmUVStreambuf.h"
@@ -386,23 +386,19 @@ bool testUVProcessChainExternal(char const* helperCommand)
 {
   cmUVProcessChainBuilder builder;
   std::unique_ptr<cmUVProcessChain> chain;
-  int outputPipe[2], errorPipe[2];
-  cm::uv_pipe_ptr outputInPipe, outputOutPipe, errorInPipe, errorOutPipe;
 
-  if (cmGetPipes(outputPipe) < 0) {
-    std::cout << "Error creating pipes" << std::endl;
-    return false;
-  }
-  if (cmGetPipes(errorPipe) < 0) {
-    std::cout << "Error creating pipes" << std::endl;
+  cm::UVPipeFds outFds;
+  cm::UVPipeFds errFds;
+  if (outFds.Status() != 0 || errFds.Status() != 0) {
+    std::cout << "Error creating pipes\n";
     return false;
   }
 
   builder.AddCommand({ helperCommand, "echo" })
     .AddCommand({ helperCommand, "capitalize" })
     .AddCommand({ helperCommand, "dedup" })
-    .SetExternalStream(cmUVProcessChainBuilder::Stream_OUTPUT, outputPipe[1])
-    .SetExternalStream(cmUVProcessChainBuilder::Stream_ERROR, errorPipe[1]);
+    .SetExternalStream(cmUVProcessChainBuilder::Stream_OUTPUT, outFds.Write())
+    .SetExternalStream(cmUVProcessChainBuilder::Stream_ERROR, errFds.Write());
   if (builder.GetLoop()) {
     std::cout << "GetLoop() should return null" << std::endl;
     return false;
@@ -421,24 +417,22 @@ bool testUVProcessChainExternal(char const* helperCommand)
     return false;
   }
 
-  outputOutPipe.init(chain->GetLoop(), 0);
-  uv_pipe_open(outputOutPipe, outputPipe[1]);
-  outputOutPipe.reset();
+  cm::UVPipe outPipe(&chain->GetLoop(), std::move(outFds));
+  cm::UVPipe errPipe(&chain->GetLoop(), std::move(errFds));
+  if (outPipe.Status != 0 || errPipe.Status != 0) {
+    std::cout << "Error opening pipes\n";
+    return false;
+  }
 
-  errorOutPipe.init(chain->GetLoop(), 0);
-  uv_pipe_open(errorOutPipe, errorPipe[1]);
-  errorOutPipe.reset();
+  outPipe.Write.reset();
+  errPipe.Write.reset();
 
-  outputInPipe.init(chain->GetLoop(), 0);
-  uv_pipe_open(outputInPipe, outputPipe[0]);
   cmUVStreambuf outputBuf;
-  outputBuf.open(outputInPipe);
+  outputBuf.open(outPipe.Read);
   std::istream outputStream(&outputBuf);
 
-  errorInPipe.init(chain->GetLoop(), 0);
-  uv_pipe_open(errorInPipe, errorPipe[0]);
   cmUVStreambuf errorBuf;
-  errorBuf.open(errorInPipe);
+  errorBuf.open(errPipe.Read);
   std::istream errorStream(&errorBuf);
 
   if (!checkOutput(outputStream, errorStream)) {

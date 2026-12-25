@@ -14,9 +14,10 @@
 #  include <windows.h>
 #else
 #  include <unistd.h>
+
+#  include "cmUVPipe.h"
 #endif
 
-#include "cmGetPipes.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
 #include "cmUVHandlePtr.h"
@@ -237,16 +238,16 @@ bool testJobServer()
   SetJobServer(jobServer);
 #else
   // Create a job server pipe.
-  int jobServerPipe[2];
-  if (cmGetPipes(jobServerPipe) < 0) {
+  cm::UVPipeFds jobServerPipe;
+  if (jobServerPipe.Status() != 0) {
     std::cerr << "Failed to create job server pipe\n";
     return false;
   }
 
   // Write N-1 tokens to the pipe.
   std::vector<char> jobServerInit(kTOTAL_TOKENS - 1, '.');
-  if (write(jobServerPipe[1], jobServerInit.data(), jobServerInit.size()) !=
-      kTOTAL_TOKENS - 1) {
+  if (write(jobServerPipe.Write(), jobServerInit.data(),
+            jobServerInit.size()) != kTOTAL_TOKENS - 1) {
     std::cerr << "Failed to initialize job server pipe\n";
     return false;
   }
@@ -257,8 +258,8 @@ bool testJobServer()
                                  " --jobserver-auth=bogus"
                                  " --flags-between"
                                  " --jobserver-fds="_s,
-                                 jobServerPipe[0], ',', jobServerPipe[1],
-                                 " --flags-after"_s));
+                                 jobServerPipe.Read(), ',',
+                                 jobServerPipe.Write(), " --flags-after"_s));
 #endif
 
   bool passed;

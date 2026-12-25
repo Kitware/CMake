@@ -342,8 +342,6 @@ add_library(
   cmGeneratorTarget_Wrappers.cxx
   cmLinkItemGraphVisitor.cxx
   cmLinkItemGraphVisitor.h
-  cmGetPipes.cxx
-  cmGetPipes.h
   cmGlobalCommonGenerator.cxx
   cmGlobalCommonGenerator.h
   cmGlobalGenerator.cxx
@@ -563,6 +561,8 @@ add_library(
   cmUuid.cxx
   cmUVHandlePtr.cxx
   cmUVHandlePtr.h
+  cmUVPipe.cxx
+  cmUVPipe.h
   cmUVProcessChain.cxx
   cmUVProcessChain.h
   cmUVStream.h
