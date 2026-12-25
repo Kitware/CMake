@@ -48,6 +48,8 @@ if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
     -DTestVersionedTool=-98 -DTestToolchainSuffix=-98 -DTestUnversionedTool=ON)
   run_DarwinInstallNameTool(DarwinInstallNameToolPrecedence
     -DTestVersionedTool=-99 -DTestUnversionedTool=ON)
+  run_DarwinInstallNameTool(DarwinInstallNameToolUnprefixed
+    -DTestUnprefixedTool=ON)
 endif()
 
 function(run_IncludeDirectories)

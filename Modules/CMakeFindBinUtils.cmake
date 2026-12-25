@@ -287,6 +287,8 @@ if(CMAKE_PLATFORM_HAS_INSTALLNAME)
       "llvm-install-name-tool${_cmake_install_name_tool_minor_suffix}"
       "llvm-install-name-tool${_cmake_install_name_tool_major_suffix}"
       "llvm-install-name-tool${_cmake_install_name_tool_major}"
+      # A compiler whose name has a prefix need not come with its own tool.
+      "install_name_tool"
     HINTS ${_CMAKE_TOOLCHAIN_LOCATION}
     NO_CMAKE_PATH NO_CMAKE_ENVIRONMENT_PATH
   )
