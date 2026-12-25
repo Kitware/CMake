@@ -109,8 +109,7 @@ cmUVProcessChainBuilder& cmUVProcessChainBuilder::SetNoStream(Stream stdio)
     case Stream_INPUT:
     case Stream_OUTPUT:
     case Stream_ERROR: {
-      auto& streamData = this->Stdio[stdio];
-      streamData.Type = None;
+      this->Stdio[stdio].Type = None;
       break;
     }
   }
@@ -127,8 +126,7 @@ cmUVProcessChainBuilder& cmUVProcessChainBuilder::SetBuiltinStream(
 
     case Stream_OUTPUT:
     case Stream_ERROR: {
-      auto& streamData = this->Stdio[stdio];
-      streamData.Type = Builtin;
+      this->Stdio[stdio].Type = Builtin;
       break;
     }
   }
@@ -142,9 +140,8 @@ cmUVProcessChainBuilder& cmUVProcessChainBuilder::SetExternalStream(
     case Stream_INPUT:
     case Stream_OUTPUT:
     case Stream_ERROR: {
-      auto& streamData = this->Stdio[stdio];
-      streamData.Type = External;
-      streamData.FileDescriptor = fd;
+      this->Stdio[stdio].Type = External;
+      this->Stdio[stdio].FileDescriptor = fd;
       break;
     }
   }
