@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <istream> // IWYU pragma: keep
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include <cm3p/uv.h>
@@ -27,19 +28,16 @@ struct cmUVProcessChain::Impl
 {
   Impl(cmUVProcessChainBuilder const* builder);
 
-  struct StreamData
-  {
-    cm::uv_pipe_ptr BuiltinStream;
-    uv_stdio_container_t Stdio;
-  };
-
   struct ProcessData
   {
-    Impl* Chain;
+    Impl* Chain = nullptr;
     cm::uv_process_ptr Process;
-    cm::uv_pipe_ptr InputPipe;
-    cm::uv_pipe_ptr OutputPipe;
     Status ProcessStatus;
+
+    ProcessData(Impl* chain)
+      : Chain(chain)
+    {
+    }
 
 #ifdef _WIN32
     HANDLE NativeProcessHandle = nullptr;
@@ -60,19 +58,28 @@ struct cmUVProcessChain::Impl
   cm::uv_loop_ptr BuiltinLoop;
   uv_loop_t* Loop;
 
-  StreamData InputStreamData;
-  StreamData OutputStreamData;
-  StreamData ErrorStreamData;
-  cm::uv_pipe_ptr TempOutputPipe;
-  cm::uv_pipe_ptr TempErrorPipe;
+  cm::uv_pipe_ptr OutputStream;
+  cm::uv_pipe_ptr ErrorStream;
 
   unsigned int ProcessesCompleted = 0;
   std::vector<std::unique_ptr<ProcessData>> Processes;
 
-  bool Prepare(cmUVProcessChainBuilder const* builder);
-  void SpawnProcess(
-    cmUVProcessChainBuilder const* builder, std::size_t index,
-    cmUVProcessChainBuilder::ProcessConfiguration const& config);
+  struct SpawnStdio
+  {
+    cm::uv_pipe_ptr ParentStdOut;
+    cm::uv_pipe_ptr ParentStdErr;
+    std::vector<cm::uv_pipe_ptr> ChildPipes;
+    std::vector<uv_stdio_container_t> ChildStdIn;
+    std::vector<uv_stdio_container_t> ChildStdOut;
+    uv_stdio_container_t ChildStdErr{};
+  };
+
+  static std::optional<SpawnStdio> MakeStdio(
+    cmUVProcessChainBuilder const* builder, uv_loop_t* loop);
+  std::unique_ptr<ProcessData> SpawnProcess(
+    cmUVProcessChainBuilder const* builder,
+    cmUVProcessChainBuilder::ProcessConfiguration const& config,
+    std::array<uv_stdio_container_t, 3> const& stdio);
   void Terminate();
 };
 
@@ -195,31 +202,50 @@ cmUVProcessChain cmUVProcessChainBuilder::Start() const
 cmUVProcessChain::Impl::Impl(cmUVProcessChainBuilder const* builder)
   : Loop(builder->Loop)
 {
-  if (!this->Prepare(builder)) {
+  if (builder->Processes.empty()) {
     return;
   }
 
-  for (std::size_t i = 0; i < builder->Processes.size(); i++) {
-    this->SpawnProcess(builder, i, builder->Processes[i]);
-  }
-
-  this->TempOutputPipe.reset();
-  this->TempErrorPipe.reset();
-  this->Valid = true;
-}
-
-bool cmUVProcessChain::Impl::Prepare(cmUVProcessChainBuilder const* builder)
-{
   if (!this->Loop) {
     this->BuiltinLoop.init();
     this->Loop = this->BuiltinLoop;
   }
 
-  auto const& input = builder->Stdio[cmUVProcessChainBuilder::Stream_INPUT];
-  auto& inputData = this->InputStreamData;
-  switch (input.Type) {
+  std::optional<SpawnStdio> spawnStdio = MakeStdio(builder, this->Loop);
+  if (!spawnStdio) {
+    return;
+  }
+
+  this->Processes.reserve(builder->Processes.size());
+  for (std::size_t i = 0; i < builder->Processes.size(); ++i) {
+    std::array<uv_stdio_container_t, 3> stdio{
+      spawnStdio->ChildStdIn[i],
+      spawnStdio->ChildStdOut[i],
+      spawnStdio->ChildStdErr,
+    };
+    this->Processes.emplace_back(
+      this->SpawnProcess(builder, builder->Processes[i], stdio));
+  }
+
+  this->OutputStream = std::move(spawnStdio->ParentStdOut);
+  this->ErrorStream = std::move(spawnStdio->ParentStdErr);
+  this->Valid = true;
+}
+
+std::optional<cmUVProcessChain::Impl::SpawnStdio>
+cmUVProcessChain::Impl::MakeStdio(cmUVProcessChainBuilder const* builder,
+                                  uv_loop_t* loop)
+{
+  SpawnStdio spawnStdio;
+  spawnStdio.ChildStdIn.resize(builder->Processes.size());
+  spawnStdio.ChildStdOut.resize(builder->Processes.size());
+
+  uv_stdio_container_t& stdIn = spawnStdio.ChildStdIn.front();
+  cmUVProcessChainBuilder::StdioConfiguration const& stdInConfig =
+    builder->Stdio[cmUVProcessChainBuilder::Stream_INPUT];
+  switch (stdInConfig.Type) {
     case cmUVProcessChainBuilder::None:
-      inputData.Stdio.flags = UV_IGNORE;
+      stdIn.flags = UV_IGNORE;
       break;
 
     case cmUVProcessChainBuilder::Builtin: {
@@ -228,20 +254,21 @@ bool cmUVProcessChain::Impl::Prepare(cmUVProcessChainBuilder const* builder)
     }
 
     case cmUVProcessChainBuilder::External:
-      inputData.Stdio.flags = UV_INHERIT_FD;
-      inputData.Stdio.data.fd = input.FileDescriptor;
+      stdIn.flags = UV_INHERIT_FD;
+      stdIn.data.fd = stdInConfig.FileDescriptor;
       break;
   }
 
-  auto const& output = builder->Stdio[cmUVProcessChainBuilder::Stream_OUTPUT];
-  auto& outputData = this->OutputStreamData;
-  switch (output.Type) {
+  uv_stdio_container_t& stdOut = spawnStdio.ChildStdOut.back();
+  cmUVProcessChainBuilder::StdioConfiguration const& stdOutConfig =
+    builder->Stdio[cmUVProcessChainBuilder::Stream_OUTPUT];
+  switch (stdOutConfig.Type) {
     case cmUVProcessChainBuilder::None:
-      outputData.Stdio.flags = UV_IGNORE;
+      stdOut.flags = UV_IGNORE;
       break;
 
     case cmUVProcessChainBuilder::Builtin: {
-      cm::UVPipe pipe = [this, builder, &outputData]() {
+      cm::UVPipe pipe = [builder, loop, &stdOut]() {
 #if defined(_WIN32)
         if (builder->MergedBuiltinStreams) {
           // On Windows, using UV_INHERIT_STREAM with the same stream
@@ -249,88 +276,83 @@ bool cmUVProcessChain::Impl::Prepare(cmUVProcessChainBuilder const* builder)
           // duplicates, which can then leak into grandchildren.
           // Use UV_INHERIT_FD with the same file descriptor instead.
           cm::UVPipeFds pipeFds;
-          outputData.Stdio.flags = UV_INHERIT_FD;
-          outputData.Stdio.data.fd = pipeFds.Write();
-          return cm::UVPipe(this->Loop, std::move(pipeFds));
+          stdOut.flags = UV_INHERIT_FD;
+          stdOut.data.fd = pipeFds.Write();
+          return cm::UVPipe(loop, std::move(pipeFds));
         }
 #else
         static_cast<void>(builder);
 #endif
-        cm::UVPipe pipeOut(this->Loop);
-        outputData.Stdio.flags = UV_INHERIT_STREAM;
-        outputData.Stdio.data.stream = pipeOut.Write;
+        cm::UVPipe pipeOut(loop);
+        stdOut.flags = UV_INHERIT_STREAM;
+        stdOut.data.stream = pipeOut.Write;
         return pipeOut;
       }();
       if (pipe.Status != 0) {
-        return false;
+        return std::nullopt;
       }
-      outputData.BuiltinStream = std::move(pipe.Read);
-      this->TempOutputPipe = std::move(pipe.Write);
+      spawnStdio.ParentStdOut = std::move(pipe.Read);
+      spawnStdio.ChildPipes.emplace_back(std::move(pipe.Write));
     } break;
 
     case cmUVProcessChainBuilder::External:
-      outputData.Stdio.flags = UV_INHERIT_FD;
-      outputData.Stdio.data.fd = output.FileDescriptor;
+      stdOut.flags = UV_INHERIT_FD;
+      stdOut.data.fd = stdOutConfig.FileDescriptor;
       break;
   }
 
-  auto const& error = builder->Stdio[cmUVProcessChainBuilder::Stream_ERROR];
-  auto& errorData = this->ErrorStreamData;
-  switch (error.Type) {
+  uv_stdio_container_t& stdErr = spawnStdio.ChildStdErr;
+  cmUVProcessChainBuilder::StdioConfiguration const& stdErrConfig =
+    builder->Stdio[cmUVProcessChainBuilder::Stream_ERROR];
+  switch (stdErrConfig.Type) {
     case cmUVProcessChainBuilder::None:
-      errorData.Stdio.flags = UV_IGNORE;
+      stdErr.flags = UV_IGNORE;
       break;
 
     case cmUVProcessChainBuilder::Builtin: {
       if (builder->MergedBuiltinStreams) {
-        errorData.Stdio = outputData.Stdio;
+        stdErr = stdOut;
       } else {
-        cm::UVPipe pipe(this->Loop);
+        cm::UVPipe pipe(loop);
         if (pipe.Status != 0) {
-          return false;
+          return std::nullopt;
         }
-        errorData.Stdio.flags = UV_INHERIT_STREAM;
-        errorData.Stdio.data.stream = pipe.Write;
-        errorData.BuiltinStream = std::move(pipe.Read);
-        this->TempErrorPipe = std::move(pipe.Write);
+        stdErr.flags = UV_INHERIT_STREAM;
+        stdErr.data.stream = pipe.Write;
+        spawnStdio.ParentStdErr = std::move(pipe.Read);
+        spawnStdio.ChildPipes.emplace_back(std::move(pipe.Write));
       }
     } break;
 
     case cmUVProcessChainBuilder::External:
-      errorData.Stdio.flags = UV_INHERIT_FD;
-      errorData.Stdio.data.fd = error.FileDescriptor;
+      stdErr.flags = UV_INHERIT_FD;
+      stdErr.data.fd = stdErrConfig.FileDescriptor;
       break;
   }
 
-  bool first = true;
-  for (std::size_t i = 0; i < builder->Processes.size(); i++) {
-    this->Processes.emplace_back(std::make_unique<ProcessData>());
-    auto& process = *this->Processes.back();
-    process.Chain = this;
-
-    if (!first) {
-      auto& prevProcess = *this->Processes[i - 1];
-      cm::UVPipe pipe(this->Loop);
-      if (pipe.Status != 0) {
-        return false;
-      }
-      process.InputPipe = std::move(pipe.Read);
-      prevProcess.OutputPipe = std::move(pipe.Write);
+  for (std::size_t i = 1; i < builder->Processes.size(); ++i) {
+    cm::UVPipe pipe(loop);
+    if (pipe.Status != 0) {
+      return std::nullopt;
     }
-
-    first = false;
+    spawnStdio.ChildStdOut[i - 1].flags = UV_INHERIT_STREAM;
+    spawnStdio.ChildStdOut[i - 1].data.stream = pipe.Write;
+    spawnStdio.ChildPipes.emplace_back(std::move(pipe.Write));
+    spawnStdio.ChildStdIn[i].flags = UV_INHERIT_STREAM;
+    spawnStdio.ChildStdIn[i].data.stream = pipe.Read;
+    spawnStdio.ChildPipes.emplace_back(std::move(pipe.Read));
   }
 
-  return true;
+  return std::make_optional<SpawnStdio>(std::move(spawnStdio));
 }
 
-void cmUVProcessChain::Impl::SpawnProcess(
-  cmUVProcessChainBuilder const* builder, std::size_t index,
-  cmUVProcessChainBuilder::ProcessConfiguration const& config)
+std::unique_ptr<cmUVProcessChain::Impl::ProcessData>
+cmUVProcessChain::Impl::SpawnProcess(
+  cmUVProcessChainBuilder const* builder,
+  cmUVProcessChainBuilder::ProcessConfiguration const& config,
+  std::array<uv_stdio_container_t, 3> const& stdio)
 {
-  bool const first = index == 0;
-  bool const last = index == builder->Processes.size() - 1;
-  auto& process = *this->Processes[index];
+  auto process = std::make_unique<ProcessData>(this);
 
   auto options = uv_process_options_t();
 
@@ -370,25 +392,8 @@ void cmUVProcessChain::Impl::SpawnProcess(
     options.env = const_cast<char**>(env.data());
   }
 
-  std::array<uv_stdio_container_t, 3> stdio;
-  if (first) {
-    stdio[0] = this->InputStreamData.Stdio;
-  } else {
-    stdio[0] = uv_stdio_container_t();
-    stdio[0].flags = UV_INHERIT_STREAM;
-    stdio[0].data.stream = process.InputPipe;
-  }
-  if (last) {
-    stdio[1] = this->OutputStreamData.Stdio;
-  } else {
-    stdio[1] = uv_stdio_container_t();
-    stdio[1].flags = UV_INHERIT_STREAM;
-    stdio[1].data.stream = process.OutputPipe;
-  }
-  stdio[2] = this->ErrorStreamData.Stdio;
-
-  options.stdio = stdio.data();
-  options.stdio_count = 3;
+  options.stdio = const_cast<uv_stdio_container_t*>(stdio.data());
+  options.stdio_count = static_cast<int>(stdio.size());
   options.exit_cb = [](uv_process_t* handle, int64_t exitStatus,
                        int termSignal) {
     auto* processData = static_cast<ProcessData*>(handle->data);
@@ -397,9 +402,9 @@ void cmUVProcessChain::Impl::SpawnProcess(
     processData->Finish();
   };
 
-  if ((process.ProcessStatus.SpawnResult =
-         process.Process.spawn(*this->Loop, options, &process)) < 0) {
-    process.Finish();
+  if ((process->ProcessStatus.SpawnResult =
+         process->Process.spawn(*this->Loop, options, process.get())) < 0) {
+    process->Finish();
   }
 #ifdef _WIN32
   else {
@@ -407,18 +412,17 @@ void cmUVProcessChain::Impl::SpawnProcess(
     // Retain our own handle so callers can query child resource usage after
     // the process exits.  Leave it null if duplication fails.
     HANDLE handle = nullptr;
-    if (DuplicateHandle(GetCurrentProcess(), process.Process->process_handle,
+    if (DuplicateHandle(GetCurrentProcess(), process->Process->process_handle,
                         GetCurrentProcess(), &handle, 0, FALSE,
                         DUPLICATE_SAME_ACCESS)) {
-      process.NativeProcessHandle = handle;
+      process->NativeProcessHandle = handle;
     }
   }
 #endif
   if (builder->Detached) {
-    uv_unref((uv_handle_t*)process.Process);
+    uv_unref((uv_handle_t*)process->Process);
   }
-  process.InputPipe.reset();
-  process.OutputPipe.reset();
+  return process;
 }
 
 void cmUVProcessChain::Impl::Terminate()
@@ -462,12 +466,12 @@ uv_loop_t& cmUVProcessChain::GetLoop()
 
 uv_stream_t* cmUVProcessChain::OutputStream()
 {
-  return this->Impl_->OutputStreamData.BuiltinStream;
+  return this->Impl_->OutputStream;
 }
 
 uv_stream_t* cmUVProcessChain::ErrorStream()
 {
-  return this->Impl_->ErrorStreamData.BuiltinStream;
+  return this->Impl_->ErrorStream;
 }
 
 bool cmUVProcessChain::Valid() const
