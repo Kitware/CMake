@@ -19,33 +19,34 @@ static bool testAsyncShutdown()
   uv_loop_t Loop;
   auto err = uv_loop_init(&Loop);
   if (err != 0) {
-    std::cerr << "Could not init loop" << std::endl;
+    std::cerr << "Could not init loop\n";
     return false;
   }
 
+  bool result = true;
   {
     cm::uv_async_ptr signal;
     signal.init(Loop, &signal_reset_fn, &signal);
 
-    std::thread([&] {
+    std::thread other([&signal] {
       std::this_thread::sleep_for(std::chrono::seconds(2));
       signal.send();
-    }).detach();
+    });
 
     if (uv_run(&Loop, UV_RUN_DEFAULT) != 0) {
-      std::cerr << "Unclean exit state in testAsyncDtor" << std::endl;
-      return false;
+      std::cerr << "Unclean exit state in testAsyncShutdown\n";
+      result = false;
+    } else if (signal) {
+      std::cerr << "Loop exited with signal not being cleaned up\n";
+      result = false;
     }
 
-    if (signal) {
-      std::cerr << "Loop exited with signal not being cleaned up" << std::endl;
-      return false;
-    }
+    other.join();
   }
 
   uv_loop_close(&Loop);
 
-  return true;
+  return result;
 }
 
 static void signal_fn(uv_async_t*)
@@ -59,7 +60,7 @@ static bool testAsyncDtor()
   uv_loop_t Loop;
   auto err = uv_loop_init(&Loop);
   if (err != 0) {
-    std::cerr << "Could not init loop" << std::endl;
+    std::cerr << "Could not init loop\n";
     return false;
   }
 
@@ -69,7 +70,7 @@ static bool testAsyncDtor()
   }
 
   if (uv_run(&Loop, UV_RUN_DEFAULT) != 0) {
-    std::cerr << "Unclean exit state in testAsyncDtor" << std::endl;
+    std::cerr << "Unclean exit state in testAsyncDtor\n";
     return false;
   }
 
@@ -86,7 +87,7 @@ static bool testAsyncMove()
   uv_loop_t Loop;
   auto err = uv_loop_init(&Loop);
   if (err != 0) {
-    std::cerr << "Could not init loop" << std::endl;
+    std::cerr << "Could not init loop\n";
     return false;
   }
 
@@ -100,7 +101,7 @@ static bool testAsyncMove()
   }
 
   if (uv_run(&Loop, UV_RUN_DEFAULT) != 0) {
-    std::cerr << "Unclean exit state in testAsyncDtor" << std::endl;
+    std::cerr << "Unclean exit state in testAsyncMove\n";
     return false;
   }
 
@@ -116,7 +117,7 @@ static bool testCrossAssignment()
   uv_loop_t Loop;
   auto err = uv_loop_init(&Loop);
   if (err != 0) {
-    std::cerr << "Could not init loop" << std::endl;
+    std::cerr << "Could not init loop\n";
     return false;
   }
 
@@ -141,7 +142,7 @@ static bool testCrossAssignment()
   }
 
   if (uv_run(&Loop, UV_RUN_DEFAULT) != 0) {
-    std::cerr << "Unclean exit state in testCrossAssignment" << std::endl;
+    std::cerr << "Unclean exit state in testCrossAssignment\n";
     return false;
   }
 
@@ -189,7 +190,7 @@ static bool testLoopReset()
 
   loop.reset();
   if (!closed) {
-    std::cerr << "uv_loop_ptr did not finish" << std::endl;
+    std::cerr << "uv_loop_ptr did not finish\n";
     return false;
   }
 
@@ -214,7 +215,7 @@ static bool testLoopDestructor()
   }
 
   if (!closed) {
-    std::cerr << "uv_loop_ptr did not finish" << std::endl;
+    std::cerr << "uv_loop_ptr did not finish\n";
     return false;
   }
 
