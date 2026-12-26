@@ -93,6 +93,11 @@ macro(__windows_compiler_gnu lang)
   set(CMAKE_${lang}_USING_LINKER_SYSTEM "")
   set(CMAKE_${lang}_USING_LINKER_BFD "-fuse-ld=bfd")
   set(CMAKE_${lang}_USING_LINKER_LLD "-fuse-ld=lld")
+  if((CMAKE_${lang}_COMPILER_ID STREQUAL "GNU"
+      AND CMAKE_${lang}_COMPILER_VERSION VERSION_GREATER_EQUAL "12.1")
+      OR CMAKE_${lang}_COMPILER_ID STREQUAL "Clang")
+    set(CMAKE_${lang}_USING_LINKER_MOLD "-fuse-ld=mold")
+  endif()
 
   # No -fPIC on Windows
   set(CMAKE_${lang}_COMPILE_OPTIONS_PIC "")
