@@ -80,6 +80,9 @@ struct cmUVProcessChain::Impl
     cmUVProcessChainBuilder const* builder,
     cmUVProcessChainBuilder::ProcessConfiguration const& config,
     std::array<uv_stdio_container_t, 3> const& stdio);
+
+  bool Wait(std::optional<cmDuration> waitTimeout);
+
   void Terminate();
 };
 
@@ -425,6 +428,34 @@ cmUVProcessChain::Impl::SpawnProcess(
   return process;
 }
 
+bool cmUVProcessChain::Impl::Wait(std::optional<cmDuration> waitTimeout)
+{
+  if (!this->Valid) {
+    return true;
+  }
+
+  bool waitTimedOut = false;
+  cm::uv_timer_ptr waitTimer;
+
+  if (waitTimeout) {
+    auto const msec =
+      std::chrono::duration_cast<std::chrono::milliseconds>(*waitTimeout);
+    waitTimer.init(*this->Loop, &waitTimedOut);
+    waitTimer.start(
+      [](uv_timer_t* handle) {
+        auto* pWaitTimedOut = static_cast<bool*>(handle->data);
+        *pWaitTimedOut = true;
+      },
+      static_cast<uint64_t>(msec.count()), 0, cm::uv_update_time::yes);
+  }
+
+  while (!waitTimedOut && this->ProcessesCompleted < this->Processes.size()) {
+    uv_run(this->Loop, UV_RUN_ONCE);
+  }
+
+  return !waitTimedOut;
+}
+
 void cmUVProcessChain::Impl::Terminate()
 {
   for (std::unique_ptr<ProcessData> const& p : this->Processes) {
@@ -481,27 +512,7 @@ bool cmUVProcessChain::Valid() const
 
 bool cmUVProcessChain::Wait(std::optional<cmDuration> waitTimeout)
 {
-  bool timeout = false;
-  cm::uv_timer_ptr timer;
-
-  if (waitTimeout) {
-    auto const msec =
-      std::chrono::duration_cast<std::chrono::milliseconds>(*waitTimeout);
-    timer.init(*this->Impl_->Loop, &timeout);
-    timer.start(
-      [](uv_timer_t* handle) {
-        auto* timeoutPtr = static_cast<bool*>(handle->data);
-        *timeoutPtr = true;
-      },
-      static_cast<uint64_t>(msec.count()), 0, cm::uv_update_time::yes);
-  }
-
-  while (!timeout &&
-         this->Impl_->ProcessesCompleted < this->Impl_->Processes.size()) {
-    uv_run(this->Impl_->Loop, UV_RUN_ONCE);
-  }
-
-  return !timeout;
+  return this->Impl_->Wait(waitTimeout);
 }
 
 std::vector<cmUVProcessChain::Status const*> cmUVProcessChain::GetStatus()
