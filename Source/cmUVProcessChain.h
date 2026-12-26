@@ -9,11 +9,14 @@
 #include <cstdint>
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include <cm3p/uv.h>
+
+#include "cmDuration.h"
 
 class cmUVProcessChain;
 
@@ -114,7 +117,7 @@ public:
   uv_stream_t* ErrorStream();
 
   bool Valid() const;
-  bool Wait(uint64_t milliseconds = 0);
+  bool Wait(std::optional<cmDuration> waitTimeout = std::nullopt);
   std::vector<Status const*> GetStatus() const;
   Status const& GetStatus(std::size_t index) const;
   bool Finished() const;

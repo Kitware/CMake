@@ -1064,8 +1064,8 @@ int cmCTest::GetTestModelFromString(std::string const& str)
 }
 
 bool cmCTest::RunMakeCommand(std::string const& command, std::string& output,
-                             int* retVal, char const* dir, cmDuration timeout,
-                             std::ostream& ofs, Encoding encoding)
+                             int* retVal, char const* dir, std::ostream& ofs,
+                             Encoding encoding)
 {
   // First generate the command and arguments
   std::vector<std::string> args = cmSystemTools::ParseArguments(command);
@@ -1137,7 +1137,7 @@ bool cmCTest::RunMakeCommand(std::string const& command, std::string& output,
       }
     });
 
-  bool finished = chain.Wait(static_cast<uint64_t>(timeout.count() * 1000.0));
+  bool finished = chain.Wait();
   cmCTestLog(this, HANDLER_PROGRESS_OUTPUT, " Size of output: "_s,
              int(double(output.size()) / 1024.0), "K\n"_s);
 

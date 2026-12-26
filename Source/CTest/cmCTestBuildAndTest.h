@@ -4,6 +4,7 @@
 
 #include "cmConfigure.h" // IWYU pragma: keep
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -31,7 +32,7 @@ private:
 
   bool RunCMake(cmake* cm);
   bool RunTest(std::vector<std::string> const& args, int* retVal,
-               cmDuration timeout);
+               std::optional<cmDuration> timeout);
 
   std::string BuildGenerator;
   std::string BuildGeneratorPlatform;

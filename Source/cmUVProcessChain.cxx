@@ -3,6 +3,7 @@
 #include "cmUVProcessChain.h"
 
 #include <array>
+#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <istream> // IWYU pragma: keep
@@ -483,19 +484,21 @@ bool cmUVProcessChain::Valid() const
   return this->Data->Valid;
 }
 
-bool cmUVProcessChain::Wait(uint64_t milliseconds)
+bool cmUVProcessChain::Wait(std::optional<cmDuration> waitTimeout)
 {
   bool timeout = false;
   cm::uv_timer_ptr timer;
 
-  if (milliseconds > 0) {
+  if (waitTimeout) {
+    auto const msec =
+      std::chrono::duration_cast<std::chrono::milliseconds>(*waitTimeout);
     timer.init(*this->Data->Loop, &timeout);
     timer.start(
       [](uv_timer_t* handle) {
         auto* timeoutPtr = static_cast<bool*>(handle->data);
         *timeoutPtr = true;
       },
-      milliseconds, 0, cm::uv_update_time::yes);
+      static_cast<uint64_t>(msec.count()), 0, cm::uv_update_time::yes);
   }
 
   while (!timeout &&

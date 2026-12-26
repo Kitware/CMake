@@ -4,6 +4,7 @@
 #include <functional>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -11,6 +12,7 @@
 
 #include <cm3p/uv.h>
 
+#include "cmDuration.h"
 #include "cmStringAlgorithms.h"
 #include "cmUVHandlePtr.h"
 #include "cmUVPipe.h"
@@ -124,7 +126,7 @@ static void printResults(
   std::vector<cmUVProcessChain::Status const*> const& actual,
   std::vector<ExpectedStatus> const& expected)
 {
-  std::cout << "Expected: " << std::endl;
+  std::cout << "Expected:\n";
   for (auto const& e : expected) {
     std::cout << "  SpawnResult: " << e.Status.SpawnResult
               << ", Finished: " << e.Status.Finished << ", ExitStatus: "
@@ -135,10 +137,9 @@ static void printResults(
               << printExpected(e.Status.Finished,
                                ExceptionCodeToString(e.ExceptionCode))
               << ", ExceptionString: \""
-              << printExpected(e.Status.Finished, e.ExceptionString) << '"'
-              << std::endl;
+              << printExpected(e.Status.Finished, e.ExceptionString) << "\"\n";
   }
-  std::cout << "Actual:" << std::endl;
+  std::cout << "Actual:\n";
   for (auto const& a : actual) {
     auto exception = a->GetException();
     std::cout << "  SpawnResult: " << a->SpawnResult
@@ -146,8 +147,7 @@ static void printResults(
               << ", ExitStatus: " << a->ExitStatus
               << ", TermSignal: " << a->TermSignal
               << ", ExceptionCode: " << ExceptionCodeToString(exception.first)
-              << ", ExceptionString: \"" << exception.second << '"'
-              << std::endl;
+              << ", ExceptionString: \"" << exception.second << "\"\n";
   }
 }
 
@@ -220,47 +220,47 @@ static bool checkExecution(cmUVProcessChainBuilder& builder,
 
   chain = std::make_unique<cmUVProcessChain>(builder.Start());
   if (!chain->Valid()) {
-    std::cout << "Valid() returned false, should be true" << std::endl;
+    std::cout << "Valid() returned false, should be true\n";
     return false;
   }
   status = chain->GetStatus();
   if (!resultsMatch(status, status1)) {
-    std::cout << "GetStatus() did not produce expected output" << std::endl;
+    std::cout << "GetStatus() did not produce expected output\n";
     printResults(status, status1);
     return false;
   }
   if (chain->Finished()) {
-    std::cout << "Finished() returned true, should be false" << std::endl;
+    std::cout << "Finished() returned true, should be false\n";
     return false;
   }
 
-  if (chain->Wait(9000)) {
-    std::cout << "Wait() returned true, should be false" << std::endl;
+  if (chain->Wait(cmDuration(9))) {
+    std::cout << "Wait() returned true, should be false\n";
     return false;
   }
   status = chain->GetStatus();
   if (!resultsMatch(status, status2)) {
-    std::cout << "GetStatus() did not produce expected output" << std::endl;
+    std::cout << "GetStatus() did not produce expected output\n";
     printResults(status, status2);
     return false;
   }
   if (chain->Finished()) {
-    std::cout << "Finished() returned true, should be false" << std::endl;
+    std::cout << "Finished() returned true, should be false\n";
     return false;
   }
 
   if (!chain->Wait()) {
-    std::cout << "Wait() returned false, should be true" << std::endl;
+    std::cout << "Wait() returned false, should be true\n";
     return false;
   }
   status = chain->GetStatus();
   if (!resultsMatch(status, status3)) {
-    std::cout << "GetStatus() did not produce expected output" << std::endl;
+    std::cout << "GetStatus() did not produce expected output\n";
     printResults(status, status3);
     return false;
   }
   if (!chain->Finished()) {
-    std::cout << "Finished() returned false, should be true" << std::endl;
+    std::cout << "Finished() returned false, should be true\n";
     return false;
   }
 
@@ -271,8 +271,7 @@ static bool checkOutput(std::istream& outputStream, std::istream& errorStream)
 {
   std::string output = getInput(outputStream);
   if (output != "HELO WRD!") {
-    std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\""
-              << std::endl;
+    std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\"\n";
     return false;
   }
 
@@ -284,8 +283,7 @@ static bool checkOutput(std::istream& outputStream, std::istream& errorStream)
   if (error.length() != 3 || error.find('1') == std::string::npos ||
       error.find('2') == std::string::npos ||
       error.find('3') == std::string::npos) {
-    std::cout << "Error was \"" << error << "\", expected \"123\""
-              << std::endl;
+    std::cout << "Error was \"" << error << "\", expected \"123\"\n";
     return false;
   }
 
@@ -303,7 +301,7 @@ bool testUVProcessChainBuiltin(char const* helperCommand)
     .SetBuiltinStream(cmUVProcessChainBuilder::Stream_ERROR)
     .SetBuiltinLoop();
   if (builder.GetLoop()) {
-    std::cout << "GetLoop() should return null" << std::endl;
+    std::cout << "GetLoop() should return null\n";
     return false;
   }
 
@@ -312,11 +310,11 @@ bool testUVProcessChainBuiltin(char const* helperCommand)
   }
 
   if (!chain->OutputStream()) {
-    std::cout << "OutputStream() was invalid, expecting valid" << std::endl;
+    std::cout << "OutputStream() was invalid, expecting valid\n";
     return false;
   }
   if (!chain->ErrorStream()) {
-    std::cout << "ErrorStream() was invalid, expecting valid" << std::endl;
+    std::cout << "ErrorStream() was invalid, expecting valid\n";
     return false;
   }
 
@@ -344,11 +342,11 @@ bool testUVProcessChainBuiltinMerged(char const* helperCommand)
   }
 
   if (!chain->OutputStream()) {
-    std::cout << "OutputStream() was invalid, expecting valid" << std::endl;
+    std::cout << "OutputStream() was invalid, expecting valid\n";
     return false;
   }
   if (chain->ErrorStream()) {
-    std::cout << "ErrorStream() was valid, expecting invalid" << std::endl;
+    std::cout << "ErrorStream() was valid, expecting invalid\n";
     return false;
   }
 
@@ -364,7 +362,7 @@ bool testUVProcessChainBuiltinMerged(char const* helperCommand)
       merged.find('2') == std::string::npos ||
       merged.find('3') == std::string::npos) {
     std::cout << "Expected output to contain '1', '2', and '3', was \""
-              << merged << "\"" << std::endl;
+              << merged << "\"\n";
     return false;
   }
   std::string output;
@@ -374,8 +372,7 @@ bool testUVProcessChainBuiltinMerged(char const* helperCommand)
     }
   }
   if (output != "HELO WRD!") {
-    std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\""
-              << std::endl;
+    std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\"\n";
     return false;
   }
 
@@ -400,7 +397,7 @@ bool testUVProcessChainExternal(char const* helperCommand)
     .SetExternalStream(cmUVProcessChainBuilder::Stream_OUTPUT, outFds.Write())
     .SetExternalStream(cmUVProcessChainBuilder::Stream_ERROR, errFds.Write());
   if (builder.GetLoop()) {
-    std::cout << "GetLoop() should return null" << std::endl;
+    std::cout << "GetLoop() should return null\n";
     return false;
   }
 
@@ -409,11 +406,11 @@ bool testUVProcessChainExternal(char const* helperCommand)
   }
 
   if (chain->OutputStream()) {
-    std::cout << "OutputStream() was valid, expecting invalid" << std::endl;
+    std::cout << "OutputStream() was valid, expecting invalid\n";
     return false;
   }
   if (chain->ErrorStream()) {
-    std::cout << "ErrorStream() was valid, expecting invalid" << std::endl;
+    std::cout << "ErrorStream() was valid, expecting invalid\n";
     return false;
   }
 
@@ -455,11 +452,11 @@ bool testUVProcessChainNone(char const* helperCommand)
   }
 
   if (chain->OutputStream()) {
-    std::cout << "OutputStream() was valid, expecting invalid" << std::endl;
+    std::cout << "OutputStream() was valid, expecting invalid\n";
     return false;
   }
   if (chain->ErrorStream()) {
-    std::cout << "ErrorStream() was valid, expecting invalid" << std::endl;
+    std::cout << "ErrorStream() was valid, expecting invalid\n";
     return false;
   }
 
@@ -477,7 +474,7 @@ bool testUVProcessChainCwdUnchanged(char const* helperCommand)
   chain.Wait();
   if (chain.GetStatus().front()->ExitStatus != 0) {
     std::cout << "Exit status was " << chain.GetStatus().front()->ExitStatus
-              << ", expecting 0" << std::endl;
+              << ", expecting 0\n";
     return false;
   }
 
@@ -485,7 +482,7 @@ bool testUVProcessChainCwdUnchanged(char const* helperCommand)
   auto cwd = getInput(output);
   if (!cmHasLiteralSuffix(cwd, "/Tests/CMakeLib")) {
     std::cout << "Working directory was \"" << cwd
-              << "\", expected to end in \"/Tests/CMakeLib\"" << std::endl;
+              << "\", expected to end in \"/Tests/CMakeLib\"\n";
     return false;
   }
 
@@ -504,7 +501,7 @@ bool testUVProcessChainCwdChanged(char const* helperCommand)
   chain.Wait();
   if (chain.GetStatus().front()->ExitStatus != 0) {
     std::cout << "Exit status was " << chain.GetStatus().front()->ExitStatus
-              << ", expecting 0" << std::endl;
+              << ", expecting 0\n";
     return false;
   }
 
@@ -512,7 +509,7 @@ bool testUVProcessChainCwdChanged(char const* helperCommand)
   auto cwd = getInput(output);
   if (!cmHasLiteralSuffix(cwd, "/Tests")) {
     std::cout << "Working directory was \"" << cwd
-              << "\", expected to end in \"/Tests\"" << std::endl;
+              << "\", expected to end in \"/Tests\"\n";
     return false;
   }
 
@@ -592,33 +589,33 @@ bool testUVProcessChainSpawnFail(char const* helperCommand)
 
   auto chain = builder.Start();
   if (!chain.Valid()) {
-    std::cout << "Valid() returned false, should be true" << std::endl;
+    std::cout << "Valid() returned false, should be true\n";
     return false;
   }
 
   // Some platforms, like Solaris 10, take a long time to report a trapped
   // subprocess to the parent process (about 1.7 seconds in the case of
   // Solaris 10.) Wait 3 seconds to give it enough time.
-  if (chain.Wait(3000)) {
-    std::cout << "Wait() did not time out" << std::endl;
+  if (chain.Wait(cmDuration(3))) {
+    std::cout << "Wait() did not time out\n";
     return false;
   }
 
   status = chain.GetStatus();
   if (!resultsMatch(status, status1)) {
-    std::cout << "GetStatus() did not produce expected output" << std::endl;
+    std::cout << "GetStatus() did not produce expected output\n";
     printResults(status, status1);
     return false;
   }
 
   if (!chain.Wait()) {
-    std::cout << "Wait() timed out" << std::endl;
+    std::cout << "Wait() timed out\n";
     return false;
   }
 
   status = chain.GetStatus();
   if (!resultsMatch(status, status2)) {
-    std::cout << "GetStatus() did not produce expected output" << std::endl;
+    std::cout << "GetStatus() did not produce expected output\n";
     printResults(status, status2);
     return false;
   }
@@ -639,15 +636,14 @@ bool testUVProcessChainInputFile(char const* helperCommand)
   auto chain = builder.Start();
 
   if (!chain.Wait()) {
-    std::cout << "Wait() timed out" << std::endl;
+    std::cout << "Wait() timed out\n";
     return false;
   }
 
   cmUVIStream stream(chain.OutputStream());
   std::string output = getInput(stream);
   if (output != "HELO WRD!") {
-    std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\""
-              << std::endl;
+    std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\"\n";
     return false;
   }
 
@@ -660,8 +656,8 @@ bool testUVProcessChainWait0(char const* helperCommand)
   builder.AddCommand({ helperCommand, "echo" });
 
   auto chain = builder.Start();
-  if (!chain.Wait(0)) {
-    std::cout << "Wait(0) returned false, should be true" << std::endl;
+  if (chain.Wait(cmDuration(0))) {
+    std::cout << "Wait(0) returned true, should be false\n";
     return false;
   }
 
@@ -678,27 +674,27 @@ bool testUVProcessChainExternalLoop(char const* helperCommand)
     .SetBuiltinStream(cmUVProcessChainBuilder::Stream_OUTPUT)
     .SetExternalLoop(*loop);
   if (builder.GetLoop() != loop) {
-    std::cout << "GetLoop() should return external loop" << std::endl;
+    std::cout << "GetLoop() should return external loop\n";
     return false;
   }
 
   auto chain = builder.Start();
 
   if (&chain.GetLoop() != loop) {
-    std::cout << "GetLoop() should return external loop" << std::endl;
+    std::cout << "GetLoop() should return external loop\n";
     return false;
   }
 
   if (!chain.Wait()) {
-    std::cout << "Wait() timed out" << std::endl;
+    std::cout << "Wait() timed out\n";
     return false;
   }
 
   cmUVIStream stream(chain.OutputStream());
   std::string output = getInput(stream);
   if (output != "HELLO world!") {
-    std::cout << "Output was \"" << output << "\", expected \"HELLO world!\""
-              << std::endl;
+    std::cout << "Output was \"" << output
+              << "\", expected \"HELLO world!\"\n";
     return false;
   }
 
