@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <ostream>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -48,7 +49,7 @@ public:
   void Compute(cmLocalGenerator* lg) override
   {
     this->cmTestGenerator::Compute(lg);
-    this->BuildDependenciesByConfig.clear();
+    this->DependenciesByConfig.clear();
     if (!lg->GetMakefile()->IsOn("CMAKE_TESTING_ENABLED")) {
       return;
     }
@@ -56,28 +57,31 @@ public:
       !lg->GetMakefile()
          ->GetGeneratorConfigs(cmMakefile::OnlyMultiConfig)
          .empty();
+    cmGeneratorExpression ge(*lg->GetMakefile()->GetCMakeInstance(),
+                             this->Backtrace);
     for (std::string const& config : lg->GetMakefile()->GetGeneratorConfigs(
            cmMakefile::IncludeEmptyConfig)) {
       if (filterConfigs && !this->GeneratesForConfig(config)) {
         continue;
       }
-      cmTestGenerator::BuildDependencies& deps =
-        this->BuildDependenciesByConfig[config];
-      if (!cmTestGenerator::EvaluateBuildDependencies(
+      Dependencies& deps = this->DependenciesByConfig[config];
+      if (!EvaluateBuildDependencies(
             lg, config, this->Backtrace, "discover_tests", this->Args.Command,
-            this->Args.BuildDepends, deps, lg->GetMakefile())) {
-        deps = {};
+            this->Args.BuildDepends, deps.Build, lg->GetMakefile())) {
+        deps.Build = {};
         continue;
       }
-      for (cmGeneratorTarget* target : deps.Targets) {
+      for (cmGeneratorTarget* target : deps.Build.Targets) {
         lg->AddDirectoryTestPrepDependency(config,
                                            { target->GetName(), target });
       }
       for (cmTestGenerator::BuildDependencies::FileDependency const& file :
-           deps.Files) {
+           deps.Build.Files) {
         lg->AddDirectoryTestPrepDependency(
           config, { file.Path, nullptr, file.Owner, file.Generated });
       }
+      deps.Discovery = EvaluateDependencies(this->LG, config, ge,
+                                            this->Args.DiscoveryDepends);
     }
   }
 
@@ -100,11 +104,21 @@ private:
     cmGeneratorExpression ge(*this->LG->GetMakefile()->GetCMakeInstance(),
                              this->Backtrace);
 
-    std::vector<std::string> const buildDepends =
-      this->LG->GetGlobalGenerator()->GetTestBuildDependencyPaths(
-        config, this->BuildDependenciesByConfig.at(config));
-
+    auto const& deps = this->DependenciesByConfig.at(config);
     auto const in = indent.Next();
+    auto generateDependencies = [&](std::string_view keyword,
+                                    BuildDependencies const& dependencies) {
+      auto const paths =
+        this->LG->GetGlobalGenerator()->GetTestBuildDependencyPaths(
+          config, dependencies);
+      if (!paths.empty()) {
+        os << '\n' << in << keyword;
+        for (auto const& path : paths) {
+          os << ' ' << Quote(path);
+        }
+      }
+    };
+
     os << indent << "discover_tests(COMMAND ";
     this->GenerateCommand(os, this->Args.Command, config,
                           this->Args.CommandExpandLists, ge);
@@ -128,19 +142,19 @@ private:
                              ge);
     os << '\n' << in.Next();
     this->GenerateBacktrace(os, this->Backtrace);
-    if (!buildDepends.empty()) {
-      os << '\n' << in << "BUILD_DEPENDS";
-      for (std::string const& dep : buildDepends) {
-        os << ' ' << Quote(dep);
-      }
-    }
+    generateDependencies("BUILD_DEPENDS"_s, deps.Build);
+    generateDependencies("DISCOVERY_DEPENDS"_s, deps.Discovery);
     os << '\n' << in << ")\n";
   }
 
   Arguments Args;
   cmListFileBacktrace Backtrace;
-  std::map<std::string, cmTestGenerator::BuildDependencies>
-    BuildDependenciesByConfig;
+  struct Dependencies
+  {
+    BuildDependencies Build;
+    BuildDependencies Discovery;
+  };
+  std::map<std::string, Dependencies> DependenciesByConfig;
 };
 
 bool SetsFixtureRepeatMode(std::vector<std::string> const& properties)

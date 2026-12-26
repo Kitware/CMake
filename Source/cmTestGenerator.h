@@ -37,10 +37,9 @@ public:
       // Whether Path is produced by the build at all (output or byproduct).
       bool Generated = false;
     };
-    // Build-system targets the test depends on (filtered to targets that are
-    // part of the build system).
+    // Target dependencies, before or after filtering for build preparation.
     std::vector<cmGeneratorTarget*> Targets;
-    // BUILD_DEPENDS entries that did not name a target.
+    // Declared entries that did not name a target.
     std::vector<FileDependency> Files;
   };
 
@@ -74,6 +73,10 @@ private:
     std::string const& config) const;
 
 protected:
+  static BuildDependencies EvaluateDependencies(
+    cmLocalGenerator* lg, std::string const& config, cmGeneratorExpression& ge,
+    std::vector<std::string> const& entries);
+
   void GenerateBacktrace(std::ostream& os, cmListFileBacktrace bt);
   void GenerateDefaultFixtureRepeatMode(std::ostream& os);
   void GenerateCommand(std::ostream& os,

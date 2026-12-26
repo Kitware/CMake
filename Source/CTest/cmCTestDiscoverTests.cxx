@@ -10,15 +10,19 @@
 #include <utility>
 #include <vector>
 
+#include <cmext/algorithm>
 #include <cmext/string_view>
 
+#include "cmsys/FStream.hxx"
 #include <cmsys/RegularExpression.hxx>
 
 #include "cmArgumentParserTypes.h"
 #include "cmCTestTestHandler.h"
+#include "cmCryptoHash.h"
 #include "cmDuration.h"
 #include "cmEnvironment.h"
 #include "cmExecutionStatus.h"
+#include "cmGeneratedFileStream.h"
 #include "cmList.h"
 #include "cmProcessOutput.h"
 #include "cmStringAlgorithms.h"
@@ -86,6 +90,94 @@ private:
   cmsys::RegularExpression& RegEx;
 };
 
+std::string DiscoveryCacheFile(cmTestDiscoveryArgs const& args)
+{
+  if (args.DiscoveryDepends.empty()) {
+    return "";
+  }
+
+  cmCryptoHash hash(cmCryptoHash::AlgoSHA256);
+  hash.Initialize();
+  auto append = [&](std::vector<std::string> const& fields) {
+    for (auto const& field : fields) {
+      hash.Append(field);
+      hash.Append("\0"_s);
+    }
+    hash.Append("\0\0"_s);
+  };
+  append(args.Command);
+  append(args.DiscoveryArgs);
+  append(args.DiscoveryProperties);
+  append(args.DiscoveryDepends);
+  return cmStrCat(cmSystemTools::GetLogicalWorkingDirectory(),
+                  "/CMakeFiles/DiscoverTests/"_s, hash.FinalizeHex(),
+                  ".out"_s);
+}
+
+bool ReadDiscoveryCache(std::string const& file,
+                        std::vector<std::string> const& dependencies,
+                        std::string& output)
+{
+  for (auto const& dep : dependencies) {
+    int order;
+    if (!cmSystemTools::FileTimeCompare(dep, file, &order) || order > 0) {
+      return false;
+    }
+  }
+
+  cmsys::ifstream stream(file.c_str(), std::ios::binary);
+  if (!stream) {
+    return false;
+  }
+  output.assign(std::istreambuf_iterator<char>(stream),
+                std::istreambuf_iterator<char>());
+  return true;
+}
+
+bool GetDiscoveryOutput(cmTestDiscoveryArgs const& args, std::string& output,
+                        cmExecutionStatus& status)
+{
+  auto const props = DiscoveryProperties{ args.DiscoveryProperties };
+
+  auto env = cmEnvironment{ cmSystemTools::GetEnvironmentVariables() };
+  env.Update(props.Environment);
+  if (!props.EnvironmentModification.empty()) {
+    auto diff = cmEnvironmentModification{};
+    if (!diff.Add(props.EnvironmentModification)) {
+      return false;
+    }
+    diff.ApplyTo(env);
+  }
+
+  auto const cacheFile = DiscoveryCacheFile(args);
+  if (!cacheFile.empty() &&
+      ReadDiscoveryCache(cacheFile, args.DiscoveryDepends, output)) {
+    return true;
+  }
+
+  auto runCommand = std::vector<std::string>(args.Command);
+  cm::append(runCommand, args.DiscoveryArgs);
+
+  std::string stdErr;
+  bool const res = cmSystemTools::RunSingleCommand(
+    runCommand, &output, &stdErr, nullptr, props.WorkingDirectory.c_str(),
+    cmSystemTools::OUTPUT_NONE, props.Timeout, cmProcessOutput::Auto,
+    env.GetVariables());
+  if (!res) {
+    status.SetError(cmStrCat(" failed to run command:\n  "_s,
+                             cmSystemTools::PrintSingleCommand(runCommand),
+                             '\n', stdErr));
+    return false;
+  }
+
+  if (!cacheFile.empty()) {
+    cmGeneratedFileStream stream;
+    stream.Open(cacheFile, true, true) << output;
+  }
+
+  return true;
+}
+
 } // namespace
 
 bool cmCTestDiscoverTests(cmTestDiscoveryArgs const& args,
@@ -111,33 +203,8 @@ bool cmCTestDiscoverTests(cmTestDiscoveryArgs const& args,
     return false;
   }
 
-  auto const props = DiscoveryProperties{ args.DiscoveryProperties };
-
-  auto env = cmEnvironment{ cmSystemTools::GetEnvironmentVariables() };
-  env.Update(props.Environment);
-  if (!props.EnvironmentModification.empty()) {
-    auto diff = cmEnvironmentModification{};
-    if (!diff.Add(props.EnvironmentModification)) {
-      return false;
-    }
-    diff.ApplyTo(env);
-  }
-
-  auto runCommand = std::vector<std::string>(args.Command);
-  runCommand.reserve(runCommand.size() + args.DiscoveryArgs.size());
-  std::copy(args.DiscoveryArgs.begin(), args.DiscoveryArgs.end(),
-            std::back_inserter(runCommand));
-
   std::string stdOut;
-  std::string stdErr;
-  bool const res = cmSystemTools::RunSingleCommand(
-    runCommand, &stdOut, &stdErr, nullptr, props.WorkingDirectory.c_str(),
-    cmSystemTools::OUTPUT_NONE, props.Timeout, cmProcessOutput::Auto,
-    env.GetVariables());
-  if (!res) {
-    status.SetError(cmStrCat(" failed to run command: "_s,
-                             cmSystemTools::PrintSingleCommand(runCommand),
-                             '\n', stdErr));
+  if (!GetDiscoveryOutput(args, stdOut, status)) {
     return false;
   }
 

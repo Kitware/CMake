@@ -62,3 +62,48 @@ run_case(bad-command)
 run_case(bad-regex)
 run_case(discovery-failure)
 run_case(discovery-timeout)
+
+function(check_discovery step expected_count expected_name)
+  execute_process(
+    COMMAND "${CMAKE_CTEST_COMMAND}" -C Debug --show-only=json-v1
+    WORKING_DIRECTORY "${RunCMake_TEST_BINARY_DIR}"
+    OUTPUT_VARIABLE listing COMMAND_ERROR_IS_FATAL ANY)
+  string(JSON name GET "${listing}" tests 0 name)
+  file(READ "${RunCMake_TEST_BINARY_DIR}/discovery.log" log)
+  string(LENGTH "${log}" count)
+  if(NOT count EQUAL expected_count OR NOT name STREQUAL expected_name)
+    message(FATAL_ERROR
+      "${step}: expected ${expected_count} discoveries and test '${expected_name}', got ${count} discoveries and test '${name}'")
+  endif()
+endfunction()
+
+block()
+  set(bin "${RunCMake_BINARY_DIR}/cache-build")
+  set(RunCMake_TEST_BINARY_DIR "${bin}")
+  run_cmake(cache)
+  set(RunCMake_TEST_NO_CLEAN 1)
+  check_discovery(uncached-first 1 original.one)
+  check_discovery(uncached-second 2 original.one)
+
+  run_cmake_with_options(cache -DCACHE_DISCOVERY=ON)
+  check_discovery(populate-cache 3 original.one)
+  check_discovery(reuse-cache 3 original.one)
+
+  run_cmake_with_options(cache -DCACHE_TEST_PREFIX=updated)
+  check_discovery(changed-template 3 updated.one)
+
+  # Backdate the cache entry so the dependency is newer without waiting for
+  # the file system clock to tick.
+  file(GLOB entry RELATIVE "${bin}" "${bin}/CMakeFiles/DiscoverTests/*.out")
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E tar cf aged.tar
+    --mtime=2000-01-01UTC -- "${entry}"
+    WORKING_DIRECTORY "${bin}" COMMAND_ERROR_IS_FATAL ANY)
+  file(REMOVE "${bin}/${entry}")
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E tar xf aged.tar
+    WORKING_DIRECTORY "${bin}" COMMAND_ERROR_IS_FATAL ANY)
+  file(APPEND "${bin}/input.dep" " changed")
+  check_discovery(newer-dependency 4 updated.one)
+
+  run_cmake_with_options(cache -DCACHE_LISTING=two)
+  check_discovery(changed-discovery-args 5 updated.two)
+endblock()

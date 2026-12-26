@@ -134,10 +134,25 @@ bool cmTestGenerator::EvaluateBuildDependencies(
     }
   }
 
-  // Add dependencies from BUILD_DEPENDS keyword
+  auto declared = EvaluateDependencies(lg, config, ge, buildDepends);
+  cm::append(info.Files, declared.Files);
+  dependencies.insert(declared.Targets.begin(), declared.Targets.end());
+  for (cmGeneratorTarget* gt : dependencies) {
+    if (gt->IsInBuildSystem()) {
+      info.Targets.push_back(gt);
+    }
+  }
+  return true;
+}
+
+cmTestGenerator::BuildDependencies cmTestGenerator::EvaluateDependencies(
+  cmLocalGenerator* lg, std::string const& config, cmGeneratorExpression& ge,
+  std::vector<std::string> const& entries)
+{
+  BuildDependencies info;
+  std::set<cmGeneratorTarget*> dependencies;
   cmGlobalGenerator* gg = lg->GetGlobalGenerator();
-  auto addBuildDependency = [lg, gg, &dependencies,
-                             &info](std::string const& depName) {
+  auto addDependency = [&](std::string const& depName) {
     cmGeneratorTarget* depTarget = lg->FindGeneratorTargetToUse(depName);
     if (!depTarget) {
       BuildDependencies::FileDependency file;
@@ -149,26 +164,28 @@ bool cmTestGenerator::EvaluateBuildDependencies(
     }
     dependencies.insert(depTarget);
   };
-  for (std::string const& depName : buildDepends) {
+  for (std::string const& depName : entries) {
     if (depName.empty()) {
       continue;
     }
     if (cmGeneratorExpression::Find(depName) == std::string::npos) {
-      addBuildDependency(depName);
+      addDependency(depName);
       continue;
     }
     // An entry containing generator expressions is evaluated for the
-    // configuration.  Targets it references are dependencies, as are those
-    // referenced by the test command.  An evaluated value naming an artifact
-    // of such a target is built by that target dependency, and any other
+    // configuration. Targets it references are dependencies. An evaluated
+    // value naming an artifact of such a target is covered by it; any other
     // value is a target or file, like an entry without generator expressions.
     auto parsed = ge.Parse(depName);
     cmList const evaluated{ parsed->Evaluate(lg, config) };
     std::set<cmGeneratorTarget*> referenced;
     for (cmGeneratorTarget* dep : parsed->GetTargets()) {
-      if (dep && !dep->IsImported()) {
+      if (dep) {
         dependencies.insert(dep);
-        referenced.insert(dep);
+        // Keep explicitly named imported artifacts as file dependencies.
+        if (!dep->IsImported()) {
+          referenced.insert(dep);
+        }
       }
     }
     for (std::string const& value : evaluated) {
@@ -178,16 +195,12 @@ bool cmTestGenerator::EvaluateBuildDependencies(
                         gg->FindArtifactOwningTarget(value, config)))) {
         continue;
       }
-      addBuildDependency(value);
+      addDependency(value);
     }
   }
 
-  for (cmGeneratorTarget* gt : dependencies) {
-    if (gt->IsInBuildSystem()) {
-      info.Targets.push_back(gt);
-    }
-  }
-  return true;
+  info.Targets.assign(dependencies.begin(), dependencies.end());
+  return info;
 }
 
 bool cmTestGenerator::GetBuildDependencies(cmLocalGenerator* lg,
