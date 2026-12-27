@@ -656,12 +656,16 @@ Build Events
   of the following is specified:
 
   ``PRE_BUILD``
-    This option has unique behavior for the :ref:`Visual Studio Generators`.
-    When using one of the Visual Studio generators, the command will run before
-    any other rules are executed within the target.  With all other generators,
-    this option behaves the same as ``PRE_LINK`` instead.  Because of this,
-    it is recommended to avoid using ``PRE_BUILD`` except when it is known that
-    a Visual Studio generator is being used.
+    The behavior of this option is generator-dependent:
+
+    - For the :ref:`Visual Studio Generators`, :generator:`Xcode`,
+      :generator:`FASTBuild` and :generator:`Green Hills MULTI` generators, the
+      command will run before any other rules are executed within the target.
+    - For :ref:`Makefile Generators`, :generator:`Ninja` and
+      :generator:`Ninja Multi-Config` generators, ``PRE_BUILD`` commands behave
+      the same as ``PRE_LINK`` for non-custom targets.  For custom targets
+      created with the :command:`add_custom_target` command, they execute
+      before ``POST_BUILD`` commands.
   ``PRE_LINK``
     Run after sources have been compiled but before linking the binary
     or running the librarian or archiver tool of a static library.
