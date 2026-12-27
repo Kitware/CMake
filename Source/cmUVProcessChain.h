@@ -94,10 +94,10 @@ public:
 
   struct Status
   {
-    int SpawnResult;
-    bool Finished;
-    int64_t ExitStatus;
-    int TermSignal;
+    int SpawnResult = 0;
+    bool Finished = false;
+    int64_t ExitStatus = 1;
+    int TermSignal = 0;
 
     std::pair<ExceptionCode, std::string> GetException() const;
   };
@@ -132,8 +132,8 @@ public:
 private:
   friend class cmUVProcessChainBuilder;
 
-  cmUVProcessChain();
+  cmUVProcessChain(cmUVProcessChainBuilder const* builder);
 
-  struct InternalData;
-  std::unique_ptr<InternalData> Data;
+  struct Impl;
+  std::unique_ptr<Impl> Impl_;
 };
