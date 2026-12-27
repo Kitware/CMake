@@ -1,0 +1,32 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "completion-configure",
+      "binaryDir": "${sourceDir}/build"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "completion-build",
+      "configurePreset": "completion-configure"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "completion-test",
+      "configurePreset": "completion-configure"
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "completion-workflow",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "completion-configure"
+        }
+      ]
+    }
+  ]
+}
