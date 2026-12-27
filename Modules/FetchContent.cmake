@@ -311,7 +311,11 @@ Commands
 
   * .. versionadded:: 3.24
 
-      Ensure the :variable:`CMAKE_FIND_PACKAGE_REDIRECTS_DIR` directory
+      If either the ``FIND_PACKAGE_ARGS`` or ``OVERRIDE_FIND_PACKAGE`` keyword
+      was given in the associated call to :command:`FetchContent_Declare`, or if
+      the :variable:`FETCHCONTENT_TRY_FIND_PACKAGE_MODE` variable was set to
+      ``ALWAYS`` at the time :command:`FetchContent_Declare` was called,
+      ensure the :variable:`CMAKE_FIND_PACKAGE_REDIRECTS_DIR` directory
       contains a ``<lowercaseName>-config.cmake`` and a
       ``<lowercaseName>-config-version.cmake`` file (or equivalently,
       ``<name>Config.cmake`` and ``<name>ConfigVersion.cmake``).
