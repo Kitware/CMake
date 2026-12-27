@@ -493,6 +493,46 @@ bool testUVIStream()
   return true;
 }
 
+bool testUVIStreamCloseInput()
+{
+  std::optional<int> writeStatus;
+  auto writeCB = std::make_shared<std::function<void(int)>>(
+    [&writeStatus](int status) { writeStatus = status; });
+
+  cm::uv_loop_ptr loop;
+  loop.init();
+  cm::UVPipe pipe(loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
+    return false;
+  }
+
+  std::string str = "Hello world!\n";
+  uv_buf_t buf;
+  buf.base = &str.front();
+  buf.len = str.length();
+  cm::uv_write(pipe.Write, &buf, 1, writeCB);
+
+  cmUVIStream pin(pipe.Read);
+
+  pipe.Read.reset();
+
+  std::string line;
+  if (std::getline(pin, line)) {
+    std::cout << "Expected failure, but got line \"" << line << "\".\n";
+    return false;
+  }
+
+  if (writeStatus) {
+    std::cout
+      << "Expected write request to be pending, but it finished with status "
+      << *writeStatus << ".\n";
+    return false;
+  }
+
+  return true;
+}
+
 bool testUVStreamRead()
 {
   cm::uv_loop_ptr loop;
@@ -593,6 +633,11 @@ int testUVStreambuf(int argc, char** const argv)
 
   if (!testUVIStream()) {
     std::cout << "While executing testUVIStream().\n";
+    return -1;
+  }
+
+  if (!testUVIStreamCloseInput()) {
+    std::cout << "While executing testUVIStreamCloseInput().\n";
     return -1;
   }
 

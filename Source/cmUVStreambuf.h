@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <streambuf>
 #include <vector>
 
@@ -56,14 +57,14 @@ public:
 
   bool is_open() const;
 
-  cmBasicUVStreambuf* open(uv_stream_t* stream);
+  cmBasicUVStreambuf* open(std::shared_ptr<uv_stream_t> const& stream);
   cmBasicUVStreambuf* open(cm::uv_pipe_ptr const& stream)
   {
-    return this->open(static_cast<uv_stream_t*>(stream));
+    return this->open(std::shared_ptr<uv_stream_t>{ stream });
   }
   cmBasicUVStreambuf* open(cm::uv_stream_ptr const& stream)
   {
-    return this->open(static_cast<uv_stream_t*>(stream));
+    return this->open(std::shared_ptr<uv_stream_t>{ stream });
   }
 
   cmBasicUVStreambuf* close();
@@ -75,13 +76,13 @@ protected:
   // FIXME: Add write support
 
 private:
-  uv_stream_t* Stream = nullptr;
+  std::weak_ptr<uv_stream_t> Stream;
   void* StreamDataOrig = nullptr;
   std::size_t const PutBack = 0;
   std::vector<CharT> InputBuffer;
   bool EndOfFile = false;
 
-  void Start(uv_stream_t* stream);
+  void Start(std::shared_ptr<uv_stream_t> const& stream);
   void Alloc(uv_buf_t* buf);
   void Read(uv_stream_t* stream, ssize_t nread);
   void Stop(uv_stream_t* stream);
@@ -105,12 +106,12 @@ cmBasicUVStreambuf<CharT, Traits>::~cmBasicUVStreambuf()
 template <typename CharT, typename Traits>
 bool cmBasicUVStreambuf<CharT, Traits>::is_open() const
 {
-  return this->EndOfFile || this->Stream;
+  return this->EndOfFile || this->Stream.lock();
 }
 
 template <typename CharT, typename Traits>
 cmBasicUVStreambuf<CharT, Traits>* cmBasicUVStreambuf<CharT, Traits>::open(
-  uv_stream_t* stream)
+  std::shared_ptr<uv_stream_t> const& stream)
 {
   this->close();
   if (stream) {
@@ -125,7 +126,7 @@ cmBasicUVStreambuf<CharT, Traits>* cmBasicUVStreambuf<CharT, Traits>::open(
 template <typename CharT, typename Traits>
 cmBasicUVStreambuf<CharT, Traits>* cmBasicUVStreambuf<CharT, Traits>::close()
 {
-  this->Stop(this->Stream);
+  this->Stop(this->Stream.lock().get());
   this->EndOfFile = false;
 
   CharT* readEnd = this->InputBuffer.data() + this->InputBuffer.size();
@@ -138,7 +139,7 @@ template <typename CharT, typename Traits>
 typename cmBasicUVStreambuf<CharT, Traits>::int_type
 cmBasicUVStreambuf<CharT, Traits>::underflow()
 {
-  uv_stream_t* stream = this->Stream;
+  std::shared_ptr<uv_stream_t> stream = this->Stream.lock();
   if (!stream) {
     return Traits::eof();
   }
@@ -160,16 +161,17 @@ cmBasicUVStreambuf<CharT, Traits>::underflow()
 template <typename CharT, typename Traits>
 std::streamsize cmBasicUVStreambuf<CharT, Traits>::showmanyc()
 {
-  return this->Stream ? 0 : -1;
+  return this->Stream.lock() ? 0 : -1;
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::Start(uv_stream_t* stream)
+void cmBasicUVStreambuf<CharT, Traits>::Start(
+  std::shared_ptr<uv_stream_t> const& stream)
 {
-  uv_read_stop(stream);
+  uv_read_stop(stream.get());
   if (this->gptr() >= this->egptr()) {
     uv_read_start(
-      stream,
+      stream.get(),
       [](uv_handle_t* handle, size_t /* unused */, uv_buf_t* buf) {
         auto streambuf =
           static_cast<cmBasicUVStreambuf<CharT, Traits>*>(handle->data);
@@ -224,7 +226,7 @@ void cmBasicUVStreambuf<CharT, Traits>::Stop(uv_stream_t* stream)
     uv_read_stop(stream);
     stream->data = this->StreamDataOrig;
   }
-  this->Stream = nullptr;
+  this->Stream.reset();
   this->StreamDataOrig = nullptr;
 }
 

@@ -16,35 +16,35 @@
  *
  * std::istream that reads from a uv_stream_t handle on an event loop.
  *
- * The uv_stream_t must outlive the istream.  If the istream reaches EOF,
- * it restores the original handle->data value to tell the handle's owner
- * it is done.
+ * If the istream reaches EOF, is closed, or is destroyed, it restores the
+ * original handle->data value to tell the handle's owner it is done.
+ * If the original handle is destroyed, the istream reads EOF.
  */
 template <typename CharT, typename Traits = std::char_traits<CharT>>
 class cmBasicUVIStream : public std::basic_istream<CharT>
 {
 public:
   cmBasicUVIStream();
-  explicit cmBasicUVIStream(uv_stream_t* stream);
+  explicit cmBasicUVIStream(std::shared_ptr<uv_stream_t> const& stream);
   explicit cmBasicUVIStream(cm::uv_pipe_ptr const& stream)
-    : cmBasicUVIStream(static_cast<uv_stream_t*>(stream))
+    : cmBasicUVIStream(std::shared_ptr<uv_stream_t>{ stream })
   {
   }
   explicit cmBasicUVIStream(cm::uv_stream_ptr const& stream)
-    : cmBasicUVIStream(static_cast<uv_stream_t*>(stream))
+    : cmBasicUVIStream(std::shared_ptr<uv_stream_t>{ stream })
   {
   }
 
   bool is_open() const;
 
-  void open(uv_stream_t* stream);
+  void open(std::shared_ptr<uv_stream_t> const& stream);
   void open(cm::uv_pipe_ptr const& stream)
   {
-    this->open(static_cast<uv_stream_t*>(stream));
+    this->open(std::shared_ptr<uv_stream_t>{ stream });
   }
   void open(cm::uv_stream_ptr const& stream)
   {
-    this->open(static_cast<uv_stream_t*>(stream));
+    this->open(std::shared_ptr<uv_stream_t>{ stream });
   }
 
   void close();
@@ -60,7 +60,8 @@ cmBasicUVIStream<CharT, Traits>::cmBasicUVIStream()
 }
 
 template <typename CharT, typename Traits>
-cmBasicUVIStream<CharT, Traits>::cmBasicUVIStream(uv_stream_t* stream)
+cmBasicUVIStream<CharT, Traits>::cmBasicUVIStream(
+  std::shared_ptr<uv_stream_t> const& stream)
   : std::basic_istream<CharT, Traits>(&this->Buffer)
 {
   this->open(stream);
@@ -73,7 +74,8 @@ bool cmBasicUVIStream<CharT, Traits>::is_open() const
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVIStream<CharT, Traits>::open(uv_stream_t* stream)
+void cmBasicUVIStream<CharT, Traits>::open(
+  std::shared_ptr<uv_stream_t> const& stream)
 {
   this->Buffer.open(stream);
 }
