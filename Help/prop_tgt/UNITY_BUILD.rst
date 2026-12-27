@@ -64,6 +64,16 @@ For targets that mix source files from more than one language, CMake
 separates the languages such that each generated unity source file only
 contains sources for a single language.
 
+.. versionchanged:: 4.6
+  A generated unity source is no longer produced for a batch or group
+  that contains only a single source file.  Such a source is compiled
+  directly instead of through a generated unity source that merely
+  includes it.  This does not apply when
+  :prop_tgt:`UNITY_BUILD_CODE_BEFORE_INCLUDE`,
+  :prop_tgt:`UNITY_BUILD_CODE_AFTER_INCLUDE`, or
+  :prop_tgt:`UNITY_BUILD_UNIQUE_ID` is set, as the generated unity
+  source carries the corresponding injected code or definition.
+
 This property is initialized by the value of the :variable:`CMAKE_UNITY_BUILD`
 variable when a target is created.
 
