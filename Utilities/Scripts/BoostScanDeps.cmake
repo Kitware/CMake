@@ -66,6 +66,16 @@ function(_Boost_FIND_COMPONENT_DEPENDENCIES component includedir _ret_libs)
          RELATIVE "${includedir}"
          "${includedir}/boost/serialization/*")
     list(INSERT _boost_unprocessed_headers 0 "boost/serialization.hpp")
+  # Special-case since it is part of log; look only in boost/log/utility/setup*
+  elseif(component STREQUAL "log_setup")
+    set(_boost_DEPS "log")
+    set(library_component TRUE)
+    file(GLOB_RECURSE _boost_unprocessed_headers
+         RELATIVE "${includedir}"
+         "${includedir}/boost/log/utility/setup/*")
+    list(INSERT _boost_unprocessed_headers 0
+         "boost/log/detail/setup_config.hpp"
+         "boost/log/utility/setup.hpp")
   # Not really a library in its own right, but treat it as one
   elseif(component STREQUAL "math")
     set(library_component TRUE)
@@ -139,6 +149,12 @@ function(_Boost_FIND_COMPONENT_DEPENDENCIES component includedir _ret_libs)
             # hard dependency (handle as special-case for numpy).
             continue()
           endif()
+          if(component STREQUAL "log" AND
+             _boost_component_match STREQUAL "log_setup")
+            # log_setup depends on log, not the other way around
+            # (handle as special-case for log_setup).
+            continue()
+          endif()
           if(component STREQUAL "nowide" AND
              _boost_component_match STREQUAL "filesystem")
             # Optional filesystem dependency; skip to avoid making it a
@@ -198,6 +214,10 @@ endif()
 if(IS_DIRECTORY "${BOOST_DIR}/boost/python" AND
    IS_DIRECTORY "${BOOST_DIR}/boost/python/numpy")
  list(APPEND boost_components "numpy")
+endif()
+# Special-case log_setup, since it's a part of log
+if(EXISTS "${BOOST_DIR}/boost/log/detail/setup_config.hpp")
+ list(APPEND boost_components "log_setup")
 endif()
 # Special-case wserialization, which is a variant of serialization
 if(IS_DIRECTORY "${BOOST_DIR}/boost/serialization")
