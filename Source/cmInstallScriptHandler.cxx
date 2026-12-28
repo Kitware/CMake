@@ -263,7 +263,7 @@ bool InstallScriptRunner::start(cm::uv_loop_ptr& loop,
     return false;
   }
   this->StreamHandler = cmUVStreamRead(
-    this->Chain->OutputStream(),
+    this->Chain->StdOutStream(),
     [this](std::vector<char> data) {
       std::string strdata;
       cmProcessOutput(cmProcessOutput::Auto)

@@ -54,7 +54,7 @@ std::optional<Json::Value> cmParsePlist(std::string const& filename)
   // Buffer plutil's output into a seekable stream. cmJSONState must be able
   // peek at a leading BOM, which the process pipe behind cmUVIStream can't
   // handle.
-  cmUVIStream outputStream(chain.OutputStream());
+  cmUVIStream outputStream(chain.StdOutStream());
   std::string output{ std::istreambuf_iterator<char>(outputStream),
                       std::istreambuf_iterator<char>() };
   std::istringstream jsonStream(output);

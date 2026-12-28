@@ -356,8 +356,8 @@ bool cmExecuteProcessCommand(std::vector<std::string> const& args,
   };
   ReadData outputData;
   ReadData errorData;
-  outputData.Stream = chain.OutputStream();
-  errorData.Stream = chain.ErrorStream();
+  outputData.Stream = chain.StdOutStream();
+  errorData.Stream = chain.StdErrStream();
   cmPolicies::PolicyStatus const cmp0176 =
     status.GetMakefile().GetPolicyStatus(cmPolicies::CMP0176);
   cmProcessOutput::Encoding encoding =

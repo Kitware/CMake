@@ -113,8 +113,8 @@ public:
   uv_loop_t& GetLoop();
 
   // FIXME: Add stdin support
-  uv_stream_t* OutputStream();
-  uv_stream_t* ErrorStream();
+  uv_stream_t* StdOutStream();
+  uv_stream_t* StdErrStream();
 
   bool Valid() const;
 

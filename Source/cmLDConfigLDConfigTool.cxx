@@ -54,7 +54,7 @@ bool cmLDConfigLDConfigTool::GetLDConfigPaths(std::vector<std::string>& paths)
   }
 
   std::string line;
-  cmUVIStream output(process.OutputStream());
+  cmUVIStream output(process.StdOutStream());
 #ifdef __FreeBSD__
   // FreeBSD ldconfig output:
   // /var/run/ld-elf.so.hints:

@@ -91,7 +91,7 @@ bool cmCTestBuildAndTest::RunTest(std::vector<std::string> const& argv,
 
   cmProcessOutput processOutput(cmProcessOutput::Auto);
   auto outputHandle = cmUVStreamRead(
-    chain.OutputStream(),
+    chain.StdOutStream(),
     [&processOutput](std::vector<char> data) {
       std::string decoded;
       processOutput.DecodeText(data.data(), data.size(), decoded);

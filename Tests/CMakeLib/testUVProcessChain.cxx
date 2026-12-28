@@ -306,17 +306,17 @@ bool testUVProcessChainBuiltin(char const* helperCommand)
     return false;
   }
 
-  if (!chain->OutputStream()) {
-    std::cout << "OutputStream() was invalid, expecting valid\n";
+  if (!chain->StdOutStream()) {
+    std::cout << "StdOutStream() was invalid, expecting valid\n";
     return false;
   }
-  if (!chain->ErrorStream()) {
-    std::cout << "ErrorStream() was invalid, expecting valid\n";
+  if (!chain->StdErrStream()) {
+    std::cout << "StdErrStream() was invalid, expecting valid\n";
     return false;
   }
 
-  cmUVIStream output(chain->OutputStream());
-  cmUVIStream error(chain->ErrorStream());
+  cmUVIStream output(chain->StdOutStream());
+  cmUVIStream error(chain->StdErrStream());
 
   if (!checkOutput(output, error)) {
     return false;
@@ -338,16 +338,16 @@ bool testUVProcessChainBuiltinMerged(char const* helperCommand)
     return false;
   }
 
-  if (!chain->OutputStream()) {
-    std::cout << "OutputStream() was invalid, expecting valid\n";
+  if (!chain->StdOutStream()) {
+    std::cout << "StdOutStream() was invalid, expecting valid\n";
     return false;
   }
-  if (chain->ErrorStream()) {
-    std::cout << "ErrorStream() was valid, expecting invalid\n";
+  if (chain->StdErrStream()) {
+    std::cout << "StdErrStream() was valid, expecting invalid\n";
     return false;
   }
 
-  cmUVIStream mergedStream(chain->OutputStream());
+  cmUVIStream mergedStream(chain->StdOutStream());
 
   std::string merged = getInput(mergedStream);
   auto qemuErrorPos = merged.find("qemu:");
@@ -402,12 +402,12 @@ bool testUVProcessChainExternal(char const* helperCommand)
     return false;
   }
 
-  if (chain->OutputStream()) {
-    std::cout << "OutputStream() was valid, expecting invalid\n";
+  if (chain->StdOutStream()) {
+    std::cout << "StdOutStream() was valid, expecting invalid\n";
     return false;
   }
-  if (chain->ErrorStream()) {
-    std::cout << "ErrorStream() was valid, expecting invalid\n";
+  if (chain->StdErrStream()) {
+    std::cout << "StdErrStream() was valid, expecting invalid\n";
     return false;
   }
 
@@ -448,12 +448,12 @@ bool testUVProcessChainNone(char const* helperCommand)
     return false;
   }
 
-  if (chain->OutputStream()) {
-    std::cout << "OutputStream() was valid, expecting invalid\n";
+  if (chain->StdOutStream()) {
+    std::cout << "StdOutStream() was valid, expecting invalid\n";
     return false;
   }
-  if (chain->ErrorStream()) {
-    std::cout << "ErrorStream() was valid, expecting invalid\n";
+  if (chain->StdErrStream()) {
+    std::cout << "StdErrStream() was valid, expecting invalid\n";
     return false;
   }
 
@@ -475,7 +475,7 @@ bool testUVProcessChainCwdUnchanged(char const* helperCommand)
     return false;
   }
 
-  cmUVIStream output(chain.OutputStream());
+  cmUVIStream output(chain.StdOutStream());
   auto cwd = getInput(output);
   if (!cmHasLiteralSuffix(cwd, "/Tests/CMakeLib")) {
     std::cout << "Working directory was \"" << cwd
@@ -502,7 +502,7 @@ bool testUVProcessChainCwdChanged(char const* helperCommand)
     return false;
   }
 
-  cmUVIStream output(chain.OutputStream());
+  cmUVIStream output(chain.StdOutStream());
   auto cwd = getInput(output);
   if (!cmHasLiteralSuffix(cwd, "/Tests")) {
     std::cout << "Working directory was \"" << cwd
@@ -631,7 +631,7 @@ bool testUVProcessChainInputFile(char const* helperCommand)
 
   chain.Wait();
 
-  cmUVIStream stream(chain.OutputStream());
+  cmUVIStream stream(chain.StdOutStream());
   std::string output = getInput(stream);
   if (output != "HELO WRD!") {
     std::cout << "Output was \"" << output << "\", expected \"HELO WRD!\"\n";
@@ -678,7 +678,7 @@ bool testUVProcessChainExternalLoop(char const* helperCommand)
 
   chain.Wait();
 
-  cmUVIStream stream(chain.OutputStream());
+  cmUVIStream stream(chain.StdOutStream());
   std::string output = getInput(stream);
   if (output != "HELLO world!") {
     std::cout << "Output was \"" << output

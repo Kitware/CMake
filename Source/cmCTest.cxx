@@ -1088,7 +1088,7 @@ bool cmCTest::RunMakeCommand(std::string const& command, std::string& output,
     builder.SetWorkingDirectory(dir);
   }
   auto chain = builder.Start();
-  uv_stream_t* outputStream = chain.OutputStream();
+  uv_stream_t* outputStream = chain.StdOutStream();
 
   // Initialize tick's
   std::string::size_type tick = 0;
@@ -3655,8 +3655,8 @@ bool cmCTest::RunCommand(std::vector<std::string> const& args,
       },
       [&finished]() { finished = true; });
   };
-  auto outputHandle = startRead(chain.OutputStream(), tempOutput, outFinished);
-  auto errorHandle = startRead(chain.ErrorStream(), tempError, errFinished);
+  auto outputHandle = startRead(chain.StdOutStream(), tempOutput, outFinished);
+  auto errorHandle = startRead(chain.StdErrStream(), tempError, errFinished);
   while (!timedOut && !(outFinished && errFinished)) {
     uv_run(&chain.GetLoop(), UV_RUN_ONCE);
   }

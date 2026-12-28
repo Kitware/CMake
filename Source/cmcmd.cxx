@@ -3504,7 +3504,7 @@ int RunPreprocessor(std::vector<std::string> const& command,
   }
   process.Wait();
   if (process.GetStatus(0).ExitStatus != 0) {
-    cmUVIStream errorStream(process.ErrorStream());
+    cmUVIStream errorStream(process.StdErrStream());
     std::cerr << errorStream.rdbuf();
 
     return 1;
@@ -3626,7 +3626,7 @@ int RunLLVMRC(std::vector<std::string> const& args)
     return result;
   }
   if (process.GetStatus(0).ExitStatus != 0) {
-    cmUVIStream errorStream(process.ErrorStream());
+    cmUVIStream errorStream(process.StdErrStream());
     std::cerr << errorStream.rdbuf();
     return 1;
   }
