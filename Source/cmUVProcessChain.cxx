@@ -510,6 +510,11 @@ bool cmUVProcessChain::Valid() const
   return this->Impl_->Valid;
 }
 
+void cmUVProcessChain::Wait()
+{
+  this->Wait(std::nullopt);
+}
+
 bool cmUVProcessChain::Wait(std::optional<cmDuration> waitTimeout)
 {
   return this->Impl_->Wait(waitTimeout);

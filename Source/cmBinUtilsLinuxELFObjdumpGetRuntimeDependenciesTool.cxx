@@ -72,11 +72,7 @@ bool cmBinUtilsLinuxELFObjdumpGetRuntimeDependenciesTool::GetFileInfo(
     }
   }
 
-  if (!process.Wait()) {
-    this->SetError(
-      cmStrCat("Failed to wait on objdump process for:\n  "_s, file));
-    return false;
-  }
+  process.Wait();
   if (process.GetStatus(0).ExitStatus != 0) {
     this->SetError(cmStrCat("Failed to run objdump on:\n  "_s, file));
     return false;

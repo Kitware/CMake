@@ -3499,10 +3499,7 @@ int RunPreprocessor(std::vector<std::string> const& command,
     std::cerr << "Failed to start preprocessor.";
     return 1;
   }
-  if (!process.Wait()) {
-    std::cerr << "Failed to wait for preprocessor";
-    return 1;
-  }
+  process.Wait();
   if (process.GetStatus(0).ExitStatus != 0) {
     cmUVIStream errorStream(process.ErrorStream());
     std::cerr << errorStream.rdbuf();
@@ -3618,10 +3615,7 @@ int RunLLVMRC(std::vector<std::string> const& args)
     std::cerr << "Failed to start resource compiler.";
     result = 1;
   } else {
-    if (!process.Wait()) {
-      std::cerr << "Failed to wait for resource compiler";
-      result = 1;
-    }
+    process.Wait();
   }
 
   cmSystemTools::RemoveFile(intermediate_file);
