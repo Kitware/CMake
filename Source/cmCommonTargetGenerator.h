@@ -16,6 +16,7 @@
 
 template <typename T>
 class BT;
+class cmGeneratorFileSet;
 class cmGeneratorTarget;
 class cmGlobalCommonGenerator;
 class cmLocalCommonGenerator;
@@ -77,6 +78,8 @@ protected:
   std::string GetIncludes(std::string const& lang, std::string const& config);
   std::string GetManifests(std::string const& config);
   std::string GetAIXExports();
+  bool SkipLinting(cmSourceFile const& source,
+                   cmGeneratorFileSet const* fileSet) const;
   std::string GenerateCodeCheckRules(
     cmSourceFile const& source, std::vector<std::string>& compilerLauncher,
     std::string const& cmakeCmd, std::string const& config,

@@ -1206,16 +1206,7 @@ std::string cmFastbuildNormalTargetGenerator::ComputeCodeCheckOptions(
 {
   cmGeneratorFileSet const* fileSet =
     this->GeneratorTarget->GetFileSetForSource(Config, &srcFile);
-  cmValue const fsSkipCodeCheckVal =
-    fileSet ? fileSet->GetProperty("SKIP_LINTING") : nullptr;
-  cmValue const srcSkipCodeCheckVal = srcFile.GetProperty("SKIP_LINTING");
-  bool const skipCodeCheck = fsSkipCodeCheckVal.IsSet()
-    ? fsSkipCodeCheckVal.IsOn()
-    : (srcSkipCodeCheckVal.IsSet()
-         ? srcSkipCodeCheckVal.IsOn()
-         : this->GetGeneratorTarget()->GetPropertyAsBool("SKIP_LINTING"));
-
-  if (skipCodeCheck) {
+  if (this->SkipLinting(srcFile, fileSet)) {
     return {};
   }
   std::vector<std::string> compilerLauncher;

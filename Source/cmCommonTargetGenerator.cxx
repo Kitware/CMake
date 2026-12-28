@@ -15,6 +15,7 @@
 #include "cmGenExContext.h"
 #include "cmGeneratorExpression.h"
 #include "cmGeneratorExpressionDAGChecker.h"
+#include "cmGeneratorFileSet.h"
 #include "cmGeneratorTarget.h"
 #include "cmGlobalCommonGenerator.h"
 #include "cmGlobalGenerator.h"
@@ -484,6 +485,19 @@ std::vector<std::string> cmCommonTargetGenerator::GetCompilerLauncher(
     }
   }
   return compilerLauncher;
+}
+
+bool cmCommonTargetGenerator::SkipLinting(
+  cmSourceFile const& source, cmGeneratorFileSet const* fileSet) const
+{
+  cmValue const fileSetValue =
+    fileSet ? fileSet->GetProperty("SKIP_LINTING") : nullptr;
+  cmValue const sourceValue = source.GetProperty("SKIP_LINTING");
+  return fileSetValue.IsSet()
+    ? fileSetValue.IsOn()
+    : (sourceValue.IsSet()
+         ? sourceValue.IsOn()
+         : this->GeneratorTarget->GetPropertyAsBool("SKIP_LINTING"));
 }
 
 std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
