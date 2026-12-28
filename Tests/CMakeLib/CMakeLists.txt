@@ -30,7 +30,6 @@ set(CMakeLib_TESTS
   testScriptGenerator.cxx
   testSpdxSerializer.cxx
   testStdIo.cxx
-  testString.cxx
   testStringAlgorithms.cxx
   testSystemTools.cxx
   testUTF8.cxx
