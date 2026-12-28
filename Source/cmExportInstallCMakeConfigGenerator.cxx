@@ -101,7 +101,7 @@ bool cmExportInstallCMakeConfigGenerator::GenerateMainFile(std::ostream& os)
       this->SetRequiredCMakeVersion(3, 1, 0);
     }
 
-    this->GenerateInterfaceProperties(gt, os, properties);
+    this->GenerateInterfaceProperties(gt, os, targetType, properties);
 
     this->GenerateTargetFileSets(gt, os, fsProperties, te);
   }

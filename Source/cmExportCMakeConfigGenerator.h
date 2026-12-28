@@ -79,7 +79,7 @@ protected:
 
   virtual void GenerateInterfaceProperties(
     cmGeneratorTarget const* target, std::ostream& os,
-    ImportPropertyMap const& properties);
+    cm::TargetType targetType, ImportPropertyMap const& properties);
 
   void SetImportLinkInterface(
     std::string const& config, std::string const& suffix,

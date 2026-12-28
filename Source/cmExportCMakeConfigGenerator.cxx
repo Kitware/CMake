@@ -45,6 +45,38 @@ static std::string cmExportFileGeneratorEscape(std::string const& str)
   return result;
 }
 
+namespace {
+// Before CMake 3.19, INTERFACE libraries reject properties they do not know.
+// On those, set the property only in versions of CMake that accept it.
+void GenerateVersionedProperty(std::ostream& os, std::string const& targetName,
+                               cm::TargetType targetType,
+                               std::string_view property,
+                               std::string_view value,
+                               std::string_view minimumVersion)
+{
+  if (targetType != cm::TargetType::INTERFACE_LIBRARY) {
+    os << "set_property(TARGET " << targetName << " PROPERTY " << property
+       << ' ' << value << ")\n";
+    return;
+  }
+  os << "if(NOT CMAKE_VERSION VERSION_LESS \"" << minimumVersion
+     << "\")\n"
+        "  set_property(TARGET "
+     << targetName << " PROPERTY " << property << ' ' << value
+     << ")\n"
+        "endif()\n";
+}
+
+// Exported interface properties whose names do not start in "INTERFACE_",
+// and so are rejected by INTERFACE libraries before CMake 3.19.
+bool NeedsVersionedProperty(std::string const& property)
+{
+  return property == "SPDX_LICENSE"_s ||
+    property == "TRANSITIVE_COMPILE_PROPERTIES"_s ||
+    property == "TRANSITIVE_LINK_PROPERTIES"_s;
+}
+}
+
 cmExportCMakeConfigGenerator::cmExportCMakeConfigGenerator() = default;
 
 std::string_view cmExportCMakeConfigGenerator::GetImportPrefixWithSlash() const
@@ -88,18 +120,36 @@ bool cmExportCMakeConfigGenerator::GenerateImportFile(std::ostream& os)
 }
 
 void cmExportCMakeConfigGenerator::GenerateInterfaceProperties(
-  cmGeneratorTarget const* target, std::ostream& os,
+  cmGeneratorTarget const* target, std::ostream& os, cm::TargetType targetType,
   ImportPropertyMap const& properties)
 {
-  if (!properties.empty()) {
-    std::string targetName =
-      cmStrCat(this->Namespace, target->GetExportName());
+  std::string const targetName =
+    cmStrCat(this->Namespace, target->GetExportName());
+  ImportPropertyMap versionedProperties;
+  ImportPropertyMap commonProperties;
+  for (auto const& property : properties) {
+    if (targetType == cm::TargetType::INTERFACE_LIBRARY &&
+        NeedsVersionedProperty(property.first)) {
+      versionedProperties.insert(property);
+    } else {
+      commonProperties.insert(property);
+    }
+  }
+
+  if (!commonProperties.empty()) {
     os << "set_target_properties(" << targetName << " PROPERTIES\n";
-    for (auto const& property : properties) {
+    for (auto const& property : commonProperties) {
       os << "  " << property.first << ' '
          << cmExportFileGeneratorEscape(property.second) << '\n';
     }
     os << ")\n\n";
+  }
+
+  for (auto const& property : versionedProperties) {
+    GenerateVersionedProperty(os, targetName, targetType, property.first,
+                              cmExportFileGeneratorEscape(property.second),
+                              "3.19");
+    os << '\n';
   }
 }
 
@@ -307,8 +357,10 @@ void cmExportCMakeConfigGenerator::GenerateImportTargetCode(
            << targetName << " INTERFACE SYMBOLIC IMPORTED)\n"
            << "elseif(CMAKE_VERSION VERSION_GREATER_EQUAL 3.2.0)\n"
            << "  add_library(" << targetName << " INTERFACE IMPORTED)\n"
-           << "  set_target_properties(" << targetName
+           << "  if(NOT CMAKE_VERSION VERSION_LESS \"3.19\")\n"
+           << "    set_target_properties(" << targetName
            << " PROPERTIES SYMBOLIC TRUE)\n"
+           << "  endif()\n"
            << "endif()\n";
       } else {
         os << "add_library(" << targetName << " INTERFACE IMPORTED)\n";
@@ -348,17 +400,19 @@ void cmExportCMakeConfigGenerator::GenerateImportTargetCode(
 
   // generate DEPRECATION
   if (target->IsDeprecated()) {
-    os << "set_property(TARGET " << targetName << " PROPERTY DEPRECATION "
-       << cmExportFileGeneratorEscape(target->GetDeprecation()) << ")\n";
+    GenerateVersionedProperty(
+      os, targetName, targetType, "DEPRECATION",
+      cmExportFileGeneratorEscape(target->GetDeprecation()), "3.17");
   }
 
   if (target->GetPropertyAsBool("IMPORTED_NO_SYSTEM")) {
-    os << "set_property(TARGET " << targetName
-       << " PROPERTY IMPORTED_NO_SYSTEM 1)\n";
+    GenerateVersionedProperty(os, targetName, targetType, "IMPORTED_NO_SYSTEM",
+                              "1", "3.19");
   }
 
   if (target->GetPropertyAsBool("EXPORT_NO_SYSTEM")) {
-    os << "set_property(TARGET " << targetName << " PROPERTY SYSTEM 0)\n";
+    GenerateVersionedProperty(os, targetName, targetType, "SYSTEM", "0",
+                              "3.19");
   }
 
   os << '\n';

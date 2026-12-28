@@ -64,7 +64,8 @@ bool cmExportBuildCMakeConfigGenerator::GenerateMainFile(std::ostream& os)
   // Create all the imported targets.
   for (auto const& exp : this->Exports) {
     cmGeneratorTarget* gte = exp.Target;
-    this->GenerateImportTargetCode(os, gte, this->GetExportTargetType(gte));
+    cm::TargetType const targetType = this->GetExportTargetType(gte);
+    this->GenerateImportTargetCode(os, gte, targetType);
 
     gte->Target->AppendBuildInterfaceIncludes();
 
@@ -81,7 +82,7 @@ bool cmExportBuildCMakeConfigGenerator::GenerateMainFile(std::ostream& os)
     this->PopulateInterfaceLinkLibrariesProperty(
       gte, cmGeneratorExpression::BuildInterface, properties);
 
-    this->GenerateInterfaceProperties(gte, os, properties);
+    this->GenerateInterfaceProperties(gte, os, targetType, properties);
 
     this->GenerateTargetFileSets(gte, os, fsProperties);
   }
