@@ -57,6 +57,14 @@ public:
   bool is_open() const;
 
   cmBasicUVStreambuf* open(uv_stream_t* stream);
+  cmBasicUVStreambuf* open(cm::uv_pipe_ptr const& stream)
+  {
+    return this->open(static_cast<uv_stream_t*>(stream));
+  }
+  cmBasicUVStreambuf* open(cm::uv_stream_ptr const& stream)
+  {
+    return this->open(static_cast<uv_stream_t*>(stream));
+  }
 
   cmBasicUVStreambuf* close();
 

@@ -17,11 +17,27 @@ class cmBasicUVIStream : public std::basic_istream<CharT>
 {
 public:
   cmBasicUVIStream();
-  cmBasicUVIStream(uv_stream_t* stream);
+  explicit cmBasicUVIStream(uv_stream_t* stream);
+  explicit cmBasicUVIStream(cm::uv_pipe_ptr const& stream)
+    : cmBasicUVIStream(static_cast<uv_stream_t*>(stream))
+  {
+  }
+  explicit cmBasicUVIStream(cm::uv_stream_ptr const& stream)
+    : cmBasicUVIStream(static_cast<uv_stream_t*>(stream))
+  {
+  }
 
   bool is_open() const;
 
   void open(uv_stream_t* stream);
+  void open(cm::uv_pipe_ptr const& stream)
+  {
+    this->open(static_cast<uv_stream_t*>(stream));
+  }
+  void open(cm::uv_stream_ptr const& stream)
+  {
+    this->open(static_cast<uv_stream_t*>(stream));
+  }
 
   void close();
 
