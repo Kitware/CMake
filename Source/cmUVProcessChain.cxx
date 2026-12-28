@@ -58,8 +58,8 @@ struct cmUVProcessChain::Impl
   cm::uv_loop_ptr BuiltinLoop;
   uv_loop_t* Loop;
 
-  cm::uv_pipe_ptr StdOutStream;
-  cm::uv_pipe_ptr StdErrStream;
+  cm::uv_stream_ptr StdOutStream;
+  cm::uv_stream_ptr StdErrStream;
 
   unsigned int ProcessesCompleted = 0;
   std::vector<std::unique_ptr<ProcessData>> Processes;
@@ -495,12 +495,12 @@ uv_loop_t& cmUVProcessChain::GetLoop()
   return *this->Impl_->Loop;
 }
 
-uv_stream_t* cmUVProcessChain::StdOutStream()
+cm::uv_stream_ptr const& cmUVProcessChain::StdOutStream() const
 {
   return this->Impl_->StdOutStream;
 }
 
-uv_stream_t* cmUVProcessChain::StdErrStream()
+cm::uv_stream_ptr const& cmUVProcessChain::StdErrStream() const
 {
   return this->Impl_->StdErrStream;
 }

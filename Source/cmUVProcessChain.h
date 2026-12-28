@@ -17,6 +17,7 @@
 #include <cm3p/uv.h>
 
 #include "cmDuration.h"
+#include "cmUVHandlePtr.h"
 
 class cmUVProcessChain;
 
@@ -113,8 +114,8 @@ public:
   uv_loop_t& GetLoop();
 
   // FIXME: Add stdin support
-  uv_stream_t* StdOutStream();
-  uv_stream_t* StdErrStream();
+  cm::uv_stream_ptr const& StdOutStream() const;
+  cm::uv_stream_ptr const& StdErrStream() const;
 
   bool Valid() const;
 
