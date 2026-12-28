@@ -136,6 +136,12 @@ uv_handle_ptr_<T>::operator T*() const
   return this->handle.get();
 }
 
+template <typename T>
+uv_handle_ptr_<T>::operator std::shared_ptr<T>() const
+{
+  return this->handle;
+}
+
 #ifndef CMAKE_BOOTSTRAP
 template <>
 struct uv_handle_deleter<uv_async_t>
@@ -224,6 +230,11 @@ int uv_pipe_ptr::init(uv_loop_t& loop, int ipc, void* data)
 uv_pipe_ptr::operator uv_stream_t*() const
 {
   return reinterpret_cast<uv_stream_t*>(this->handle.get());
+}
+
+uv_pipe_ptr::operator std::shared_ptr<uv_stream_t>() const
+{
+  return std::shared_ptr<uv_stream_t>(this->handle, *this);
 }
 
 int uv_process_ptr::spawn(uv_loop_t& loop, uv_process_options_t const& options,
