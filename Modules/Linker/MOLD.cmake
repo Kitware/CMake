@@ -6,7 +6,11 @@
 include_guard()
 
 macro(__linker_mold lang)
-  if(CMAKE_EFFECTIVE_SYSTEM_NAME STREQUAL "Apple")
+  if(CMAKE_${lang}_COMPILER_LINKER_FRONTEND_VARIANT STREQUAL "MSVC")
+    include(Linker/MSVC)
+
+    __linker_msvc(${lang})
+  elseif(CMAKE_EFFECTIVE_SYSTEM_NAME STREQUAL "Apple")
     include(Linker/AppleClang)
 
     __linker_appleclang(${lang})
