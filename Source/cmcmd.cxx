@@ -748,9 +748,12 @@ inline void Bin2CPrintCharToBuffer(bool printSigned, Bin2CBase base,
         hextable[byte & 0xF];
       break;
     case Bin2CBase::Decimal:
-      std::size_t negOffset = byte >= 100 ? cmStrLen("")
-        : byte >= 10                      ? cmStrLen("_")
-                                          : cmStrLen("__");
+      std::size_t negOffset = cmStrLen("__");
+      if (byte >= 100) {
+        negOffset = cmStrLen("");
+      } else if (byte >= 10) {
+        negOffset = cmStrLen("_");
+      }
       for (std::size_t i = cmStrLen(""); i < negOffset; i++) {
         line[Bin2CColumnPosDecimal(pos % BIN2C_ROW_WIDTH) + i] = ' ';
       }

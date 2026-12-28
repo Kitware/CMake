@@ -56,10 +56,11 @@ cmCTestTestCommand::ResolveTestPreset(cmMakefile& mf,
   // 2) CTEST_TEST_PRESET script variable
   // 3) CTEST_PRESET script variable (a warning is emitted if no test preset
   //    exists with this name)
-  resolved.EffectivePreset = !presetArg.empty() ? presetArg
-    : cmNonempty(mf.GetDefinition("CTEST_TEST_PRESET"))
-    ? *mf.GetDefinition("CTEST_TEST_PRESET")
-    : "";
+  if (!presetArg.empty()) {
+    resolved.EffectivePreset = presetArg;
+  } else if (cmNonempty(mf.GetDefinition("CTEST_TEST_PRESET"))) {
+    resolved.EffectivePreset = mf.GetSafeDefinition("CTEST_TEST_PRESET");
+  }
   if (resolved.EffectivePreset.empty()) {
     cmValue v = mf.GetDefinition("CTEST_PRESET");
     if (cmNonempty(v)) {

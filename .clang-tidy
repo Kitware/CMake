@@ -48,7 +48,6 @@ Checks: >
   -performance-enum-size,
   -performance-unnecessary-value-param,
   readability-*,
-  -readability-avoid-nested-conditional-operator,
   -readability-convert-member-functions-to-static,
   -readability-enum-initial-value,
   -readability-function-cognitive-complexity,

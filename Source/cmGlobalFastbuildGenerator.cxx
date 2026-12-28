@@ -1365,10 +1365,20 @@ void cmGlobalFastbuildGenerator::WriteObjectList(
 void cmGlobalFastbuildGenerator::WriteLinker(
   FastbuildLinkerNode const& LinkerNode, bool allowDistribution)
 {
+  char const* command;
+  switch (LinkerNode.Type) {
+    case FastbuildLinkerNode::EXECUTABLE:
+      command = "Executable";
+      break;
+    case FastbuildLinkerNode::SHARED_LIBRARY:
+      command = "DLL";
+      break;
+    default:
+      command = "Library";
+      break;
+  }
   WriteCommand(
-    LinkerNode.Type == FastbuildLinkerNode::EXECUTABLE         ? "Executable"
-      : LinkerNode.Type == FastbuildLinkerNode::SHARED_LIBRARY ? "DLL"
-                                                               : "Library",
+    command,
     (!LinkerNode.Name.empty() && LinkerNode.Name != LinkerNode.LinkerOutput)
       ? Quote(LinkerNode.Name)
       : "",

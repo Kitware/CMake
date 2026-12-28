@@ -492,12 +492,14 @@ bool cmCommonTargetGenerator::SkipLinting(
 {
   cmValue const fileSetValue =
     fileSet ? fileSet->GetProperty("SKIP_LINTING") : nullptr;
+  if (fileSetValue.IsSet()) {
+    return fileSetValue.IsOn();
+  }
   cmValue const sourceValue = source.GetProperty("SKIP_LINTING");
-  return fileSetValue.IsSet()
-    ? fileSetValue.IsOn()
-    : (sourceValue.IsSet()
-         ? sourceValue.IsOn()
-         : this->GeneratorTarget->GetPropertyAsBool("SKIP_LINTING"));
+  if (sourceValue.IsSet()) {
+    return sourceValue.IsOn();
+  }
+  return this->GeneratorTarget->GetPropertyAsBool("SKIP_LINTING");
 }
 
 std::string cmCommonTargetGenerator::GenerateCodeCheckRules(
