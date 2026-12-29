@@ -200,16 +200,6 @@ l:clazy-fedora45:
         - .rules
     needs: []
 
-t:devcontainer-fedora45:
-    extends:
-        - .fedora45
-        - .cmake_test_devcontainer
-        - .linux_x86_64_priv_tags
-        - .rules
-    variables:
-        CMAKE_CI_JOB_NIGHTLY: "true"
-    needs: []
-
 # Coverage builds
 
 b:fedora45-gcc-gcov:
