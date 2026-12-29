@@ -84,10 +84,7 @@ bool cmLDConfigLDConfigTool::GetLDConfigPaths(std::vector<std::string>& paths)
   }
 #endif
 
-  if (!process.Wait()) {
-    this->Archive->SetError("Failed to wait on ldconfig process");
-    return false;
-  }
+  process.Wait();
   if (process.GetStatus(0).ExitStatus != 0) {
     this->Archive->SetError("Failed to run ldconfig");
     return false;

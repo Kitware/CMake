@@ -117,7 +117,10 @@ public:
   uv_stream_t* ErrorStream();
 
   bool Valid() const;
-  bool Wait(std::optional<cmDuration> waitTimeout = std::nullopt);
+
+  void Wait();
+  bool Wait(std::optional<cmDuration> waitTimeout);
+
   std::vector<Status const*> GetStatus() const;
   Status const& GetStatus(std::size_t index) const;
   bool Finished() const;

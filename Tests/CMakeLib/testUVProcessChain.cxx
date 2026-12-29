@@ -249,10 +249,7 @@ static bool checkExecution(cmUVProcessChainBuilder& builder,
     return false;
   }
 
-  if (!chain->Wait()) {
-    std::cout << "Wait() returned false, should be true\n";
-    return false;
-  }
+  chain->Wait();
   status = chain->GetStatus();
   if (!resultsMatch(status, status3)) {
     std::cout << "GetStatus() did not produce expected output\n";
@@ -608,10 +605,7 @@ bool testUVProcessChainSpawnFail(char const* helperCommand)
     return false;
   }
 
-  if (!chain.Wait()) {
-    std::cout << "Wait() timed out\n";
-    return false;
-  }
+  chain.Wait();
 
   status = chain.GetStatus();
   if (!resultsMatch(status, status2)) {
@@ -635,10 +629,7 @@ bool testUVProcessChainInputFile(char const* helperCommand)
 
   auto chain = builder.Start();
 
-  if (!chain.Wait()) {
-    std::cout << "Wait() timed out\n";
-    return false;
-  }
+  chain.Wait();
 
   cmUVIStream stream(chain.OutputStream());
   std::string output = getInput(stream);
@@ -685,10 +676,7 @@ bool testUVProcessChainExternalLoop(char const* helperCommand)
     return false;
   }
 
-  if (!chain.Wait()) {
-    std::cout << "Wait() timed out\n";
-    return false;
-  }
+  chain.Wait();
 
   cmUVIStream stream(chain.OutputStream());
   std::string output = getInput(stream);
@@ -719,7 +707,8 @@ bool testUVProcessChainNativeHandle(char const* helperCommand)
   }
   DWORD exitCode;
   FILETIME creationTime, exitTime, kernelTime, userTime;
-  if (!chain.Wait() || chain.GetNativeProcessHandle(0) != handle ||
+  chain.Wait();
+  if (chain.GetNativeProcessHandle(0) != handle ||
       GetProcessId(handle) != pid || !GetExitCodeProcess(handle, &exitCode) ||
       exitCode != 0 ||
       !GetProcessTimes(handle, &creationTime, &exitTime, &kernelTime,

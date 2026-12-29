@@ -1137,34 +1137,29 @@ bool cmCTest::RunMakeCommand(std::string const& command, std::string& output,
       }
     });
 
-  bool finished = chain.Wait();
+  chain.Wait();
   cmCTestLog(this, HANDLER_PROGRESS_OUTPUT, " Size of output: "_s,
              int(double(output.size()) / 1024.0), "K\n"_s);
 
-  if (finished) {
-    auto const& status = chain.GetStatus(0);
-    auto exception = status.GetException();
-    switch (exception.first) {
-      case cmUVProcessChain::ExceptionCode::None:
-        *retVal = static_cast<int>(status.ExitStatus);
-        cmCTestLog(this, HANDLER_VERBOSE_OUTPUT,
-                   "Command exited with the value: "_s, *retVal, '\n');
-        break;
-      case cmUVProcessChain::ExceptionCode::Spawn:
-        output += "\n*** ERROR executing: ";
-        output += exception.second;
-        output += "\n***The build process failed.";
-        cmCTestLog(this, ERROR_MESSAGE, "There was an error: "_s,
-                   exception.second, '\n');
-        break;
-      default:
-        *retVal = static_cast<int>(exception.first);
-        cmCTestLog(this, WARNING, "There was an exception: "_s, *retVal, '\n');
-        break;
-    }
-  } else {
-    chain.Terminate();
-    cmCTestLog(this, WARNING, "There was a timeout\n"_s);
+  auto const& status = chain.GetStatus(0);
+  auto exception = status.GetException();
+  switch (exception.first) {
+    case cmUVProcessChain::ExceptionCode::None:
+      *retVal = static_cast<int>(status.ExitStatus);
+      cmCTestLog(this, HANDLER_VERBOSE_OUTPUT,
+                 "Command exited with the value: "_s, *retVal, '\n');
+      break;
+    case cmUVProcessChain::ExceptionCode::Spawn:
+      output += "\n*** ERROR executing: ";
+      output += exception.second;
+      output += "\n***The build process failed.";
+      cmCTestLog(this, ERROR_MESSAGE, "There was an error: "_s,
+                 exception.second, '\n');
+      break;
+    default:
+      *retVal = static_cast<int>(exception.first);
+      cmCTestLog(this, WARNING, "There was an exception: "_s, *retVal, '\n');
+      break;
   }
 
   return true;
