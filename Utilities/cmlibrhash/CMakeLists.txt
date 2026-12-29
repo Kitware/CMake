@@ -39,4 +39,9 @@ include_directories(
 add_library(cmlibrhash ${librhash_sources})
 target_compile_definitions(cmlibrhash PRIVATE NO_IMPORT_EXPORT)
 
+if(CMake_BUILD_FUZZING AND CMAKE_C_COMPILER_ID MATCHES "^(Apple)?Clang$")
+  target_compile_options(cmlibrhash PRIVATE
+    "-fsanitize-ignorelist=${CMAKE_CURRENT_SOURCE_DIR}/ubsan.ignorelist")
+endif()
+
 install(FILES COPYING DESTINATION ${CMake_INSTALL_DOC_DIR}/cmlibrhash)

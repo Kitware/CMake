@@ -1,0 +1,3 @@
+# librhash dispatches typed hash callbacks through generic function pointers.
+[function]
+src:*/librhash/rhash.c
