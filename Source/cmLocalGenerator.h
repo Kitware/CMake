@@ -225,6 +225,9 @@ public:
   void AddInteropHeaderSources(cmGeneratorTarget* target);
   bool AddPchDependencies(cmGeneratorTarget* target);
   void AddUnityBuild(cmGeneratorTarget* target);
+  /** Get an identifier of the directory of a source for UNITY_BUILD_MODE
+   *  DIRECTORY.  It is suitable for a file name.  */
+  std::string GetUnityDirectoryId(std::string const& source) const;
   virtual void AddXCConfigSources(cmGeneratorTarget* /* target */) {}
   void AddPerLanguageLinkFlags(std::string& flags,
                                cmGeneratorTarget const* target,
@@ -857,7 +860,8 @@ private:
     std::vector<std::string> const& configs,
     std::vector<UnityBatchedSource> const& filtered_sources,
     cmValue beforeInclude, cmValue afterInclude,
-    std::string const& filename_base, UnityPathMode pathMode, size_t batchSize,
+    std::string const& filename_base, std::string const& filename_prefix,
+    UnityPathMode pathMode, size_t batchSize,
     FortranFixed fortranFixed = FortranFixed::No);
   std::vector<UnitySource> AddUnityFilesModeGroup(
     cmGeneratorTarget* target, std::string const& lang,

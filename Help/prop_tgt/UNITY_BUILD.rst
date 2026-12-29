@@ -19,6 +19,16 @@ acceptable values:
   The :prop_tgt:`UNITY_BUILD_BATCH_SIZE` property controls the upper limit on
   how many sources can be combined per unity source file.
 
+* ``DIRECTORY``
+
+  .. versionadded:: 4.6
+
+  When in this mode CMake groups source files by directory.  The
+  :prop_tgt:`UNITY_BUILD_BATCH_SIZE` property controls the upper limit on
+  how many sources of a directory can be combined per unity source file.
+  Sources in different directories, including subdirectories, are never
+  combined.
+
 * ``GROUP``
   When in this mode each target explicitly specifies how to group
   source files. Each source file that has the same

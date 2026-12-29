@@ -3675,15 +3675,14 @@ cmLocalGenerator::AddUnityFilesModeAuto(
   std::vector<std::string> const& configs,
   std::vector<UnityBatchedSource> const& filtered_sources,
   cmValue beforeInclude, cmValue afterInclude,
-  std::string const& filename_base, UnityPathMode pathMode, size_t batchSize,
-  FortranFixed fortranFixed)
+  std::string const& filename_base, std::string const& filename_prefix,
+  UnityPathMode pathMode, size_t batchSize, FortranFixed fortranFixed)
 {
   if (batchSize == 0) {
     batchSize = filtered_sources.size();
   }
   bool const skipSingletons =
     unity_singleton_may_skip(target, beforeInclude, afterInclude);
-  char const* filename_prefix = unity_file_prefix(target);
   std::vector<UnitySource> unity_files;
   for (size_t itemsLeft = filtered_sources.size(), chunk, batch = 0;
        itemsLeft > 0; itemsLeft -= chunk, ++batch) {
@@ -3752,6 +3751,19 @@ cmLocalGenerator::AddUnityFilesModeGroup(
   }
 
   return unity_files;
+}
+
+std::string cmLocalGenerator::GetUnityDirectoryId(
+  std::string const& source) const
+{
+  // Use a relative path so that the identifier does not depend on the location
+  // of the source tree.
+  constexpr size_t HASH_TRUNCATION = 12;
+  cmCryptoHash hasher(cmCryptoHash::AlgoSHA3_512);
+  return hasher
+    .HashString(cmSystemTools::RelativePath(
+      this->GetSourceDirectory(), cmSystemTools::GetFilenamePath(source)))
+    .substr(0, HASH_TRUNCATION);
 }
 
 void cmLocalGenerator::AddUnityBuild(cmGeneratorTarget* target)
@@ -3829,7 +3841,24 @@ void cmLocalGenerator::AddUnityBuild(cmGeneratorTarget* target)
     if (!unityMode || *unityMode == "BATCH") {
       unity_files = AddUnityFilesModeAuto(
         target, lang, configs, filtered_sources, beforeInclude, afterInclude,
-        filename_base, pathMode, unityBatchSize, fortranFixed);
+        filename_base, unity_file_prefix(target), pathMode, unityBatchSize,
+        fortranFixed);
+    } else if (unityMode && *unityMode == "DIRECTORY") {
+      // Batch each directory separately, and name unity files after it, so
+      // that changes in one directory do not affect the others.
+      std::map<std::string, std::vector<UnityBatchedSource>> directories;
+      for (UnityBatchedSource const& ubs : filtered_sources) {
+        directories[this->GetUnityDirectoryId(ubs.Source->ResolveFullPath())]
+          .emplace_back(ubs);
+      }
+      for (auto const& [id, sources] : directories) {
+        cm::append(
+          unity_files,
+          AddUnityFilesModeAuto(target, lang, configs, sources, beforeInclude,
+                                afterInclude, filename_base,
+                                cmStrCat(unity_file_prefix(target), id, '_'),
+                                pathMode, unityBatchSize, fortranFixed));
+      }
     } else if (unityMode && *unityMode == "GROUP") {
       unity_files = AddUnityFilesModeGroup(
         target, lang, configs, filtered_sources, beforeInclude, afterInclude,
@@ -3839,7 +3868,8 @@ void cmLocalGenerator::AddUnityBuild(cmGeneratorTarget* target)
       std::string e(cmStrCat("Invalid UNITY_BUILD_MODE value of "_s,
                              *unityMode, " assigned to target "_s,
                              target->GetName(),
-                             ". Acceptable values are BATCH and GROUP."_s));
+                             ". Acceptable values are BATCH, DIRECTORY, and "
+                             "GROUP."_s));
       this->IssueMessage(MessageType::FATAL_ERROR, e);
     }
 
