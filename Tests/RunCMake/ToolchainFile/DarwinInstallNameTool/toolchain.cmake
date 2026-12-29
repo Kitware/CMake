@@ -12,7 +12,10 @@ set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM ONLY)
 set(_CMAKE_TOOLCHAIN_PREFIX "cmake-test-")
 set(_CMAKE_TOOLCHAIN_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/toolchain")
 file(MAKE_DIRECTORY "${_CMAKE_TOOLCHAIN_LOCATION}")
-if(NOT TestVersionedTool OR TestUnversionedTool)
+if(TestUnprefixedTool)
+  file(CREATE_LINK "${CMAKE_COMMAND}"
+    "${_CMAKE_TOOLCHAIN_LOCATION}/install_name_tool" COPY_ON_ERROR)
+elseif(NOT TestVersionedTool OR TestUnversionedTool)
   file(CREATE_LINK "${CMAKE_COMMAND}"
     "${_CMAKE_TOOLCHAIN_LOCATION}/llvm-install-name-tool" COPY_ON_ERROR)
 endif()

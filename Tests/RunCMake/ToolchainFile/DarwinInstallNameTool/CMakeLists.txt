@@ -20,6 +20,8 @@ endif()
 
 if(TestPlatformFallback)
   set(expected_tool "${CMAKE_CURRENT_BINARY_DIR}/test-system/install_name_tool")
+elseif(TestUnprefixedTool)
+  set(expected_tool "${CMAKE_CURRENT_BINARY_DIR}/toolchain/install_name_tool")
 else()
   set(expected_tool "${CMAKE_CURRENT_BINARY_DIR}/toolchain/llvm-install-name-tool")
   if(TestVersionedTool AND (TestToolchainSuffix OR NOT TestUnversionedTool))
