@@ -3656,6 +3656,17 @@ char const* unity_file_prefix(cmGeneratorTarget* target)
   }
   return "unity_";
 }
+
+bool unity_singleton_may_skip(cmGeneratorTarget* target, cmValue beforeInclude,
+                              cmValue afterInclude)
+{
+  // A generated unity source holding a single file offers no benefit over
+  // compiling that file directly.  Skipping it is not possible when the
+  // unity source would carry injected code or a per-file unique ID, as
+  // those would be lost when compiling the original source directly.
+  return beforeInclude.IsEmpty() && afterInclude.IsEmpty() &&
+    target->GetProperty("UNITY_BUILD_UNIQUE_ID").IsEmpty();
+}
 }
 
 std::vector<cmLocalGenerator::UnitySource>
@@ -3670,12 +3681,20 @@ cmLocalGenerator::AddUnityFilesModeAuto(
   if (batchSize == 0) {
     batchSize = filtered_sources.size();
   }
+  bool const skipSingletons =
+    unity_singleton_may_skip(target, beforeInclude, afterInclude);
   char const* filename_prefix = unity_file_prefix(target);
   std::vector<UnitySource> unity_files;
   for (size_t itemsLeft = filtered_sources.size(), chunk, batch = 0;
        itemsLeft > 0; itemsLeft -= chunk, ++batch) {
 
     chunk = std::min(itemsLeft, batchSize);
+
+    if (skipSingletons && chunk == 1) {
+      // Compile the only source in this batch directly instead of
+      // generating a unity source that merely includes it.
+      continue;
+    }
 
     std::string filename = cmStrCat(filename_base, filename_prefix, batch,
                                     unity_file_extension(lang, fortranFixed));
@@ -3715,8 +3734,15 @@ cmLocalGenerator::AddUnityFilesModeGroup(
     }
   }
 
+  bool const skipSingletons =
+    unity_singleton_may_skip(target, beforeInclude, afterInclude);
   char const* filename_prefix = unity_file_prefix(target);
   for (auto const& item : explicit_mapping) {
+    if (skipSingletons && item.second.size() == 1) {
+      // Compile the only source in this group directly instead of
+      // generating a unity source that merely includes it.
+      continue;
+    }
     auto const& name = item.first;
     std::string filename = cmStrCat(filename_base, filename_prefix, name,
                                     unity_file_extension(lang, fortranFixed));

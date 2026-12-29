@@ -3,7 +3,7 @@ set(CMAKE_INTERMEDIATE_DIR_STRATEGY FULL CACHE STRING "" FORCE)
 project(unitybuild_skip C)
 
 set(srcs "")
-foreach(s RANGE 0 9)
+foreach(s RANGE 0 10)
   set(src "${CMAKE_CURRENT_BINARY_DIR}/s${s}.c")
   file(WRITE "${src}" "int s${s}(void) { return 0; }\n")
   list(APPEND srcs "${src}")
@@ -55,6 +55,11 @@ set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/s8.c PROPERTY INCLUDE_DIRECTORIE
 
 target_sources(fileset PUBLIC FILE_SET s9 TYPE SOURCES BASE_DIRS "${CMAKE_CURRENT_BINARY_DIR}"
                                                        FILES ${CMAKE_CURRENT_BINARY_DIR}/s9.c)
+
+# s10 is a second unity-eligible source alongside s9.  A single eligible
+# source would be compiled directly without a generated unity source.
+target_sources(fileset PUBLIC FILE_SET s10 TYPE SOURCES BASE_DIRS "${CMAKE_CURRENT_BINARY_DIR}"
+                                                        FILES ${CMAKE_CURRENT_BINARY_DIR}/s10.c)
 
 
 add_library(fileset2 SHARED)
