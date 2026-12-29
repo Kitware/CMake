@@ -53,10 +53,10 @@ using PackagePreset = cmCMakePresetsGraph::PackagePreset;
 using WorkflowPreset = cmCMakePresetsGraph::WorkflowPreset;
 template <typename T>
 using PresetPair = cmCMakePresetsGraph::PresetPair<T>;
-using ExpandMacroResult = cmCMakePresetsGraphInternal::ExpandMacroResult;
-using MacroExpander = cmCMakePresetsGraphInternal::MacroExpander;
-using MacroExpanderVector = cmCMakePresetsGraphInternal::MacroExpanderVector;
-using BaseMacroExpander = cmCMakePresetsGraphInternal::BaseMacroExpander;
+using cmCMakePresetsGraphInternal::ExpandMacroResult;
+using cmCMakePresetsGraphInternal::MacroExpander;
+using cmCMakePresetsGraphInternal::MacroExpanderVector;
+using cmCMakePresetsGraphInternal::BaseMacroExpander;
 template <typename T>
 using PresetMacroExpander =
   cmCMakePresetsGraphInternal::PresetMacroExpander<T>;

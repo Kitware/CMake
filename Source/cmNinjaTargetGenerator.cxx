@@ -1149,7 +1149,7 @@ void cmNinjaTargetGenerator::WriteObjectBuildStatements(
             continue;
           }
 
-          using DependencyMode = cm::FileSetMetadata::DependencyMode;
+          using cm::FileSetMetadata::DependencyMode;
 
           cmValue independentFiles = fileset->GetProperty("INDEPENDENT_FILES");
           // retrieve default mode
