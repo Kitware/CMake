@@ -1032,27 +1032,22 @@ bool cmSystemTools::RunSingleCommand(std::vector<std::string> const& command,
     auto const& status = chain.GetStatus(0);
     auto exception = status.GetException();
 
-    switch (exception.first) {
-      case cmUVProcessChain::ExceptionCode::None:
-        if (retVal) {
-          *retVal = static_cast<int>(status.ExitStatus);
-        } else {
-          if (status.ExitStatus != 0) {
-            result = false;
-          }
-        }
-        break;
-      default: {
-        if (outputflag != OUTPUT_NONE) {
-          std::cerr << exception.second << std::endl;
-        }
-        if (captureStdErr) {
-          captureStdErr->append(exception.second);
-        } else if (captureStdOut) {
-          captureStdOut->append(exception.second);
-        }
+    if (exception.first == cmUVProcessChain::ExceptionCode::None) {
+      if (retVal) {
+        *retVal = static_cast<int>(status.ExitStatus);
+      } else if (status.ExitStatus != 0) {
         result = false;
-      } break;
+      }
+    } else {
+      if (outputflag != OUTPUT_NONE) {
+        std::cerr << exception.second << std::endl;
+      }
+      if (captureStdErr) {
+        captureStdErr->append(exception.second);
+      } else if (captureStdOut) {
+        captureStdOut->append(exception.second);
+      }
+      result = false;
     }
   }
 
