@@ -798,8 +798,6 @@ add_library(
   cmSpdx.h
   cmSpdxSerializer.cxx
   cmSpdxSerializer.h
-  cmString.cxx
-  cmString.hxx
   cmStringReplaceHelper.cxx
   cmStringCommand.cxx
   cmStringCommand.h

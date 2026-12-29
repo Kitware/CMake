@@ -489,7 +489,6 @@ CMAKE_CXX_SOURCES="\
   cmStdIoInit \
   cmStdIoStream \
   cmStdIoTerminal \
-  cmString \
   cmStringAlgorithms \
   cmStringReplaceHelper \
   cmStringCommand \
