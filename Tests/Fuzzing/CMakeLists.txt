@@ -92,6 +92,10 @@ add_fuzzer(cmVersionFuzzer cmVersionFuzzer.cxx)
 
 # Project-mode configure + generate cycle fuzzer
 add_fuzzer(cmConfigureGenerateFuzzer cmConfigureGenerateFuzzer.cxx)
+# CMake discovers its build-tree modules and companion executable from here.
+set_target_properties(cmConfigureGenerateFuzzer PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMake_BIN_DIR}")
+add_dependencies(cmConfigureGenerateFuzzer cmake)
 
 # CMake path fuzzer
 add_fuzzer(cmCMakePathFuzzer cmCMakePathFuzzer.cxx)
