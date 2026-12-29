@@ -49,8 +49,7 @@ built-in types. The pre-defined linker types are:
   platform-compiler combinations:
 
   * Linux: ``GNU``, ``Clang``, ``LLVMFlang``, and ``NVIDIA`` compilers.
-  * Apple platforms: ``Clang`` and ``AppleClang`` compilers (acts as an
-    alias to the `sold linker`_).
+  * Apple platforms: ``Clang`` and ``AppleClang`` compilers.
 
 ``SOLD``
   Use the `sold linker`_. This type is only supported on Apple platforms
