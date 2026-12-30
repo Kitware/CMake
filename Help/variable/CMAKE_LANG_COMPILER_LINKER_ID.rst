@@ -18,8 +18,8 @@ Value                           Name
                                 ``bfd``)
 ``GNUgold``                     `GNU Binutils - gold linker`_
 ``MSVC``                        `Microsoft Visual Studio`_
-``MOLD``                        `mold: A Modern Linker`_, or on Apple the
-                                `sold`_ linker
+``MOLD``                        `mold: A Modern Linker`_. On Apple can be
+                                also the `sold`_ linker
 ``Solaris``                     SunOS system linker
 ``WILD``                        `wild`_ linker
 ``OpenWatcom``                  `OpenWatcom wlink`_ linker

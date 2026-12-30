@@ -48,8 +48,13 @@ built-in types. The pre-defined linker types are:
   Use the `mold linker`_. This type is supported on the following
   platform-compiler combinations:
 
+  .. versionchanged:: 4.6
+    Add Windows support.
+
   * Linux: ``GNU``, ``Clang``, ``LLVMFlang``, and ``NVIDIA`` compilers.
   * Apple platforms: ``Clang`` and ``AppleClang`` compilers.
+  * Windows: ``GNU``, ``Clang`` with MSVC-like front-end, ``Clang`` with
+    GNU-like front-end, ``MSVC``, and ``NVIDIA`` with MSVC-like front-end.
 
 ``SOLD``
   Use the `sold linker`_. This type is only supported on Apple platforms

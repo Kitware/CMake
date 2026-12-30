@@ -72,6 +72,7 @@ macro(__windows_compiler_clang_gnu lang)
   set(CMAKE_${lang}_USING_LINKER_DEFAULT "-fuse-ld=lld")
   set(CMAKE_${lang}_USING_LINKER_SYSTEM "-fuse-ld=link")
   set(CMAKE_${lang}_USING_LINKER_LLD "-fuse-ld=lld")
+  set(CMAKE_${lang}_USING_LINKER_MOLD "-fuse-ld=mold-link")
   set(CMAKE_${lang}_USING_LINKER_MSVC "-fuse-ld=link")
 
   set(CMAKE_${lang}_USE_RESPONSE_FILE_FOR_OBJECTS 1)
