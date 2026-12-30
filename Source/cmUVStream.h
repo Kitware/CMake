@@ -12,6 +12,14 @@
 #include "cmUVHandlePtr.h"
 #include "cmUVStreambuf.h"
 
+/** \class cmBasicUVIStream
+ *
+ * std::istream that reads from a uv_stream_t handle on an event loop.
+ *
+ * The uv_stream_t must outlive the istream.  If the istream reaches EOF,
+ * it restores the original handle->data value to tell the handle's owner
+ * it is done.
+ */
 template <typename CharT, typename Traits = std::char_traits<CharT>>
 class cmBasicUVIStream : public std::basic_istream<CharT>
 {
