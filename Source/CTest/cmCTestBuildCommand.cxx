@@ -60,10 +60,12 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestBuildCommand::InitializeHandler(
   // 5) The configuration entry from the build preset
   cmValue ctestBuildConfiguration =
     mf.GetDefinition("CTEST_BUILD_CONFIGURATION");
-  std::string cmakeBuildConfiguration = cmNonempty(args.Configuration)
-    ? args.Configuration
-    : cmNonempty(ctestBuildConfiguration) ? *ctestBuildConfiguration
-                                          : this->CTest->GetConfigType();
+  std::string cmakeBuildConfiguration = args.Configuration;
+  if (!cmNonempty(cmakeBuildConfiguration)) {
+    cmakeBuildConfiguration = cmNonempty(ctestBuildConfiguration)
+      ? *ctestBuildConfiguration
+      : this->CTest->GetConfigType();
+  }
 
   std::string const& cmakeBuildAdditionalFlags = cmNonempty(args.Flags)
     ? args.Flags
@@ -91,10 +93,11 @@ std::unique_ptr<cmCTestGenericHandler> cmCTestBuildCommand::InitializeHandler(
     ? ""
     : cmSystemTools::CollapseFullPath(rawPresetsFile, sourceDirectory);
 
-  std::string effectivePreset = !args.Preset.empty() ? args.Preset
-    : cmNonempty(mf.GetDefinition("CTEST_BUILD_PRESET"))
-    ? *mf.GetDefinition("CTEST_BUILD_PRESET")
-    : "";
+  std::string effectivePreset = args.Preset;
+  if (effectivePreset.empty() &&
+      cmNonempty(mf.GetDefinition("CTEST_BUILD_PRESET"))) {
+    effectivePreset = mf.GetSafeDefinition("CTEST_BUILD_PRESET");
+  }
   if (effectivePreset.empty()) {
     cmValue v = mf.GetDefinition("CTEST_PRESET");
     if (!v.IsEmpty()) {

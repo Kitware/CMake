@@ -753,7 +753,13 @@ void cmFindBaseDebugState::WriteEvent(cmConfigureLog& log,
   // support `string_view` arguments itself.
   auto search_opt_to_str = [](bool first, bool last,
                               bool only) -> std::string {
-    return first ? "FIRST" : (last ? "LAST" : (only ? "ONLY" : "NEVER"));
+    if (first) {
+      return "FIRST";
+    }
+    if (last) {
+      return "LAST";
+    }
+    return only ? "ONLY" : "NEVER";
   };
   log.BeginObject("settings"_s);
   log.WriteValue("SearchFramework"_s,

@@ -212,10 +212,12 @@ bool cmCTestConfigureCommand::ExecuteConfigure(ConfigureArguments const& args,
   // 1) The PRESET option to ctest_configure()
   // 2) CTEST_CONFIGURE_PRESET script variable
   // 3) CTEST_PRESET script variable (error if no such configure preset exists)
-  std::string const presetName = !args.Preset.empty() ? args.Preset
-    : cmNonempty(mf.GetDefinition("CTEST_CONFIGURE_PRESET"))
-    ? *mf.GetDefinition("CTEST_CONFIGURE_PRESET")
-    : mf.GetSafeDefinition("CTEST_PRESET");
+  std::string presetName = args.Preset;
+  if (presetName.empty()) {
+    presetName = cmNonempty(mf.GetDefinition("CTEST_CONFIGURE_PRESET"))
+      ? mf.GetSafeDefinition("CTEST_CONFIGURE_PRESET")
+      : mf.GetSafeDefinition("CTEST_PRESET");
+  }
 
   // Presets file is set according to the following priority order:
   // 1) The PRESETS_FILE option to ctest_configure()

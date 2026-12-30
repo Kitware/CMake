@@ -879,11 +879,15 @@ bool HandleSource(cmSourceFile* sf, std::string const& propertyName,
 {
   // Special validation and handling of GENERATED flag?
   if (propertyName == "GENERATED") {
-    SetPropertyCommand::PropertyOp op = (remove)
-      ? SetPropertyCommand::PropertyOp::Remove
-      : (appendAsString) ? SetPropertyCommand::PropertyOp::AppendAsString
-      : (appendMode)     ? SetPropertyCommand::PropertyOp::Append
-                         : SetPropertyCommand::PropertyOp::Set;
+    using SetPropertyCommand::PropertyOp;
+    PropertyOp op = PropertyOp::Set;
+    if (remove) {
+      op = PropertyOp::Remove;
+    } else if (appendAsString) {
+      op = PropertyOp::AppendAsString;
+    } else if (appendMode) {
+      op = PropertyOp::Append;
+    }
     return SetPropertyCommand::HandleAndValidateSourceFilePropertyGENERATED(
       sf, propertyValue, op);
   }

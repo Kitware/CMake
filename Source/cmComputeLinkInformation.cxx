@@ -1745,15 +1745,16 @@ void cmComputeLinkInformation::AddFullItem(LinkEntry const& entry)
     }
   }
 
+  char const* defaultFeature =
+    entry.Kind == cmComputeLinkDepends::LinkEntry::Object
+    ? "__CMAKE_LINK_OBJECT"
+    : "__CMAKE_LINK_LIBRARY";
+  std::string const feature =
+    entry.Feature == DEFAULT ? defaultFeature : entry.Feature;
+
   // Now add the full path to the library.
-  this->Items.emplace_back(
-    item, ItemIsPath::Yes, nullptr, entry.ObjectSource,
-    this->FindLibraryFeature(
-      entry.Feature == DEFAULT
-        ? (entry.Kind == cmComputeLinkDepends::LinkEntry::Object
-             ? "__CMAKE_LINK_OBJECT"
-             : "__CMAKE_LINK_LIBRARY")
-        : entry.Feature));
+  this->Items.emplace_back(item, ItemIsPath::Yes, nullptr, entry.ObjectSource,
+                           this->FindLibraryFeature(feature));
 }
 
 bool cmComputeLinkInformation::CheckImplicitDirItem(LinkEntry const& entry)
