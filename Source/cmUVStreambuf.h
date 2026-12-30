@@ -81,10 +81,9 @@ private:
   std::vector<CharT> InputBuffer;
   bool EndOfFile = false;
 
-  void StreamReadStartStop();
-
-  void StreamRead(ssize_t nread);
-  void HandleAlloc(uv_buf_t* buf);
+  void Start();
+  void Alloc(uv_buf_t* buf);
+  void Read(ssize_t nread);
 };
 
 template <typename CharT, typename Traits>
@@ -119,7 +118,7 @@ cmBasicUVStreambuf<CharT, Traits>* cmBasicUVStreambuf<CharT, Traits>::open(
     this->OldStreamData = this->Stream->data;
     this->Stream->data = this;
   }
-  this->StreamReadStartStop();
+  this->Start();
   return this;
 }
 
@@ -148,7 +147,7 @@ cmBasicUVStreambuf<CharT, Traits>::underflow()
     return Traits::to_int_type(*this->gptr());
   }
 
-  this->StreamReadStartStop();
+  this->Start();
   while (this->in_avail() == 0) {
     uv_run(this->Stream->loop, UV_RUN_ONCE);
   }
@@ -168,7 +167,7 @@ std::streamsize cmBasicUVStreambuf<CharT, Traits>::showmanyc()
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::StreamReadStartStop()
+void cmBasicUVStreambuf<CharT, Traits>::Start()
 {
   if (this->Stream) {
     uv_read_stop(this->Stream);
@@ -178,19 +177,19 @@ void cmBasicUVStreambuf<CharT, Traits>::StreamReadStartStop()
         [](uv_handle_t* handle, size_t /* unused */, uv_buf_t* buf) {
           auto streambuf =
             static_cast<cmBasicUVStreambuf<CharT, Traits>*>(handle->data);
-          streambuf->HandleAlloc(buf);
+          streambuf->Alloc(buf);
         },
         [](uv_stream_t* stream2, ssize_t nread, uv_buf_t const* /* unused */) {
           auto streambuf =
             static_cast<cmBasicUVStreambuf<CharT, Traits>*>(stream2->data);
-          streambuf->StreamRead(nread);
+          streambuf->Read(nread);
         });
     }
   }
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::HandleAlloc(uv_buf_t* buf)
+void cmBasicUVStreambuf<CharT, Traits>::Alloc(uv_buf_t* buf)
 {
   auto size = this->egptr() - this->gptr();
   std::memmove(this->InputBuffer.data(), this->gptr(),
@@ -210,7 +209,7 @@ void cmBasicUVStreambuf<CharT, Traits>::HandleAlloc(uv_buf_t* buf)
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::StreamRead(ssize_t nread)
+void cmBasicUVStreambuf<CharT, Traits>::Read(ssize_t nread)
 {
   if (nread > 0) {
     this->setg(this->eback(), this->gptr(),
