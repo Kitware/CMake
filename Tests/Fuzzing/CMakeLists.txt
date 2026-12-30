@@ -81,8 +81,12 @@ add_fuzzer(cmCMakePresetsFuzzer cmCMakePresetsFuzzer.cxx)
 # GCC dependency file fuzzer
 add_fuzzer(cmGccDepfileFuzzer cmGccDepfileFuzzer.cxx)
 
-# Qt autogen initializer fuzzer
+# Qt autogen configure + generate fuzzer
 add_fuzzer(cmQtAutogenFuzzer cmQtAutogenFuzzer.cxx)
+# CMake discovers its build-tree modules and companion executable from here.
+set_target_properties(cmQtAutogenFuzzer PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMake_BIN_DIR}")
+add_dependencies(cmQtAutogenFuzzer cmake)
 
 # String algorithms fuzzer
 add_fuzzer(cmStringAlgorithmsFuzzer cmStringAlgorithmsFuzzer.cxx)

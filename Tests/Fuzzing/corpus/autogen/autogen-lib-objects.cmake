@@ -1,4 +1,5 @@
-project(AutogenFuzz3 LANGUAGES CXX)
+cmake_minimum_required(VERSION 4.0)
+project(AutogenFuzz3 LANGUAGES CXX)
 add_library(fuzz_obj OBJECT lib.cpp)
 set_target_properties(fuzz_obj PROPERTIES AUTOMOC ON AUTORCC ON)
 add_executable(final main.cpp)
