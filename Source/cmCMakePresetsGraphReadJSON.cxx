@@ -36,9 +36,9 @@ template <typename T>
 using PresetPair = cmCMakePresetsGraph::PresetPair<T>;
 using ArchToolsetStrategy = cmCMakePresetsGraph::ArchToolsetStrategy;
 using JSONHelperBuilder = cmJSONHelperBuilder;
-using ExpandMacroResult = cmCMakePresetsGraphInternal::ExpandMacroResult;
-using MacroExpander = cmCMakePresetsGraphInternal::MacroExpander;
-using MacroExpanderVector = cmCMakePresetsGraphInternal::MacroExpanderVector;
+using cmCMakePresetsGraphInternal::ExpandMacroResult;
+using cmCMakePresetsGraphInternal::MacroExpander;
+using cmCMakePresetsGraphInternal::MacroExpanderVector;
 using cmCMakePresetsGraphInternal::BaseMacroExpander;
 using cmCMakePresetsGraphInternal::ExpandMacros;
 using cmCMakePresetsGraphInternal::ExpandImmediateMacros;

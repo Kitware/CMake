@@ -63,7 +63,6 @@ Checks: >
   -readability-redundant-lambda-parameter-list,
   -readability-redundant-nested-if,
   -readability-redundant-parentheses,
-  -readability-redundant-qualified-alias,
   -readability-redundant-typename,
   -readability-simplify-boolean-expr,
   -readability-suspicious-call-argument,

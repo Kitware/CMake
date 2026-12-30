@@ -31,7 +31,7 @@ using ConfigurePreset = cmCMakePresetsGraph::ConfigurePreset;
 using ArchToolsetStrategy = cmCMakePresetsGraph::ArchToolsetStrategy;
 using JSONHelperBuilder = cmJSONHelperBuilder;
 using TraceEnableMode = cmCMakePresetsGraph::TraceEnableMode;
-using TraceOutputFormat = cmTraceEnums::TraceOutputFormat;
+using cmTraceEnums::TraceOutputFormat;
 
 bool ArchToolsetStrategyHelper(std::optional<ArchToolsetStrategy>& out,
                                Json::Value const* value, cmJSONState* state)
