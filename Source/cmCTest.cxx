@@ -3690,21 +3690,16 @@ bool cmCTest::RunCommand(std::vector<std::string> const& args,
   } else {
     auto const& status = chain.GetStatus(0);
     auto exception = status.GetException();
-    switch (exception.first) {
-      case cmUVProcessChain::ExceptionCode::None:
-        if (retVal) {
-          *retVal = static_cast<int>(status.ExitStatus);
-        } else {
-          if (status.ExitStatus != 0) {
-            result = false;
-          }
-        }
-        break;
-      default: {
-        cmCTestLog(this, ERROR_MESSAGE, exception.second, '\n');
-        stdErr->append(exception.second);
+    if (exception.first == cmUVProcessChain::ExceptionCode::None) {
+      if (retVal) {
+        *retVal = static_cast<int>(status.ExitStatus);
+      } else if (status.ExitStatus != 0) {
         result = false;
-      } break;
+      }
+    } else {
+      cmCTestLog(this, ERROR_MESSAGE, exception.second, '\n');
+      stdErr->append(exception.second);
+      result = false;
     }
   }
 

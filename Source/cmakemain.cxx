@@ -1238,15 +1238,12 @@ int do_open(int ac, char const* const* av)
   };
   Doing doing = DoingDir;
   for (int i = 2; i < ac; ++i) {
-    switch (doing) {
-      case DoingDir:
-        dir = cmSystemTools::ToNormalizedPathOnDisk(av[i]);
-        doing = DoingNone;
-        break;
-      default:
-        std::cerr << "Unknown argument " << av[i] << std::endl;
-        dir.clear();
-        break;
+    if (doing == DoingDir) {
+      dir = cmSystemTools::ToNormalizedPathOnDisk(av[i]);
+      doing = DoingNone;
+    } else {
+      std::cerr << "Unknown argument " << av[i] << std::endl;
+      dir.clear();
     }
   }
   if (dir.empty()) {
