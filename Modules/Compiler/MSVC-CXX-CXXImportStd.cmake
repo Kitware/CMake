@@ -11,12 +11,12 @@ function (_cmake_cxx_find_modules_json)
     find_file(_msvc_modules_json_file
       NAME modules.json
       HINTS
-        "$ENV{VCToolsInstallDir}/modules"
-      PATHS
-        "$ENV{INCLUDE}"
         ${CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES}
         "${CMAKE_CXX_COMPILER}/../../.."
         "${CMAKE_CXX_COMPILER}/../.."    # msvc-wine layout
+        "$ENV{VCToolsInstallDir}/modules"
+      PATHS
+        "$ENV{INCLUDE}"
       PATH_SUFFIXES
         ../modules
       NO_CACHE)
