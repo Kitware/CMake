@@ -1,5 +1,6 @@
-cmake_minimum_required(VERSION 4.0)
+cmake_minimum_required(VERSION 4.0)
 project(AutogenFuzz4 CXX)
 set(CMAKE_AUTOMOC ON)
-qt_wrap_cpp(outMoc include/qobject_sample.h)
+get_target_property(QT_MOC_EXECUTABLE Qt6::moc IMPORTED_LOCATION)
+qt_wrap_cpp(legacy outMoc include/qobject_sample.h)
 add_executable(legacy main.cpp ${outMoc})
