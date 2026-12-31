@@ -42,6 +42,43 @@ include(FindPackageHandleStandardArgs)
 #
 # helper commands
 #
+macro (_PYTHON_SAVE_ENVIRONMENT)
+  # Save CMAKE_FIND_APPBUNDLE
+  if (DEFINED CMAKE_FIND_APPBUNDLE)
+    set (_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE ${CMAKE_FIND_APPBUNDLE})
+  else()
+    unset (_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE)
+  endif()
+  # To avoid app bundle lookup
+  set (CMAKE_FIND_APPBUNDLE "NEVER")
+
+  # Save CMAKE_FIND_FRAMEWORK
+  if (DEFINED CMAKE_FIND_FRAMEWORK)
+    set (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK ${CMAKE_FIND_FRAMEWORK})
+  else()
+    unset (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
+  endif()
+  # To avoid framework lookup
+  set (CMAKE_FIND_FRAMEWORK "NEVER")
+endmacro()
+
+macro (_PYTHON_RESTORE_ENVIRONMENT)
+  # Restore CMAKE_FIND_APPBUNDLE
+  if (DEFINED _${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE)
+    set (CMAKE_FIND_APPBUNDLE ${_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE})
+    unset (_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE)
+  else()
+    unset (CMAKE_FIND_APPBUNDLE)
+  endif()
+  # Restore CMAKE_FIND_FRAMEWORK
+  if (DEFINED _${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
+    set (CMAKE_FIND_FRAMEWORK ${_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK})
+    unset (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
+  else()
+    unset (CMAKE_FIND_FRAMEWORK)
+  endif()
+endmacro()
+
 macro (_PYTHON_DISPLAY_FAILURE _PYTHON_MSG)
   if (${ARGC} GREATER 1 AND "${ARGV1}" STREQUAL "FATAL")
     set (_${_PYTHON_PREFIX}_FATAL TRUE)
@@ -1623,6 +1660,9 @@ else()
 endif()
 
 
+# startup
+_python_save_environment()
+
 # handle components
 cmake_policy (GET CMP0201 _${_PYTHON_PREFIX}_NUMPY_POLICY)
 if (NOT ${_PYTHON_BASE}_FIND_COMPONENTS)
@@ -1941,33 +1981,15 @@ if (DEFINED ${_PYTHON_PREFIX}_FIND_FRAMEWORK)
   else()
     set (_${_PYTHON_PREFIX}_FIND_FRAMEWORK ${${_PYTHON_PREFIX}_FIND_FRAMEWORK})
   endif()
-elseif (DEFINED CMAKE_FIND_FRAMEWORK)
-  if (CMAKE_FIND_FRAMEWORK STREQUAL "ONLY")
+elseif (DEFINED _${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
+  if (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK STREQUAL "ONLY")
     message (AUTHOR_WARNING "Find${_PYTHON_PREFIX}: CMAKE_FIND_FRAMEWORK: 'ONLY' value is not supported. 'FIRST' will be used instead.")
-  elseif (NOT CMAKE_FIND_FRAMEWORK MATCHES "^(FIRST|LAST|NEVER)$")
-    message (AUTHOR_WARNING "Find${_PYTHON_PREFIX}: ${CMAKE_FIND_FRAMEWORK}: invalid value for 'CMAKE_FIND_FRAMEWORK'. 'FIRST', 'LAST' or 'NEVER' expected. 'FIRST' will be used instead.")
+  elseif (NOT _${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK MATCHES "^(FIRST|LAST|NEVER)$")
+    message (AUTHOR_WARNING "Find${_PYTHON_PREFIX}: ${_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK}: invalid value for 'CMAKE_FIND_FRAMEWORK'. 'FIRST', 'LAST' or 'NEVER' expected. 'FIRST' will be used instead.")
   else()
-    set (_${_PYTHON_PREFIX}_FIND_FRAMEWORK ${CMAKE_FIND_FRAMEWORK})
+    set (_${_PYTHON_PREFIX}_FIND_FRAMEWORK ${_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK})
   endif()
 endif()
-
-# Save CMAKE_FIND_APPBUNDLE
-if (DEFINED CMAKE_FIND_APPBUNDLE)
-  set (_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE ${CMAKE_FIND_APPBUNDLE})
-else()
-  unset (_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE)
-endif()
-# To avoid app bundle lookup
-set (CMAKE_FIND_APPBUNDLE "NEVER")
-
-# Save CMAKE_FIND_FRAMEWORK
-if (DEFINED CMAKE_FIND_FRAMEWORK)
-  set (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK ${CMAKE_FIND_FRAMEWORK})
-else()
-  unset (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
-endif()
-# To avoid framework lookup
-set (CMAKE_FIND_FRAMEWORK "NEVER")
 
 # Windows Registry handling
 if (DEFINED ${_PYTHON_PREFIX}_FIND_REGISTRY)
@@ -4437,6 +4459,7 @@ if (${_PYTHON_PREFIX}_VERSION_MAJOR AND
     NOT ${_PYTHON_PREFIX}_VERSION_MAJOR VERSION_EQUAL _${_PYTHON_PREFIX}_REQUIRED_VERSION_MAJOR)
   _python_display_failure ("Could NOT find ${_PYTHON_PREFIX}: Found unsuitable major version \"${${_PYTHON_PREFIX}_VERSION_MAJOR}\", but required major version is exact version \"${_${_PYTHON_PREFIX}_REQUIRED_VERSION_MAJOR}\"")
 
+  _python_restore_environment()
   cmake_policy(POP)
   return()
 endif()
@@ -4782,20 +4805,5 @@ if(_${_PYTHON_PREFIX}_CMAKE_ROLE STREQUAL "PROJECT")
 endif()
 
 # final clean-up
-
-# Restore CMAKE_FIND_APPBUNDLE
-if (DEFINED _${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE)
-  set (CMAKE_FIND_APPBUNDLE ${_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE})
-  unset (_${_PYTHON_PREFIX}_CMAKE_FIND_APPBUNDLE)
-else()
-  unset (CMAKE_FIND_APPBUNDLE)
-endif()
-# Restore CMAKE_FIND_FRAMEWORK
-if (DEFINED _${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
-  set (CMAKE_FIND_FRAMEWORK ${_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK})
-  unset (_${_PYTHON_PREFIX}_CMAKE_FIND_FRAMEWORK)
-else()
-  unset (CMAKE_FIND_FRAMEWORK)
-endif()
-
+_python_restore_environment()
 cmake_policy(POP)
