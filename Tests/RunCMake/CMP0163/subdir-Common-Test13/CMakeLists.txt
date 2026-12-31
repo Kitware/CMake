@@ -1,20 +1,20 @@
-# Note: Target "custom4" was not created in this directory, so setting this build-event will fail!
-add_custom_command(TARGET custom4 PRE_BUILD
+add_custom_target(custom4_source_generator)
+add_custom_command(TARGET custom4_source_generator PRE_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/Source.txt.in"
                                    "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source4.txt"
-  BYPRODUCT "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source4.txt"
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source4.txt"
 )
-# Note: Target "custom5" was not created in this directory, so setting this build-event will fail!
-add_custom_command(TARGET custom5 PRE_BUILD
+add_custom_target(custom5_source_generator)
+add_custom_command(TARGET custom5_source_generator PRE_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/Source.txt.in"
                                    "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source5.txt"
-  BYPRODUCT "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source5.txt"
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source5.txt"
 )
-# Note: Target "custom6" was not created in this directory, so setting this build-event will fail!
-add_custom_command(TARGET custom6 PRE_BUILD
+add_custom_target(custom6_source_generator)
+add_custom_command(TARGET custom6_source_generator PRE_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/Source.txt.in"
                                    "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source6.txt"
-  BYPRODUCT "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source6.txt"
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/../Generated_source6.txt"
 )
 
 
