@@ -72,6 +72,7 @@ std::string const CMAKE_UNITY_BUILD("CMAKE_UNITY_BUILD");
 std::string const CMAKE_UNITY_BUILD_BATCH_SIZE("CMAKE_UNITY_BUILD_BATCH_SIZE");
 std::string const UNITY_BUILD("UNITY_BUILD");
 std::string const UNITY_BUILD_BATCH_SIZE("UNITY_BUILD_BATCH_SIZE");
+std::string const UNITY_BUILD_MODE("UNITY_BUILD_MODE");
 std::string const SKIP_UNITY_BUILD_INCLUSION("SKIP_UNITY_BUILD_INCLUSION");
 std::string const UNITY_GROUP("UNITY_GROUP");
 
@@ -1723,11 +1724,14 @@ cmFastbuildNormalTargetGenerator::GenerateUnity(
   std::map<std::string, std::vector<std::string>> const& sourcesWithGroups)
 {
   int const unitySize = GetUnityBatchSize();
+  bool const directoryMode =
+    this->GeneratorTarget->GetProperty(UNITY_BUILD_MODE) == "DIRECTORY"_s;
   // Unity of size less than 2 doesn't make sense.
-  if (unitySize < 2) {
+  if (unitySize < 2 && !directoryMode) {
     return {};
   }
 
+  std::map<std::string, int> directoryUnityNumbers;
   int unityNumber = 0;
   int unityGroupNumber = 0;
   std::vector<FastbuildUnityNode> result;
@@ -1739,6 +1743,31 @@ cmFastbuildNormalTargetGenerator::GenerateUnity(
     }
     std::string const ext =
       cmSystemTools::GetFilenameExtension(obj.CompilerInputFiles[0]);
+    if (directoryMode) {
+      std::map<std::string, std::vector<std::string>> directories;
+      for (std::string const& file : obj.CompilerInputFiles) {
+        directories[this->LocalGenerator->GetUnityDirectoryId(file)]
+          .emplace_back(file);
+      }
+      obj.CompilerInputFiles.clear();
+      for (auto& [id, files] : directories) {
+        int const batchSize =
+          unitySize > 0 ? unitySize : static_cast<int>(files.size());
+        // Use a Unity node even for one file.  Otherwise, objects of files
+        // with the same name in different directories would collide.
+        while (!files.empty()) {
+          FastbuildUnityNode node =
+            GetOneUnity(excludedSources, files, batchSize);
+          node.Name = cmStrCat(this->GetName(), "_Unity_"_s, id, '_',
+                               ++directoryUnityNumbers[id]);
+          node.UnityOutputPath = obj.CompilerOutputPath;
+          node.UnityOutputPattern = cmStrCat(node.Name, ext);
+          obj.CompilerInputUnity.emplace_back(node.Name);
+          result.emplace_back(std::move(node));
+        }
+      }
+      continue;
+    }
     // Process groups.
     auto groupedNode = GenerateGroupedUnityNode(
       obj.CompilerInputFiles, sourcesWithGroups, unityGroupNumber);

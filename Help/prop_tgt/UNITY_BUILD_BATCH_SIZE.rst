@@ -23,3 +23,7 @@ combine all the sources for the target into a single unity file, regardless of
 how many sources are involved.  This runs the risk of creating an excessively
 large unity source file and negatively impacting the build performance, so
 a value of 0 is not generally recommended.
+
+If :prop_tgt:`UNITY_BUILD_MODE` is ``DIRECTORY``, the batch size applies to
+each directory separately.  A value of 0 combines all the sources of each
+directory, without its subdirectories, into a single unity file.

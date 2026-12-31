@@ -27,6 +27,38 @@ which has the following acceptable values:
                           UNITY_BUILD_BATCH_SIZE 2
                           )
 
+``DIRECTORY``
+  .. versionadded:: 4.6
+
+  When in this mode CMake groups source files by directory.  The
+  :prop_tgt:`UNITY_BUILD_BATCH_SIZE` property controls the upper limit on
+  how many sources of a directory can be combined per unity source file.
+  Sources in different directories, including subdirectories, are never
+  combined.
+
+  Adding or removing a source file normally affects only the unity source
+  files of its directory, while in ``BATCH`` mode it affects those of all
+  the sources that follow.  In exchange, there may be more unity source files
+  than in ``BATCH`` mode.
+
+  Example usage:
+
+  .. code-block:: cmake
+
+    add_library(example_library
+                core/source1.cxx
+                core/source2.cxx
+                io/source1.cxx
+                io/source2.cxx)
+
+    set_target_properties(example_library PROPERTIES
+                          UNITY_BUILD_MODE DIRECTORY
+                          UNITY_BUILD_BATCH_SIZE 2
+                          )
+
+  This combines the sources in ``core`` into one unity source file and the
+  sources in ``io`` into another.
+
 ``GROUP``
   When in this mode each target explicitly specifies how to group
   source files. Each source file that has the same
