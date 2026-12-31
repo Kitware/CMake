@@ -1,9 +1,10 @@
 set(CMAKE_BUILD_WITH_INSTALL_RPATH 1)
 
-# Some compilers do not add build id to binaries by default.
-if(CMAKE_CXX_COMPILER_ID MATCHES "^(LCC|IntelLLVM|PGI|NVHPC)$")
-  string(APPEND CMAKE_EXE_LINKER_FLAGS "-Wl,--build-id")
-  string(APPEND CMAKE_SHARED_LINKER_FLAGS "-Wl,--build-id")
+# Some compilers or linkers do not add a build id to binaries by default.
+include(CheckLinkerFlag)
+check_linker_flag(CXX "LINKER:--build-id" HAVE_LINKER_BUILD_ID)
+if(HAVE_LINKER_BUILD_ID)
+  add_link_options("LINKER:--build-id")
 endif()
 
 set(CMAKE_BUILD_TYPE Debug)
