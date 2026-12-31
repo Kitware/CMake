@@ -1,0 +1,5 @@
+^CMake Error:
+  CTEST_USE_LAUNCHERS is enabled, but the RULE_LAUNCH_COMPILE global property
+  is not defined\.
+
+  Did you forget to include\(CTest\) in the toplevel CMakeLists\.txt \?$
