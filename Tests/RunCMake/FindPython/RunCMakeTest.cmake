@@ -395,6 +395,10 @@ if(CMake_TEST_FindPython_Various)
     endif()
   endif()
 
+  if(NOT CMake_TEST_FindPython2_NumPy AND NOT CMake_TEST_FindPython3_NumPy)
+    run_cmake(KeepEnvironment)
+  endif()
+
   if(CMake_TEST_FindPython3_Conda)
     run_python_with_virtualenv(VirtualEnvConda)
   endif()
