@@ -51,3 +51,4 @@ function(run_ExportImportBuildInstall_test case)
 endfunction()
 
 run_ExportImportBuildInstall_test(BuildInstallInterfaceGenex)
+run_ExportImportBuildInstall_test(UnsupportedProperties)

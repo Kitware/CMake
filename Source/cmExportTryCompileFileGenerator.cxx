@@ -82,7 +82,7 @@ bool cmExportTryCompileFileGenerator::GenerateMainFile(std::ostream& os)
 
       this->PopulateProperties(te, properties, emittedDeps);
 
-      this->GenerateInterfaceProperties(te, os, properties);
+      this->GenerateInterfaceProperties(te, os, te->GetType(), properties);
     }
   }
   return true;
