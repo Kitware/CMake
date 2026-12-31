@@ -273,7 +273,8 @@ void cmGlobalGenerator::ResolveLanguageCompiler(std::string const& lang,
   std::string langComp = cmStrCat("CMAKE_"_s, lang, "_COMPILER"_s);
 
   if (!mf->GetDefinition(langComp)) {
-    if (!optional) {
+    // A fatal enablement error already explains why there is no compiler.
+    if (!optional && !cmSystemTools::GetFatalErrorOccurred()) {
       cmSystemTools::Error(
         cmStrCat(langComp, " not set, after EnableLanguage"_s));
     }

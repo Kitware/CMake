@@ -1,0 +1,8 @@
+CMake Warning at WarningUnset/CMakeTestCCompiler\.cmake:2 \(message\):
+  Nonfatal warning during compiler testing
+Call Stack \(most recent call first\):
+  WarningUnsetC\.cmake:2 \(enable_language\)
+  CMakeLists\.txt:3 \(include\)
++
+CMake Error: CMAKE_C_COMPILER not set, after EnableLanguage
+*$

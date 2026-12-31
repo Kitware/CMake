@@ -1,0 +1,5 @@
+^CMake Error at FatalDetermine/CMakeDetermineCCompiler\.cmake:3 \(message\):
+  Intentional compiler determination failure
+Call Stack \(most recent call first\):
+  FatalDetermineC\.cmake:2 \(enable_language\)
+  CMakeLists\.txt:3 \(include\)$
