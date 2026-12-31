@@ -344,9 +344,9 @@ void write_req_cb(uv_write_t* req, int status)
 }
 
 int uv_write(uv_stream_t* handle, uv_buf_t const bufs[], unsigned int nbufs,
-             std::weak_ptr<std::function<void(int)>> cb)
+             std::shared_ptr<std::function<void(int)>> const& cb)
 {
-  auto req = std::make_unique<write_req>(std::move(cb));
+  auto req = std::make_unique<write_req>(cb);
   int status = uv_write(req.get(), handle, bufs, nbufs, write_req_cb);
   if (status == 0) {
     // Ownership has been transferred to the event loop.
