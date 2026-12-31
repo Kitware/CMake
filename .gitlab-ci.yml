@@ -1162,6 +1162,8 @@ b:macos-x86_64-makefiles:
         - .macos_x86_64_tags
         - .run_manually
     needs: []
+    variables:
+        CMAKE_CI_NO_MR: "true"
 
 t:macos-x86_64-makefiles:
     extends:
@@ -1171,6 +1173,8 @@ t:macos-x86_64-makefiles:
         - .run_dependent
     needs:
         - b:macos-x86_64-makefiles
+    variables:
+        CMAKE_CI_NO_MR: "true"
 
 t:macos-arm64-ninja-multi:
     extends:
