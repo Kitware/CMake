@@ -47,6 +47,7 @@ codespell
 valgrind
 
 # Tools needed for the test suite.
+bash-completion
 file
 findutils
 jq

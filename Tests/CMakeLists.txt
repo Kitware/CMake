@@ -440,6 +440,19 @@ if(BUILD_TESTING)
   add_test(NAME CMake.Copyright
     COMMAND ${CMAKE_CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/CMakeCopyright.cmake)
 
+  if(CMake_TEST_BASH_COMPLETION)
+    add_test(NAME BashCompletion
+      COMMAND
+        "${CMAKE_COMMAND}" -E env --unset=BASH_ENV
+        bash "${CMAKE_CURRENT_SOURCE_DIR}/BashCompletion/testBashCompletion.bash"
+        "${CMake_TEST_BASH_COMPLETION}"
+        "${CMake_SOURCE_DIR}/Auxiliary/bash-completion"
+        "$<TARGET_FILE_DIR:cmake>"
+        "${CMAKE_GENERATOR}"
+        "${CMake_TEST_EXPLICIT_MAKE_PROGRAM}"
+      )
+  endif()
+
   # add a bunch of standard build-and-test style tests
   ADD_TEST_MACRO(CommandLineTest CommandLineTest)
   ADD_TEST_MACRO(FindPackageCMakeTest FindPackageCMakeTest)

@@ -26,6 +26,7 @@ clang-19
 libncurses6
 
 # Tools needed for the test suite.
+bash-completion
 jq
 
 # Packages needed to test CTest.

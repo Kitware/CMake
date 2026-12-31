@@ -10,6 +10,7 @@ set(blas_lapack_cases
     static=0 thread=SEQ NVPL thread=OMP NVPL thread= NVPL
   )
 
+set(CMake_TEST_BASH_COMPLETION "/usr/share/bash-completion/bash_completion" CACHE FILEPATH "")
 set(CMake_TEST_CTestUpdate_BZR "ON" CACHE BOOL "")
 set(CMake_TEST_CTestUpdate_CVS "ON" CACHE BOOL "")
 set(CMake_TEST_CTestUpdate_GIT "ON" CACHE BOOL "")

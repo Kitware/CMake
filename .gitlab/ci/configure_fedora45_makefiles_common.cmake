@@ -12,6 +12,7 @@ if (NOT "$ENV{CMAKE_CI_NIGHTLY}" STREQUAL "")
 endif()
 
 set(CMake_TEST_ASM_NASM "ON" CACHE BOOL "")
+set(CMake_TEST_BASH_COMPLETION "/usr/share/bash-completion/bash_completion" CACHE FILEPATH "")
 set(CMake_TEST_FindALSA "ON" CACHE BOOL "")
 set(CMake_TEST_FindASPELL "ON" CACHE BOOL "")
 set(CMake_TEST_FindBacktrace "ON" CACHE BOOL "")
