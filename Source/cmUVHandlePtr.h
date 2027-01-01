@@ -171,6 +171,10 @@ public:
    * @return reinterpreted handle
    */
   operator T*() const;
+
+  /** Share ownership of the handle object.  No owner may outlive the loop.
+      Intended for use on the stack.  Use weak_ptr to store in structures.  */
+  explicit operator std::shared_ptr<T>() const;
 };
 
 /***
@@ -221,6 +225,11 @@ struct uv_pipe_ptr : public uv_handle_ptr_<uv_pipe_t>
   using uv_handle_ptr_<uv_pipe_t>::uv_handle_ptr_;
 
   operator uv_stream_t*() const;
+
+  /** Share ownership of the handle object.  No owner may outlive the loop.
+      Intended for use on the stack.  Use weak_ptr to store in structures.  */
+  // NOLINTNEXTLINE(bugprone-derived-method-shadowing-base-method)
+  explicit operator std::shared_ptr<uv_stream_t>() const;
 
   int init(uv_loop_t& loop, int ipc, void* data = nullptr);
 };
@@ -306,5 +315,5 @@ UV_HANDLE_PTR_INSTANTIATE_EXTERN(tty)
  * is made or the stream is closed.
  */
 int uv_write(uv_stream_t* handle, uv_buf_t const bufs[], unsigned int nbufs,
-             std::weak_ptr<std::function<void(int)>> cb);
+             std::shared_ptr<std::function<void(int)>> const& cb);
 }

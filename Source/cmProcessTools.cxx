@@ -9,6 +9,7 @@
 #include <cm3p/uv.h>
 
 #include "cmProcessOutput.h"
+#include "cmUVHandlePtr.h"
 #include "cmUVStream.h"
 
 std::vector<cmUVProcessChain::Status> cmProcessTools::RunProcess(
@@ -24,7 +25,7 @@ std::vector<cmUVProcessChain::Status> cmProcessTools::RunProcess(
 
   std::string strdata;
   auto outputHandle = cmUVStreamRead(
-    chain.OutputStream(),
+    chain.StdOutStream(),
     [&out, &processOutput, &strdata](std::vector<char> data) {
       if (out) {
         processOutput.DecodeText(data.data(), data.size(), strdata, 1);
@@ -35,7 +36,7 @@ std::vector<cmUVProcessChain::Status> cmProcessTools::RunProcess(
     },
     [&out]() { out = nullptr; });
   auto errorHandle = cmUVStreamRead(
-    chain.ErrorStream(),
+    chain.StdErrStream(),
     [&err, &processOutput, &strdata](std::vector<char> data) {
       if (err) {
         processOutput.DecodeText(data.data(), data.size(), strdata, 2);

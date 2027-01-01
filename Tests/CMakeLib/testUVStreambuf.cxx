@@ -1,5 +1,8 @@
 #include <cstring>
+#include <functional>
 #include <iostream>
+#include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -443,6 +446,10 @@ end:
 
 bool testUVIStream()
 {
+  std::optional<int> writeStatus;
+  auto writeCB = std::make_shared<std::function<void(int)>>(
+    [&writeStatus](int status) { writeStatus = status; });
+
   cm::uv_loop_ptr loop;
   loop.init();
   cm::UVPipe pipe(loop);
@@ -452,19 +459,74 @@ bool testUVIStream()
   }
 
   std::string str = "Hello world!\n";
-  uv_write_t writeReq;
   uv_buf_t buf;
   buf.base = &str.front();
   buf.len = str.length();
-  uv_write(&writeReq, pipe.Write, &buf, 1, nullptr);
-  uv_run(loop, UV_RUN_DEFAULT);
+  cm::uv_write(pipe.Write, &buf, 1, writeCB);
 
   cmUVIStream pin(pipe.Read);
+
+  if (writeStatus) {
+    std::cout
+      << "Expected write request to be pending, but it finished with status "
+      << *writeStatus << ".\n";
+    return false;
+  }
+
   std::string line;
-  std::getline(pin, line);
+  if (!std::getline(pin, line)) {
+    std::cout << "Expected to get line, but failed.\n";
+    return false;
+  }
+
+  if (!writeStatus) {
+    std::cout << "Expected write request to be finished, but it is not.\n";
+    return false;
+  }
+
   if (line != "Hello world!") {
     std::cout << "Line was \"" << line << "\", should be \"Hello world!\""
               << std::endl;
+    return false;
+  }
+
+  return true;
+}
+
+bool testUVIStreamCloseInput()
+{
+  std::optional<int> writeStatus;
+  auto writeCB = std::make_shared<std::function<void(int)>>(
+    [&writeStatus](int status) { writeStatus = status; });
+
+  cm::uv_loop_ptr loop;
+  loop.init();
+  cm::UVPipe pipe(loop);
+  if (pipe.Status != 0) {
+    std::cout << "Error creating pipe\n";
+    return false;
+  }
+
+  std::string str = "Hello world!\n";
+  uv_buf_t buf;
+  buf.base = &str.front();
+  buf.len = str.length();
+  cm::uv_write(pipe.Write, &buf, 1, writeCB);
+
+  cmUVIStream pin(pipe.Read);
+
+  pipe.Read.reset();
+
+  std::string line;
+  if (std::getline(pin, line)) {
+    std::cout << "Expected failure, but got line \"" << line << "\".\n";
+    return false;
+  }
+
+  if (writeStatus) {
+    std::cout
+      << "Expected write request to be pending, but it finished with status "
+      << *writeStatus << ".\n";
     return false;
   }
 
@@ -571,6 +633,11 @@ int testUVStreambuf(int argc, char** const argv)
 
   if (!testUVIStream()) {
     std::cout << "While executing testUVIStream().\n";
+    return -1;
+  }
+
+  if (!testUVIStreamCloseInput()) {
+    std::cout << "While executing testUVIStreamCloseInput().\n";
     return -1;
   }
 

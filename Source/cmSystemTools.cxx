@@ -996,10 +996,10 @@ bool cmSystemTools::RunSingleCommand(std::vector<std::string> const& command,
         });
     };
 
-    outputHandle = startRead(chain.OutputStream(), captureStdOut, tempStdOut,
+    outputHandle = startRead(chain.StdOutStream(), captureStdOut, tempStdOut,
                              1, cmSystemTools::Stdout, outFinished);
-    if (chain.ErrorStream()) {
-      errorHandle = startRead(chain.ErrorStream(), captureStdErr, tempStdErr,
+    if (chain.StdErrStream()) {
+      errorHandle = startRead(chain.StdErrStream(), captureStdErr, tempStdErr,
                               2, cmSystemTools::Stderr, errFinished);
     }
   }

@@ -56,6 +56,8 @@ static bool testIdle()
     return false;
   }
 
+  std::shared_ptr<uv_idle_t> idlePtr{ idle };
+
   return true;
 }
 
@@ -91,6 +93,8 @@ static bool testTimer()
     std::cerr << "uv_timer_ptr::stop did not stop callback" << std::endl;
     return false;
   }
+
+  std::shared_ptr<uv_timer_t> timerPtr{ timer };
 
   return true;
 }
@@ -130,6 +134,9 @@ static bool testWriteCallback()
               << status << std::endl;
     return false;
   }
+
+  std::shared_ptr<uv_pipe_t> pipePtr{ pipe.Read };
+  std::shared_ptr<uv_stream_t> streamPtr{ pipe.Write };
 
   return true;
 }

@@ -58,8 +58,8 @@ struct cmUVProcessChain::Impl
   cm::uv_loop_ptr BuiltinLoop;
   uv_loop_t* Loop;
 
-  cm::uv_pipe_ptr OutputStream;
-  cm::uv_pipe_ptr ErrorStream;
+  cm::uv_stream_ptr StdOutStream;
+  cm::uv_stream_ptr StdErrStream;
 
   unsigned int ProcessesCompleted = 0;
   std::vector<std::unique_ptr<ProcessData>> Processes;
@@ -230,8 +230,8 @@ cmUVProcessChain::Impl::Impl(cmUVProcessChainBuilder const* builder)
       this->SpawnProcess(builder, builder->Processes[i], stdio));
   }
 
-  this->OutputStream = std::move(spawnStdio->ParentStdOut);
-  this->ErrorStream = std::move(spawnStdio->ParentStdErr);
+  this->StdOutStream = std::move(spawnStdio->ParentStdOut);
+  this->StdErrStream = std::move(spawnStdio->ParentStdErr);
   this->Valid = true;
 }
 
@@ -495,14 +495,14 @@ uv_loop_t& cmUVProcessChain::GetLoop()
   return *this->Impl_->Loop;
 }
 
-uv_stream_t* cmUVProcessChain::OutputStream()
+cm::uv_stream_ptr const& cmUVProcessChain::StdOutStream() const
 {
-  return this->Impl_->OutputStream;
+  return this->Impl_->StdOutStream;
 }
 
-uv_stream_t* cmUVProcessChain::ErrorStream()
+cm::uv_stream_ptr const& cmUVProcessChain::StdErrStream() const
 {
-  return this->Impl_->ErrorStream;
+  return this->Impl_->StdErrStream;
 }
 
 bool cmUVProcessChain::Valid() const

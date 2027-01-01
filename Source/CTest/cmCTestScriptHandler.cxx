@@ -32,6 +32,7 @@
 #include "cmStateSnapshot.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
+#include "cmUVHandlePtr.h"
 #include "cmUVProcessChain.h"
 #include "cmake.h"
 
@@ -111,7 +112,7 @@ int cmCTestScriptHandler::ExecuteScript(std::string const& total_script_arg)
   std::string line;
   cmSystemTools::WaitForLineResult pipe;
   while ((pipe = cmSystemTools::WaitForLine(
-            &process.GetLoop(), process.OutputStream(), process.ErrorStream(),
+            &process.GetLoop(), process.StdOutStream(), process.StdErrStream(),
             line, out, err)) != cmSystemTools::WaitForLineResult::None) {
     cmCTestLog(this->CTest, HANDLER_VERBOSE_OUTPUT, "Output: "_s, line, '\n');
     if (pipe == cmSystemTools::WaitForLineResult::STDERR) {

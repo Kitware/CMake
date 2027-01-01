@@ -136,6 +136,12 @@ uv_handle_ptr_<T>::operator T*() const
   return this->handle.get();
 }
 
+template <typename T>
+uv_handle_ptr_<T>::operator std::shared_ptr<T>() const
+{
+  return this->handle;
+}
+
 #ifndef CMAKE_BOOTSTRAP
 template <>
 struct uv_handle_deleter<uv_async_t>
@@ -224,6 +230,11 @@ int uv_pipe_ptr::init(uv_loop_t& loop, int ipc, void* data)
 uv_pipe_ptr::operator uv_stream_t*() const
 {
   return reinterpret_cast<uv_stream_t*>(this->handle.get());
+}
+
+uv_pipe_ptr::operator std::shared_ptr<uv_stream_t>() const
+{
+  return std::shared_ptr<uv_stream_t>(this->handle, *this);
 }
 
 int uv_process_ptr::spawn(uv_loop_t& loop, uv_process_options_t const& options,
@@ -333,9 +344,9 @@ void write_req_cb(uv_write_t* req, int status)
 }
 
 int uv_write(uv_stream_t* handle, uv_buf_t const bufs[], unsigned int nbufs,
-             std::weak_ptr<std::function<void(int)>> cb)
+             std::shared_ptr<std::function<void(int)>> const& cb)
 {
-  auto req = std::make_unique<write_req>(std::move(cb));
+  auto req = std::make_unique<write_req>(cb);
   int status = uv_write(req.get(), handle, bufs, nbufs, write_req_cb);
   if (status == 0) {
     // Ownership has been transferred to the event loop.

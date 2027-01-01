@@ -906,10 +906,10 @@ bool cmCTestBuildHandler::RunMakeCommand(std::string const& command,
         finished = true;
       });
   };
-  auto outputHandle = startRead(chain.OutputStream(),
+  auto outputHandle = startRead(chain.StdOutStream(),
                                 this->BuildProcessingQueue, outFinished, 1);
   auto errorHandle = startRead(
-    chain.ErrorStream(), this->BuildProcessingErrorQueue, errFinished, 2);
+    chain.StdErrStream(), this->BuildProcessingErrorQueue, errFinished, 2);
 
   while (!timedOut && !(outFinished && errFinished && chain.Finished())) {
     uv_run(&chain.GetLoop(), UV_RUN_ONCE);

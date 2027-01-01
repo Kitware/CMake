@@ -33,6 +33,7 @@
 #include "cmStateSnapshot.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
+#include "cmUVHandlePtr.h"
 #include "cmUVProcessChain.h"
 #include "cmUVStream.h"
 #include "cmake.h"
@@ -351,9 +352,9 @@ void cmCTestLaunch::RunChild()
       });
   };
   outputHandle =
-    beginRead(chain.OutputStream(), std::cout, foutPtr, this->HaveOut,
+    beginRead(chain.StdOutStream(), std::cout, foutPtr, this->HaveOut,
               outFinished, 1, this->CapturedStdOut);
-  errorHandle = beginRead(chain.ErrorStream(), std::cerr, ferrPtr,
+  errorHandle = beginRead(chain.StdErrStream(), std::cerr, ferrPtr,
                           this->HaveErr, errFinished, 2, this->CapturedStdErr);
 
   // Wait for the real command to finish.

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <streambuf>
 #include <vector>
 
@@ -56,7 +57,15 @@ public:
 
   bool is_open() const;
 
-  cmBasicUVStreambuf* open(uv_stream_t* stream);
+  cmBasicUVStreambuf* open(std::shared_ptr<uv_stream_t> const& stream);
+  cmBasicUVStreambuf* open(cm::uv_pipe_ptr const& stream)
+  {
+    return this->open(std::shared_ptr<uv_stream_t>{ stream });
+  }
+  cmBasicUVStreambuf* open(cm::uv_stream_ptr const& stream)
+  {
+    return this->open(std::shared_ptr<uv_stream_t>{ stream });
+  }
 
   cmBasicUVStreambuf* close();
 
@@ -67,16 +76,16 @@ protected:
   // FIXME: Add write support
 
 private:
-  uv_stream_t* Stream = nullptr;
-  void* OldStreamData = nullptr;
+  std::weak_ptr<uv_stream_t> Stream;
+  void* StreamDataOrig = nullptr;
   std::size_t const PutBack = 0;
   std::vector<CharT> InputBuffer;
   bool EndOfFile = false;
 
-  void StreamReadStartStop();
-
-  void StreamRead(ssize_t nread);
-  void HandleAlloc(uv_buf_t* buf);
+  void Start(std::shared_ptr<uv_stream_t> const& stream);
+  void Alloc(uv_buf_t* buf);
+  void Read(uv_stream_t* stream, ssize_t nread);
+  void Stop(uv_stream_t* stream);
 };
 
 template <typename CharT, typename Traits>
@@ -97,34 +106,32 @@ cmBasicUVStreambuf<CharT, Traits>::~cmBasicUVStreambuf()
 template <typename CharT, typename Traits>
 bool cmBasicUVStreambuf<CharT, Traits>::is_open() const
 {
-  return this->Stream != nullptr;
+  return this->EndOfFile || this->Stream.lock();
 }
 
 template <typename CharT, typename Traits>
 cmBasicUVStreambuf<CharT, Traits>* cmBasicUVStreambuf<CharT, Traits>::open(
-  uv_stream_t* stream)
+  std::shared_ptr<uv_stream_t> const& stream)
 {
   this->close();
-  this->Stream = stream;
-  this->EndOfFile = false;
-  if (this->Stream) {
-    this->OldStreamData = this->Stream->data;
-    this->Stream->data = this;
+  if (stream) {
+    this->Stream = stream;
+    this->StreamDataOrig = stream->data;
+    stream->data = this;
+    this->Start(stream);
   }
-  this->StreamReadStartStop();
   return this;
 }
 
 template <typename CharT, typename Traits>
 cmBasicUVStreambuf<CharT, Traits>* cmBasicUVStreambuf<CharT, Traits>::close()
 {
-  if (this->Stream) {
-    uv_read_stop(this->Stream);
-    this->Stream->data = this->OldStreamData;
-  }
-  this->Stream = nullptr;
+  this->Stop(this->Stream.lock().get());
+  this->EndOfFile = false;
+
   CharT* readEnd = this->InputBuffer.data() + this->InputBuffer.size();
   this->setg(readEnd, readEnd, readEnd);
+
   return this;
 }
 
@@ -132,7 +139,8 @@ template <typename CharT, typename Traits>
 typename cmBasicUVStreambuf<CharT, Traits>::int_type
 cmBasicUVStreambuf<CharT, Traits>::underflow()
 {
-  if (!this->is_open()) {
+  std::shared_ptr<uv_stream_t> stream = this->Stream.lock();
+  if (!stream) {
     return Traits::eof();
   }
 
@@ -140,9 +148,9 @@ cmBasicUVStreambuf<CharT, Traits>::underflow()
     return Traits::to_int_type(*this->gptr());
   }
 
-  this->StreamReadStartStop();
+  this->Start(stream);
   while (this->in_avail() == 0) {
-    uv_run(this->Stream->loop, UV_RUN_ONCE);
+    uv_run(stream->loop, UV_RUN_ONCE);
   }
   if (this->in_avail() == -1) {
     return Traits::eof();
@@ -153,36 +161,32 @@ cmBasicUVStreambuf<CharT, Traits>::underflow()
 template <typename CharT, typename Traits>
 std::streamsize cmBasicUVStreambuf<CharT, Traits>::showmanyc()
 {
-  if (!this->is_open() || this->EndOfFile) {
-    return -1;
-  }
-  return 0;
+  return this->Stream.lock() ? 0 : -1;
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::StreamReadStartStop()
+void cmBasicUVStreambuf<CharT, Traits>::Start(
+  std::shared_ptr<uv_stream_t> const& stream)
 {
-  if (this->Stream) {
-    uv_read_stop(this->Stream);
-    if (this->gptr() >= this->egptr()) {
-      uv_read_start(
-        this->Stream,
-        [](uv_handle_t* handle, size_t /* unused */, uv_buf_t* buf) {
-          auto streambuf =
-            static_cast<cmBasicUVStreambuf<CharT, Traits>*>(handle->data);
-          streambuf->HandleAlloc(buf);
-        },
-        [](uv_stream_t* stream2, ssize_t nread, uv_buf_t const* /* unused */) {
-          auto streambuf =
-            static_cast<cmBasicUVStreambuf<CharT, Traits>*>(stream2->data);
-          streambuf->StreamRead(nread);
-        });
-    }
+  uv_read_stop(stream.get());
+  if (this->gptr() >= this->egptr()) {
+    uv_read_start(
+      stream.get(),
+      [](uv_handle_t* handle, size_t /* unused */, uv_buf_t* buf) {
+        auto streambuf =
+          static_cast<cmBasicUVStreambuf<CharT, Traits>*>(handle->data);
+        streambuf->Alloc(buf);
+      },
+      [](uv_stream_t* handle, ssize_t nread, uv_buf_t const* /* unused */) {
+        auto streambuf =
+          static_cast<cmBasicUVStreambuf<CharT, Traits>*>(handle->data);
+        streambuf->Read(handle, nread);
+      });
   }
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::HandleAlloc(uv_buf_t* buf)
+void cmBasicUVStreambuf<CharT, Traits>::Alloc(uv_buf_t* buf)
 {
   auto size = this->egptr() - this->gptr();
   std::memmove(this->InputBuffer.data(), this->gptr(),
@@ -202,16 +206,28 @@ void cmBasicUVStreambuf<CharT, Traits>::HandleAlloc(uv_buf_t* buf)
 }
 
 template <typename CharT, typename Traits>
-void cmBasicUVStreambuf<CharT, Traits>::StreamRead(ssize_t nread)
+void cmBasicUVStreambuf<CharT, Traits>::Read(uv_stream_t* stream,
+                                             ssize_t nread)
 {
   if (nread > 0) {
     this->setg(this->eback(), this->gptr(),
                this->egptr() + nread / sizeof(CharT));
-    uv_read_stop(this->Stream);
+    uv_read_stop(stream);
   } else if (nread < 0 /*|| nread == UV_EOF*/) {
     this->EndOfFile = true;
-    uv_read_stop(this->Stream);
+    this->Stop(stream);
   }
+}
+
+template <typename CharT, typename Traits>
+void cmBasicUVStreambuf<CharT, Traits>::Stop(uv_stream_t* stream)
+{
+  if (stream) {
+    uv_read_stop(stream);
+    stream->data = this->StreamDataOrig;
+  }
+  this->Stream.reset();
+  this->StreamDataOrig = nullptr;
 }
 
 using cmUVStreambuf = cmBasicUVStreambuf<char>;

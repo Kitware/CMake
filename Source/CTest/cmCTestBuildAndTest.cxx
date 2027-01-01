@@ -18,6 +18,7 @@
 #include "cmState.h"
 #include "cmStringAlgorithms.h"
 #include "cmSystemTools.h"
+#include "cmUVHandlePtr.h"
 #include "cmUVProcessChain.h"
 #include "cmUVStream.h"
 #include "cmWorkingDirectory.h"
@@ -91,7 +92,7 @@ bool cmCTestBuildAndTest::RunTest(std::vector<std::string> const& argv,
 
   cmProcessOutput processOutput(cmProcessOutput::Auto);
   auto outputHandle = cmUVStreamRead(
-    chain.OutputStream(),
+    chain.StdOutStream(),
     [&processOutput](std::vector<char> data) {
       std::string decoded;
       processOutput.DecodeText(data.data(), data.size(), decoded);
