@@ -3,6 +3,7 @@ include(RunCMake)
 run_cmake(ContinueAfterError)
 run_cmake(CopyFileABI)
 run_cmake(CustomTargetAfterError)
+run_cmake(LaunchersWithoutCTest)
 
 block()
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/RerunCMake-build)

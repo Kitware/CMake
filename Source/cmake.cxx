@@ -2890,6 +2890,17 @@ int cmake::ActualConfigure()
 #endif
   auto endTime = std::chrono::steady_clock::now();
 
+  auto const& mf = this->GlobalGenerator->GetMakefiles()[0];
+
+  if (mf->IsOn("CTEST_USE_LAUNCHERS") &&
+      !this->State->GetGlobalProperty("RULE_LAUNCH_COMPILE")) {
+    this->IssueMessage(MessageType::FATAL_ERROR,
+                       "CTEST_USE_LAUNCHERS is enabled, but the "
+                       "RULE_LAUNCH_COMPILE global property is not defined.\n"
+                       "Did you forget to include(CTest) in the toplevel "
+                       "CMakeLists.txt ?");
+  }
+
   // configure result
   if (this->State->GetRole() == cmState::Role::Project) {
     std::string msg;
@@ -2914,16 +2925,6 @@ int cmake::ActualConfigure()
   // if the project did not define one of the entries below, add them now
   // so users can edit the values in the cache:
 
-  auto const& mf = this->GlobalGenerator->GetMakefiles()[0];
-
-  if (mf->IsOn("CTEST_USE_LAUNCHERS") &&
-      !this->State->GetGlobalProperty("RULE_LAUNCH_COMPILE")) {
-    this->IssueMessage(MessageType::FATAL_ERROR,
-                       "CTEST_USE_LAUNCHERS is enabled, but the "
-                       "RULE_LAUNCH_COMPILE global property is not defined.\n"
-                       "Did you forget to include(CTest) in the toplevel "
-                       "CMakeLists.txt ?");
-  }
   // Setup launchers for instrumentation
 #if !defined(CMAKE_BOOTSTRAP)
   if (this->Instrumentation->HasQuery()) {
