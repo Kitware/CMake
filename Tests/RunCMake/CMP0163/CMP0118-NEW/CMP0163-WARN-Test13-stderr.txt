@@ -1,13 +1,4 @@
-^CMake Error at subdir-Common-Test13/CMakeLists\.txt:[0-9]+ \(add_custom_command\):
-  TARGET 'custom[4-6]' was not created in this directory\.
-+
-CMake Error at subdir-Common-Test13/CMakeLists\.txt:[0-9]+ \(add_custom_command\):
-  TARGET 'custom[4-6]' was not created in this directory\.
-+
-CMake Error at subdir-Common-Test13/CMakeLists\.txt:[0-9]+ \(add_custom_command\):
-  TARGET 'custom[4-6]' was not created in this directory\.
-+
-(CMake Warning \(author\) at subdir-Common-Test13/CMakeLists\.txt:[0-9]+ \(set_property\):
+^(CMake Warning \(author\) at subdir-Common-Test13/CMakeLists\.txt:[0-9]+ \(set_property\):
   Unsetting the 'GENERATED' property is not allowed under CMP0118!
 
 This warning is for project developers\.  Use -Wno-author to suppress it\.
